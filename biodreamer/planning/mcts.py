@@ -132,11 +132,18 @@ class MCTSPlanner:
         root.untried = mutations(wt)
         rng.shuffle(root.untried)
 
+        # A second, blunter guard. The two conditions above -- budget spent, and
+        # everything reachable measured -- are the ones that should fire. This
+        # one catches whatever else leaves the search unable to buy anything
+        # new, rather than letting it burn `max_iterations` to find out.
+        stalled = 0
+
         try:
             evaluate(wt)
             for _ in range(self.max_iterations):
-                if len(measured) >= reachable:
+                if len(measured) >= reachable or stalled >= 2_000:
                     break
+                before = len(measured)
                 node = root
 
                 # --- selection: descend fully expanded nodes by UCT ---
@@ -151,16 +158,22 @@ class MCTSPlanner:
                     )
 
                 # --- expansion ---
-                if node.untried and node.depth < self.max_mutations:
+                if node.untried:
                     seq = node.untried.pop()
-                    if hamming(seq) <= self.max_mutations:
-                        child = _Node(seq, node.depth + 1, parent=node)
+                    child = _Node(seq, node.depth + 1, parent=node)
+                    # A node at the depth cap gets NO untried list. Giving it one
+                    # that expansion then refuses to touch is what made a
+                    # max_mutations=2 search spin: every iteration descended to a
+                    # capped node, expanded nothing, measured nothing new, and
+                    # ran to max_iterations. The guard belongs on the child's
+                    # own depth, not on the parent's.
+                    if child.depth < self.max_mutations:
                         child.untried = [
                             s for s in mutations(seq) if hamming(s) <= self.max_mutations
                         ]
                         rng.shuffle(child.untried)
-                        node.children[seq] = child
-                        node = child
+                    node.children[seq] = child
+                    node = child
 
                 # --- simulation: a short random walk inside the mutational cap ---
                 cur, value = node.seq, evaluate(node.seq)
@@ -177,6 +190,8 @@ class MCTSPlanner:
                     walk.visits += 1
                     walk.total += value
                     walk = walk.parent
+
+                stalled = stalled + 1 if len(measured) == before else 0
 
         except BudgetExhausted:
             pass

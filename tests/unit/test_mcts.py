@@ -10,6 +10,8 @@ explode, so "it produced some sequences and did not crash" is not a test here.
 
 from __future__ import annotations
 
+import time
+
 import numpy as np
 import pytest
 
@@ -123,3 +125,40 @@ def test_the_budgeted_oracle_actually_stops_the_caller():
         o("ACA")
     # a repeat of something already measured is still free
     assert o("AAA") == pytest.approx(o.cache["AAA"])
+
+
+def test_a_TIGHT_mutational_cap_terminates_instead_of_spinning():
+    """Found by the Phase 5 tuning sweep, which hung on max_mutations=2.
+
+    A node at the depth cap used to be handed an `untried` list that expansion
+    then refused to touch, so every iteration descended to a capped node,
+    measured nothing new, and the search ran to `max_iterations` -- 200,000
+    iterations of string building for a reachable set of 79 sequences.
+
+    The budget cannot catch this: repeat oracle reads are free by design, so a
+    search that measures nothing new costs nothing and never raises. The timing
+    bound is deliberate -- correctness assertions all passed while it hung.
+    """
+    ls = PottsLandscape.random(n_sites=12, n_residues=2, coupling_strength=1.0, seed=0).to_landscape()
+    reachable = 1 + 12 + 66  # Hamming 0, 1 and 2 on 12 binary sites
+
+    t0 = time.perf_counter()
+    oracle = CountingOracle(ls, budget=10_000)
+    got = MCTSPlanner(max_mutations=2, rollout_depth=0, seed=0).propose(ls, budget=5, oracle=oracle)
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 5.0, f"took {elapsed:.1f}s; it used to run to max_iterations"
+    assert oracle.distinct <= reachable, (oracle.distinct, reachable)
+    wt = ls.wild_type
+    for s in got:
+        assert sum(a != b for a, b in zip(s, wt)) <= 2, s
+
+
+def test_every_cap_from_one_to_d_terminates():
+    """The spin only showed up at one cap value, so check the whole range."""
+    ls = PottsLandscape.random(n_sites=8, n_residues=2, coupling_strength=1.0, seed=1).to_landscape()
+    for cap in range(1, 9):
+        t0 = time.perf_counter()
+        o = CountingOracle(ls, budget=5_000)
+        MCTSPlanner(max_mutations=cap, rollout_depth=0, seed=0).propose(ls, budget=1, oracle=o)
+        assert time.perf_counter() - t0 < 5.0, cap
