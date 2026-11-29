@@ -11,6 +11,12 @@ from biodreamer.world_model.model import (
     WorldModelB,
     dynamics_weight,
 )
+from biodreamer.world_model.rollout import (
+    Chain,
+    build_chains,
+    one_step,
+    rollout,
+)
 from biodreamer.world_model.transitions import (
     Transitions,
     build,
@@ -19,14 +25,18 @@ from biodreamer.world_model.transitions import (
 )
 
 __all__ = [
+    "Chain",
     "ResidueWorldModelB",
     "SIGReg",
     "Transitions",
     "WorldModelB",
     "build",
+    "build_chains",
     "diagnostics",
     "dynamics_weight",
     "effective_rank",
+    "one_step",
+    "rollout",
     "residue_diagnostics",
     "split",
     "transition_index",

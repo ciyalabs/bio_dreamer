@@ -1,0 +1,8 @@
+planning: 1 assays, max_transitions=0
+
+  PHOT_CHLRE_Chen_2023: 1,231,742 transitions, 165,427 states, L=118, 19.5M res, 50.0 GB
+    resuming: 165,427/165,427 already encoded
+  PHOT_CHLRE_Chen_2023: done, 0 residues in 0.0 min (0 res/s), 50.0 GB
+
+total 50.0 GB, 0.0M residues, 0.0 min
+wrote data/processed/residue_encoding_log.json

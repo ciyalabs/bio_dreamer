@@ -1,0 +1,8 @@
+planning: 1 assays, max_transitions=0
+
+  D7PM05_CLYGR_Somermeyer_2022: 20,513 transitions, 12,040 states, L=235, 2.8M res, 7.2 GB
+    resuming: 12,040/12,040 already encoded
+  D7PM05_CLYGR_Somermeyer_2022: done, 0 residues in 0.0 min (0 res/s), 7.2 GB
+
+total 7.2 GB, 0.0M residues, 0.0 min
+wrote data/processed/residue_encoding_log.json

@@ -1,0 +1,6 @@
+device=cuda  state=residue  assays=1  max_transitions=60000
+GCN4_YEAST_Staller_2018: 144 transitions over 119 states, transitions retained 100% (variants cached 5%) (0s to build)
+  SKIPPED: 144 < --min-transitions 1,000
+
+  every assay was skipped below --min-transitions 1,000; no gate is read on this run
+wrote results/pod_phase3/wm_residue_GCN4_YEAST_Staller_2018.json

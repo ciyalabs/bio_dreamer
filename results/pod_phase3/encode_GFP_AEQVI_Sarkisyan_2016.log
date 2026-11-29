@@ -1,0 +1,8 @@
+planning: 1 assays, max_transitions=0
+
+  GFP_AEQVI_Sarkisyan_2016: 29,074 transitions, 17,514 states, L=238, 4.2M res, 10.7 GB
+    resuming: 17,514/17,514 already encoded
+  GFP_AEQVI_Sarkisyan_2016: done, 0 residues in 0.0 min (0 res/s), 10.7 GB
+
+total 10.7 GB, 0.0M residues, 0.0 min
+wrote data/processed/residue_encoding_log.json

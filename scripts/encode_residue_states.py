@@ -69,7 +69,7 @@ def encode_assay(enc: ProteinEncoder, assay: str, max_transitions: int,
                  batch_size: int, seed: int, dry_run: bool) -> dict:
     a = load_assay(assay, detection_limits())
     used, src, _, _, _, _ = transition_index(
-        assay, present=None, max_transitions=max_transitions, seed=seed
+        assay, present=None, max_transitions=max_transitions or None, seed=seed
     )
     seqs = [str(s) for s in a.sequence[used]]
     if not seqs:
@@ -147,7 +147,11 @@ def main() -> int:
     ap.add_argument("--assay", action="append", default=None,
                     help="encode only these; repeatable")
     ap.add_argument("--backbone", default="saprot")
-    ap.add_argument("--max-transitions", type=int, default=60000)
+    ap.add_argument("--max-transitions", type=int, default=60000,
+                    help="0 means no cap: encode every state that participates in any "
+                         "transition. Needed for Step 3.4, whose chains fragment under "
+                         "a cap -- on D7PM05 a 60k cap left 54 two-step chains and no "
+                         "four-step ones.")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true",

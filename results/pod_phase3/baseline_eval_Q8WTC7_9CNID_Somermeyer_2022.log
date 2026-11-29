@@ -1,0 +1,21 @@
+Q8WTC7_9CNID_Somermeyer_2022: 34,533 transitions, 3,454 held out, L=238, transitions retained 100%
+
+  Step 3.3 — one step, held out
+    latent error / identity        0.068
+    reward error / identity        0.000
+    reward corr, predicted vs true 0.000
+    reward corr vs MEASURED, through predicted 0.000 / through true 0.000
+
+  Step 3.4 — rollout, no re-anchoring (34,533 transitions in the chain graph, 31,079 seen in training)
+      k  chains  latent/id  reward/id   r corr      seen
+      1    2000      0.069      0.000    0.000     89.1%
+      2     253      0.052      0.000    0.000     89.9%
+      3       4   too few chains, skipped
+      4       0   too few chains, skipped
+      5       0   too few chains, skipped
+      6       0   too few chains, skipped
+      7       0   too few chains, skipped
+      8       0   too few chains, skipped
+      9       0   too few chains, skipped
+
+wrote results/pod_phase3/baseline_eval_Q8WTC7_9CNID_Somermeyer_2022.json

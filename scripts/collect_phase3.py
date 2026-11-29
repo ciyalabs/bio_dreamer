@@ -31,12 +31,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="results/pod_phase3")
     ap.add_argument("--min-transitions", type=int, default=1000)
+    ap.add_argument(
+        "--prefix", default="",
+        help="filename prefix to collect. phase3_full_pod.sh --also-baseline writes the "
+             "registered reference configuration under 'baseline_', so the two are "
+             "summarised separately rather than averaged together.",
+    )
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    files = sorted(Path(args.dir).glob("wm_residue_*.json"))
+    files = sorted(Path(args.dir).glob(f"{args.prefix}wm_residue_*.json"))
     if not files:
-        raise SystemExit(f"no wm_residue_*.json in {args.dir}")
+        raise SystemExit(f"no {args.prefix}wm_residue_*.json in {args.dir}")
 
     rows, skipped = {}, {}
     for f in files:
@@ -109,6 +115,32 @@ def main() -> int:
           f"   (read on the per-residue state, {len(rows)} "
           f"assay{'s' if len(rows) != 1 else ''})")
 
+    # ---- Steps 3.3 and 3.4, from the eval files beside the training ones ----
+    evals = {}
+    for f in sorted(Path(args.dir).glob(f"{args.prefix}eval_*.json")):
+        d = json.loads(f.read_text())
+        evals[d["assay"]] = d
+    if evals:
+        print(f"\n  Step 3.3 — one step, held out")
+        print(f"{'assay':34s} {'latent/id':>10} {'reward/id':>10} {'r corr':>8} "
+              f"{'vs MEASURED':>12}")
+        for a, d in sorted(evals.items()):
+            s = d["step_3_3"]
+            print(f"{a:34s} {s['latent_vs_identity']:>10.3f} "
+                  f"{s['reward_vs_identity']:>10.3f} "
+                  f"{s['reward_corr_predicted_vs_true']:>8.3f} "
+                  f"{s.get('reward_corr_vs_measured_through_predicted', float('nan')):>12.3f}")
+        print(f"\n  Step 3.4 — rollout error growth, latent/identity by k")
+        ks = sorted({r["k"] for d in evals.values() for r in d["step_3_4"]})
+        print(f"{'assay':34s} " + "".join(f"{('k=' + str(k)):>8}" for k in ks))
+        for a, d in sorted(evals.items()):
+            by_k = {r["k"]: r for r in d["step_3_4"]}
+            print(f"{a:34s} " + "".join(
+                f"{by_k[k]['latent_vs_identity']:>8.3f}" if k in by_k else f"{'-':>8}"
+                for k in ks))
+        summary["step_3_3"] = {a: d["step_3_3"] for a, d in evals.items()}
+        summary["step_3_4"] = {a: d["step_3_4"] for a, d in evals.items()}
+
     summary.update({"collapse_gate_passed": passed,
                     "superseded_gate_passed": sup_pass,
                     "thresholds": {"latent_effective_rank_ratio": RANK_FLOOR,
@@ -116,7 +148,7 @@ def main() -> int:
                                    "rank_preserved_vs_input_min": PRESERVED_FLOOR_MIN},
                     "per_assay": rows, "skipped": skipped,
                     "state": "residue"})
-    out = args.out or str(Path(args.dir) / "summary.json")
+    out = args.out or str(Path(args.dir) / f"{args.prefix}summary.json")
     Path(out).write_text(json.dumps(summary, indent=2) + "\n")
     print(f"\nwrote {out}")
     return 0

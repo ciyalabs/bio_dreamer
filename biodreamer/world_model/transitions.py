@@ -83,6 +83,15 @@ class Transitions:
     # at all (144 of 144, so transition_coverage 1.0). Reading the variant-level number
     # as if it were the transition-level one would make a complete cache look starved.
     transition_coverage: float = float("nan")
+    # (n_states, L) amino-acid index per residue, for the masked-token loss that is
+    # remedy 1 on Step 3.2's registered ladder. Carried here rather than re-derived in
+    # the training loop so the row order can never drift from `z`.
+    tokens: np.ndarray | None = None
+    # global variant indices, so `(used[src[i]], used[dst[i]])` names an edge in a way
+    # that is comparable ACROSS builds. Two builds of the same assay with different
+    # --max-transitions have different local index spaces, and comparing those directly
+    # would silently match unrelated edges.
+    used: np.ndarray | None = None
 
     def __len__(self) -> int:
         return len(self.src)
@@ -159,6 +168,7 @@ def build(assay: str, max_transitions: int | None = None, seed: int = 0,
         raise ValueError(f"state must be 'pooled' or 'residue', got {state!r}")
     a = load_assay(assay, detection_limits())
 
+    tokens = None
     if state == "pooled":
         z = np.load(CACHE / f"{BACKBONE}__{assay}.npz")
         row = {k: i for i, k in enumerate(z["keys"])}
@@ -188,6 +198,9 @@ def build(assay: str, max_transitions: int | None = None, seed: int = 0,
         # rather than assuming the two orderings agree
         want = np.array([row[sequence_hash(s)] for s in a.sequence[used]])
         states = full[want] if not mmap else _MmapRows(full, want)
+        tokens = np.array(
+            [[AA_INDEX.get(c, 0) for c in str(s)] for s in a.sequence[used]], np.int64
+        )
 
     # cheap verification rather than an assumption: how many transitions this assay
     # could form if every variant were cached. Seconds even on PHOT's 1.2M.
@@ -208,6 +221,8 @@ def build(assay: str, max_transitions: int | None = None, seed: int = 0,
         coverage=coverage,
         state=state,
         transition_coverage=len(src) / max(n_formable, 1),
+        tokens=tokens,
+        used=used,
     )
 
 

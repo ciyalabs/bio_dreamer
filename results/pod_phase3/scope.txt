@@ -1,0 +1,11 @@
+planning: 7 assays, max_transitions=60,000
+
+  CAPSD_AAV2S_Sinai_2021: 45,848 transitions, 27,771 states, L=735, 20.4M res, 52.3 GB
+  D7PM05_CLYGR_Somermeyer_2022: 20,513 transitions, 12,040 states, L=235, 2.8M res, 7.2 GB
+  GCN4_YEAST_Staller_2018: 144 transitions, 119 states, L=281, 0.0M res, 0.1 GB
+  GFP_AEQVI_Sarkisyan_2016: 29,074 transitions, 17,514 states, L=238, 4.2M res, 10.7 GB
+  PHOT_CHLRE_Chen_2023: 60,000 transitions, 86,139 states, L=118, 10.2M res, 26.0 GB
+  Q6WV12_9MAXI_Somermeyer_2022: 34,111 transitions, 19,241 states, L=222, 4.3M res, 10.9 GB
+  Q8WTC7_9CNID_Somermeyer_2022: 34,533 transitions, 19,233 states, L=238, 4.6M res, 11.7 GB
+
+total 118.9 GB, 46.5M residues, 0.1 min

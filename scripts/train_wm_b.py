@@ -66,6 +66,10 @@ def run_residue(tr, args, device) -> dict:
     torch.manual_seed(args.seed)
     z = tr.z                                   # (n_states, L, 1280) memmap view
     length = z.shape[1]
+    tokens = torch.tensor(tr.tokens, device=device) if tr.tokens is not None else None
+    if args.token_loss != "none" and tokens is None:
+        raise ValueError("--token-loss needs per-residue tokens, which only the "
+                         "residue state carries")
     pos_all = torch.tensor(tr.position)
     aa_all = torch.tensor(tr.aa)
     y = torch.tensor(tr.score)
@@ -73,10 +77,24 @@ def run_residue(tr, args, device) -> dict:
 
     itr, iva = split(len(tr), seed=args.seed)
     model = ResidueWorldModelB(
-        d_in=z.shape[2], d_model=args.d_model, length=length, seed=args.seed,
+        d_in=z.shape[2], d_model=args.d_model, length=length,
+        latent_norm=args.latent_norm, seed=args.seed,
     ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     ce = nn.CrossEntropyLoss()
+
+    # Remedy 2 on Step 3.2's ladder: an EMA target encoder. World Model B removes it by
+    # design -- SIGReg is meant to replace teacher-student machinery -- so switching it
+    # on is a deviation from the registered architecture, taken only if remedy 1 fails.
+    # The dynamics target then comes from a slowly-trailing copy of the adapter rather
+    # than a stop-gradient on the adapter being trained, which removes the degenerate
+    # solution of flattening the target to make the loss small.
+    target_adapter = None
+    if args.ema_decay > 0:
+        import copy  # noqa: PLC0415
+        target_adapter = copy.deepcopy(model.adapter).to(device)
+        for q in target_adapter.parameters():
+            q.requires_grad_(False)
 
     def gather(rows: np.ndarray) -> torch.Tensor:
         return torch.from_numpy(np.asarray(z[rows], dtype=np.float32)).to(device)
@@ -86,30 +104,76 @@ def run_residue(tr, args, device) -> dict:
         model.train()
         w = dynamics_weight(epoch, args.warmup, args.ramp)
         perm = itr[np.random.default_rng(args.seed + epoch).permutation(len(itr))]
-        tot = {"dyn": 0.0, "inv": 0.0, "rew": 0.0, "sig": 0.0}
+        tot = {"dyn": 0.0, "inv": 0.0, "rew": 0.0, "sig": 0.0, "tok": 0.0,
+               "con": 0.0}
         nb = 0
         for s0 in range(0, len(perm), args.batch):
             b = perm[s0 : s0 + args.batch]
             if len(b) < 8:
                 continue
+            z_dst = gather(tr.dst[b])
             h_t = model.encode(gather(tr.src[b]))
-            h_next = model.encode(gather(tr.dst[b]))
+            h_next = model.encode(z_dst)
+            if target_adapter is not None:
+                with torch.no_grad():
+                    h_target = target_adapter(z_dst)
+            else:
+                h_target = h_next.detach()
             pos = pos_all[b].to(device)
             aa = aa_all[b].to(device)
             pred = model.step(h_t, pos, aa)
-            l_dyn = (pred - h_next.detach()).pow(2).flatten(1).sum(-1).mean()
+            # Sum over the FEATURE axis, mean over residues and batch. Summing over
+            # L*d_model instead -- the obvious `.flatten(1).sum(-1)` -- makes this term
+            # L times heavier than it is in the pooled model (235x on D7PM05, 735x on
+            # CAPSD) while l_inv, l_rew and l_sig keep their scale. The cheapest way to
+            # minimise a dynamics loss that dominates everything is to make the target
+            # constant, so the model collapses the latent on purpose. Measured: with the
+            # L-summed version D7PM05 scored rank_preserved_vs_input 0.025. This matches
+            # `run_one`'s per-state convention, one row at a time.
+            l_dyn = (pred - h_target).pow(2).sum(-1).mean()
             lp, la = model.inverse_logits(h_t, h_next)
             l_inv = ce(lp, pos) + ce(la, aa)
             l_rew = (model.predict_reward(h_next) - y[tr.dst[b]].to(device)).pow(2).mean()
             l_sig = model.sigreg(model.rows(h_next))
-            loss = w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
+            # Remedy 1 on Step 3.2's registered ladder. `mutated` is the ladder's own
+            # wording -- the token at the substituted site only -- and `all` is the
+            # stronger MLM-style anchor over every residue. Both are reported; neither
+            # is chosen by which one clears the gate.
+            l_tok = torch.zeros((), device=device)
+            if args.token_loss != "none":
+                tgt = tokens[tr.dst[b]]                       # (B, L)
+                logits = model.token_logits(h_next)           # (B, L, 20)
+                if args.token_loss == "mutated":
+                    rows_ = torch.arange(len(b), device=device)
+                    l_tok = ce(logits[rows_, pos], tgt[rows_, pos])
+                else:
+                    l_tok = ce(logits.reshape(-1, logits.shape[-1]), tgt.reshape(-1))
+            # remedy 3: action-contrastive (AC-MTM). Ramped with the dynamics loss,
+            # because it is a statement about the dynamics head and is meaningless
+            # before that head has started training.
+            l_con = torch.zeros((), device=device)
+            # skip it entirely while the dynamics weight is zero: the term is a
+            # statement about the dynamics head, it is multiplied by `w` anyway, and it
+            # costs n forward passes of that head per batch -- about 15% of a 20-epoch
+            # run spent computing a loss that is then multiplied by nothing.
+            if args.contrastive > 0 and w > 0:
+                l_con = model.contrastive(h_t, h_next, pos, aa, args.temperature)
+            loss = (w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
+                    + args.token_weight * l_tok + w * args.contrastive * l_con)
             opt.zero_grad()
             loss.backward()
             opt.step()
             tot["dyn"] += float(l_dyn)
             tot["inv"] += float(l_inv)
             tot["rew"] += float(l_rew)
+            if target_adapter is not None:
+                with torch.no_grad():
+                    for q, o in zip(target_adapter.parameters(),
+                                    model.adapter.parameters()):
+                        q.mul_(args.ema_decay).add_(o, alpha=1 - args.ema_decay)
             tot["sig"] += float(l_sig)
+            tot["tok"] += float(l_tok)
+            tot["con"] += float(l_con)
             nb += 1
             if nb % 50 == 0:
                 print(f"    ep{epoch} batch {nb}/{len(perm) // args.batch}", flush=True)
@@ -125,7 +189,7 @@ def run_residue(tr, args, device) -> dict:
         history.append(d)
         print(
             f"  ep{epoch:>3d} w={w:.2f} dyn={d['dyn']:.4f} inv={d['inv']:.4f} "
-            f"rew={d['rew']:.4f} sig={d['sig']:.4f} | "
+            f"rew={d['rew']:.4f} sig={d['sig']:.4f} con={d['con']:.4f} | "
             f"preserved={d['rank_preserved_vs_input']:.3f} "
             f"pos@1={d['inverse_position_top1']:.3f} "
             f"vs_identity={d['one_step_vs_identity']:.3f}",
@@ -220,6 +284,34 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--d-model", type=int, default=256)
     ap.add_argument("--sigreg", type=float, default=1.0)
+    ap.add_argument(
+        "--token-loss", default="none", choices=["none", "mutated", "all"],
+        help="remedy 1 on Step 3.2's ladder: an explicit token readout from the latent. "
+             "'mutated' is the ladder's wording (the substituted site only); 'all' is "
+             "the stronger MLM-style anchor over every residue.",
+    )
+    ap.add_argument("--token-weight", type=float, default=1.0)
+    ap.add_argument(
+        "--contrastive", type=float, default=0.0,
+        help="remedy 3 on Step 3.2's ladder: weight on the action-contrastive (AC-MTM) "
+             "term. Each state must match its own action's prediction better than every "
+             "other action's in the batch, which a collapsed latent cannot do.",
+    )
+    ap.add_argument("--temperature", type=float, default=0.1)
+    ap.add_argument(
+        "--latent-norm", action="store_true",
+        help="LayerNorm the adapter output. NOT part of the registered architecture: it "
+             "removes a degenerate direction where the inverse and token cross-entropies "
+             "are lowered simply by growing the latent's norm, which SIGReg cannot "
+             "penalise because it is scale-invariant. A deviation, reported as one.",
+    )
+    ap.add_argument(
+        "--ema-decay", type=float, default=0.0,
+        help="remedy 2 on Step 3.2's ladder: 0 keeps the registered no-EMA design and "
+             "takes the dynamics target from a stop-gradient on the online adapter. A "
+             "value such as 0.996 trails a target copy instead. A deviation from the "
+             "registered architecture, used only if remedy 1 fails.",
+    )
     ap.add_argument("--max-transitions", type=int, default=60000)
     ap.add_argument(
         "--min-transitions", type=int, default=1000,

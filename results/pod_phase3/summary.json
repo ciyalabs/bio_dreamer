@@ -1,0 +1,505 @@
+{
+  "n_assays": 6,
+  "latent_effective_rank_ratio": 0.09034651890397072,
+  "rank_preserved_vs_input": 0.3535457980684426,
+  "min_rank_preserved_vs_input": 0.2788213656329505,
+  "inverse_position_top1": 0.9993489583333334,
+  "one_step_vs_identity": 0.08944369293749332,
+  "step_3_3": {
+    "CAPSD_AAV2S_Sinai_2021": {
+      "latent_mse": 259.7201843261719,
+      "identity_latent_mse": 1578.8271179199219,
+      "latent_vs_identity": 0.16415755450725555,
+      "reward_mae_through_predicted": 0.08959289267659187,
+      "reward_mae_identity": 0.3625647947192192,
+      "reward_vs_identity": 0.24808907508850098,
+      "reward_corr_predicted_vs_true": 0.9915985449964823,
+      "reward_mae_vs_measured_through_predicted": 0.3594368174672127,
+      "reward_mae_vs_measured_through_true": 0.36386504024267197,
+      "reward_corr_vs_measured_through_predicted": 0.8808978164839031,
+      "reward_corr_vs_measured_through_true": 0.8792100788054649,
+      "n": 384
+    },
+    "D7PM05_CLYGR_Somermeyer_2022": {
+      "latent_mse": 102.72028732299805,
+      "identity_latent_mse": 1220.8384094238281,
+      "latent_vs_identity": 0.08415133878588676,
+      "reward_mae_through_predicted": 0.07957524247467518,
+      "reward_mae_identity": 0.2206425443291664,
+      "reward_vs_identity": 0.3618903011083603,
+      "reward_corr_predicted_vs_true": 0.9800191190786365,
+      "reward_mae_vs_measured_through_predicted": 0.6948756724596024,
+      "reward_mae_vs_measured_through_true": 0.7065727710723877,
+      "reward_corr_vs_measured_through_predicted": 0.5675848723909649,
+      "reward_corr_vs_measured_through_true": 0.5691483619608639,
+      "n": 2048
+    },
+    "GFP_AEQVI_Sarkisyan_2016": {
+      "latent_mse": 69.72026443481445,
+      "identity_latent_mse": 692.0234832763672,
+      "latent_vs_identity": 0.10073445923626423,
+      "reward_mae_through_predicted": 0.08442075736820698,
+      "reward_mae_identity": 0.23864050954580307,
+      "reward_vs_identity": 0.3538067266345024,
+      "reward_corr_predicted_vs_true": 0.9858310360989555,
+      "reward_mae_vs_measured_through_predicted": 0.47795500606298447,
+      "reward_mae_vs_measured_through_true": 0.4412199407815933,
+      "reward_corr_vs_measured_through_predicted": 0.7025473083521568,
+      "reward_corr_vs_measured_through_true": 0.7066599617499743,
+      "n": 2048
+    },
+    "PHOT_CHLRE_Chen_2023": {
+      "latent_mse": 105.37238693237305,
+      "identity_latent_mse": 2677.69384765625,
+      "latent_vs_identity": 0.039354617707431316,
+      "reward_mae_through_predicted": 0.05461797118186951,
+      "reward_mae_identity": 0.3846505135297775,
+      "reward_vs_identity": 0.14206570014357567,
+      "reward_corr_predicted_vs_true": 0.9976116135653695,
+      "reward_mae_vs_measured_through_predicted": 0.2302192635834217,
+      "reward_mae_vs_measured_through_true": 0.21090910211205482,
+      "reward_corr_vs_measured_through_predicted": 0.9607899119570698,
+      "reward_corr_vs_measured_through_true": 0.9639282774575457,
+      "n": 4096
+    },
+    "Q6WV12_9MAXI_Somermeyer_2022": {
+      "latent_mse": 106.5426139831543,
+      "identity_latent_mse": 1587.6280822753906,
+      "latent_vs_identity": 0.06710842251777649,
+      "reward_mae_through_predicted": 0.09724093973636627,
+      "reward_mae_identity": 0.34950748831033707,
+      "reward_vs_identity": 0.27862193435430527,
+      "reward_corr_predicted_vs_true": 0.9881826992130177,
+      "reward_mae_vs_measured_through_predicted": 0.42254728823900223,
+      "reward_mae_vs_measured_through_true": 0.4364479258656502,
+      "reward_corr_vs_measured_through_predicted": 0.904935274749396,
+      "reward_corr_vs_measured_through_true": 0.9089585617703748,
+      "n": 2048
+    },
+    "Q8WTC7_9CNID_Somermeyer_2022": {
+      "latent_mse": 116.84177780151367,
+      "identity_latent_mse": 1650.3902587890625,
+      "latent_vs_identity": 0.07078371196985245,
+      "reward_mae_through_predicted": 0.12360085360705853,
+      "reward_mae_identity": 0.29377173632383347,
+      "reward_vs_identity": 0.421094611287117,
+      "reward_corr_predicted_vs_true": 0.9775924294712486,
+      "reward_mae_vs_measured_through_predicted": 0.513810783624649,
+      "reward_mae_vs_measured_through_true": 0.5297104716300964,
+      "reward_corr_vs_measured_through_predicted": 0.7276037943467586,
+      "reward_corr_vs_measured_through_true": 0.7427353670147274,
+      "n": 2048
+    }
+  },
+  "step_3_4": {
+    "CAPSD_AAV2S_Sinai_2021": [
+      {
+        "latent_mse": 308.64856506347655,
+        "identity_latent_mse": 1409.91517578125,
+        "latent_vs_identity": 0.21789884471893312,
+        "reward_mae": 0.08571579861640931,
+        "reward_mae_identity": 0.23999149000644684,
+        "reward_vs_identity": 0.36171149921417234,
+        "reward_corr": 0.9907215698862522,
+        "k": 1,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.8915
+      },
+      {
+        "latent_mse": 648.127240234375,
+        "identity_latent_mse": 2743.975494140625,
+        "latent_vs_identity": 0.2355643113851547,
+        "reward_mae": 0.11634224647283554,
+        "reward_mae_identity": 0.3208379218578339,
+        "reward_vs_identity": 0.36698080801963806,
+        "reward_corr": 0.9815942353066843,
+        "k": 2,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.89825
+      },
+      {
+        "latent_mse": 943.7907954101563,
+        "identity_latent_mse": 4055.058318359375,
+        "latent_vs_identity": 0.23230151581764222,
+        "reward_mae": 0.1331285035610199,
+        "reward_mae_identity": 0.43506226897239686,
+        "reward_vs_identity": 0.30929328584671023,
+        "reward_corr": 0.972968378978607,
+        "k": 3,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.9066666666666666
+      },
+      {
+        "latent_mse": 1273.0726728515624,
+        "identity_latent_mse": 5379.619765625,
+        "latent_vs_identity": 0.23601264345645906,
+        "reward_mae": 0.14901870632171632,
+        "reward_mae_identity": 0.5332696526050568,
+        "reward_vs_identity": 0.2816862416267395,
+        "reward_corr": 0.9635313792051453,
+        "k": 4,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.897875
+      },
+      {
+        "latent_mse": 1560.8024501953125,
+        "identity_latent_mse": 6709.40344140625,
+        "latent_vs_identity": 0.2319280799627304,
+        "reward_mae": 0.16103942877054214,
+        "reward_mae_identity": 0.6407034606933594,
+        "reward_vs_identity": 0.2531326249837875,
+        "reward_corr": 0.9499686220948812,
+        "k": 5,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.9015
+      },
+      {
+        "latent_mse": 1827.629173828125,
+        "identity_latent_mse": 7980.1547421875,
+        "latent_vs_identity": 0.22872170650959014,
+        "reward_mae": 0.16732398569583892,
+        "reward_mae_identity": 0.7397981410026551,
+        "reward_vs_identity": 0.22877282452583314,
+        "reward_corr": 0.9379673837657223,
+        "k": 6,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.8994166666666666
+      },
+      {
+        "latent_mse": 2090.528984375,
+        "identity_latent_mse": 9217.6622109375,
+        "latent_vs_identity": 0.22659273886680603,
+        "reward_mae": 0.1743173166513443,
+        "reward_mae_identity": 0.8276796789169312,
+        "reward_vs_identity": 0.21169106018543243,
+        "reward_corr": 0.9146403518348157,
+        "k": 7,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.8997142857142857
+      },
+      {
+        "latent_mse": 2385.3416953125,
+        "identity_latent_mse": 10476.1540859375,
+        "latent_vs_identity": 0.22753910958766937,
+        "reward_mae": 0.17727778255939483,
+        "reward_mae_identity": 0.9123860039710998,
+        "reward_vs_identity": 0.19545294809341432,
+        "reward_corr": 0.8810947649975369,
+        "k": 8,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.9005625
+      },
+      {
+        "latent_mse": 2683.603328125,
+        "identity_latent_mse": 11668.3828984375,
+        "latent_vs_identity": 0.22984287488460542,
+        "reward_mae": 0.17287774181365967,
+        "reward_mae_identity": 0.9728970246315003,
+        "reward_vs_identity": 0.1785893669128418,
+        "reward_corr": 0.8347627734076395,
+        "k": 9,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.9015
+      }
+    ],
+    "D7PM05_CLYGR_Somermeyer_2022": [
+      {
+        "latent_mse": 104.40123774600622,
+        "identity_latent_mse": 1235.3952884603468,
+        "latent_vs_identity": 0.08445006506128452,
+        "reward_mae": 0.0833886626621266,
+        "reward_mae_identity": 0.22481394223849147,
+        "reward_vs_identity": 0.3768698743636617,
+        "reward_corr": 0.9797891425758156,
+        "k": 1,
+        "n_chains": 1891,
+        "frac_edges_seen_in_training": 0.9000528820729773
+      },
+      {
+        "latent_mse": 166.39576721191406,
+        "identity_latent_mse": 2249.849609375,
+        "latent_vs_identity": 0.073958620429039,
+        "reward_mae": 0.12915349006652832,
+        "reward_mae_identity": 0.2650713622570038,
+        "reward_vs_identity": 0.4872404634952545,
+        "reward_corr": 0.9788412725073035,
+        "k": 2,
+        "n_chains": 54,
+        "frac_edges_seen_in_training": 0.8425925925925926
+      }
+    ],
+    "GFP_AEQVI_Sarkisyan_2016": [
+      {
+        "latent_mse": 71.38775054931641,
+        "identity_latent_mse": 696.8943842773438,
+        "latent_vs_identity": 0.10234112161397933,
+        "reward_mae": 0.08160645174980163,
+        "reward_mae_identity": 0.23566327905654907,
+        "reward_vs_identity": 0.3503380472660065,
+        "reward_corr": 0.9843392314520565,
+        "k": 1,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.897
+      },
+      {
+        "latent_mse": 131.7082061767578,
+        "identity_latent_mse": 1397.837158203125,
+        "latent_vs_identity": 0.09422285109758377,
+        "reward_mae": 0.15654264390468597,
+        "reward_mae_identity": 0.41980817914009094,
+        "reward_vs_identity": 0.3728908896446228,
+        "reward_corr": 0.9689268688770851,
+        "k": 2,
+        "n_chains": 134,
+        "frac_edges_seen_in_training": 0.8805970149253731
+      }
+    ],
+    "PHOT_CHLRE_Chen_2023": [
+      {
+        "latent_mse": 115.55938159179688,
+        "identity_latent_mse": 2724.6975546875,
+        "latent_vs_identity": 0.042399480998516086,
+        "reward_mae": 0.054745667219161985,
+        "reward_mae_identity": 0.3591222574710846,
+        "reward_vs_identity": 0.1523352459669113,
+        "reward_corr": 0.9973942765586127,
+        "k": 1,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.0445
+      },
+      {
+        "latent_mse": 225.01286608886718,
+        "identity_latent_mse": 5625.97237109375,
+        "latent_vs_identity": 0.03999011433124542,
+        "reward_mae": 0.08202347326278686,
+        "reward_mae_identity": 0.5408287291526794,
+        "reward_vs_identity": 0.15170645892620085,
+        "reward_corr": 0.9950247216992809,
+        "k": 2,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.04675
+      },
+      {
+        "latent_mse": 315.87735473632813,
+        "identity_latent_mse": 8525.4427578125,
+        "latent_vs_identity": 0.03705193862318992,
+        "reward_mae": 0.1077979918718338,
+        "reward_mae_identity": 0.6974855599403381,
+        "reward_vs_identity": 0.15464245009422303,
+        "reward_corr": 0.9924055477227025,
+        "k": 3,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.041833333333333333
+      },
+      {
+        "latent_mse": 421.24494921875,
+        "identity_latent_mse": 11615.8018984375,
+        "latent_vs_identity": 0.03625655448436737,
+        "reward_mae": 0.12913422739505767,
+        "reward_mae_identity": 0.8583890547752381,
+        "reward_vs_identity": 0.15045909190177917,
+        "reward_corr": 0.9889723686832596,
+        "k": 4,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.040375
+      },
+      {
+        "latent_mse": 498.32524658203124,
+        "identity_latent_mse": 14622.2991796875,
+        "latent_vs_identity": 0.0340812209546566,
+        "reward_mae": 0.14580575060844422,
+        "reward_mae_identity": 0.9932854466438293,
+        "reward_vs_identity": 0.14681065535545348,
+        "reward_corr": 0.9869983859128669,
+        "k": 5,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.0406
+      },
+      {
+        "latent_mse": 562.7318154296875,
+        "identity_latent_mse": 17554.218296875,
+        "latent_vs_identity": 0.03204980292916298,
+        "reward_mae": 0.16473489892482757,
+        "reward_mae_identity": 1.1244352807998657,
+        "reward_vs_identity": 0.14656226694583893,
+        "reward_corr": 0.9835671717519776,
+        "k": 6,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.0395
+      },
+      {
+        "latent_mse": 628.7612646484375,
+        "identity_latent_mse": 20477.116140625,
+        "latent_vs_identity": 0.03070742580294609,
+        "reward_mae": 0.18039345467090606,
+        "reward_mae_identity": 1.240004937171936,
+        "reward_vs_identity": 0.14547046101093292,
+        "reward_corr": 0.981994153643446,
+        "k": 7,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.041357142857142856
+      },
+      {
+        "latent_mse": 676.9263134765625,
+        "identity_latent_mse": 23288.93484375,
+        "latent_vs_identity": 0.029065848842263223,
+        "reward_mae": 0.20538808023929597,
+        "reward_mae_identity": 1.4056774196624755,
+        "reward_vs_identity": 0.14622231829166413,
+        "reward_corr": 0.980664587883437,
+        "k": 8,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.044
+      },
+      {
+        "latent_mse": 712.5371259765625,
+        "identity_latent_mse": 26135.8756875,
+        "latent_vs_identity": 0.027266097575426102,
+        "reward_mae": 0.2295826449394226,
+        "reward_mae_identity": 1.5153004999160766,
+        "reward_vs_identity": 0.15149953269958497,
+        "reward_corr": 0.9767339744332617,
+        "k": 9,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.04055555555555555
+      }
+    ],
+    "Q6WV12_9MAXI_Somermeyer_2022": [
+      {
+        "latent_mse": 107.4339692993164,
+        "identity_latent_mse": 1592.2219111328125,
+        "latent_vs_identity": 0.06746453541517258,
+        "reward_mae": 0.09784561383724212,
+        "reward_mae_identity": 0.3328107068538666,
+        "reward_vs_identity": 0.29562499809265136,
+        "reward_corr": 0.9883848927351059,
+        "k": 1,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.9005
+      },
+      {
+        "latent_mse": 190.93307495117188,
+        "identity_latent_mse": 3134.280029296875,
+        "latent_vs_identity": 0.0609176829457283,
+        "reward_mae": 0.14474521577358246,
+        "reward_mae_identity": 0.580140233039856,
+        "reward_vs_identity": 0.24950039386749268,
+        "reward_corr": 0.9816755131335745,
+        "k": 2,
+        "n_chains": 72,
+        "frac_edges_seen_in_training": 0.9513888888888888
+      }
+    ],
+    "Q8WTC7_9CNID_Somermeyer_2022": [
+      {
+        "latent_mse": 106.29045874023437,
+        "identity_latent_mse": 1613.8602568359374,
+        "latent_vs_identity": 0.06587021696567535,
+        "reward_mae": 0.11832450830936432,
+        "reward_mae_identity": 0.271620023727417,
+        "reward_vs_identity": 0.4370577321052551,
+        "reward_corr": 0.981144962835044,
+        "k": 1,
+        "n_chains": 2000,
+        "frac_edges_seen_in_training": 0.892
+      },
+      {
+        "latent_mse": 155.3058624267578,
+        "identity_latent_mse": 3138.214599609375,
+        "latent_vs_identity": 0.049488604068756104,
+        "reward_mae": 0.18084777891635895,
+        "reward_mae_identity": 0.34684568643569946,
+        "reward_vs_identity": 0.5214070081710815,
+        "reward_corr": 0.9723309420358415,
+        "k": 2,
+        "n_chains": 253,
+        "frac_edges_seen_in_training": 0.8853754940711462
+      }
+    ]
+  },
+  "collapse_gate_passed": false,
+  "superseded_gate_passed": false,
+  "thresholds": {
+    "latent_effective_rank_ratio": 0.5,
+    "rank_preserved_vs_input_mean": 0.7,
+    "rank_preserved_vs_input_min": 0.5
+  },
+  "per_assay": {
+    "CAPSD_AAV2S_Sinai_2021": {
+      "n_transitions": 45848,
+      "length": 735,
+      "latent_rank": 29.481292724609375,
+      "latent_rank_ratio": 0.11516129970550537,
+      "input_rank": 66.4169921875,
+      "preserved": 0.4438817801532105,
+      "inverse_position_top1": 1.0,
+      "inverse_aa_top1": 0.9921875,
+      "one_step_vs_identity": 0.17582164704799652,
+      "sigreg_stat": 0.044257648289203644
+    },
+    "D7PM05_CLYGR_Somermeyer_2022": {
+      "n_transitions": 20513,
+      "length": 235,
+      "latent_rank": 16.797346115112305,
+      "latent_rank_ratio": 0.06561463326215744,
+      "input_rank": 60.24411392211914,
+      "preserved": 0.2788213656329505,
+      "inverse_position_top1": 1.0,
+      "inverse_aa_top1": 1.0,
+      "one_step_vs_identity": 0.08333001285791397,
+      "sigreg_stat": 0.0707324892282486
+    },
+    "GFP_AEQVI_Sarkisyan_2016": {
+      "n_transitions": 29074,
+      "length": 238,
+      "latent_rank": 18.35421371459961,
+      "latent_rank_ratio": 0.07169614732265472,
+      "input_rank": 58.6194953918457,
+      "preserved": 0.3131076716356856,
+      "inverse_position_top1": 1.0,
+      "inverse_aa_top1": 0.99609375,
+      "one_step_vs_identity": 0.09588141739368439,
+      "sigreg_stat": 0.05409713461995125
+    },
+    "PHOT_CHLRE_Chen_2023": {
+      "n_transitions": 60000,
+      "length": 118,
+      "latent_rank": 36.75434494018555,
+      "latent_rank_ratio": 0.1435716599225998,
+      "input_rank": 90.15093231201172,
+      "preserved": 0.4076978906105932,
+      "inverse_position_top1": 1.0,
+      "inverse_aa_top1": 1.0,
+      "one_step_vs_identity": 0.03695926442742348,
+      "sigreg_stat": 0.03593558818101883
+    },
+    "Q6WV12_9MAXI_Somermeyer_2022": {
+      "n_transitions": 34111,
+      "length": 222,
+      "latent_rank": 20.199337005615234,
+      "latent_rank_ratio": 0.07890366017818451,
+      "input_rank": 53.82537078857422,
+      "preserved": 0.3752753898335067,
+      "inverse_position_top1": 0.99609375,
+      "inverse_aa_top1": 0.99609375,
+      "one_step_vs_identity": 0.06899082660675049,
+      "sigreg_stat": 0.05163280665874481
+    },
+    "Q8WTC7_9CNID_Somermeyer_2022": {
+      "n_transitions": 34533,
+      "length": 238,
+      "latent_rank": 17.185718536376953,
+      "latent_rank_ratio": 0.06713171303272247,
+      "input_rank": 56.81404113769531,
+      "preserved": 0.3024906905447089,
+      "inverse_position_top1": 1.0,
+      "inverse_aa_top1": 1.0,
+      "one_step_vs_identity": 0.0756789892911911,
+      "sigreg_stat": 0.061028823256492615
+    }
+  },
+  "skipped": {
+    "GCN4_YEAST_Staller_2018": 144
+  },
+  "state": "residue"
+}

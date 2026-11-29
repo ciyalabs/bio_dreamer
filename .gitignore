@@ -305,3 +305,17 @@ models/cache*/
 
 # Per-residue state cache (tens of GB, regenerable, pod-local)
 data/processed/residue_cache/
+
+# Phase 3 World Model B checkpoints: 98 MB of .pt across two configurations, the
+# product of a GPU rental. The metrics they produced (results/pod_phase3/*.json)
+# and the run logs ARE committed -- those are the reviewable artifacts. Same
+# reasoning as the pooled embedding cache above. Regenerable with
+# scripts/phase3_full_pod.sh from the encode caches.
+results/pod_phase3/checkpoints/
+results/pod_phase3/checkpoints_baseline/
+
+# ...but the Phase 3 run logs are the evidence trail: results/pod_phase3/*.json
+# records only FINAL metrics, while the per-epoch curves cited in
+# results/world_model_B.md (the token loss reaching 0.0000 by epoch 1, the
+# baseline dynamics loss wandering 0.8-39) exist only here. ~660 KB of text.
+!results/pod_phase3/*.log

@@ -1,0 +1,1 @@
+token-loss=none weight=1.0 sigreg=1.0 ema=0.0 contrastive=0.0 latent_norm='--latent-norm' epochs=20 also_baseline=1

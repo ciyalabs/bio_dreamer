@@ -1390,36 +1390,129 @@ in `PREREGISTRATION.md` **before** the run it is read against, and its threshold
 mean that one assay carried, with another at 0.22. 0.7/0.5 is calibrated on `PHOT_CHLRE`
 preserving **1.10**, which shows full preservation is achievable here.
 
-**The ladder is not retired.** It is the right tool if preservation fails *with* adequate
+### ❌ The ladder was run in full and the gate still FAILS (2026-11-28)
+
+All three rungs, on `D7PM05_CLYGR` with 20,513 transitions at 100% retention — so
+starvation is not available as an explanation:
+
+| arm | rung | preserved | one-step ÷ identity |
+|---|---|---:|---:|
+| registered architecture | — | 0.117 | 0.017 |
+| masked-token loss | **1** | 0.050 | 0.013 |
+| EMA target | **2** | 0.132 | 0.028 |
+| action-contrastive | **3** | 0.022 | 0.992 |
+| latent LayerNorm | *deviation* | 0.237 | 0.053 |
+| contrastive + LayerNorm | 3 + deviation | **0.250** | 0.822 |
+
+Required: **0.7**. Best registered rung: **0.132**. Best of anything: **0.250**.
+
+**Why rungs 1 and 3 behave as they do, which the plan could not have known.** Step 1.4
+measured that the frozen encoder's per-residue rows recover residue identity and position
+at 0.999 top-1. Every *reconstruction* target a remedy could ask for is therefore already
+linearly present, solved within one epoch, and silent thereafter — the masked-token loss
+reaches 0.0000 by epoch 1. Rung 3 is discriminative rather than reconstructive, so it does
+keep producing gradient; on its own it never beats chance (loss 3.47 against log(32) =
+3.466), and with a LayerNorm it is solved but costs most of the one-step accuracy.
+
+**The largest single improvement is not on the ladder**: a LayerNorm on the latent, which
+removes a degenerate direction where the cross-entropy heads are lowered simply by growing
+the latent's norm — something SIGReg cannot penalise because it is scale-invariant. That
+is a deviation from the registered architecture and is recorded as one.
+
+**The ladder was the right tool to reach for.** It is the right tool if preservation fails *with* adequate
 transitions. On the pooled run preservation tracked transition count (0.22 / 0.34 / 1.10 at
 3,769 / 20,142 / 60,000), so starvation and collapse look alike in this metric and only one
 of them is a training pathology. Closing the coverage gap is therefore a precondition for
 reading the gate, not an optimisation: encoding exactly the variants the transition index
 names lifts `D7PM05` from 55 usable transitions to 20,513 and `Q6WV12` from 92 to 34,111.
 
+### ❌ Confirmed across all seven planning assays (2026-11-29)
+
+RunPod A40, uncapped encode per assay, 20 epochs, both configurations on the same cache.
+`GCN4_YEAST` skipped at 144 transitions; six assays evaluated.
+
+| | mean preserved | min | one-step ÷ identity |
+|---|---:|---:|---:|
+| chosen (`--latent-norm`) | **0.354** | 0.279 | 0.089 |
+| registered baseline | 0.077 | 0.015 | 0.219 |
+| **required** | **0.70** | **0.50** | — |
+
+**Step 3.2 FAILS.** No assay clears even the minimum threshold. Per-assay preserved runs
+0.279 (D7PM05) to 0.444 (CAPSD) — so the ladder, run entirely on D7PM05, was reading the
+*worst* assay and understated the configuration by about a third. The verdict is unchanged.
+
+Two findings that only the multi-assay run could produce:
+
+- **The registered baseline collapses outright on four of six assays.** CAPSD's baseline
+  latent has effective rank **1.0** (input rank 66.4) and its state diverges to ~1e12;
+  GFP, Q6WV12 and Q8WTC7 train a **constant** reward head, abandoning the reward term
+  entirely. The LayerNorm deviation is therefore not a tuning choice but the difference
+  between a model that trains and one that does not.
+- **The baseline's lower one-step error on those assays is an artefact of the collapse** —
+  a near-constant latent is trivially easy to step forward. D7PM05 is the one assay where
+  the baseline is genuinely better one-step (0.009 against 0.083) with a working reward
+  head, and that cost is the real price of the LayerNorm.
+
 ---
 
-## Step 3.3 — One-step accuracy `S`
+## Step 3.3 — One-step accuracy `S` ✅
 
 **Experiments.**
-- [ ] Latent prediction error against encoder-computed ground truth.
-- [ ] Reward error when passing the *predicted* latent versus the *true* latent through the
+- [x] Latent prediction error against encoder-computed ground truth.
+- [x] Reward error when passing the *predicted* latent versus the *true* latent through the
       reward head — this is what actually matters for planning.
+
+**Result (2026-11-29, six assays).** One-step latent error is **0.04–0.16** of the identity
+baseline, so the dynamics head does real work everywhere. The decisive comparison is the
+reward's correlation with *measured* fitness, computed through the predicted state against
+through the true state:
+
+| assay | via predicted | via true |
+|---|---:|---:|
+| CAPSD | 0.881 | 0.879 |
+| D7PM05 | 0.568 | 0.569 |
+| GFP | 0.703 | 0.707 |
+| PHOT | 0.961 | 0.964 |
+| Q6WV12 | 0.905 | 0.909 |
+| Q8WTC7 | 0.728 | 0.743 |
+
+**They are equal to within 0.015 on every assay.** Rolling the state forward through the
+learned dynamics costs essentially nothing relative to using the encoder's own next state.
+The honest limit: the *level* of these correlations is set by the reward head, not the
+dynamics — where the head is weak (D7PM05, 0.57) both routes are equally weak. The claim
+is "the dynamics add no error", not "the pipeline predicts fitness well".
 
 ---
 
-## Step 3.4 — Multi-step rollout accuracy `M`
+## Step 3.4 — Multi-step rollout accuracy `M` ✅ *(design deviated — see below)*
 
 **Why.** The first real test of whether multi-step planning is viable at all.
 
 **Experiments.**
-- [ ] Error growth over 2 steps on GB1 all-doubles (**held out** — use the `planning` instance
-      and a non-GB1 training set; the GB1 doubles are evaluation data here, not training data).
-- [ ] Error growth over 3–9 steps on HIS3 hypercubes, stratified by dimension.
-- [ ] Reward-error growth alongside latent-error growth; they can diverge.
+- [x] ~~Error growth over 2 steps on GB1 all-doubles~~ — **not runnable as registered.** GB1
+      all-doubles and HIS3 hypercubes are both in `splits/heldout.yaml`, excluded from
+      dynamics training, and World Model B is per-protein, so a model trained on the
+      planning assays cannot be rolled out on GB1 at all. Chains come from the planning
+      assays' own graphs instead. Those graphs are sparse and sampled where GB1's is
+      dense — a real weakening, registered in `plan.yaml` with its cost.
+- [x] ~~Error growth over 3–9 steps on HIS3 hypercubes~~ — same exclusion; k=1–9 measured on
+      `PHOT_CHLRE` and `CAPSD_AAV2S`, the only two graphs dense enough. The other four
+      fragment after two steps.
+- [x] Reward-error growth alongside latent-error growth.
 
-**Go / no-go.** If 2-step error already exceeds the useful range, flow matching will not rescue
-it — diagnose (encoder? adapter? action encoding?) before Phase 4.
+**Result.** **Error does not compound.** The ratio to the identity baseline is flat or
+improving with horizon — CAPSD 0.218 → 0.230 over nine steps, PHOT 0.042 → **0.027**.
+Absolute latent error rises (PHOT 116 → 713) but the identity baseline's rises faster.
+Reward correlation decays gracefully: PHOT 0.997 → 0.977, CAPSD 0.991 → 0.835.
+
+PHOT's chains are built almost entirely from transitions the model never trained on
+(`frac_edges_seen_in_training` = **0.04** at every k) and still reach 0.977 after nine
+composed steps — the strongest generalisation evidence in Phase 3, from a metric that
+exists only because the registered design could not be run as written.
+
+**Go / no-go: GO on this criterion.** Two-step error is far inside the useful range
+(0.04–0.10 of identity on every assay). Note this does not override the Step 3.2 FAIL;
+the two measure different things and the conflict is the owner's to resolve.
 
 **Outputs.** `results/rollout_B.md`.
 

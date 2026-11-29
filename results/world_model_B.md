@@ -1,4 +1,246 @@
-# Phase 3, Steps 3.1–3.2 — World Model B and the collapse gate
+# Phase 3 — World Model B
+
+Two runs are recorded here. The **per-residue** run below is Step 3.1 as registered. The
+**pooled** run further down was a pipeline validation on a state the plan reserves for the
+reward head; it is kept because its numbers were published and because the contrast
+between the two is itself a result.
+
+---
+
+# Part 1 — Steps 3.1/3.2 on the per-residue state
+
+**Run:** 2026-11-28, rented A40, `planning` instance, frozen `SaProt_650M_AF2`.
+Reproduce with `bash scripts/phase3_full_pod.sh`.
+
+## The coverage gap is closed by construction
+
+A transition's structure depends only on an assay's mutant strings, so
+`transition_index(assay, present=None)` names every variant that participates without
+consulting any cache. Encoding exactly that set gives 100% transition coverage rather than
+inheriting the H1 split's gaps:
+
+| assay | usable transitions, pooled cache | usable transitions, per-residue cache |
+|---|---:|---:|
+| `D7PM05_CLYGR` | 55 | **20,513** |
+| `Q6WV12_9MAXI` | 92 | **34,111** |
+| `Q8WTC7_9CNID` | 741 | **34,533** |
+| `GFP_AEQVI` | 3,769 | **29,074** |
+| `CAPSD_AAV2S` | 20,142 | **45,848** |
+| `PHOT_CHLRE` | 1,231,742 (capped) | 1,231,742 |
+| `GCN4_YEAST` | 144 | 144 — a real property of the assay, not a cache gap |
+
+**Two different quantities are now reported separately**, because conflating them makes a
+complete cache look starved. On `D7PM05` the per-residue cache holds **49% of the assay's
+variants** and **100% of its formable transitions** — it stores only transition endpoints,
+which is the point. The old single `coverage` field reported the first and was read as the
+second.
+
+## A scaling bug, found by the gate and kept on the record
+
+The per-residue port summed the dynamics loss over `L x d_model`; the pooled model sums
+over `d_model`. That made the dynamics term **235x heavier** than every other loss on
+`D7PM05` (735x on `CAPSD`), and the cheapest way to minimise a dominating dynamics loss is
+to flatten its target — so the model collapsed the latent deliberately.
+
+| `rank_preserved_vs_input`, D7PM05 | |
+|---|---:|
+| summed over `L x d_model` (wrong) | **0.025** |
+| summed over `d_model`, per row (matches the pooled convention) | **≈0.15** |
+
+Diagnosed against the pooled model's convention, not against which version scored better.
+
+## What the objective actually demands, and why remedy 1 cannot help
+
+On the corrected baseline, every auxiliary task is solved almost immediately:
+
+| signal | value | |
+|---|---:|---|
+| inverse-dynamics position top-1 | **1.000** | from epoch 1 |
+| masked-token loss (remedy 1) | 0.19 → **0.0000** | by epoch 1 |
+| reward MSE, standardised target | **0.98** | never moves |
+
+The frozen encoder's rows already carry residue identity and position at 0.999 top-1
+(Step 1.4), so **any readout of what is already linearly present is free** and supplies no
+sustained gradient. The objective therefore demands roughly twenty directions of a latent
+whose input carries 57–69.
+
+> An earlier version of this argument claimed a token loss would force high rank because
+> `L x 20` identities cannot come from a low-rank latent. **That was wrong and is
+> withdrawn**: the token head is a single `Linear(d_model, 20)` *shared across rows*, so
+> each row need only encode its own identity — about twenty directions in total. The
+> measurement settled it before the arms finished.
+
+**This generalises to the rest of the ladder**: no auxiliary *reconstruction* task can hold
+this representation up. Only a rung that changes what the dynamics loss does to its target
+can.
+
+## The registered design does not bound the latent's scale, and is unstable because of it
+
+**One baseline run blew up. A second run with identical settings did not.** Both are
+reported, because the difference between them is the finding.
+
+| `D7PM05`, baseline | epoch 8 | 10 | 11 | 13 | 19 |
+|---|---:|---:|---:|---:|---:|
+| run A — dynamics loss | 9.5 | 65.5 | **197.1** | 106.0 | *killed* |
+| run A — one-step ÷ identity | 0.030 | 0.067 | **0.995** | 0.991 | *killed* |
+| run B — dynamics loss | 0.83 | 0.88 | 1.03 | 1.65 | 8.86 |
+| run B — one-step ÷ identity | — | — | — | — | **0.017** |
+
+In run A the trained model became **no better than predicting that nothing changed**,
+having been 33x better three epochs earlier. In run B, same hyperparameters and same seed,
+nothing of the sort happened. So the honest claim is **instability, not divergence**: the
+failure is reachable, not inevitable, and a single run cannot tell you which you have.
+
+*An earlier version of this section presented run A's table alone and said the baseline
+"diverges". That overstated one run as the behaviour of the design; corrected above.*
+
+The mechanism that makes the failure reachable is specific and is pinned by a unit test. The inverse head and the token head
+are cross-entropies on logits read linearly off the latent, so **scaling the latent up
+sharpens the softmax and lowers both losses** without learning anything. SIGReg cannot
+oppose this: it divides by one shared `hc.std()` before its normality test, so it is
+**scale-invariant by construction** — correct for a test of distributional shape, and
+useless against norm growth. Nothing else in the registered design bounds the norm.
+
+`--latent-norm` (a LayerNorm on the adapter output) removes that degenerate direction. It
+is **not** part of the registered architecture and is reported as a deviation, not folded
+in silently. It is also the single most effective change tried — see the ladder table
+below — which is consistent with the mechanism but does not prove it: a LayerNorm also
+conditions optimisation in ways unrelated to the scale argument.
+
+*Also worth knowing when reading these logs:* `SIGReg.forward` redraws its random
+projections on every call, so the logged `sigreg_stat` is a single noisy draw — repeated
+draws on one fixed latent span 0.0025–0.0032, about ±25%.
+
+## The remedy ladder, run in its registered order
+
+All arms: `D7PM05_CLYGR`, 20 epochs, 20,513 transitions at 100% retention, seed 0,
+everything else identical. The gate is `rank_preserved_vs_input` **mean ≥ 0.7, min ≥ 0.5**.
+
+| arm | rung | final preserved | best epoch | one-step ÷ identity | final dyn | SIGReg |
+|---|---|---:|---:|---:|---:|---:|
+| baseline (as registered) | — | 0.117 | 0.158 | 0.017 | 8.86 | 0.198 |
+| masked token, mutated site | **remedy 1** | **0.050** | 0.186 | 0.013 | 16.86 | 0.284 |
+| masked token, all residues | remedy 1, strengthened | **0.047** | 0.170 | 0.043 | 26.22 | 0.239 |
+| EMA target, decay 0.996 | **remedy 2** | 0.132 | 0.143 | 0.028 | **0.42** | 0.117 |
+| action-contrastive | **remedy 3** | **0.022** | 0.138 | **0.992** | 37.48 | — |
+| latent LayerNorm | *not a rung — deviation* | 0.237 | **0.505** | 0.053 | 0.27 | **0.076** |
+| contrastive + LayerNorm | remedy 3 + deviation | **0.250** | 0.463 | **0.822** | **0.09** | — |
+
+**Remedy 1 fails, and makes the representation worse.** Both arms land at ~0.05 against
+the baseline's 0.117 — less than half. The reason is the one measured above: the token
+loss is at 0.0000 by epoch 1, so it contributes no gradient while its head still consumes
+capacity.
+
+**Remedy 2 fails the gate but fixes the instability.** The EMA target barely moves rank
+(0.132 against 0.117) and does not approach 0.7. What it does do is make the dynamics loss
+monotone and small — 521 → 0.42 over twenty epochs, against a baseline that wanders between
+0.8 and 39 and, in one run, to 197. That is worth having and is a genuine result about the
+registered no-EMA choice, but it is not what the gate asks.
+
+**The largest single effect is a change that is not on the ladder at all.** A LayerNorm on
+the latent doubles rank preservation and gives both the lowest dynamics loss and the most
+Gaussian latent. It is a deviation from the registered architecture and is reported as
+one; it does not clear the gate either.
+
+**Remedy 3 fails, and the two arms explain each other.** On its own the contrastive term
+never leaves chance — its loss sits at **3.47**, and `log(32) = 3.466` is exactly the value
+a model gets for being unable to tell any action from any other. Nothing is learned and
+one-step accuracy ends at **0.992**, i.e. no better than predicting no change. Add the
+LayerNorm and the same term is *solved* (0.038) and rank preservation reaches the highest
+value seen anywhere, **0.250** — but one-step accuracy is **0.822**, so the model bought
+action-discriminability by giving up prediction. That is a real trade-off, not a win:
+Step 3.3 cares about the prediction.
+
+**The registered ladder is exhausted and the gate still fails.** Best of any registered
+rung: **0.132** (remedy 2). Best of anything at all, deviations included: **0.250**,
+against a threshold of **0.7**. No configuration gets within a factor of two.
+
+| | best `rank_preserved_vs_input` |
+|---|---:|
+| registered architecture | 0.117 |
+| best registered remedy (EMA) | 0.132 |
+| best including non-registered deviations | 0.250 |
+| **required** | **0.70** |
+
+Two of the rungs made the representation *worse* than doing nothing, and one of the two
+that helped is not a rung at all.
+
+## The full seven-assay run: the gate FAILS, and the registered baseline collapses
+
+**Run:** 2026-11-28/29, RunPod A40, `planning` instance, one uncapped encode per assay,
+20 epochs, seed 0. Two configurations trained and evaluated on the *same* cache: the
+chosen one (`--latent-norm`) and the **registered baseline** (no LayerNorm).
+`GCN4_YEAST_Staller_2018` was skipped at 144 transitions, below `--min-transitions`;
+six assays were evaluated. The gate is `rank_preserved_vs_input` **mean ≥ 0.7, min ≥ 0.5**.
+
+| assay | transitions | L | input rank | latent rank | **preserved** | baseline latent rank | baseline preserved |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CAPSD | 45,848 | 735 | 66.4 | 29.5 | **0.444** | 1.0 | 0.015 |
+| D7PM05 | 20,513 | 235 | 60.2 | 16.8 | **0.279** | 9.2 | 0.153 |
+| GFP | 29,074 | 238 | 58.6 | 18.4 | **0.313** | 5.3 | 0.090 |
+| PHOT | 60,000 | 118 | 90.2 | 36.8 | **0.408** | 10.6 | 0.118 |
+| Q6WV12 | 34,111 | 222 | 53.8 | 20.2 | **0.375** | 3.3 | 0.061 |
+| Q8WTC7 | 34,533 | 238 | 56.8 | 17.2 | **0.302** | 1.5 | 0.026 |
+| **mean** | | | | | **0.354** | | 0.077 |
+| **min** | | | | | **0.279** | | 0.015 |
+| **required** | | | | | **mean ≥ 0.70, min ≥ 0.50** | | |
+
+**Verdict: Step 3.2 FAILS.** 0.354 against 0.70 on the mean and 0.279 against 0.50 on the
+minimum. Not one assay clears even the *minimum* threshold. The superseded criterion
+(`latent_effective_rank_ratio ≥ 0.5`) fails too, at 0.090.
+
+Three things the seven-assay run says that the single-assay ladder could not.
+
+**1. D7PM05 is the worst assay, not a representative one.** The ladder was run entirely on
+D7PM05 and read 0.237 there; across six assays the same configuration averages **0.354**,
+and CAPSD reaches 0.444. This does not change the verdict — 0.354 is still half of 0.70 —
+but every number in the ladder table above understates the configuration by roughly a
+third, and that should be read with the ladder, not after it.
+
+**2. The registered baseline does not merely score lower; on two assays it collapses to a
+line.** CAPSD's baseline latent has an effective rank of **1.0** against an input rank of
+66.4, and Q8WTC7's is **1.5**. Mean preserved is 0.077 — a factor of 4.6 below the chosen
+configuration, and below the chosen configuration's *worst* assay by a factor of 3.6. The
+registered architecture is not a working control on this data.
+
+**3. The baseline's apparently better one-step accuracy is an artefact of that collapse.**
+
+| assay | one-step ÷ identity | baseline | corr(pred, true) | baseline | inverse aa top-1 | baseline |
+|---|---:|---:|---:|---:|---:|---:|
+| CAPSD | 0.176 | 1.000 | 0.992 | 0.000 | 0.992 | 0.094 |
+| D7PM05 | 0.083 | 0.009 | 0.980 | 0.994 | 1.000 | 1.000 |
+| GFP | 0.096 | 0.016 | 0.986 | 0.000 | 0.996 | 1.000 |
+| PHOT | 0.037 | 0.205 | 0.998 | 0.980 | 1.000 | 0.973 |
+| Q6WV12 | 0.069 | 0.025 | 0.988 | 0.000 | 0.996 | 0.996 |
+| Q8WTC7 | 0.076 | 0.060 | 0.978 | 0.000 | 1.000 | 0.949 |
+
+On four assays the baseline predicts the next latent *better* than the chosen
+configuration — and on three of those four (GFP, Q6WV12, Q8WTC7) its jointly-trained
+reward head has gone **constant**: `reward_mae_identity` is exactly 0.0, or 1e-10 on GFP,
+and the correlation between predicted and true reward is 0.000. A constant head means the
+reward MSE term was abandoned outright. A near-constant latent is trivially easy to step
+forward, so on those assays the baseline wins the one-step metric by having nothing left
+to predict. On CAPSD it does not even manage that: the latent diverges to a scale of 1e12,
+one-step error equals the identity baseline exactly (1.000), and the inverse head recovers
+the substituted amino acid at **0.094** — chance is 0.05.
+
+**The one honest point against the LayerNorm is D7PM05**, where the baseline reaches 0.009
+one-step with a working reward head (corr 0.994) against the chosen configuration's 0.083.
+That is a real nine-fold advantage on the one assay where both configurations train
+stably, and it is the same trade the ladder found: the LayerNorm buys rank at some cost in
+one-step fit. Across six assays the trade is worth making — mean one-step 0.089 against
+0.219, mean preserved 0.354 against 0.077 — but it is a trade, not a free lunch.
+
+**Status of the deviation.** `--latent-norm` is *not* a rung on the registered remedy
+ladder. It was selected on D7PM05 before the seven-assay run, and the seven-assay run is
+the first evidence that it is load-bearing rather than merely better: without it the
+registered architecture fails to train a usable reward head on four of six planning
+assays. That is an argument for amending the architecture, and it is recorded here as a
+deviation awaiting the owner's decision — not as a pass.
+
+---
+
+# Part 2 — Steps 3.1–3.2 on the POOLED state (superseded pipeline validation)
 
 **Run:** 2026-11-28, local GTX 1650, `planning` instance, 20 epochs.
 Reproduce with `python -I scripts/train_wm_b.py --epochs 20`.

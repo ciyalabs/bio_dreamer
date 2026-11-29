@@ -161,3 +161,50 @@ def test_build_rejects_an_unknown_state():
 
     with pytest.raises(ValueError, match="state must be"):
         build("D7PM05_CLYGR_Somermeyer_2022", state="per_residue")
+
+
+def test_sigreg_is_scale_invariant_which_is_why_it_cannot_bound_the_latent_norm():
+    """Load-bearing for the Phase 3 instability diagnosis.
+
+    SIGReg divides by one shared `hc.std()` before the normality test, so scaling the
+    whole latent leaves its statistic unchanged. That is correct for a test of
+    distributional SHAPE, and it is exactly why SIGReg cannot oppose a latent whose norm
+    grows: the inverse and token heads are cross-entropies on logits read linearly off
+    the latent, so a larger norm sharpens the softmax and lowers them for free.
+    """
+    import torch
+
+    from biodreamer.world_model import SIGReg
+
+    h = torch.randn(512, 32, generator=torch.Generator().manual_seed(0))
+
+    # A FRESH SIGReg per call, because `forward` advances its generator and so draws
+    # different projection directions every time it is used. Comparing two calls on one
+    # instance measures that redraw, not the rescale. (It also means the logged
+    # `sigreg_stat` is a single noisy draw: on this input, repeated draws span
+    # 0.0025-0.0032, about +/-25%.)
+    base = float(SIGReg(seed=0)(h))
+    for factor in (0.1, 10.0, 1000.0):
+        assert float(SIGReg(seed=0)(h * factor)) == pytest.approx(base, rel=1e-3), (
+            f"SIGReg changed under a pure rescale by {factor}"
+        )
+
+
+def test_latent_layernorm_removes_the_scale_direction():
+    """The minimal fix for the above: with LayerNorm the adapter's output norm is fixed,
+    so growing it is no longer a way to lower a cross-entropy."""
+    import torch
+
+    from biodreamer.world_model import ResidueWorldModelB
+
+    m = ResidueWorldModelB(d_in=16, d_model=8, length=10, hidden=16, d_action=4,
+                           max_offset=3, latent_norm=True, seed=0)
+    z = torch.randn(4, 10, 16)
+    with torch.no_grad():
+        h = m.encode(z)
+        h_big = m.encode(z * 50.0)
+    # LayerNorm fixes each row's norm to sqrt(d) regardless of input scale
+    n = h.flatten(0, 1).norm(dim=-1)
+    n_big = h_big.flatten(0, 1).norm(dim=-1)
+    assert torch.allclose(n, torch.full_like(n, 8 ** 0.5), atol=1e-3)
+    assert torch.allclose(n_big, torch.full_like(n_big, 8 ** 0.5), atol=1e-3)

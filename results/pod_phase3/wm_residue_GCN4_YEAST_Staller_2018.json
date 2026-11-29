@@ -1,0 +1,36 @@
+{
+  "summary": null,
+  "collapse_gate_passed": null,
+  "skipped_for_too_few_transitions": {
+    "GCN4_YEAST_Staller_2018": {
+      "n_transitions": 144,
+      "coverage": 0.045109931766489766
+    }
+  },
+  "config": {
+    "assay": "GCN4_YEAST_Staller_2018",
+    "epochs": 20,
+    "warmup": 3,
+    "ramp": 5,
+    "batch": 64,
+    "lr": 0.001,
+    "d_model": 256,
+    "sigreg": 1.0,
+    "token_loss": "none",
+    "token_weight": 1.0,
+    "contrastive": 0.0,
+    "temperature": 0.1,
+    "latent_norm": true,
+    "ema_decay": 0.0,
+    "max_transitions": 60000,
+    "min_transitions": 1000,
+    "seed": 0,
+    "state": "residue",
+    "val_batch": 256,
+    "save_checkpoint": "results/pod_phase3/checkpoints",
+    "device": "cuda",
+    "out": "results/pod_phase3/wm_residue_GCN4_YEAST_Staller_2018.json",
+    "dry_run": false
+  },
+  "per_assay": {}
+}

@@ -1,0 +1,61 @@
+planning: 1 assays, max_transitions=0
+
+  CAPSD_AAV2S_Sinai_2021: 45,848 transitions, 27,771 states, L=735, 20.4M res, 52.3 GB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/538 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/538 [00:00<00:17, 29.11it/s]Loading weights: 100%|██████████| 538/538 [00:00<00:00, 975.71it/s]
+[transformers] [1mEsmForMaskedLM LOAD REPORT[0m from: westlake-repl/SaProt_650M_AF2
+Key                                | Status  | 
+-----------------------------------+---------+-
+esm.contact_head.regression.weight | MISSING | 
+esm.contact_head.regression.bias   | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    32/27,771  3,729 res/s  ~91 min left
+    672/27,771  19,651 res/s  ~17 min left
+    1,312/27,771  21,897 res/s  ~15 min left
+    1,952/27,771  22,820 res/s  ~14 min left
+    2,592/27,771  23,410 res/s  ~13 min left
+    3,232/27,771  23,699 res/s  ~13 min left
+    3,872/27,771  23,943 res/s  ~12 min left
+    4,512/27,771  24,041 res/s  ~12 min left
+    5,152/27,771  24,168 res/s  ~11 min left
+    5,792/27,771  24,294 res/s  ~11 min left
+    6,432/27,771  24,357 res/s  ~11 min left
+    7,072/27,771  24,431 res/s  ~10 min left
+    7,712/27,771  24,469 res/s  ~10 min left
+    8,352/27,771  24,484 res/s  ~10 min left
+    8,992/27,771  24,543 res/s  ~9 min left
+    9,632/27,771  24,551 res/s  ~9 min left
+    10,272/27,771  24,591 res/s  ~9 min left
+    10,912/27,771  24,606 res/s  ~8 min left
+    11,552/27,771  24,613 res/s  ~8 min left
+    12,192/27,771  24,626 res/s  ~8 min left
+    12,832/27,771  24,620 res/s  ~7 min left
+    13,472/27,771  24,634 res/s  ~7 min left
+    14,112/27,771  24,642 res/s  ~7 min left
+    14,752/27,771  24,649 res/s  ~6 min left
+    15,392/27,771  24,657 res/s  ~6 min left
+    16,032/27,771  24,624 res/s  ~6 min left
+    16,672/27,771  24,626 res/s  ~6 min left
+    17,312/27,771  24,614 res/s  ~5 min left
+    17,952/27,771  24,602 res/s  ~5 min left
+    18,592/27,771  24,613 res/s  ~5 min left
+    19,232/27,771  24,612 res/s  ~4 min left
+    19,872/27,771  24,621 res/s  ~4 min left
+    20,512/27,771  24,617 res/s  ~4 min left
+    21,152/27,771  24,622 res/s  ~3 min left
+    21,792/27,771  24,627 res/s  ~3 min left
+    22,432/27,771  24,623 res/s  ~3 min left
+    23,072/27,771  24,626 res/s  ~2 min left
+    23,712/27,771  24,608 res/s  ~2 min left
+    24,352/27,771  24,604 res/s  ~2 min left
+    24,992/27,771  24,603 res/s  ~1 min left
+    25,632/27,771  24,593 res/s  ~1 min left
+    26,272/27,771  24,594 res/s  ~1 min left
+    26,912/27,771  24,586 res/s  ~0 min left
+    27,552/27,771  24,581 res/s  ~0 min left
+  CAPSD_AAV2S_Sinai_2021: done, 20,411,685 residues in 13.8 min (24,576 res/s), 52.3 GB
+
+total 52.2 GB, 20.4M residues, 13.9 min
+wrote data/processed/residue_encoding_log.json

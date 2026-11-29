@@ -473,10 +473,42 @@ phases:
         experiments:
           - id: rollout_2step_gb1
             name: Error growth over 2 steps on held-out GB1 all-doubles
+            status: NOT RUN AS WRITTEN -- see deviation below
           - id: rollout_his3
             name: Error growth over 3-9 steps on HIS3 hypercubes by dimension
+            status: NOT RUN AS WRITTEN -- see deviation below
+          - id: rollout_planning_chains
+            name: >
+              Error growth over k=1..9 steps on chains through the PLANNING assays' own
+              transition graphs, substituted for the two above
           - id: reward_error_growth
             name: Reward-error growth alongside latent-error growth
+        deviation:
+          date: 2026-11-28
+          registered_before_the_run: true
+          what: >
+            GB1 all-doubles and HIS3 hypercubes are replaced by k-step chains through the
+            planning assays' own transition graphs, k = 1..9.
+          why: >
+            TWO independent reasons, either sufficient. (1) FIREWALL: splits/heldout.yaml
+            states that every entry there is "excluded from BOTH reward-head and dynamics
+            training", and GB1 is an entry. Rolling a world model out on GB1 requires a
+            model that has seen GB1 dynamics, which the firewall forbids. (2) ARCHITECTURE:
+            World Model B is per-protein -- its adapter is fitted to one protein's encoder
+            states and its position embedding is sized to that protein's length -- so it
+            cannot be rolled out on a protein it never saw. The registered experiment
+            presupposes a cross-protein model that this phase does not build and the plan
+            does not specify.
+          what_is_lost: >
+            GB1 all-doubles and the HIS3 hypercubes are DENSE: every 2-step path exists, so
+            error growth is measured over a complete neighbourhood. The planning assays'
+            graphs are sparse and their chains are sampled, so the k-step curve is over a
+            biased subset -- paths that exist are paths whose intermediates were measured,
+            and an assay's measured set is not random. This is a real weakening and is
+            reported with the result rather than hidden.
+          what_would_restore_it: >
+            A cross-protein world model (Phase 4 or later), or an explicit amendment moving
+            GB1 out of the firewall, which would cost its role as an H4 landscape.
         outputs: [results/rollout_B.md]
 
   - id: "4"

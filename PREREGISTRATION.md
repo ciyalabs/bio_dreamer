@@ -469,6 +469,232 @@ of those rescues 0.55.
 
 ---
 
+## Step 3.2 remedy ladder — entered 2026-11-28, with the selection rule fixed first
+
+The amended gate `rank_preserved_vs_input >= 0.7 mean / 0.5 min` is read on the
+per-residue state with the coverage gap closed. On `D7PM05_CLYGR` — 20,513 transitions,
+**100% of formable transitions retained** — it reads **≈0.15**. The starvation explanation
+is therefore unavailable, and by the condition written into the amendment ("if the gate
+fails *with* adequate transitions, the remedy ladder is the right tool") the ladder is
+entered.
+
+**A scaling bug was found and fixed first, and is reported rather than absorbed.** The
+per-residue port summed the dynamics loss over `L x d_model` where the pooled model sums
+over `d_model`, making that term L times heavier than every other loss — 235x on D7PM05.
+The cheapest way to minimise a dominating dynamics loss is to make its target constant, so
+the model collapsed the latent deliberately. Measured `rank_preserved_vs_input`:
+
+| | D7PM05 |
+|---|---:|
+| mis-scaled (summed over `L x d_model`) | **0.025** |
+| corrected (summed over `d_model`, per row) | **≈0.15** |
+
+The corrected number is the one the ladder is entered against. The bug was diagnosed from
+the pooled model's convention, not from which version scored better, and the mis-scaled run
+is kept in the record.
+
+**Selection rule, fixed before the arms were read.**
+
+1. The ladder is applied **in its registered order**. Remedy 1 is *"an explicit
+   masked-token loss at the mutated site"*.
+2. Two arms are run: **`mutated`**, which is the ladder's own wording, and **`all`**, an
+   MLM-style anchor over every residue. **`mutated` is the primary.** `all` is only
+   considered if `mutated` fails, and if it is adopted it is recorded as a *strengthening*
+   of remedy 1 — a deviation from the registered wording — not as remedy 1.
+3. **All arms are reported whatever they show**, including the baseline with no token loss.
+4. A remedy is adopted only if it clears **both** gate conditions. Clearing the mean while
+   failing the min is a fail.
+5. If remedy 1 fails, remedy 2 (EMA target) follows, then remedy 3 (AC-MTM). The gate is
+   not re-read with a different threshold at any point.
+
+**`--sigreg`'s weight is not a rung, and the sweep that will be run is selected on
+prediction quality, not on the gate.** SIGReg is the registered anti-collapse mechanism and
+its weight was never registered at a value, so raising it until the gate passes would be
+threshold-shopping wearing a hyperparameter's clothes. It stays at **1.0 for every rung of
+the ladder**.
+
+A sweep is still owed, because the obvious question about a failing anti-collapse gate is
+whether the only anti-collapse term was simply under-weighted — and at weight 1.0 the
+SIGReg statistic sits at 0.1-0.3, where a unit test puts 0.0006 for isotropic and 0.405 for
+total collapse. Leaving that unmeasured would be a hole. **The rule, fixed before the
+sweep is read:**
+
+- weights **{1, 3, 10, 30, 100}**, on `D7PM05_CLYGR`, everything else held at the
+  ladder's settings;
+- **selection is on one-step accuracy, not on rank**: take the *largest* weight whose
+  `one_step_vs_identity` is within **20%** of the weight-1.0 baseline's. A regulariser that
+  buys rank by destroying the prediction has bought nothing, and this rule cannot be
+  satisfied by collapsing toward noise;
+- the **whole sweep is reported**, including weights that clear the gate but fail the
+  accuracy condition;
+- if the selected weight clears the gate, that is an **amendment for the project owner**
+  with the sweep attached — not a quiet adjustment, and not a pass claimed in passing.
+
+**Two diagnostics that motivate entering the ladder.** On the corrected baseline,
+inverse-dynamics position accuracy is **1.000 from epoch 1** and the reward MSE sits at
+**0.98** against a standardised target — the anchor task is free and the reward term is
+learning nothing. The objective therefore demands roughly twenty directions of a latent
+whose input carries 57-69.
+
+> ~~Remedy 1 is the rung that changes that: `L x 20` residue identities cannot be
+> reconstructed from a low-rank latent.~~
+>
+> **Withdrawn 2026-11-28, before the arms were read to completion, because the reasoning
+> is wrong.** The token head is a single `Linear(d_model, 20)` **shared across rows**, so
+> each row only has to encode *its own* residue identity. That costs about twenty
+> directions in total, not `L x 20`. The argument confused a per-row task repeated `L`
+> times with an `L`-way joint task, and nothing in the implementation ever demanded the
+> latter.
+>
+> The measurement agrees and was decisive rather than the argument: the token loss starts
+> at **0.19** — already far below `ln(20) = 3.0` at initialisation — and reaches
+> **0.0000 by epoch 1** in both arms. It is free, for the same reason the inverse anchor
+> is free: Step 1.4 measured that the frozen encoder's per-residue states already recover
+> residue identity and position at 0.999 top-1, so *any* readout of what is already in a
+> row is solved immediately and supplies no sustained gradient.
+
+**The generalisation this forces, recorded because it predicts the rest of the ladder.**
+No auxiliary *reconstruction* task can hold this representation up, because every property
+such a task could ask for is already linearly present in the frozen input. Only a rung that
+changes what the **dynamics loss** can do to the target is capable of helping — which is
+remedy 2, the EMA target, and this is the ladder's own next rung rather than a reordering.
+
+---
+
+## Step 3.2 — the ladder is exhausted and the gate FAILS (2026-11-28)
+
+All three registered remedies were run in their registered order on `D7PM05_CLYGR`
+(20,513 transitions, 100% retained, 20 epochs, seed 0, nothing else varied). The
+selection rule above was fixed before any arm was read.
+
+| arm | rung | `rank_preserved_vs_input` | one-step ÷ identity |
+|---|---|---:|---:|
+| registered architecture | — | 0.117 | 0.017 |
+| masked token, mutated site | **remedy 1 (primary)** | 0.050 | 0.013 |
+| masked token, all residues | remedy 1, strengthened | 0.047 | 0.043 |
+| EMA target | **remedy 2** | 0.132 | 0.028 |
+| action-contrastive | **remedy 3** | 0.022 | 0.992 |
+| latent LayerNorm | *deviation, not a rung* | 0.237 | 0.053 |
+| contrastive + LayerNorm | remedy 3 + deviation | 0.250 | 0.822 |
+
+**Verdict: FAIL.** Required 0.7 mean and 0.5 min. The best registered rung reaches 0.132
+and the best configuration of any kind reaches 0.250.
+
+**Reported against our own interest:**
+
+1. **Remedy 1, the ladder's first rung, made the representation worse** — 0.050 against
+   the baseline's 0.117 — and its stated rationale was mine and was wrong (withdrawn in
+   place above).
+2. **Remedy 3 alone is a catastrophic failure**: its loss sits at 3.47 where `log(32) =
+   3.466` is the value for telling no action from any other, and one-step accuracy ends at
+   0.992 — no better than predicting that nothing changed.
+3. **The one change that helped most is not on the ladder.** A LayerNorm on the latent
+   doubles rank preservation. It is a deviation from the registered architecture, it is
+   reported as one, and it still fails.
+4. **Remedy 2 should not be discarded despite failing the gate.** It makes the dynamics
+   loss monotone and small (521 → 0.42) where the baseline wanders and, in one of two
+   identical runs, diverged to 197 with one-step accuracy degrading to 0.995. That is a
+   real result about the registered no-EMA choice even though it is not what the gate asks.
+5. **The gate's threshold is itself mis-calibrated**, by my error, in the direction that
+   makes this failure easier to reach. See the next section — it is recorded as evidence
+   and is **not** used to move the gate.
+
+**What this does and does not establish.** It does not show that no latent world model can
+avoid collapse on protein variant data. It shows that *this* architecture, with the
+remedies its own pre-registration nominated, does not — and it identifies why the
+reconstruction-style rungs could never have worked: every property they ask the latent to
+reproduce is already linearly present in the frozen encoder's rows, so they are solved
+immediately and stop producing gradient. The one rung that is discriminative rather than
+reconstructive (remedy 3) does produce gradient, and trades prediction for it.
+
+**Phase 4 is the registered next architecture.** Whether Phase 3 blocks it, or whether the
+threshold is amended on the calibration evidence below, is an owner's decision.
+
+---
+
+## A calibration problem with the 0.7 threshold — found after the failure, NOT acted on
+
+Recorded against our own interest, in the same way Phase 2's assay-difficulty offset was.
+
+**0.7 was calibrated on the pooled run**, where `PHOT_CHLRE` preserved **1.10** of its
+input's effective rank. But the pooled input's effective rank is **6.6**. The amended gate
+is read on the **per-residue** state, whose input rank is **26–70**. Preserving 70% of
+seven directions and preserving 70% of sixty are not the same task, and the second is
+strictly harder: the adapter must carry roughly **48** effective directions rather than
+roughly **five**.
+
+| | pooled | per-residue |
+|---|---:|---:|
+| input effective rank (of 1280) | 6.6 … 21.8 | 26.1 … 69.5 |
+| directions needed at `preserved ≥ 0.7` | ~5 | ~**48** |
+| best achieved | 1.10 (PHOT) | 0.237 (D7PM05, LayerNorm arm) |
+
+So the threshold was transferred across a change of state format that alters what it
+demands by roughly an order of magnitude, and I did not notice when registering it.
+
+**This is not being used to move the gate.** Three reasons:
+
+1. It was discovered **after** seeing the failure. That is exactly the situation the
+   pre-registration exists to constrain, and "the bar turned out to be harder than I meant"
+   is what every post-hoc relaxation sounds like.
+2. The threshold was registered *before* the run with its reasoning attached, and that
+   reasoning is now visibly wrong. The right repair is an **owner's amendment with this
+   evidence**, not a quiet re-derivation by the person whose result it rescues.
+3. Nothing measured is close even on a generous reading. The best per-residue value is
+   0.237 and the best single epoch is 0.505, so a bar re-derived honestly from the
+   per-residue ceiling would have to land below 0.25 to produce a pass — which is lower
+   than the 0.5 I rejected as too weak when the number in hand was 0.55.
+
+**Step 3.2 is therefore recorded as a FAIL on the per-residue state, after remedies 1 and
+2 and after a non-registered LayerNorm deviation.** The calibration argument is evidence
+for whoever decides the amendment, not a verdict.
+
+### Confirmed on all seven planning assays (2026-11-29) — and one number moves
+
+The ladder was run on `D7PM05_CLYGR` alone. The full run trains and evaluates both
+configurations on the same uncapped cache across the whole `planning` instance
+(`GCN4_YEAST` skipped at 144 transitions; six assays evaluated).
+
+| | mean preserved | min | one-step ÷ identity |
+|---|---:|---:|---:|
+| chosen (`--latent-norm`) | **0.354** | 0.279 | 0.089 |
+| registered baseline | 0.077 | 0.015 | 0.219 |
+| **required** | **0.70** | **0.50** | — |
+
+**The FAIL stands**, and no assay clears even the minimum. But the number recorded above
+from the ladder — 0.237 — was the *worst* assay. Across six the configuration averages
+**0.354** and CAPSD reaches 0.444. This is recorded because it cuts against the
+calibration argument I made in my own favour: a bar re-derived from the per-residue
+ceiling would now need to land below 0.36, not below 0.25, to produce a pass. The
+conclusion that such a bar would be lower than the 0.5 I rejected as too weak is unchanged.
+
+**What the multi-assay run adds that the ladder could not see.** The registered baseline
+does not merely score lower — it fails to train on four of six assays:
+
+| assay | baseline latent rank | input rank | baseline reward head |
+|---|---:|---:|---|
+| CAPSD | **1.0** | 66.4 | constant; latent diverges to ~1e12 |
+| GFP | 5.3 | 58.6 | constant (MAE 1e-10, corr 0.000) |
+| Q6WV12 | 3.3 | 53.8 | constant (MAE exactly 0.0) |
+| Q8WTC7 | **1.5** | 56.8 | constant (MAE exactly 0.0) |
+| D7PM05 | 9.2 | 60.2 | working (corr 0.994) |
+| PHOT | 10.6 | 90.2 | working (corr 0.980) |
+
+The reward head is trained jointly with an MSE to the measured label, so a constant output
+means that term was abandoned. This changes the standing of the LayerNorm deviation: it is
+not a tuning improvement but the difference between a model that trains and one that does
+not, on two thirds of the planning instance. **It is still a deviation and still does not
+pass the gate**, and it remains the owner's call whether to amend the architecture.
+
+**The counter-evidence, stated plainly.** On the four assays where the baseline collapses
+it also records a *lower* one-step error — which is what a near-constant latent should do,
+since it is trivially easy to step forward. But on D7PM05 the baseline reaches 0.009
+against the chosen configuration's 0.083 *with a working reward head*. That is a genuine
+nine-fold advantage on the one assay where both train stably, and it is the real cost of
+the LayerNorm, not an artefact.
+
+---
+
 ## Amendments
 
 Any change after Phase 1 begins is logged here with its date and reason. The original

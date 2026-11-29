@@ -1,0 +1,132 @@
+{
+  "assay": "CAPSD_AAV2S_Sinai_2021",
+  "length": 735,
+  "n_transitions": 45848,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/pod_phase3/checkpoints/wm_residue__CAPSD_AAV2S_Sinai_2021.pt",
+  "step_3_3": {
+    "latent_mse": 259.7201843261719,
+    "identity_latent_mse": 1578.8271179199219,
+    "latent_vs_identity": 0.16415755450725555,
+    "reward_mae_through_predicted": 0.08959289267659187,
+    "reward_mae_identity": 0.3625647947192192,
+    "reward_vs_identity": 0.24808907508850098,
+    "reward_corr_predicted_vs_true": 0.9915985449964823,
+    "reward_mae_vs_measured_through_predicted": 0.3594368174672127,
+    "reward_mae_vs_measured_through_true": 0.36386504024267197,
+    "reward_corr_vs_measured_through_predicted": 0.8808978164839031,
+    "reward_corr_vs_measured_through_true": 0.8792100788054649,
+    "n": 384
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 308.64856506347655,
+      "identity_latent_mse": 1409.91517578125,
+      "latent_vs_identity": 0.21789884471893312,
+      "reward_mae": 0.08571579861640931,
+      "reward_mae_identity": 0.23999149000644684,
+      "reward_vs_identity": 0.36171149921417234,
+      "reward_corr": 0.9907215698862522,
+      "k": 1,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.8915
+    },
+    {
+      "latent_mse": 648.127240234375,
+      "identity_latent_mse": 2743.975494140625,
+      "latent_vs_identity": 0.2355643113851547,
+      "reward_mae": 0.11634224647283554,
+      "reward_mae_identity": 0.3208379218578339,
+      "reward_vs_identity": 0.36698080801963806,
+      "reward_corr": 0.9815942353066843,
+      "k": 2,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.89825
+    },
+    {
+      "latent_mse": 943.7907954101563,
+      "identity_latent_mse": 4055.058318359375,
+      "latent_vs_identity": 0.23230151581764222,
+      "reward_mae": 0.1331285035610199,
+      "reward_mae_identity": 0.43506226897239686,
+      "reward_vs_identity": 0.30929328584671023,
+      "reward_corr": 0.972968378978607,
+      "k": 3,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.9066666666666666
+    },
+    {
+      "latent_mse": 1273.0726728515624,
+      "identity_latent_mse": 5379.619765625,
+      "latent_vs_identity": 0.23601264345645906,
+      "reward_mae": 0.14901870632171632,
+      "reward_mae_identity": 0.5332696526050568,
+      "reward_vs_identity": 0.2816862416267395,
+      "reward_corr": 0.9635313792051453,
+      "k": 4,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.897875
+    },
+    {
+      "latent_mse": 1560.8024501953125,
+      "identity_latent_mse": 6709.40344140625,
+      "latent_vs_identity": 0.2319280799627304,
+      "reward_mae": 0.16103942877054214,
+      "reward_mae_identity": 0.6407034606933594,
+      "reward_vs_identity": 0.2531326249837875,
+      "reward_corr": 0.9499686220948812,
+      "k": 5,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.9015
+    },
+    {
+      "latent_mse": 1827.629173828125,
+      "identity_latent_mse": 7980.1547421875,
+      "latent_vs_identity": 0.22872170650959014,
+      "reward_mae": 0.16732398569583892,
+      "reward_mae_identity": 0.7397981410026551,
+      "reward_vs_identity": 0.22877282452583314,
+      "reward_corr": 0.9379673837657223,
+      "k": 6,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.8994166666666666
+    },
+    {
+      "latent_mse": 2090.528984375,
+      "identity_latent_mse": 9217.6622109375,
+      "latent_vs_identity": 0.22659273886680603,
+      "reward_mae": 0.1743173166513443,
+      "reward_mae_identity": 0.8276796789169312,
+      "reward_vs_identity": 0.21169106018543243,
+      "reward_corr": 0.9146403518348157,
+      "k": 7,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.8997142857142857
+    },
+    {
+      "latent_mse": 2385.3416953125,
+      "identity_latent_mse": 10476.1540859375,
+      "latent_vs_identity": 0.22753910958766937,
+      "reward_mae": 0.17727778255939483,
+      "reward_mae_identity": 0.9123860039710998,
+      "reward_vs_identity": 0.19545294809341432,
+      "reward_corr": 0.8810947649975369,
+      "k": 8,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.9005625
+    },
+    {
+      "latent_mse": 2683.603328125,
+      "identity_latent_mse": 11668.3828984375,
+      "latent_vs_identity": 0.22984287488460542,
+      "reward_mae": 0.17287774181365967,
+      "reward_mae_identity": 0.9728970246315003,
+      "reward_vs_identity": 0.1785893669128418,
+      "reward_corr": 0.8347627734076395,
+      "k": 9,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.9015
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

@@ -1,0 +1,21 @@
+CAPSD_AAV2S_Sinai_2021: 45,848 transitions, 4,585 held out, L=735, transitions retained 100%
+
+  Step 3.3 — one step, held out
+    latent error / identity        0.164
+    reward error / identity        0.248
+    reward corr, predicted vs true 0.992
+    reward corr vs MEASURED, through predicted 0.881 / through true 0.879
+
+  Step 3.4 — rollout, no re-anchoring (45,848 transitions in the chain graph, 41,263 seen in training)
+      k  chains  latent/id  reward/id   r corr      seen
+      1    2000      0.218      0.362    0.991     89.1%
+      2    2000      0.236      0.367    0.982     89.8%
+      3    2000      0.232      0.309    0.973     90.7%
+      4    2000      0.236      0.282    0.964     89.8%
+      5    2000      0.232      0.253    0.950     90.1%
+      6    2000      0.229      0.229    0.938     89.9%
+      7    2000      0.227      0.212    0.915     90.0%
+      8    2000      0.228      0.195    0.881     90.1%
+      9    2000      0.230      0.179    0.835     90.1%
+
+wrote results/pod_phase3/eval_CAPSD_AAV2S_Sinai_2021.json

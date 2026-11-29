@@ -1,0 +1,48 @@
+{
+  "assay": "GFP_AEQVI_Sarkisyan_2016",
+  "length": 238,
+  "n_transitions": 29074,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/pod_phase3/checkpoints/wm_residue__GFP_AEQVI_Sarkisyan_2016.pt",
+  "step_3_3": {
+    "latent_mse": 69.72026443481445,
+    "identity_latent_mse": 692.0234832763672,
+    "latent_vs_identity": 0.10073445923626423,
+    "reward_mae_through_predicted": 0.08442075736820698,
+    "reward_mae_identity": 0.23864050954580307,
+    "reward_vs_identity": 0.3538067266345024,
+    "reward_corr_predicted_vs_true": 0.9858310360989555,
+    "reward_mae_vs_measured_through_predicted": 0.47795500606298447,
+    "reward_mae_vs_measured_through_true": 0.4412199407815933,
+    "reward_corr_vs_measured_through_predicted": 0.7025473083521568,
+    "reward_corr_vs_measured_through_true": 0.7066599617499743,
+    "n": 2048
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 71.38775054931641,
+      "identity_latent_mse": 696.8943842773438,
+      "latent_vs_identity": 0.10234112161397933,
+      "reward_mae": 0.08160645174980163,
+      "reward_mae_identity": 0.23566327905654907,
+      "reward_vs_identity": 0.3503380472660065,
+      "reward_corr": 0.9843392314520565,
+      "k": 1,
+      "n_chains": 2000,
+      "frac_edges_seen_in_training": 0.897
+    },
+    {
+      "latent_mse": 131.7082061767578,
+      "identity_latent_mse": 1397.837158203125,
+      "latent_vs_identity": 0.09422285109758377,
+      "reward_mae": 0.15654264390468597,
+      "reward_mae_identity": 0.41980817914009094,
+      "reward_vs_identity": 0.3728908896446228,
+      "reward_corr": 0.9689268688770851,
+      "k": 2,
+      "n_chains": 134,
+      "frac_edges_seen_in_training": 0.8805970149253731
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

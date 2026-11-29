@@ -1,0 +1,48 @@
+{
+  "assay": "D7PM05_CLYGR_Somermeyer_2022",
+  "length": 235,
+  "n_transitions": 20513,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/pod_phase3/checkpoints_baseline/wm_residue__D7PM05_CLYGR_Somermeyer_2022.pt",
+  "step_3_3": {
+    "latent_mse": 293.8264694213867,
+    "identity_latent_mse": 31188.21533203125,
+    "latent_vs_identity": 0.00943064340390265,
+    "reward_mae_through_predicted": 0.0033028771867975593,
+    "reward_mae_identity": 0.02174856560304761,
+    "reward_vs_identity": 0.15211576968431473,
+    "reward_corr_predicted_vs_true": 0.993580098506603,
+    "reward_mae_vs_measured_through_predicted": 0.8911457806825638,
+    "reward_mae_vs_measured_through_true": 0.890849843621254,
+    "reward_corr_vs_measured_through_predicted": 0.21970731191287163,
+    "reward_corr_vs_measured_through_true": 0.22415916752169945,
+    "n": 2048
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 295.7069806563419,
+      "identity_latent_mse": 31121.667403779415,
+      "latent_vs_identity": 0.009507057500292957,
+      "reward_mae": 0.0033417459920103876,
+      "reward_mae_identity": 0.022240839656274953,
+      "reward_vs_identity": 0.1503973863999217,
+      "reward_corr": 0.9943817156568927,
+      "k": 1,
+      "n_chains": 1891,
+      "frac_edges_seen_in_training": 0.8894764674775251
+    },
+    {
+      "latent_mse": 492.95660400390625,
+      "identity_latent_mse": 59310.27734375,
+      "latent_vs_identity": 0.008311486802995205,
+      "reward_mae": 0.0034283907152712345,
+      "reward_mae_identity": 0.028497466817498207,
+      "reward_vs_identity": 0.12030510604381561,
+      "reward_corr": 0.9952291190334974,
+      "k": 2,
+      "n_chains": 54,
+      "frac_edges_seen_in_training": 0.8148148148148148
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

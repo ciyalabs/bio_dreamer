@@ -1,0 +1,21 @@
+D7PM05_CLYGR_Somermeyer_2022: 20,513 transitions, 2,052 held out, L=235, transitions retained 100%
+
+  Step 3.3 — one step, held out
+    latent error / identity        0.084
+    reward error / identity        0.362
+    reward corr, predicted vs true 0.980
+    reward corr vs MEASURED, through predicted 0.568 / through true 0.569
+
+  Step 3.4 — rollout, no re-anchoring (20,513 transitions in the chain graph, 18,461 seen in training)
+      k  chains  latent/id  reward/id   r corr      seen
+      1    1891      0.084      0.377    0.980     90.0%
+      2      54      0.074      0.487    0.979     84.3%
+      3       0   too few chains, skipped
+      4       0   too few chains, skipped
+      5       0   too few chains, skipped
+      6       0   too few chains, skipped
+      7       0   too few chains, skipped
+      8       0   too few chains, skipped
+      9       0   too few chains, skipped
+
+wrote results/pod_phase3/eval_D7PM05_CLYGR_Somermeyer_2022.json
