@@ -132,7 +132,8 @@ def main() -> int:
             "reward_corr_depth": mean_finite([d[0] for d in depth]),
             "reward_corr_depth_k": max((d[1] for d in depth), default=-1),
             "reward_corr_depth_n": min((d[2] for d in depth), default=0),
-            "diversity": mean_finite(div), "cost": mean_finite(cost),
+            "diversity": mean_finite(div), "diversity_sd": sd_finite(div),
+            "cost": mean_finite(cost),
             "few_step_fidelity": mean_finite(fid) if fid else None,
         }
         a = agg[arch]
@@ -188,6 +189,13 @@ def main() -> int:
         v["seeds_pass"] = v["n_seeds"] >= N_SEEDS_MIN
         v["diversity_ratio"] = a["diversity"] / b["diversity"] if b["diversity"] else float("nan")
         v["diversity_passes"] = v["diversity_ratio"] >= DIVERSITY_RATIO_MIN
+        # `candidate_diversity` varies more across seeds than the threshold asks A to beat
+        # B by, so the condition cannot resolve a real 10% gain. Reported, not waived: the
+        # threshold still decides exactly as registered, and a reader can see the power.
+        noise = max(a["diversity_sd"], b["diversity_sd"]) / abs(b["diversity"]) \
+            if b["diversity"] else float("nan")
+        v["diversity_seed_noise_ratio"] = noise
+        v["diversity_underpowered"] = finite(noise) and noise > (DIVERSITY_RATIO_MIN - 1.0)
         v["reward_corr_depth_A"] = a["reward_corr_depth"]
         v["reward_corr_depth_B"] = b["reward_corr_depth"]
         v["reward_corr_depth_k"] = min(a["reward_corr_depth_k"], b["reward_corr_depth_k"])
@@ -221,6 +229,11 @@ def main() -> int:
               f"{'PASS' if v['seeds_pass'] else 'FAIL'}")
         print(f"  diversity ratio        {v['diversity_ratio']:.3f} >= "
               f"{DIVERSITY_RATIO_MIN}  {'PASS' if v['diversity_passes'] else 'FAIL'}")
+        if v["diversity_underpowered"]:
+            print(f"      ^ UNDERPOWERED: seed sd is {noise:.1%} of B's mean, larger than "
+                  f"the {DIVERSITY_RATIO_MIN - 1:.0%} gap the threshold asks for. The "
+                  f"verdict stands as registered;\n        a marginal PASS here would not "
+                  f"have been distinguishable from seed noise.")
         print(f"  reward corr vs measured at k={v['reward_corr_depth_k']} "
               f"(>= {MIN_CHAINS_FOR_CORR} chains):  A {v['reward_corr_depth_A']:+.4f}  "
               f"B {v['reward_corr_depth_B']:+.4f}   (co-primary, scale-free)")

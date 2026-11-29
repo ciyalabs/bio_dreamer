@@ -121,3 +121,33 @@ def test_a_finite_losing_arm_still_fails_on_the_registered_thresholds(tmp_path):
     assert v["slope_condition"].startswith("NOT APPLICABLE")
     assert v["cost_override"] is True
     assert v["h2_passes"] is False
+
+
+def test_an_underpowered_diversity_threshold_is_flagged_but_still_decides(tmp_path):
+    """B's own seed spread on `candidate_diversity` is ~20% of its mean, against a
+    threshold asking A to beat B by 10%. The condition cannot resolve the effect it tests.
+
+    This must be REPORTED and must NOT become a way to wave away a failure: the registered
+    threshold still decides.
+    """
+    recs = [_arm("b", s, -0.001, 0.025, B_PROFILE, div=d)
+            for s, d in zip((0, 1, 2), (1.2577, 0.7735, 1.0003))]
+    recs += [_arm("ddpm", s, 0.056, 1.36, [(1, 2000, 0.905), (5, 226, 0.754)],
+                  div=1.009, fid=0.9, cost=5.7e-4) for s in (0, 1, 2)]
+    p, summary = _run(tmp_path, recs)
+    v = summary["verdicts"]["ddpm"]
+    assert v["diversity_seed_noise_ratio"] == pytest.approx(0.1957, abs=5e-3)
+    assert v["diversity_underpowered"] is True
+    assert "UNDERPOWERED" in p.stdout
+    assert v["diversity_passes"] is False      # 0.999 < 1.10, decided as registered
+    assert v["h2_passes"] is False
+
+
+def test_a_well_powered_threshold_is_not_flagged(tmp_path):
+    recs = [_arm("b", s, -0.001, 0.025, B_PROFILE, div=1.0) for s in (0, 1, 2)]
+    recs += [_arm("flow", s, -0.002, 0.020, [(1, 2000, 0.96), (5, 226, 0.95)],
+                  div=1.5, fid=0.99, cost=1.1e-5) for s in (0, 1, 2)]
+    _, summary = _run(tmp_path, recs)
+    v = summary["verdicts"]["flow"]
+    assert v["diversity_underpowered"] is False
+    assert v["diversity_passes"] is True

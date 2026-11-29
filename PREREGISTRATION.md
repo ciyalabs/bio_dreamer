@@ -1131,7 +1131,21 @@ result; each one either destroyed a verdict or manufactured one:
    DDPM arm's gate reading of **−0.0065** was taken against the uncapped reference and is
    re-measured; it is a cheap eval-only re-run, no retraining.
 
-A fourth, cosmetic: `_ddpm_sample`'s docstring said "ancestral" while the sampler is
+**A fourth defect: `candidate_diversity_ratio ≥ 1.10` cannot resolve its own effect.**
+B's `candidate_diversity` across the three seeds is 1.2577 / 0.7735 / 1.0003 — a seed
+standard deviation of **19.6% of its own mean**, against a threshold asking A to exceed B
+by 10%. The condition is underpowered by roughly 2×, so a marginal pass would not have been
+distinguishable from seed noise.
+
+This changes no verdict here — both arms score *below* 1.0 (DDPM 0.999, flow 0.584), not
+marginally above 1.10 — and the threshold is **not** being relaxed or waived: it decides
+exactly as registered. The collector now prints the seed noise beside the ratio and flags
+the condition as underpowered, because a pass on this clause would have needed that caveat
+and I would rather it be attached to the instrument than remembered later. Had A scored
+1.12, the registered reading would have been a PASS that the data could not support, and
+*that* is the case this flag exists for.
+
+A fifth, cosmetic: `_ddpm_sample`'s docstring said "ancestral" while the sampler is
 deterministic (DDIM-style, no per-step draw). That is the property that makes the same-noise
 fidelity test well defined at all, so the docstring was not merely wrong but wrong about the
 thing the test depends on.
@@ -1157,6 +1171,7 @@ threshold stays visible.
 
 | Date | What | From | To | Reason |
 |---|---|---|---|---|
+| 2026-11-29 | **`candidate_diversity_ratio`'s statistical power** | `>= 1.10`, applied to arm means | *no change to the threshold*; the seed noise is now reported beside it and the condition is flagged **UNDERPOWERED** | B's three seeds give 1.2577 / 0.7735 / 1.0003 -- a seed sd of **19.6% of the mean** against a 10% required gap, so the clause cannot resolve the effect it tests. Deliberately NOT relaxed: it decides as registered, and it changes nothing here because both arms score below 1.0 rather than marginally above 1.10. The flag exists for the case that did not happen -- a 1.12 would have been a registered PASS the data could not support |
 | 2026-11-29 | **`few_step_fidelity`'s reference step count** | `K = 128` for every arm | **capped at the arm's own ladder** (`min(128, ddpm_steps)`, so 100 for the DDPM arm; unchanged for flow) | A defect, not a threshold change. The DDPM sampler strides a fixed ladder of 100 noise levels, so `linspace(99, 0, 128).long()` repeats indices and the reference re-noises at levels it already left -- it is not a finer traversal of the same path and so not a gold standard to compare K=4 against. The 0.95 bar is untouched. The DDPM arm's reading of -0.0065 was taken against the uncapped reference and is re-measured eval-only. `tests/unit/test_eval_h2.py` pins the cap and proves the index repetition |
 | 2026-11-29 | **where the co-primary `reward_corr_vs_measured` is read** | the deepest `k` present | the deepest `k` with **>= 100 chains**, with the full k-profile and chain counts printed | A defect, not a threshold change. At the deepest k, `build_chains` finds 1-2 chains on PHOT; a correlation over one point is 0.0 by construction and over two is +-1.0. The run reported B at **0.000** and the DDPM arm at **+1.000** on exactly that basis, so the number H2's verdict rests on was noise **in A's favour**. Disclosure: the 100-chain floor was chosen after seeing n=1 produce 0.0, so the ordering is not pre-specified; it corrects an undefined statistic rather than selecting an outcome, and B leads A at every k with a real chain count. `tests/unit/test_collect_h2.py` pins all four cases |
 | 2026-11-29 | **a diverged arm's verdict** | `statistics.pstdev` raised `AttributeError` on `inf`/`nan` and killed the collector, so NO arm got a verdict | **reported as `DIVERGED`, fails H2, and flagged as an optimiser instability rather than as evidence against generative dynamics**; finite arms still score | A defect. The `flow` arm diverged on all three seeds at full scale and the distinction matters more than the verdict: "A loses" and "my optimiser blew up" support completely different write-ups. The repair, the discriminating diagnostic and the prediction for the repaired arm are all registered above **before** the re-run |
