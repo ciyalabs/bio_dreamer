@@ -1347,6 +1347,139 @@ uses (`j = 2`), or shortening the six-level distillation chain.
 
 **No further variants will be run**, as registered: H2's verdict is fixed by a 42–51× cost
 ratio that no training fix touches.
+---
+
+## Step 6.3's BLOCKING oracle-budget requirement, discharged
+
+Registered 2026-11-29, **before any Phase 5 or Phase 6 run**. Measured by
+`scripts/price_baselines.py` on synthetic Potts draws shaped like the real
+four-site assays (4 sites, 20 residues, so 76 single mutants). **The held-out
+landscapes were not touched**: the question is about counting, and the shapes are
+public.
+
+### What a baseline actually spends
+
+| baseline | distinct oracle calls (3 draws) | finds the optimum |
+|---|---:|---|
+| greedy, 5 restarts x 20 steps (**as registered**) | 959 / 1373 / 1645 | **3 of 3** |
+| greedy, 1 restart x 20 steps | 246 / 246 / 414 | 0 of 3 |
+| stack-top-k | 79 | 0 of 3 |
+| additive null on singles | 96 | 0 of 3 |
+| random, 100 proposals | 100 | 0 of 3 |
+
+**The registered greedy solves these landscapes outright, at 10-16x the
+registered B = 100.** That single fact is why the requirement was blocking: with
+no budget enforcement H4 is unwinnable by construction, and with the planner
+alone held to 100 it is unlosable.
+
+### What a budget can buy, and what each method reaches when hard-stopped at it
+
+| B | scan (76) affordable | complete greedy steps | greedy | stack | additive | random |
+|---:|---|---:|---:|---:|---:|---:|
+| 30 | **no** | 0 | 0.332 | 0.332 | 0.332 | **0.417** |
+| 100 | yes | 1 | **0.542** | 0.530 | 0.488 | 0.497 |
+| 300 | yes | 3 | **0.851** | 0.530 | 0.677 | 0.558 |
+| 1000 | yes | 13 | **0.973** | 0.530 | 0.841 | 0.638 |
+| 3000 | yes | 39 | **1.000** | 0.530 | 0.843 | 0.758 |
+
+Fraction of the achievable gain above the wild type, mean over 3 draws. Optimum
+hit rate is **0.00 for every baseline at every B <= 300**; greedy reaches 0.67 at
+B = 1000 and 1.00 at B = 3000.
+
+### The decision
+
+**B counts every distinct sequence whose true fitness is read, for every method,
+including the single-mutant scan. No exemptions.** This is not a change: it is
+the glossary definition at the top of this document, now enforced and priced.
+`CountingOracle(budget=...)` raises `BudgetExhausted` and every method reports the
+best it measured before that fired.
+
+Four consequences, all registered now, before H4 runs.
+
+**1. B = 30 is reported but is NOT decisive, and the reason is measured.** At
+B = 30 on a four-site, twenty-residue landscape, greedy, stack-top-k and the
+additive null return the *identical* value -- 0.332 -- because all three spend the
+whole budget on the first 30 of the 76 singles and therefore find the same best
+single mutant. Uniform random sampling **beats all three** at 0.417. A budget at
+which three distinct methods are indistinguishable by construction, and the
+trivial baseline wins, cannot support a margin claim about planning. *This is
+recorded against my own interest*: B = 30 is the point where a planner most
+easily "wins", because the baselines cannot act at all.
+
+**2. B = 100 stays the decisive point**, with the margin read against the best
+budget-truncated baseline, which is greedy at 0.542.
+
+**3. At B = 100 the registered hit-rate margin reduces to an absolute hit rate.**
+Every baseline scores 0.00 there, so `optimum_hit_rate_margin_over_best_baseline
+> 0.10` means the planner must hit the global optimum in more than one run in ten
+using 100 of 160,000 sequences. Registered as-is. **Not relaxed**, and noted now
+so that discovering it later cannot become a reason to.
+
+**4. NEW reporting requirement, added against my own interest: the margin must
+also be reported at B = 1000**, which is where the registered greedy actually
+operates (959-1645 calls). At B = 1000 greedy reaches 0.973 of the achievable gain
+and hits the optimum two times in three. If the planner cannot beat greedy at
+greedy's own operating point, then "the planner beats greedy" is a claim about a
+budget greedy was never run at, and the write-up must say so. This is the hardest
+point on the curve for H4 and it is being added before any planner result exists.
+
+These figures are synthetic Potts draws, not TEV, GB1 or TrpB4; they transfer as
+orders of magnitude. The *counting* facts -- 76 singles, 76 calls per greedy step
+-- are exact for any four-site, twenty-residue landscape.
+
+---
+
+## Phase 5 — two registered deviations, and the predictions, before the run
+
+### Deviation 1: Gaussian couplings, not SLIP's alignment-fit couplings
+
+Step 5.1 registers SLIP (google-research/slip, Apache-2.0, cloned to
+`data/raw/slip`), whose Potts couplings are fit to real Pfam alignments. **Those
+parameter files are not in this repository** -- `download_data.sh` fetches five
+`.npz` state dicts from an S3 bucket -- and downloading them was not something to
+do unattended. `PottsLandscape.from_slip_npz` reads that exact format, so the
+substitution is one argument, and the loader is **untested against real files**
+until then.
+
+What this costs: the *realism* of the coupling structure. What it does not cost:
+exactness of the ground truth, control of ruggedness, or knowledge of the global
+optimum, which are the three properties Phase 5 depends on. Phase 5's registered
+hard rule already forbids any biological claim from this phase, so the deviation
+does not weaken a claim that was never available.
+
+### Deviation 2: a binary alphabet
+
+The sweeps use two residues per site, not twenty. This buys an **exact**
+ruggedness measurement: `walsh_variance_by_order` diagonalises a complete 2^d
+landscape with no model fitting and no regularisation, so the x-axis of the
+sweep is measured rather than estimated. It costs the twenty-letter regime, which
+is where the real assays live; the oracle-budget section above is run at 4 x 20
+precisely so the *costing* is not also binary.
+
+### Why the x-axis is not the coupling knob
+
+`coupling_strength` does not control ruggedness tightly enough to plot against:
+at a fixed knob the realised order->=2 variance fraction has sd 0.11-0.14 across
+seeds, at every dimension from 4 to 10. My first explanation -- too few coupling
+blocks at small d -- was wrong, and the measurement said so. `calibrated_to`
+rescales each draw to hit a target fraction exactly, and that measured fraction is
+the x-axis.
+
+### Predictions, recorded before `scripts/phase5_synthetic.py` was run
+
+| # | Prediction |
+|---|---|
+| 1 | **At measured epistasis 0.0 the planning margin is <= +0.02.** An exactly additive landscape is single-peaked; greedy must solve it and planning can add nothing. This is a check on my own instrument, not on planning: **a margin above +0.02 there means the harness favours the planner and the whole sweep is void.** |
+| 2 | The margin rises with measured epistasis, and is positive by 0.3-0.4. |
+| 3 | The margin at epistasis 0.5 is positive but **small, 0.02-0.10**. Greedy with 5 restarts on a 12-site binary landscape is strong, and 100 calls is 2.4% of a 4096-point space. I do not expect a large win. |
+| 4 | In the horizon sweep the margin is **~0 at d = 4 and d = 6**, because B = 100 exceeds the whole space at d = 4 (16 sequences) and is 1.6x of it at d = 6 (64). Those two points measure nothing and I expect to report them as such. |
+| 5 | The margin **peaks at intermediate d and falls by d = 16**, where 100 calls is 0.15% of the space and no method does well. |
+| 6 | MCTS crosses the reciprocal-sign-epistasis valley that traps greedy, and its hit rate increases monotonically with budget. |
+
+Prediction 1 is the one with teeth: it can void the experiment rather than merely
+score badly. Predictions 3 and 5 are deliberately unflattering to the planner,
+recorded because the Phase 4 scoring came out at two of six with **every** wrong
+prediction favouring the thing I had built.
 
 ---
 

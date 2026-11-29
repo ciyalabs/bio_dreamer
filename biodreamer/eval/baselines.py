@@ -42,6 +42,14 @@ def _one_hot(variants: np.ndarray, alphabet: list[str]) -> np.ndarray:
     return X
 
 
+class BudgetExhausted(RuntimeError):
+    """Raised when a budgeted oracle is asked for one sequence too many.
+
+    A campaign that has spent its budget does not get a worse answer, it gets no
+    answer. Methods catch this and report the best they measured before it fired.
+    """
+
+
 class CountingOracle:
     """A landscape oracle that records how many distinct sequences it was asked for.
 
@@ -58,14 +66,17 @@ class CountingOracle:
     remembers what it has already measured.
     """
 
-    def __init__(self, landscape: Landscape) -> None:
+    def __init__(self, landscape: Landscape, budget: int | None = None) -> None:
         self._index = landscape.index()
         self.cache: dict[str, float] = {}
         self.queries = 0
+        self.budget = budget
 
     def __call__(self, seq: str) -> float:
         self.queries += 1
         if seq not in self.cache:
+            if self.budget is not None and len(self.cache) >= self.budget:
+                raise BudgetExhausted(f"budget of {self.budget} distinct sequences is spent")
             self.cache[seq] = self._index.get(seq, float("-inf"))
         return self.cache[seq]
 
