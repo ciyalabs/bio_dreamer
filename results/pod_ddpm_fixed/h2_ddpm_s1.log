@@ -1,0 +1,14 @@
+PHOT_CHLRE_Chen_2023  arch=ddpm  K=4  seed=1  L=118
+  few_step_fidelity K=4 0.0450  (K=2 0.0527, K=16 0.0382)  vs K=100 reference
+  sec/transition 0.000605 at 8 sample(s)
+  k=1  n=2000  vs_identity 1.2071  reward_corr 0.8801  vs_measured 0.8271
+  k=2  n=2000  vs_identity 1.2675  reward_corr 0.7356  vs_measured 0.6711
+  k=3  n=2000  vs_identity 1.3326  reward_corr 0.6863  vs_measured 0.6343
+  k=4  n=966   vs_identity 1.3956  reward_corr 0.6336  vs_measured 0.5633
+  k=5  n=206   vs_identity 1.4574  reward_corr 0.5928  vs_measured 0.5163
+  k=6  n=40    vs_identity 1.4957  reward_corr 0.5727  vs_measured 0.4361
+  k=7  n=9     vs_identity 1.5462  reward_corr 0.4038  vs_measured 0.5835
+  k=8  n=1     vs_identity 1.6182  reward_corr 0.0000  vs_measured 0.0000
+  error_growth_slope +0.05741   reward_corr_slope -0.08177
+  candidate_diversity 0.9929 +- 0.0427
+wrote results/pod_ddpm_fixed/h2_ddpm_s1.json

@@ -1594,10 +1594,12 @@ the two measure different things and the conflict is the owner's to resolve.
       what B predicts, so H2 compares heads rather than targets.
 - [x] Shortcut / self-consistency objective for few-step sampling.
 - [x] **Verify `K = 4` sampling matches many-step sampling** — measured on PHOT_CHLRE,
-      2026-11-29: **FAILS**. The DDPM arm scores `few_step_fidelity` −0.0079 (and ≈ 0 at
+      2026-11-29: **FAILS**. The DDPM arm scores `few_step_fidelity` **+0.0385** (and ≈ 0 at
       K = 2 and K = 16 alike, so more steps do not close it); the flow arm diverged in
       training and returns `nan`. The toy's 0.975/0.994 did not transfer. See
-      `results/h2_dynamics.md`.
+      `results/h2_dynamics.md`. *This check is the one that should have caught the sampler
+      bug below and did not: it was run only at the operating K, and the bug's signature is
+      visible only when K is varied.*
 - [x] DDPM variant behind a flag, for the ablation (`--arch ddpm`, sharing the same
       conditioning network as the flow arm so the ablation is about the process).
 - [ ] Trajectory-level prediction where trajectory data permits (attacks error compounding
@@ -1624,6 +1626,20 @@ that is about the regime, not about A being a worse idea.
 because its `x0` estimate divides by `sqrt(abar) ≈ 3e-3` at the noisiest step. A running-RMS
 buffer ships with the checkpoint so inference never needs the training data.
 
+*Clipping `x0` is mandatory and breaks the DDIM identity unless `eps` is recomputed.* The
+clip that fixes the 6.6e4 variance above also invalidates
+`x = sqrt(ab)*x0 + sqrt(1-ab)*eps`, which the DDIM update assumes for the pair it is handed.
+Keeping the raw `eps` injects an inconsistency at every step, and they accumulate, so **more
+steps is worse**: 0.863 at K=4, 0.267 at K=16 and **2.198 at K=100** on a deterministic toy,
+against a monotone 0.963/0.335/0.300 once `eps` is recomputed from the clipped `x0`. This
+shipped into a full GPU run and **voided the DDPM arm's entire Step 4.2 result**, because the
+arm's only sampler tests asserted a gradient exists and the output does not explode.
+Boundedness is a different property from correctness, and a bounded-but-wrong sampler is what
+a boundedness test cannot see. Fixed in `a8f7b92`; three correctness tests now pin it, each
+verified to fail on the reintroduced bug. The legacy `DDPM` in `protein_dreamer/legacy/` is
+immune by construction — its posterior-mean update never touches `eps` — and was never
+consulted.
+
 ---
 
 ## Step 4.2 — H2: A versus B `M`
@@ -1631,11 +1647,11 @@ buffer ships with the checkpoint so inference never needs the training data.
 **Experiments.** Three arms — flow matching, DDPM, deterministic. Run 2026-11-29 on
 PHOT_CHLRE, 3 seeds per arm from one encode:
 - [x] Multi-step error compounding (same protocol as 3.4). B **−0.00096 ± 0.00020** (does
-      not compound, confirming 3.4); DDPM **+0.064**; flow diverged.
-- [x] Diversity among top-ranked candidates. B 1.011 ± 0.198, DDPM 1.039, flow 0.590 —
+      not compound, confirming 3.4); DDPM **+0.0506 ± 0.0091**; flow diverged.
+- [x] Diversity among top-ranked candidates. B 1.011 ± 0.198, DDPM 1.041, flow 0.590 —
       and the registered `≥ 1.10` ratio is **underpowered** against a 19.6% seed sd.
 - [x] **Wall-clock and sampling cost per rollout.** B 1.18e−05 s/transition against DDPM
-      5.70e−04 and flow 4.97e−04: **48.2× and 42.0×**, which trips the 5× cost override.
+      6.05e−04 and flow 4.97e−04: **51.2× and 42.0×**, which trips the 5× cost override.
 - [ ] Uncertainty quality from flow-sample variance versus ensemble disagreement — not run.
       Both generative arms failed the Step 4.1 gate that is its precondition, so a variance
       measured from a sampler that is near-uncorrelated with itself across step counts
@@ -1647,11 +1663,23 @@ finding, it simplifies the system, and the pre-registration already allows for i
 **Outputs.** `results/h2_dynamics.md`; H2 verdict.
 
 **Result: H2 FAILS.** B is sufficient; the registered outcome is to simplify the
-architecture. One qualification is load-bearing: the `flow` arm **diverged on all three
-seeds**, so its failure is an optimiser instability and not a measurement of generative
-dynamics. A repair is registered with its own prediction, and four defects in this
-project's own measurement code — one of which was producing a noise co-primary **in A's
-favour** — were found by this run and fixed before the verdict was read.
+architecture. Three qualifications are load-bearing.
+
+1. The `flow` arm **diverged on all three seeds**, and the registered repair
+   (`--shortcut-warmup 5`) **also diverged**, at the first epoch the bootstrap was active and
+   at 1/24 of its nominal weight. The registered prediction that the repair would hold is
+   refuted. The arm is reported as **not successfully trained in this project** — an honest
+   limitation of this implementation, *not* a measurement of flow matching and *not* evidence
+   that generative dynamics cannot help.
+2. The `ddpm` arm's **first set of numbers is void**: they were read off a sampler with a
+   broken DDIM update (see Step 4.1). The arm was re-run from scratch on the same encode and
+   seeds; every figure above is the re-run. The verdict is unchanged in every component, but
+   the bug was *flattering* the arm on the co-primary (+0.7599 void → **+0.6186** corrected),
+   so the corrected reading is worse than the one first published.
+3. **Five defects in this project's own code** were found by this run — four in the
+   measurement code, one in the model itself. One was producing a noise co-primary **in A's
+   favour**; one voided an arm's whole result. All are logged as amendments with their fixes
+   and pinned by tests.
 
 ---
 

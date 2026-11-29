@@ -1,0 +1,13 @@
+PHOT_CHLRE_Chen_2023  arch=flow  K=4  seed=0  L=118
+  few_step_fidelity K=4 nan  (K=2 nan, K=16 nan)  vs K=128 reference
+  sec/transition 0.000498 at 8 sample(s)
+  k=1  n=2000  vs_identity inf  reward_corr 0.0967  vs_measured -0.0821
+  k=2  n=2000  vs_identity inf  reward_corr 0.0939  vs_measured -0.0000
+  k=3  n=2000  vs_identity nan  reward_corr nan  vs_measured nan
+  k=4  n=931   vs_identity nan  reward_corr nan  vs_measured nan
+  k=5  n=215   vs_identity nan  reward_corr nan  vs_measured nan
+  k=6  n=51    vs_identity nan  reward_corr nan  vs_measured nan
+  k=7  n=13    vs_identity nan  reward_corr nan  vs_measured nan
+  error_growth_slope +nan   reward_corr_slope +nan
+  candidate_diversity nan +- nan
+wrote results/pod_repair/h2_repair_s0.json

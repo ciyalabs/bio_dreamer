@@ -1,0 +1,111 @@
+{
+  "assay": "PHOT_CHLRE_Chen_2023",
+  "arch": "b",
+  "seed": 1,
+  "checkpoint": "results/pod_phase4/ck_b_s1/wm_residue__PHOT_CHLRE_Chen_2023.pt",
+  "sample_steps": 4,
+  "point_samples": 1,
+  "sec_per_transition": 1.1782027883100454e-05,
+  "per_k": [
+    {
+      "k": 1,
+      "n_chains": 2000,
+      "latent_mse": 82.93502807617188,
+      "identity_latent_mse": 2903.557373046875,
+      "latent_vs_identity": 0.028563247993588448,
+      "reward_mae": 0.07037558406591415,
+      "reward_mae_identity": 0.40882202982902527,
+      "reward_vs_identity": 0.17214234173297882,
+      "reward_corr": 0.9981330729309256,
+      "reward_corr_vs_measured": 0.9635699391365051
+    },
+    {
+      "k": 2,
+      "n_chains": 2000,
+      "latent_mse": 154.9595947265625,
+      "identity_latent_mse": 5851.8759765625,
+      "latent_vs_identity": 0.026480328291654587,
+      "reward_mae": 0.13433830440044403,
+      "reward_mae_identity": 0.6386920213699341,
+      "reward_vs_identity": 0.2103334665298462,
+      "reward_corr": 0.9960204768693579,
+      "reward_corr_vs_measured": 0.9602494239807129
+    },
+    {
+      "k": 3,
+      "n_chains": 2000,
+      "latent_mse": 207.6990966796875,
+      "identity_latent_mse": 8898.75390625,
+      "latent_vs_identity": 0.023340245708823204,
+      "reward_mae": 0.19608063995838165,
+      "reward_mae_identity": 0.8533598184585571,
+      "reward_vs_identity": 0.2297748625278473,
+      "reward_corr": 0.9941319062279134,
+      "reward_corr_vs_measured": 0.9552525877952576
+    },
+    {
+      "k": 4,
+      "n_chains": 1014,
+      "latent_mse": 258.31207275390625,
+      "identity_latent_mse": 11579.4697265625,
+      "latent_vs_identity": 0.022307762876152992,
+      "reward_mae": 0.2592160701751709,
+      "reward_mae_identity": 1.033144474029541,
+      "reward_vs_identity": 0.25090011954307556,
+      "reward_corr": 0.9911940992938569,
+      "reward_corr_vs_measured": 0.9518574476242065
+    },
+    {
+      "k": 5,
+      "n_chains": 250,
+      "latent_mse": 318.3279113769531,
+      "identity_latent_mse": 14390.3564453125,
+      "latent_vs_identity": 0.022120919078588486,
+      "reward_mae": 0.3155590295791626,
+      "reward_mae_identity": 1.1240161657333374,
+      "reward_vs_identity": 0.28074243664741516,
+      "reward_corr": 0.990106571929003,
+      "reward_corr_vs_measured": 0.950065553188324
+    },
+    {
+      "k": 6,
+      "n_chains": 49,
+      "latent_mse": 421.26934814453125,
+      "identity_latent_mse": 17619.716796875,
+      "latent_vs_identity": 0.02390897460281849,
+      "reward_mae": 0.36277517676353455,
+      "reward_mae_identity": 1.1836823225021362,
+      "reward_vs_identity": 0.30648019909858704,
+      "reward_corr": 0.9872028596862978,
+      "reward_corr_vs_measured": 0.9511299729347229
+    },
+    {
+      "k": 7,
+      "n_chains": 15,
+      "latent_mse": 562.9259033203125,
+      "identity_latent_mse": 21461.349609375,
+      "latent_vs_identity": 0.026229754090309143,
+      "reward_mae": 0.4523402154445648,
+      "reward_mae_identity": 1.415529489517212,
+      "reward_vs_identity": 0.31955549120903015,
+      "reward_corr": 0.979061922079397,
+      "reward_corr_vs_measured": 0.8761281371116638
+    },
+    {
+      "k": 8,
+      "n_chains": 1,
+      "latent_mse": 391.11517333984375,
+      "identity_latent_mse": 24065.96484375,
+      "latent_vs_identity": 0.01625179685652256,
+      "reward_mae": 0.47782719135284424,
+      "reward_mae_identity": 1.2182061672210693,
+      "reward_vs_identity": 0.3922383487224579,
+      "reward_corr": 0.0,
+      "reward_corr_vs_measured": 0.0
+    }
+  ],
+  "error_growth_slope": -0.0010227819771638938,
+  "reward_corr_slope": -0.08547328270616983,
+  "candidate_diversity": 0.7734846211969852,
+  "candidate_diversity_sd": 0.39328606267672356
+}

@@ -328,3 +328,13 @@ results/pod_phase3_fix/ck_*/
 # Phase 4 arm checkpoints: 3 arms x 3 seeds. The metrics and logs are the evidence.
 results/pod_phase4/ck_*/
 !results/pod_phase4/*.log
+
+# Phase 4 DDPM RE-RUN (fixed DDIM update) and the flow repair attempt: same rule as
+# results/pod_phase4 above. The checkpoints are the rental's product; the per-epoch logs
+# are the evidence. The repair log in particular is the only record of the explosion at
+# epoch 8 -- dyn 102.65 -> 4.9e21 on the first epoch the bootstrap was active -- which
+# PREREGISTRATION.md cites to refute its own registered prediction.
+results/pod_ddpm_fixed/ck_*/
+!results/pod_ddpm_fixed/*.log
+results/pod_repair/ck_*/
+!results/pod_repair/*.log

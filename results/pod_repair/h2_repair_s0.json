@@ -1,0 +1,103 @@
+{
+  "assay": "PHOT_CHLRE_Chen_2023",
+  "arch": "flow",
+  "seed": 0,
+  "checkpoint": "results/pod_repair/ck_repair_s0/wm_residue__PHOT_CHLRE_Chen_2023.pt",
+  "sample_steps": 4,
+  "fidelity_reference_steps": 128,
+  "few_step_fidelity": NaN,
+  "few_step_fidelity_k2": NaN,
+  "few_step_fidelity_k16": NaN,
+  "point_samples": 8,
+  "sec_per_transition": 0.0004981313698237955,
+  "per_k": [
+    {
+      "k": 1,
+      "n_chains": 2000,
+      "latent_mse": Infinity,
+      "identity_latent_mse": 1.9342931509017944,
+      "latent_vs_identity": Infinity,
+      "reward_mae": 1.5764840325127864e+18,
+      "reward_mae_identity": 0.013820034451782703,
+      "reward_vs_identity": 1.1407236985301605e+20,
+      "reward_corr": 0.09672736380768131,
+      "reward_corr_vs_measured": -0.08214227110147476
+    },
+    {
+      "k": 2,
+      "n_chains": 2000,
+      "latent_mse": Infinity,
+      "identity_latent_mse": 4.126145839691162,
+      "latent_vs_identity": Infinity,
+      "reward_mae": 6.264427208958324e+34,
+      "reward_mae_identity": 0.019492074847221375,
+      "reward_vs_identity": 3.2138330512014725e+36,
+      "reward_corr": 0.09387530626524129,
+      "reward_corr_vs_measured": -0.0
+    },
+    {
+      "k": 3,
+      "n_chains": 2000,
+      "latent_mse": NaN,
+      "identity_latent_mse": 6.3560991287231445,
+      "latent_vs_identity": NaN,
+      "reward_mae": NaN,
+      "reward_mae_identity": 0.023272857069969177,
+      "reward_vs_identity": NaN,
+      "reward_corr": NaN,
+      "reward_corr_vs_measured": NaN
+    },
+    {
+      "k": 4,
+      "n_chains": 931,
+      "latent_mse": NaN,
+      "identity_latent_mse": 8.447150230407715,
+      "latent_vs_identity": NaN,
+      "reward_mae": NaN,
+      "reward_mae_identity": 0.02605322003364563,
+      "reward_vs_identity": NaN,
+      "reward_corr": NaN,
+      "reward_corr_vs_measured": NaN
+    },
+    {
+      "k": 5,
+      "n_chains": 215,
+      "latent_mse": NaN,
+      "identity_latent_mse": 10.94166088104248,
+      "latent_vs_identity": NaN,
+      "reward_mae": NaN,
+      "reward_mae_identity": 0.027886519208550453,
+      "reward_vs_identity": NaN,
+      "reward_corr": NaN,
+      "reward_corr_vs_measured": NaN
+    },
+    {
+      "k": 6,
+      "n_chains": 51,
+      "latent_mse": NaN,
+      "identity_latent_mse": 14.154261589050293,
+      "latent_vs_identity": NaN,
+      "reward_mae": NaN,
+      "reward_mae_identity": 0.02491842582821846,
+      "reward_vs_identity": NaN,
+      "reward_corr": NaN,
+      "reward_corr_vs_measured": NaN
+    },
+    {
+      "k": 7,
+      "n_chains": 13,
+      "latent_mse": NaN,
+      "identity_latent_mse": 16.587848663330078,
+      "latent_vs_identity": NaN,
+      "reward_mae": NaN,
+      "reward_mae_identity": 0.0253372211009264,
+      "reward_vs_identity": NaN,
+      "reward_corr": NaN,
+      "reward_corr_vs_measured": NaN
+    }
+  ],
+  "error_growth_slope": NaN,
+  "reward_corr_slope": NaN,
+  "candidate_diversity": NaN,
+  "candidate_diversity_sd": NaN
+}

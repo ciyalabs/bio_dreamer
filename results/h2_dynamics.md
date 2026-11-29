@@ -7,8 +7,15 @@ Reproduce with `bash scripts/phase4_pod.sh --assay PHOT_CHLRE_Chen_2023`.
 **Verdict: H2 FAILS. The registered outcome applies — report B as sufficient and simplify
 the architecture.**
 
-Read the next section before the verdict table, because one of the two A arms never
-trained and the distinction changes what the result licenses.
+Read the next two sections before the verdict table. One of the two A arms never trained,
+and the other one's first set of numbers was read off a **broken sampler** and has been
+withdrawn. Both distinctions change what the result licenses.
+
+> **Withdrawal, 2026-11-29.** Every `ddpm` figure in the first version of this document was
+> produced by a `_ddpm_sample` that broke the DDIM identity (see
+> "The DDPM arm's first numbers are void"). It was fixed in `a8f7b92` and the arm re-run
+> from scratch on the same encode. The numbers below are the **re-run**. The verdict is
+> unchanged in every component; the readings are not.
 
 ---
 
@@ -46,29 +53,101 @@ were all registered in `PREREGISTRATION.md` **before** the diagnostic was run.
 
 ---
 
+## The DDPM arm's first numbers are void: a wrong DDIM update
+
+Found on 2026-11-29 *after* this document's first version was committed, when the user asked
+whether the generative models were correctly implemented. They were not.
+
+`_ddpm_sample` must clip its `x0` estimate: `_abar` is clamped to 1e-5, so
+`x0 = (x − √(1−ᾱ)·ε)/√ᾱ` divides by ≈ 3.16e−3 at the top of the ladder, and unclipped the
+sampler reaches **3.6e8×** the target. But the DDIM update that follows,
+
+    x ← √ᾱ' · x0 + √(1−ᾱ') · ε
+
+assumes `x = √ᾱ·x0 + √(1−ᾱ)·ε` holds **for the pair it is handed**. Clipping `x0` and
+keeping the raw `ε` breaks that, so every step injected an inconsistency, and the
+inconsistencies accumulate. The signature is that **more steps is worse**. Measured on a
+deterministic toy residual the model fits to an ε-loss of 0.045, as error relative to the
+target:
+
+| K | 4 | 16 | 50 | 100 |
+|---|---:|---:|---:|---:|
+| before | 0.863 | 0.267 | 0.993 | **2.198** |
+| after | 0.963 | 0.335 | 0.606 | **0.300** |
+
+At the full 100-step ladder the broken sampler was *worse than predicting zero*, which no
+correct DDIM sampler can be. The fix recomputes `ε` from the clipped `x0`.
+
+**This was written from scratch in `4aadd4e`, not taken from the legacy code.** The legacy
+`DDPM` in `biodreamer/protein_dreamer/legacy/blocks.py` is immune to this bug *by
+construction*: its ancestral update is the posterior mean `coef1·x0 + coef2·xt`, which never
+touches `ε`. Comparing against it would have shown this immediately, and it was neither used
+nor consulted.
+
+**Why the test suite missed it.** The flow arm had a test that trains on a learnable residual
+and asserts the sampler recovers it. The DDPM arm had only "produces a gradient" and "does
+not explode". **Boundedness is not correctness**, and a test that a sampler cannot explode is
+structurally incapable of detecting a wrong-but-bounded one. Three tests now close it, each
+verified to *fail* on the reintroduced bug rather than assumed to:
+`test_a_trained_ddpm_recovers_a_deterministic_residual`,
+`test_MORE_ddpm_steps_is_not_WORSE_which_is_how_the_broken_update_showed_itself`, and
+`test_the_ddim_identity_holds_for_the_pair_the_update_uses`. Only the second of the three
+could have caught *this* bug, and it is the only one that varies K.
+
+### What the re-run changed
+
+Same encode, same three seeds, same 20 epochs, same hyper-parameters — only the sampler
+differs. `results/pod_phase4/` holds the void run; `results/pod_ddpm_fixed/` the re-run.
+
+| | void | re-run | |
+|---|---:|---:|---|
+| `few_step_fidelity` (K = 4) | −0.0079 | **+0.0385** | sign flipped; both ≈ 0 against a 0.95 bar |
+| `error_growth_slope` | +0.06425 ± 0.01838 | **+0.05064 ± 0.00907** | still positive, B's is negative |
+| mean `latent_vs_identity` | 1.3956 ± 0.0642 | **1.3806 ± 0.0426** | still worse than doing nothing |
+| `reward_corr_vs_measured` @ k = 5 | +0.7599 | **+0.6186** | the arm got **worse** on the co-primary |
+| `candidate_diversity` | 1.0394 ± 0.0215 | **1.0413 ± 0.0342** | unchanged |
+| sec / transition | 5.70e−04 | **6.05e−04** | cost ratio 48.2× → 51.2× |
+
+Two of these deserve to be said plainly rather than buried. First, the fix moved the gate
+reading from *slightly negative* to *slightly positive* — the bug was not what made the gate
+fail, but the first document reported a negative number as if it meant something, and it did
+not. Second, **the broken sampler flattered the arm on the co-primary**: breaking the
+identity damps the predicted residual toward zero, and on this assay the un-stepped identity
+is a strong baseline, so a damped sampler scored better. The honest reading of the arm is
+worse than the one originally published, not better.
+
+Per-seed, the co-primary spread is wide — +0.712 / +0.516 / +0.627 at k = 5 — which is worth
+stating because the aggregate 0.6186 is not a tight number. It does not touch the comparison:
+B is at +0.9563, far outside that spread at every k with a real chain count.
+
+---
+
 ## The verdict table
 
 | | `b` (deterministic) | `flow` | `ddpm` |
 |---|---:|---:|---:|
 | seeds | 3 | 3 | 3 |
 | trained? | yes | **DIVERGED** | yes |
-| `error_growth_slope` | **−0.00096 ± 0.00020** | nan | +0.06425 ± 0.01838 |
-| mean `latent_vs_identity` over k = 1..9 | **0.0246 ± 0.0016** | inf | 1.3956 ± 0.0642 |
-| `reward_corr_vs_measured` at k = 5 | **+0.9563** | +0.0000 | +0.7599 |
-| `candidate_diversity` | 1.0105 ± 0.1978 | 0.5903 | 1.0394 ± 0.0215 |
-| `few_step_fidelity` (K = 4) | — | nan | **−0.0079** |
-| sec / transition | **1.18e−05** | 4.97e−04 | 5.70e−04 |
+| `error_growth_slope` | **−0.00096 ± 0.00020** | nan | +0.05064 ± 0.00907 |
+| mean `latent_vs_identity` over k = 1..9 | **0.0246 ± 0.0016** | inf | 1.3806 ± 0.0426 |
+| `reward_corr_vs_measured` at k = 5 | **+0.9563** | +0.0000 | +0.6186 |
+| `candidate_diversity` | 1.0105 ± 0.1978 | 0.5903 | 1.0413 ± 0.0342 |
+| `few_step_fidelity` (K = 4) | — | nan | **+0.0385** |
+| sec / transition | **1.18e−05** | 4.97e−04 | 6.05e−04 |
+
+`ddpm` column = the re-run with the fixed sampler. `flow` = the registered arm, which
+diverged; the repair attempt below diverged too.
 
 ### Against the registered thresholds
 
 | condition | `ddpm` | `flow` |
 |---|---|---|
-| Step 4.1 gate `few_step_fidelity ≥ 0.95` | −0.0079 **FAIL** | nan **FAIL** (diverged) |
+| Step 4.1 gate `few_step_fidelity ≥ 0.95` | +0.0385 **FAIL** (25× short) | nan **FAIL** (diverged) |
 | `error_growth_slope_ratio ≤ 0.75` | **NOT APPLICABLE** — B's slope is ≤ 0 | same |
-| `gap / seed sd ≥ 2.0` | 3.55 PASS | undefined **FAIL** |
+| `gap / seed sd ≥ 2.0` | 5.69 PASS | undefined **FAIL** |
 | `n_seeds ≥ 3` | 3 PASS | 3 PASS |
-| `candidate_diversity_ratio ≥ 1.10` | 1.029 **FAIL** (underpowered) | 0.584 **FAIL** |
-| cost override: > 5× cost for < 10% gain | **48.2× / −5576% → TRIPPED** | 42.0× |
+| `candidate_diversity_ratio ≥ 1.10` | 1.031 **FAIL** (underpowered) | 0.584 **FAIL** |
+| cost override: > 5× cost for < 10% gain | **51.2× / −5515% → TRIPPED** | 42.0× |
 | **H2** | **FAIL** | **FAIL (diverged)** |
 
 The slope condition is **not met rather than waived**: B's rollout error does not compound
@@ -81,10 +160,12 @@ cost override.
 ### The DDPM arm is worse than doing nothing
 
 `latent_vs_identity` above 1.0 means the rolled-out latent is **further** from the truth
-than the un-stepped start state. The DDPM arm sits at 1.16–1.58 and *rises* with k, while B
+than the un-stepped start state. The DDPM arm sits at 1.19–1.46 and *rises* with k, while B
 sits at 0.025 and falls. Its `few_step_fidelity` is ≈ 0 at K = 2, K = 4 **and** K = 16
-(−0.0086 / −0.0079 / −0.0056), so its sampler is near-uncorrelated with itself across step
-counts — the few-step gate is not failing by a margin that more steps would close.
+(+0.0455 / +0.0385 / +0.0305), so its sampler is near-uncorrelated with itself across step
+counts — the few-step gate is not failing by a margin that more steps would close. This
+holds on the **fixed** sampler, whose step profile is now monotone, so it is a statement
+about the trained model rather than about the update rule.
 
 ---
 
@@ -121,13 +202,15 @@ as amendments in `PREREGISTRATION.md` with their fixes, and all are pinned by te
 
 | prediction | outcome |
 |---|---|
-| Step 4.1 passes (`few_step_fidelity ≥ 0.95`) | **WRONG.** DDPM −0.0079; flow nan. The toy's 0.975/0.994 did not transfer |
+| Step 4.1 passes (`few_step_fidelity ≥ 0.95`) | **WRONG.** DDPM +0.0385; flow nan. The toy's 0.975/0.994 did not transfer |
 | H2 fails | **right**, but for a reason not predicted: an arm diverged rather than underperforming |
-| `candidate_diversity_ratio ≥ 1.10` passes | **WRONG.** 1.029 and 0.584. "A is generative, it will produce spread" was an assumption |
-| the cost override probably decides H2 | **right.** 48.2× and 42.0× against a 5× bar |
+| `candidate_diversity_ratio ≥ 1.10` passes | **WRONG.** 1.031 and 0.584. "A is generative, it will produce spread" was an assumption |
+| the cost override probably decides H2 | **right.** 51.2× and 42.0× against a 5× bar |
 | B's slope ≤ 0, so the ratio is not applicable | **right.** −0.00096 ± 0.00020 |
+| *(after the diagnostic)* the repaired flow arm will not explode | **WRONG.** It exploded at epoch 8 |
 
-Two of five, and both wrong predictions favoured A.
+Two of six, and all three wrong predictions were predictions in A's favour. Scored on the
+re-run figures; the first four scored the same on the void ones.
 
 ---
 
@@ -170,15 +253,58 @@ matching — and it is the most plausible reason a toy that worked at 0.975/0.99
 transfer. Anyone continuing this line should anchor the flow term at the index the sampler
 actually uses, or shorten the chain.
 
-### The DDPM gate re-measurement: the fix was necessary and changed nothing
+### The registered repair REFUTED the prediction recorded for it
 
-| seed | uncapped (K = 128) | capped (K = 100) |
-|---|---:|---:|
-| 0 | −0.0065 | −0.0059 |
-| 1 | −0.0107 | −0.0095 |
-| 2 | −0.0066 | −0.0059 |
+`--shortcut-warmup 5` holds the bootstrap at zero until the flow term has grounded the
+field, then ramps it. The prediction registered before the run was **"no explosion, and
+still a failing arm."** One seed, same assay and encode:
 
-The broken reference was **not** what sank the DDPM arm. Its ≈ 0 fidelity is real, holds at
-K = 2, 4 and 16 alike, and Step 4.1's FAIL stands on the corrected instrument. Recorded
-because a fix that *had* moved the number would have put the original verdict in doubt, and
-this one demonstrably does not.
+| epoch | 5 | 6 | 7 | **8** | 9 | 19 |
+|---|---:|---:|---:|---:|---:|---:|
+| `w` | 0.50 | 0.67 | 0.83 | **1.00** | 1.00 | 1.00 |
+| `sc_w` | 0 | 0 | 0 | **0.042** | 0.083 | 0.25 |
+| `dyn` | 134.3 | 115.9 | 102.7 | **4.9e21** | 2.0e24 | 1.1e25 |
+| `vs_identity` | 5.27 | 7.53 | 11.20 | **inf** | inf | inf |
+
+It exploded at epoch 8 — the first epoch on which `sc_w` is non-zero — and at
+`sc_w = 0.042`, **one twenty-fourth** of the registered shortcut weight. The arm had been
+finite and the dynamics loss falling for five consecutive epochs before that. Final eval:
+`few_step_fidelity` `nan`, `vs_identity` `inf`.
+
+**The confound, and why it is resolved.** Epoch 8 is also where `w` first reaches 1.00, so
+on this run alone the two are inseparable. The no-shortcut diagnostic settles it: it reached
+`w = 1.00` at the same epoch 8 and ran all twelve remaining epochs with the dynamics loss
+falling monotonically to 47, never `inf`. **Full dynamics weight on its own does not
+diverge.** The bootstrap does.
+
+**What this means, stated against my own prediction.** I predicted the schedule was the
+problem and the repair would hold. It did not. The self-consistency term destabilises
+*whenever* it is switched on and at a weight 24× below nominal, which — after finding one
+genuine arithmetic bug in the sibling arm the same day — I now treat as a suspected
+implementation problem and not a tuning question. The mechanism is unbounded by
+construction: the bootstrap target is the field evaluated **off-path** at
+`x_mid = xs + d·v₁`, with no Lipschitz constraint and no EMA target network — the two things
+the original formulation relies on and this implementation does not have.
+
+**The flow arm is therefore reported as NOT SUCCESSFULLY TRAINED in this project.** That is
+an honest limitation of this implementation, *not* a measurement of flow matching and *not*
+evidence that generative dynamics cannot help. Named remedies for anyone continuing:
+an EMA target network, clipping the bootstrap target, a larger batch, anchoring the flow
+term at the index the sampler actually uses (`j = 2`), or shortening the six-level chain.
+
+No further variants were run. H2's verdict is fixed by a 42–51× cost ratio that no training
+fix touches, and spending the budget to lose more precisely would be spending it for
+nothing.
+
+### Correction: the earlier "the fix was necessary and changed nothing" is withdrawn
+
+The first version of this document reported the Step 4.1 reference cap (defect 3) as a fix
+that moved the fidelity readings by < 0.002, and concluded that *"Step 4.1's FAIL stands on
+the corrected instrument."* Both the uncapped and capped columns in that table were produced
+by the broken sampler, so the sentence rested on an instrument that was *still* wrong in a
+way defect 3 had nothing to do with. The capped-vs-uncapped comparison itself remains valid
+— capping genuinely changed little — but the conclusion drawn from it was premature.
+
+Step 4.1 does still FAIL, now on the re-run: **+0.0385 against a 0.95 bar**, with the same
+≈ 0 reading at K = 2 and K = 16. The difference is that this is measured on a sampler whose
+step profile is monotone, so the FAIL is now a property of the trained model.
