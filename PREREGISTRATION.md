@@ -1162,6 +1162,74 @@ thing the test depends on.
 
 Two of five right, and the two wrong ones were both predictions in A's favour.
 
+### The diagnostic result, and where both my prediction and my diagnostic design were wrong
+
+Run 2026-11-29 after the main run finished, on the same assay and encode.
+
+**The bootstrap is confirmed as the explosive element.** With `--shortcut-weight 0` the
+dynamics loss falls monotonically for all 20 epochs — 559 → 47, never once above its
+initial value, no `inf`, no `nan`. The registered arm, identical except for the
+self-consistency term, reached 2.6e24. So the registered prediction is **literally right**:
+it does not diverge, and the cause is the bootstrap rather than the 256× loss scaling or
+the ramp.
+
+**But "it trains stably" is substantively wrong, and the control was unusable by
+construction.** While the loss falls, `vs_identity` *rises monotonically* — 1.117 at epoch
+3 to 28.158 at epoch 19 — and the finished model scores `few_step_fidelity` **0.0419** with
+`vs_identity` 5.97 at k=1, i.e. 240× worse than B. The reason is a fact **this document had
+already recorded** and I failed to carry into the diagnostic's design:
+
+`sample_residual` conditions the field on `log2d = log2(K) = 2`, while the flow term
+anchors only `j = LOG2_STEPS = 8`. With the bootstrap off, **index 2 is never trained at
+all**. The registered prediction for Step 4.1 even states the consequence — "without it the
+same toy gives ≈ 0.0" — and the measured 0.042 matches it. So the control condition could
+not sample at the operating step count no matter what, and I designed it anyway.
+
+What the diagnostic therefore does and does not license:
+
+- **Establishes:** the numerical explosion is caused by the self-consistency bootstrap.
+- **Does NOT establish** that the registered repair yields a working arm, because the
+  control gives no baseline for "flow matching trains fine, it is only the schedule".
+
+**A structural finding the diagnostic made visible.** The bootstrap propagates *downward*
+from the anchored index, so signal reaches the sampling index by the chain
+`j = 8 → 7 → 6 → 5 → 4 → 3 → 2`: **six rounds of self-distillation between the only
+grounded index and the only index the sampler uses.** That is a property of how this
+project set the arm up — `LOG2_STEPS = 8` with `n_steps = 4` — and not of flow matching.
+It is the most plausible reason the toy (which is small enough for six levels to stay
+coherent) did not transfer.
+
+**Revised prediction for the registered repair, recorded before it runs.** `--shortcut-warmup`
+holds the bootstrap at zero until the flow term has grounded the field, then ramps it. I now
+expect: **no explosion, and still a failing arm** — finite losses, `few_step_fidelity` well
+below 0.95, and `vs_identity` far above B's 0.025. The ramp addresses the explosion; it does
+not shorten the six-level distance. This is a *worse* prediction for the repair than the one
+registered before the diagnostic, and it is being written down before the run rather than
+after.
+
+**Scope of the repair, unchanged.** One configuration, one seed first. If it fails as now
+predicted, the flow arm is reported as **not successfully trained in this project** — an
+honest limitation — and *not* as evidence that generative dynamics cannot help. No further
+architecture variants are explored: H2's verdict is already fixed by a 42× cost ratio that
+no training fix changes, and spending the budget to lose more precisely would be spending it
+for nothing.
+
+### The DDPM gate re-measurement: the fix was necessary and changed nothing
+
+Defect 3 above capped `few_step_fidelity`'s reference at the sampler's own 100-level ladder.
+Re-measured eval-only on all three DDPM checkpoints:
+
+| seed | uncapped (K = 128) | capped (K = 100) |
+|---|---:|---:|
+| 0 | −0.0065 | −0.0059 |
+| 1 | −0.0107 | −0.0095 |
+| 2 | −0.0066 | −0.0059 |
+
+The broken reference was **not** what sank the DDPM arm. Its gate reading of ≈ 0 is real,
+holds at K = 2, 4 and 16 alike, and Step 4.1's FAIL stands on the corrected instrument.
+Recorded because a fix that moved the number would have raised the question of whether the
+original verdict had been read off an artifact, and this one demonstrably was not.
+
 ---
 
 ## Amendments

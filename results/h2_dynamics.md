@@ -128,3 +128,57 @@ as amendments in `PREREGISTRATION.md` with their fixes, and all are pinned by te
 | B's slope ≤ 0, so the ratio is not applicable | **right.** −0.00096 ± 0.00020 |
 
 Two of five, and both wrong predictions favoured A.
+
+---
+
+## The divergence diagnostic
+
+Registered question, written before the run: *does the flow arm train stably without the
+self-consistency bootstrap?* Registered prediction: **yes** — and if it diverged too, the
+cause would be the 256× dynamics-loss scaling or the ramp, and the repair would be wrong.
+
+**The bootstrap is confirmed as the explosive element.** With `--shortcut-weight 0`, the
+dynamics loss falls monotonically for all 20 epochs and never once rises above its initial
+value — 559 → 47, no `inf`, no `nan`. The registered arm, identical but for that term,
+reached 2.6e24.
+
+**But the arm is useless anyway, and the control was unusable by construction.** While the
+loss falls, the thing that matters *rises* monotonically:
+
+| epoch | 3 | 5 | 8 | 12 | 16 | 19 |
+|---|---:|---:|---:|---:|---:|---:|
+| `dyn` | 190.4 | 128.7 | 87.6 | 62.9 | 52.6 | **47.0** |
+| `vs_identity` | 1.117 | 3.981 | 11.869 | 20.029 | 25.548 | **28.158** |
+
+The finished model scores `few_step_fidelity` **0.0419** and `vs_identity` 5.97 at k = 1.
+The reason is a fact this project had **already written down** and I failed to carry into
+the diagnostic's design: `sample_residual` conditions the field on `log2d = log2(K) = 2`,
+while the flow term anchors only `j = LOG2_STEPS = 8`. With the bootstrap off, **index 2 is
+never trained**. The pre-registration's own Step 4.1 prediction says the consequence —
+"without it the same toy gives ≈ 0.0" — and 0.042 is that number. The control could not
+sample at the operating step count no matter how well it trained.
+
+So the diagnostic establishes what caused the explosion, and establishes nothing about
+whether the repair yields a working arm.
+
+**A structural finding it made visible.** The bootstrap propagates *downward* from the
+anchored index, so signal reaches the sampling index along
+`j = 8 → 7 → 6 → 5 → 4 → 3 → 2`: **six rounds of self-distillation between the only
+grounded index and the only index the sampler uses.** That is a consequence of pairing
+`LOG2_STEPS = 8` with `n_steps = 4` in this project's own setup — not a property of flow
+matching — and it is the most plausible reason a toy that worked at 0.975/0.994 did not
+transfer. Anyone continuing this line should anchor the flow term at the index the sampler
+actually uses, or shorten the chain.
+
+### The DDPM gate re-measurement: the fix was necessary and changed nothing
+
+| seed | uncapped (K = 128) | capped (K = 100) |
+|---|---:|---:|
+| 0 | −0.0065 | −0.0059 |
+| 1 | −0.0107 | −0.0095 |
+| 2 | −0.0066 | −0.0059 |
+
+The broken reference was **not** what sank the DDPM arm. Its ≈ 0 fidelity is real, holds at
+K = 2, 4 and 16 alike, and Step 4.1's FAIL stands on the corrected instrument. Recorded
+because a fix that *had* moved the number would have put the original verdict in doubt, and
+this one demonstrably does not.

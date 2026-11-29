@@ -132,6 +132,10 @@ def run_residue(tr, args, device) -> dict:
     for epoch in range(args.epochs):
         model.train()
         w = dynamics_weight(epoch, args.warmup, args.ramp)
+        # The self-consistency term's own schedule. It bootstraps off the field it is
+        # training, so it needs the flow term to have grounded that field first.
+        sc_w = args.shortcut_weight * dynamics_weight(
+            epoch, args.warmup + args.shortcut_warmup, args.shortcut_ramp)
         perm = itr[np.random.default_rng(args.seed + epoch).permutation(len(itr))]
         tot = {"dyn": 0.0, "inv": 0.0, "rew": 0.0, "sig": 0.0, "tok": 0.0,
                "con": 0.0, "rec": 0.0}
@@ -161,7 +165,7 @@ def run_residue(tr, args, device) -> dict:
                 pred = model.step(h_t, pos, aa)
             elif args.arch == "flow":
                 l_dyn = args.d_model * model.dynamics_loss(
-                    h_t, h_target, pos, aa, shortcut_weight=args.shortcut_weight)
+                    h_t, h_target, pos, aa, shortcut_weight=sc_w)
             else:
                 l_dyn = args.d_model * model.dynamics_loss(h_t, h_target, pos, aa)
             # Sum over the FEATURE axis, mean over residues and batch. Summing over
@@ -407,6 +411,19 @@ def main() -> int:
         help="K, the number of denoiser passes per transition at inference. A rollout "
              "costs N x H x K, so this is the feasibility knob Step 4.1 gates on. Must "
              "be a power of two: the shortcut objective trains dyadic step sizes only.")
+    ap.add_argument(
+        "--shortcut-warmup", type=int, default=0,
+        help=(
+            "Epochs to hold the self-consistency term at ZERO before ramping it in, on "
+            "top of --warmup. The bootstrap distils the field into itself; with the "
+            "default 0 it is live from the dynamics head's FIRST gradient step, so "
+            "levels j=0..LOG2_STEPS-1 are trained only off a randomly-initialised field. "
+            "Measured 2026-11-29 on PHOT: that diverges on 3/3 seeds (dyn 131 -> 6.1e17 "
+            "in one epoch), and the same run WITHOUT the bootstrap never explodes. "
+            "Default 0 keeps the registered Phase 4 arm reproducible."))
+    ap.add_argument("--shortcut-ramp", type=int, default=5,
+                    help="Epochs over which the self-consistency term ramps in after "
+                         "--shortcut-warmup.")
     ap.add_argument(
         "--shortcut-weight", type=float, default=1.0,
         help="weight on the self-consistency term that makes few-step sampling work. "
