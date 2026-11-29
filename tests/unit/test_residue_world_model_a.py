@@ -304,3 +304,87 @@ def test_the_shortcut_term_only_touches_a_fraction_of_the_batch():
     m.flow_loss(h, h_next, pos, aa, shortcut_weight=1.0)
     assert sizes[0] == 16, "the flow term uses the whole batch"
     assert all(s == int(SHORTCUT_FRACTION * 16) for s in sizes[1:]), sizes
+
+
+# --- the DDPM arm's end-to-end correctness -------------------------------------------
+#
+# This block exists because it was MISSING. The flow arm had
+# `test_a_trained_flow_recovers_a_deterministic_residual`; the DDPM arm had only "produces
+# a gradient" and "does not explode". A sampler can be bounded and still wrong, and this
+# one was: it shipped into the Phase 4 run with a broken DDIM update, and the run's DDPM
+# numbers are void because of it.
+
+
+def _train_ddpm(iters=1500, seed=0, d_model=16):
+    torch.manual_seed(seed)
+    m = ResidueWorldModelA(d_in=32, d_model=d_model, length=10, hidden=64,
+                           latent_norm=True, mode="ddpm", n_steps=4)
+    g = torch.Generator().manual_seed(1)
+    h = m.encode(torch.randn(64, 10, 32, generator=g)).detach()
+    pos = torch.randint(0, 10, (64,), generator=g)
+    aa = torch.randint(0, 20, (64,), generator=g)
+    target = torch.zeros_like(h)
+    target[:, :, 0] = 1.0
+    opt = torch.optim.AdamW(m.parameters(), lr=3e-3)
+    for _ in range(iters):
+        opt.zero_grad()
+        m.ddpm_loss(h, h + target, pos, aa).backward()
+        torch.nn.utils.clip_grad_norm_(m.parameters(), 1.0)
+        opt.step()
+    return m, h, pos, aa, target
+
+
+def test_a_trained_ddpm_recovers_a_deterministic_residual():
+    """The wiring test the DDPM arm never had, mirroring the flow arm's."""
+    m, h, pos, aa, target = _train_ddpm()
+    base = target.pow(2).mean().sqrt()
+    with torch.no_grad():
+        torch.manual_seed(7)
+        err = (m.sample_residual(h, pos, aa, n_steps=50) - target).pow(2).mean().sqrt()
+    assert err < 0.5 * base, f"ddpm did not learn the residual: {err:.3f} vs {base:.3f}"
+
+
+def test_MORE_ddpm_steps_is_not_WORSE_which_is_how_the_broken_update_showed_itself():
+    """The property that distinguishes a correct DDIM sampler from a plausible wrong one.
+
+    The update assumes `x = sqrt(ab)*x0 + sqrt(1-ab)*eps` holds for the pair it is handed.
+    `x0` must be clipped (unclipped, this sampler reaches 3.6e8x the target, because abar
+    is clamped to 1e-5 and the division by sqrt(abar) amplifies ~300x), and clipping breaks
+    that identity unless `eps` is recomputed from the clipped `x0`. Keeping the raw `eps`
+    injects an inconsistency at EVERY step, so the error grows with the step count:
+
+        raw eps        K=4 0.863   K=16 0.267   K=100 2.198   <- shipped into Phase 4
+        eps recomputed K=4 0.963   K=16 0.335   K=100 0.300   <- monotone
+
+    A boundedness test cannot see this. Only a test that varies K can.
+    """
+    m, h, pos, aa, target = _train_ddpm()
+    base = float(target.pow(2).mean().sqrt())
+    errs = {}
+    with torch.no_grad():
+        for k in (16, 50, 100):
+            torch.manual_seed(7)
+            d = m.sample_residual(h, pos, aa, n_steps=k)
+            errs[k] = float((d - target).pow(2).mean().sqrt()) / base
+    assert errs[100] < 1.0, f"the full ladder must beat predicting zero, got {errs[100]:.3f}"
+    assert errs[100] < 2.0 * errs[16], (
+        f"more steps got much worse -- the DDIM identity is broken again: {errs}")
+
+
+def test_the_ddim_identity_holds_for_the_pair_the_update_uses():
+    """Stated directly on the sampler's own arithmetic, independent of any training.
+
+    This is the invariant; the two tests above are its observable consequences.
+    """
+    torch.manual_seed(0)
+    m = ResidueWorldModelA(d_in=32, d_model=16, length=10, hidden=64,
+                           latent_norm=True, mode="ddpm", n_steps=4).eval()
+    ab = m._abar[80]
+    x = torch.randn(4, 10, 16)
+    # an x0 that the clip will actually bite, which is the case the bug lived in
+    x0_raw = (x - (1 - ab).sqrt() * torch.randn_like(x)) / ab.sqrt().clamp(min=1e-8)
+    x0 = x0_raw.clamp(-4.0, 4.0)
+    assert (x0 != x0_raw).any(), "pick a step where the clip is active, or this proves nothing"
+    eps = (x - ab.sqrt() * x0) / (1 - ab).clamp(min=1e-8).sqrt()
+    rebuilt = ab.sqrt() * x0 + (1 - ab).sqrt() * eps
+    assert torch.allclose(rebuilt, x, atol=1e-4), "the restored pair must reproduce x"

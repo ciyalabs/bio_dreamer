@@ -287,11 +287,22 @@ class ResidueWorldModelA(ResidueWorldModelB):
             eps = self.vfield(x, torch.full((b,), t.item() / self.ddpm_steps,
                                             device=x.device), base, h, a, o)
             x0 = (x - (1 - ab).sqrt() * eps) / ab.sqrt().clamp(min=1e-8)
-            # x0 is ill-conditioned at high noise; in a standardised space +-4 sigma is
-            # a principled clip and is what keeps strided sampling from diverging.
+            # x0 is ill-conditioned at high noise -- abar is clamped to 1e-5, so this
+            # divides by ~3e-3 at the top of the ladder and WITHOUT the clip below the
+            # sampler reaches 3.6e8 x the target. In a standardised space +-4 sigma is a
+            # principled clip.
             x0 = x0.clamp(-4.0, 4.0)
             if i == len(idx) - 1:
                 return x0
+            # The DDIM update below assumes x = sqrt(ab)*x0 + sqrt(1-ab)*eps for the PAIR
+            # it is given. Clipping x0 breaks that identity, so eps must be restored from
+            # the clipped x0 or every step injects an inconsistency -- which accumulates,
+            # making MORE steps WORSE. Measured on a deterministic toy residual, error
+            # relative to the target: 0.863 (K=4), 0.267 (K=16), 2.198 (K=100) with raw
+            # eps, against 0.963 / 0.335 / 0.300 -- monotone -- once it is recomputed.
+            # The legacy `DiffusionDynamics` is immune by construction: its ancestral
+            # update is the posterior mean coef1*x0 + coef2*xt, which never touches eps.
+            eps = (x - ab.sqrt() * x0) / (1 - ab).clamp(min=1e-8).sqrt()
             ab_prev = abar[idx[i + 1]]
             x = ab_prev.sqrt() * x0 + (1 - ab_prev).sqrt() * eps
         return x
