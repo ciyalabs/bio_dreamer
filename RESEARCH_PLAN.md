@@ -1589,14 +1589,37 @@ the two measure different things and the conflict is the owner's to resolve.
 ## Step 4.1 — Implement `M`
 
 **Work.**
-- [ ] Conditional flow matching: Gaussian source, linear path, vector-field regression.
-- [ ] Shortcut / self-consistency objective for few-step sampling.
-- [ ] **Verify `K = 4` sampling matches many-step sampling** before trusting any downstream
-      result — the whole feasibility argument for an imagination planner rests on few-step
-      sampling, since a rollout costs `N × H × K` denoiser passes.
-- [ ] DDPM variant behind a flag, for the ablation.
+- [x] Conditional flow matching: Gaussian source, linear path, vector-field regression.
+      `biodreamer/world_model/model_a.py`. Over the **residual** `Δ = h_next − h`, which is
+      what B predicts, so H2 compares heads rather than targets.
+- [x] Shortcut / self-consistency objective for few-step sampling.
+- [ ] **Verify `K = 4` sampling matches many-step sampling** — implemented and unit-tested
+      (`few_step_fidelity` in `scripts/eval_h2.py`); **not yet measured on a real assay**.
+- [x] DDPM variant behind a flag, for the ablation (`--arch ddpm`, sharing the same
+      conditioning network as the flow arm so the ablation is about the process).
 - [ ] Trajectory-level prediction where trajectory data permits (attacks error compounding
       directly rather than hoping per-step accuracy composes).
+
+**Implementation notes that are results in their own right.**
+
+*The shortcut objective is load-bearing, and getting its conditioning backwards is fatal.*
+The field is conditioned on `j = −log2(d)`; self-consistency bootstraps **downward** from
+the smallest step, so the flow-matching term must anchor the **largest** `j`. The first
+version anchored `j = 0`, leaving the bootstrap regressing on its own output with no base
+case: training reached 1.8e12 and then NaN. With the mapping fixed, a toy goes from
+`few_step_fidelity ≈ 0` and divergent integration to **0.975** at hidden 64 and **0.994**
+at hidden 128. `test_the_flow_term_anchors_the_SMALLEST_step_not_the_largest` pins it.
+
+*Flow matching is at its worst exactly where this project sits.* Its regression optimum is
+`(x1 − x_τ)/(1 − τ)`, which diverges when the conditional is a point mass — and B reaches
+0.07 one-step error, so `p(h_next | h, a)` really is nearly deterministic. Measured before
+the fix: pure flow matching *degraded* from 0.18 to 0.48 as capacity grew. σ_min = 0.02 at
+the data end bounds the optimum. This is recorded now because it is a reason A may lose
+that is about the regime, not about A being a worse idea.
+
+*The residual must be standardised.* An untrained DDPM sampler returned variance **6.6e4**,
+because its `x0` estimate divides by `sqrt(abar) ≈ 3e-3` at the noisiest step. A running-RMS
+buffer ships with the checkpoint so inference never needs the training data.
 
 ---
 

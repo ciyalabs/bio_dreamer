@@ -942,6 +942,125 @@ and Step 3.2's failure is the first explanation to test.
 
 ---
 
+## Phase 4 opened (2026-11-29) — World Model A, and the protocol fixed before any run
+
+Phase 4 proceeds with Step 3.2 carried as a FAIL, per the decision above. Everything in
+this section is registered **before** World Model A is trained on any real assay. The
+implementation exists and its unit tests pass; no run on a planning assay has happened.
+
+### Design decisions forced during implementation, and why each could have gone otherwise
+
+1. **A is B with exactly one module replaced.** `ResidueWorldModelA` subclasses
+   `ResidueWorldModelB`; the adapter, offset bucketing, inverse/reward/token heads,
+   SIGReg and the latent LayerNorm are inherited. B's deterministic MLP is *deleted*, not
+   left dead, so a checkpoint cannot silently carry it. H2 is a claim about dynamics
+   heads, and any other difference would be measured as if it were one.
+2. **Both generative arms share one conditioning network** (`VelocityField`). Flow and
+   DDPM differ only in training target and sampler. A three-arm comparison whose arms
+   also differ in backbone measures backbones.
+3. **The generative model is over the RESIDUAL** `Δ = h_next − h`, matching what B
+   predicts, and the residual is **standardised** by a running-RMS buffer that ships with
+   the checkpoint. Without it an untrained DDPM sampler returned variance 6.6e4, because
+   its `x0` estimate divides by `sqrt(abar) ≈ 3e-3` at the noisiest step.
+4. **σ_min = 0.02 at the data end.** Flow matching's regression optimum is
+   `(x1 − x_τ)/(1 − τ)`, which diverges when the conditional is a point mass. **This
+   problem is specific to this project**: B reaches 0.07 one-step error, so
+   `p(h_next | h, a)` really is nearly deterministic — the regime where flow matching is
+   worst conditioned. Measured on a toy before σ_min: pure flow matching *degraded* from
+   0.18 to 0.48 as capacity grew. This is recorded now because it is a reason A may lose
+   that has nothing to do with A being a worse idea.
+5. **A's dynamics loss is multiplied by `d_model`** to match B's convention of summing the
+   dynamics term over the feature axis. Without it the generative head would sit 256×
+   lighter than `l_inv`, `l_rew` and `l_sig`, and H2 would be a statement about loss
+   weighting.
+6. **Gradient clipping is applied to ALL THREE arms** (`--clip-grad 1.0`), though only the
+   generative ones need it. Giving a stabiliser to one arm would confound the comparison.
+   It is off by default so Phase 3's runs stay reproducible.
+7. **K must be a power of two.** The shortcut objective trains dyadic step sizes only, and
+   sampling at an untrained step size is rejected rather than silently extrapolated.
+
+### Step 4.1 gate, defined precisely
+
+`few_step_fidelity` = mean cosine similarity between the sampled residual at **K = 4** and
+at **K = 128**, *from the same initial noise draw*, over held-out transitions. Gate:
+**≥ 0.95**. Same-noise is what makes it a statement about the integrator rather than about
+sampling variance.
+
+### How the arms are compared, fixed now because each choice can decide H2
+
+- **Each arm trains its own adapter end-to-end.** The adapter is part of the world model,
+  and handing A a representation optimised for deterministic prediction would be a thumb
+  on the scale. The consequence is that the arms' latents live in **different spaces**, so
+  absolute latent error is NOT comparable across arms.
+- **Therefore the cross-arm comparators must be scale-free.**
+  `error_growth_slope_ratio` is the least-squares slope of `one_step_vs_identity(k)` over
+  k = 1..9 — each arm normalised by *its own* identity baseline, so dimensionless. Added
+  as a co-primary: **`reward_corr_vs_measured(k)`**, the correlation between the rolled-out
+  state's predicted reward and the **measured** fitness of the true end state. That is in
+  the same units for every arm because the ground truth is external to the model.
+- **A's point estimate is the mean of 8 samples**, which is what a point-prediction
+  comparison against B should use; single-sample is reported alongside. **Cost is measured
+  at the same budget** — 8 × K = 32 denoiser passes per step against B's one MLP pass —
+  because choosing the sample count would otherwise decide the 5× cost override by itself.
+  Diversity and uncertainty metrics use the samples, not the mean.
+- **Assays:** `PHOT_CHLRE` primary and `CAPSD_AAV2S` as confirmation if budget allows.
+  Step 3.4 established these are the only two graphs dense enough to give chains out to
+  k = 9, so they are forced, not chosen.
+- **Seeds:** ≥ 3 per arm, as registered for H2.
+- **Equal epochs for the headline.** If A loses, ONE run at 2× epochs on the primary assay
+  is permitted to test the "A was undertrained" explanation, and its result is reported
+  whichever way it comes out. A win that requires 2× the training is reported as that.
+
+### Predictions, recorded before any real run
+
+- **Step 4.1 passes.** A toy reached `few_step_fidelity` 0.975 at hidden 64 and 0.994 at
+  hidden 128, and the shortcut term is what produces it — without it the same toy gives
+  ≈ 0.0 and the integration diverges.
+- **H2 FAILS: `error_growth_slope_ratio` > 0.75.** The conditional is nearly deterministic
+  (B's 0.07), so there is little distribution for a generative model to capture, and
+  point-4 above says this is flow matching's worst regime.
+- **`candidate_diversity_ratio` ≥ 1.10 PASSES.** A is generative; it will produce spread.
+  If diversity is the only threshold A passes, that is reported as exactly that.
+- **The cost override probably decides H2 regardless of accuracy.** At 8 samples × K = 4,
+  A costs ~32× B. Unless A's accuracy gain exceeds 10%, the registered rule declares B the
+  better architecture. **This is flagged now rather than discovered later**, because a gate
+  whose outcome is near-determined by a cost ratio fixed in advance should be known to be
+  so before it is run, not presented afterwards as a finding.
+- **Observed already, on a 144-transition toy assay (GCN4, 14 epochs, CPU):** B reaches
+  `one_step_vs_identity` 0.25 while flow reaches 1.10 and DDPM 3.21. That is far too small
+  an assay to conclude anything, and it is recorded only so that a later A loss cannot be
+  presented as a surprise, nor a later A win as expected.
+
+### A problem with H2's primary threshold, found while building the collector — before any run
+
+`error_growth_slope_ratio` (A ÷ B) ≤ 0.75 encodes "A must cut error compounding by ≥ 25%".
+It presumes B compounds. **Step 3.4 already measured that it does not**: B's rollout error
+relative to identity is flat or *improving* over nine steps (CAPSD 0.218 → 0.230, PHOT
+0.042 → **0.027**), so B's slope is near zero and can be negative. A ratio of slopes is
+then meaningless — a negative denominator inverts the comparison, and a near-zero one
+makes the ratio explode.
+
+This is registered now rather than discovered after the numbers land:
+
+- If **B's `error_growth_slope` ≤ 0** on an assay, `error_growth_slope_ratio` is reported
+  as **not applicable** there. H2's first condition is then **not met** — not waived —
+  because the benefit it describes is absent from the baseline: there is no compounding
+  to cut. The reason is reported with the verdict.
+- `accuracy_gain`, which the 5× cost override needs, is defined as the relative
+  improvement in **mean `latent_vs_identity` over k = 1..9**, which is well defined
+  whatever the slope does. Gain = (B_mean − A_mean) / B_mean.
+- The co-primary `reward_corr_vs_measured` carries the verdict in that case, together
+  with `candidate_diversity_ratio`.
+
+That this was foreseeable from Phase 3 and not caught when H2 was written is a flaw in the
+original pre-registration, and it is logged as one rather than quietly patched.
+
+**If H2 fails, the registered outcome is "report B as sufficient and simplify the
+architecture."** That is a publishable result, and Step 0.1 already established the
+flow-matching code was pre-existing, so adopting A is not a sunk cost needing defence.
+
+---
+
 ## Amendments
 
 Any change after Phase 1 begins is logged here with its date and reason. The original

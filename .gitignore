@@ -324,3 +324,7 @@ results/pod_phase3/checkpoints_baseline/
 # The metrics and logs beside them are the evidence; these are the rental's product.
 results/pod_phase3_fix/ck_*/
 !results/pod_phase3_fix/*.log
+
+# Phase 4 arm checkpoints: 3 arms x 3 seeds. The metrics and logs are the evidence.
+results/pod_phase4/ck_*/
+!results/pod_phase4/*.log

@@ -37,6 +37,7 @@ from torch import nn
 from biodreamer import tracking
 from biodreamer.reward.data import assays_for
 from biodreamer.world_model import (
+    ResidueWorldModelA,
     ResidueWorldModelB,
     WorldModelB,
     build,
@@ -82,11 +83,20 @@ def run_residue(tr, args, device) -> dict:
     y = (y - y.mean()) / (y.std() + 1e-8)
 
     itr, iva = split(len(tr), seed=args.seed)
-    model = ResidueWorldModelB(
+    # Phase 4's three arms go through THIS path, not a second script, so the data, the
+    # splits, the seeds, the auxiliary losses and the diagnostics are identical by
+    # construction and H2 compares dynamics heads rather than training harnesses.
+    common = dict(
         d_in=z.shape[2], d_model=args.d_model, length=length,
         latent_norm=args.latent_norm, adapter_mode=args.adapter,
         recon=args.recon_weight > 0, seed=args.seed,
-    ).to(device)
+    )
+    if args.arch == "b":
+        model = ResidueWorldModelB(**common).to(device)
+    else:
+        model = ResidueWorldModelA(
+            **common, mode=args.arch, n_steps=args.sample_steps,
+        ).to(device)
     # Weight decay must NOT touch an orthogonal parametrisation's coordinates. Those
     # coordinates are Householder reflectors, not the weight: the weight they generate
     # already has all singular values equal to 1, so decaying them cannot shrink it --
@@ -140,7 +150,20 @@ def run_residue(tr, args, device) -> dict:
                 h_target = h_next.detach()
             pos = pos_all[b].to(device)
             aa = aa_all[b].to(device)
-            pred = model.step(h_t, pos, aa)
+            # World Model A regresses a velocity field instead of a point, so there is
+            # no `pred` to difference. Its loss is multiplied by `d_model` to match B's
+            # convention below of SUMMING over the feature axis: without that the
+            # dynamics term would sit 256x lighter than l_inv, l_rew and l_sig and the
+            # generative head would barely train, which would make H2 a statement about
+            # loss weighting rather than about architectures.
+            pred = None
+            if args.arch == "b":
+                pred = model.step(h_t, pos, aa)
+            elif args.arch == "flow":
+                l_dyn = args.d_model * model.dynamics_loss(
+                    h_t, h_target, pos, aa, shortcut_weight=args.shortcut_weight)
+            else:
+                l_dyn = args.d_model * model.dynamics_loss(h_t, h_target, pos, aa)
             # Sum over the FEATURE axis, mean over residues and batch. Summing over
             # L*d_model instead -- the obvious `.flatten(1).sum(-1)` -- makes this term
             # L times heavier than it is in the pooled model (235x on D7PM05, 735x on
@@ -149,7 +172,8 @@ def run_residue(tr, args, device) -> dict:
             # constant, so the model collapses the latent on purpose. Measured: with the
             # L-summed version D7PM05 scored rank_preserved_vs_input 0.025. This matches
             # `run_one`'s per-state convention, one row at a time.
-            l_dyn = (pred - h_target).pow(2).sum(-1).mean()
+            if pred is not None:
+                l_dyn = (pred - h_target).pow(2).sum(-1).mean()
             lp, la = model.inverse_logits(h_t, h_next)
             l_inv = ce(lp, pos) + ce(la, aa)
             l_rew = (model.predict_reward(h_next) - y[tr.dst[b]].to(device)).pow(2).mean()
@@ -190,6 +214,8 @@ def run_residue(tr, args, device) -> dict:
                     + args.recon_weight * l_rec)
             opt.zero_grad()
             loss.backward()
+            if args.clip_grad > 0:
+                nn.utils.clip_grad_norm_(model.parameters(), args.clip_grad)
             opt.step()
             tot["dyn"] += float(l_dyn)
             tot["inv"] += float(l_inv)
@@ -283,6 +309,8 @@ def run_one(tr, args, device) -> dict:
             loss = w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
             opt.zero_grad()
             loss.backward()
+            if args.clip_grad > 0:
+                nn.utils.clip_grad_norm_(model.parameters(), args.clip_grad)
             opt.step()
             tot["dyn"] += float(l_dyn)
             tot["inv"] += float(l_inv)
@@ -368,6 +396,26 @@ def main() -> int:
              "below 1,000 and would contribute noise rather than signal. Skipped assays "
              "are recorded, not dropped quietly.",
     )
+    ap.add_argument(
+        "--arch", choices=["b", "flow", "ddpm"], default="b",
+        help="dynamics head. 'b' is the registered deterministic residual head "
+             "(Phase 3). 'flow' is conditional flow matching with the shortcut "
+             "objective and 'ddpm' is a cosine-schedule diffusion, both over the SAME "
+             "residual with the SAME conditioning network -- the three arms of H2.")
+    ap.add_argument(
+        "--sample-steps", type=int, default=4,
+        help="K, the number of denoiser passes per transition at inference. A rollout "
+             "costs N x H x K, so this is the feasibility knob Step 4.1 gates on. Must "
+             "be a power of two: the shortcut objective trains dyadic step sizes only.")
+    ap.add_argument(
+        "--shortcut-weight", type=float, default=1.0,
+        help="weight on the self-consistency term that makes few-step sampling work. "
+             "0 disables it, which is the ablation showing what it buys.")
+    ap.add_argument(
+        "--clip-grad", type=float, default=0.0,
+        help="gradient-norm clip. OFF by default so Phase 3's runs stay reproducible; "
+             "the H2 comparison sets it for ALL THREE arms, because the generative "
+             "arms need it and giving only them a stabiliser would confound H2.")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument(
         "--state", default="pooled", choices=["pooled", "residue"],

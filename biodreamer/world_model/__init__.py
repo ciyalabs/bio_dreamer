@@ -1,9 +1,13 @@
-"""World Model B — deterministic latent dynamics over a frozen protein encoder (Phase 3)."""
+"""World models over a frozen protein encoder: B deterministic (Phase 3), A generative (Phase 4)."""
 
 from biodreamer.world_model.collapse import (
     diagnostics,
     effective_rank,
     residue_diagnostics,
+)
+from biodreamer.world_model.model_a import (
+    ResidueWorldModelA,
+    VelocityField,
 )
 from biodreamer.world_model.model import (
     ResidueWorldModelB,
@@ -26,9 +30,11 @@ from biodreamer.world_model.transitions import (
 
 __all__ = [
     "Chain",
+    "ResidueWorldModelA",
     "ResidueWorldModelB",
     "SIGReg",
     "Transitions",
+    "VelocityField",
     "WorldModelB",
     "build",
     "build_chains",

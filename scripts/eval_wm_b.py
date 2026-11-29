@@ -31,6 +31,7 @@ import numpy as np
 import torch
 
 from biodreamer.world_model import (
+    ResidueWorldModelA,
     ResidueWorldModelB,
     build,
     build_chains,
@@ -114,7 +115,7 @@ def main() -> int:
             f"L={length}; the position embedding would be misaligned"
         )
     cfg = ck["config"]
-    model = ResidueWorldModelB(
+    common = dict(
         d_in=tr.z.shape[2], d_model=cfg["d_model"], length=length,
         latent_norm=cfg.get("latent_norm", False),
         # an 'orth' adapter stores its weights under a parametrisation, so the model has
@@ -122,7 +123,15 @@ def main() -> int:
         adapter_mode=cfg.get("adapter", "free"),
         recon=cfg.get("recon_weight", 0.0) > 0,
         seed=cfg["seed"],
-    ).to(device)
+    )
+    # A Phase 4 checkpoint carries `arch`; a Phase 3 one predates the flag and is 'b'.
+    arch = cfg.get("arch", "b")
+    if arch == "b":
+        model = ResidueWorldModelB(**common).to(device)
+    else:
+        model = ResidueWorldModelA(
+            **common, mode=arch, n_steps=cfg.get("sample_steps", 4),
+        ).to(device)
     # The token head (remedy 1) was added after the first checkpoints were written, so a
     # pre-remedy checkpoint has no `token.*` weights. That is the ONLY absence this will
     # tolerate, and it is reported: silently accepting a missing adapter or dynamics head
