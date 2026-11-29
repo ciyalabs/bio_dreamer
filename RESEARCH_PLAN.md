@@ -1694,21 +1694,74 @@ are precious held-out data: burning them on planner debugging would compromise t
 test of H4. Also, this is the only place a horizon beyond ~8 can be examined at all.
 
 **Work.**
-- [ ] Stand up SLIP (Potts model fit to real alignments, tunable epistatic horizon).
-- [ ] Wire it as an oracle behind the same interface as the learned reward head.
+- [x] Stand up SLIP (Potts model fit to real alignments, tunable epistatic horizon).
+      `biodreamer/eval/potts.py`. **Deviation:** the couplings are Gaussian, not fit to real
+      alignments -- SLIP's five parameter files are not in the repository and fetching them
+      is a download that has not been made. `from_slip_npz` reads that exact format and is
+      tested against SLIP's own fixture on all 125 sequences, so the substitution is one
+      argument. Registered in `PREREGISTRATION.md`.
+- [x] Wire it as an oracle behind the same interface as the learned reward head.
+      `to_landscape()` materialises it, so every existing baseline and metric runs unchanged.
+- [x] **The planner itself**, which Phase 5 needs and which did not exist:
+      `biodreamer/planning/mcts.py`, UCT over substitutions, budget-counted.
 
 **Experiments.**
-- [ ] Does planning beat greedy and the additive null, and **how does the margin scale with the
-      ruggedness parameter?** This is the cleanest available statement of when planning helps.
-- [ ] Horizon sweep well past 4.
-- [ ] Planner correctness checks: does it find known optima in landscapes where they are known?
+- [x] Does planning beat greedy and the additive null, and **how does the margin scale with
+      the ruggedness parameter?** Measured 2026-11-29/30. **The margin is flat at about
+      -0.2 across measured epistasis 0.0 to 0.7** -- it does not rise with ruggedness. The
+      interesting row is the additive null's, which falls 1.000 -> 0.668 while greedy only
+      falls 0.998 -> 0.938: hill-climbing stays near-optimal when 70% of the variance is
+      epistatic.
+- [x] Horizon sweep well past 4. d = 4 to 16; the margin is 0 at d = 4 and 6 (the budget
+      exceeds the space), then falls monotonically.
+- [x] Planner correctness checks: does it find known optima in landscapes where they are
+      known? **Yes** -- it crosses the reciprocal-sign-epistasis valley that traps greedy,
+      and its optimum hit rate rises monotonically with budget, 0.00 to 0.53.
+- [x] **Added: the economy H4 actually runs in.** The three above charge the planner a true
+      fitness read per tree node. H4's planner searches a learned model for free and spends
+      its budget on verification, and under that economy the binding constraint is the
+      model's accuracy rather than the planner. See the result below.
+- [x] **Added: planner tuning, done here and frozen.** `c_puct = 0.25`, `rollout_depth = 0`,
+      chosen on a 6 x 4 x 3 grid. Phase 5 is the only place this project may tune a planner.
 
 **Hard rule.** No biological claim from this phase. Note the known limitations in the write-up:
 direct-coupling models underestimate strong long-range epistasis, Potts energies correlate only
 partially with measured epistasis, and Potts-based simulated evolution tends toward non-neutral
 sequences.
 
-**Outputs.** `results/synthetic_planner.md`.
+**Outputs.** `results/synthetic_planner.md`, `results/phase5_synthetic.json`,
+`results/phase5_tuning.json`, `results/phase5_surrogate.json`,
+`results/phase5_surrogate_real_shape.json`, `results/oracle_budget.json`.
+
+**Result.** Three findings, in order of how much they bear on H4.
+
+1. **At the registered decisive budget B = 100, on the real four-site twenty-residue assay
+   shape, clearing BOTH registered H4 margins needs a surrogate with Spearman ~ 0.70.** This
+   project's reward head measures +0.409 (Step 2.2) and +0.574 (H1), against an H1 gate of
+   0.55. All are below it, and the requirement is derived under assumptions generous to the
+   planner throughout: perfect search, uniform model error, and a shape where greedy is
+   already crippled to one step. **This is a registered prediction that H4 will fail**, made
+   before the held-out landscapes are touched.
+2. **At B = 1000 the registered `best_fitness_margin > 0.05` is unachievable by anything**,
+   including a perfect model searched perfectly: greedy already reaches 0.969, so the whole
+   headroom is 0.031. B = 1000 is greedy's own operating point and the requirement to report
+   there was added before any planner result existed.
+3. The planner is **correct but budget-inefficient** when every search step costs a true
+   measurement -- tuned, it loses to greedy by 0.19. That is a statement about the economy,
+   not about planning.
+
+Also established: the hit-rate margin, not the best-fitness margin, is H4's binding
+constraint (0.691 against 0.233 at B = 100), and the two registered margins disagree about
+which budget favours the planner. Over-optimism on the planner's own picks reaches 6 sigma
+at the accuracy this project's reward head has, which is Step 6.1's case quantified -- but
+the mutational trust region is a weak instrument at this shape, because 81% of a four-site
+landscape sits at the maximum Hamming distance and there is no "far from the data" to
+exclude.
+
+Predictions scored **three of six, with all three wrong ones in the planner's favour** --
+the same pattern as Phase 4. Three defects in this project's own code were found and fixed
+here: two MCTS termination bugs and a SLIP loader that had guessed every convention in the
+file wrong.
 
 ---
 

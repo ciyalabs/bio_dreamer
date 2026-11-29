@@ -81,9 +81,21 @@ def _baselines(ls, budget: int, seed: int) -> dict[str, tuple[float, float]]:
     _, opt = ls.global_optimum()
     wt_f = ls.wild_type_fitness()
     out = {}
+    def _additive(l, o):
+        # the scan is what fitting on singles costs, and it is charged
+        for i in range(l.n_sites):
+            for a in l.alphabet:
+                if a != l.wild_type[i]:
+                    o(l.wild_type[:i] + a + l.wild_type[i + 1 :])
+        return AdditiveNull().fit_on_singles(l).propose(l, 10**9)
+
     for name, fn in (
         ("greedy5", lambda l, o: GreedyWalk(max_steps=20, restarts=5, seed=seed).propose(l, 10**9, o)),
         ("stack", lambda l, o: StackTopK(k=4).propose(l, 10**9, o)),
+        # H4 names the additive null as the DECISIVE baseline, so leaving it out
+        # of the baseline set would have measured the margin against the wrong
+        # thing -- and on these draws it is sometimes the strongest of the three.
+        ("additive", _additive),
     ):
         o = CountingOracle(ls, budget=budget)
         try:
@@ -120,11 +132,18 @@ def main() -> None:
         g_gain = float(np.mean([b["greedy5"][0] for b in base]))
         g_hit = float(np.mean([b["greedy5"][1] for b in base]))
         s_gain = float(np.mean([b["stack"][0] for b in base]))
-        best_base = max(g_gain, s_gain)
+        a_gain = float(np.mean([b["additive"][0] for b in base]))
+        a_hit = float(np.mean([b["additive"][1] for b in base]))
+        s_hit = float(np.mean([b["stack"][1] for b in base]))
+        best_base_hit = max(g_hit, s_hit, a_hit)
+        best_base = max(g_gain, s_gain, a_gain)
+        which = max((("greedy5", g_gain), ("stack", s_gain), ("additive", a_gain)),
+                    key=lambda t: t[1])[0]
         print(f"--- B = {budget}   greedy {g_gain:.3f} (hit {g_hit:.2f})  "
-              f"stack {s_gain:.3f}  -> best baseline {best_base:.3f} ---")
+              f"stack {s_gain:.3f}  additive {a_gain:.3f} (hit {a_hit:.2f})  "
+              f"-> best baseline {which} {best_base:.3f} ---")
         print(f"{'model':>9} {'noise':>6} {'spearman':>9} {'gain':>7} {'hit':>6} "
-              f"{'margin':>8} {'over-opt':>9}")
+              f"{'fit-marg':>8} {'hit-marg':>8} {'over-opt':>9}")
 
         for model in MODELS:
             for rho in NOISE:
@@ -147,29 +166,50 @@ def main() -> None:
                     "surrogate_spearman": float(np.mean(sps)),
                     "gain": gain, "hit": float(np.mean(hits)),
                     "greedy_gain": g_gain, "stack_gain": s_gain,
-                    "best_baseline_gain": best_base,
+                    "additive_gain": a_gain,
+                    "best_baseline": which, "best_baseline_gain": best_base,
+                    "greedy_hit": g_hit, "additive_hit": a_hit,
+                    "best_baseline_hit": best_base_hit,
                     "margin": gain - best_base,
+                    # H4 registers BOTH margins and requires both. They do not
+                    # move together: the best-fitness margin shrinks as the
+                    # budget grows and greedy saturates, while the hit-rate
+                    # margin does not, because greedy's hit rate saturates far
+                    # lower than its best-fitness fraction.
+                    "hit_margin": float(np.mean(hits)) - best_base_hit,
                     "over_optimism_sd_units": float(np.mean(oos)),
                 }
                 rows.append(row)
                 print(f"{model:>9} {rho:6.2f} {row['surrogate_spearman']:9.3f} "
                       f"{gain:7.3f} {row['hit']:6.2f} {row['margin']:+8.3f} "
-                      f"{row['over_optimism_sd_units']:9.3f}")
+                      f"{row['hit_margin']:+8.3f} {row['over_optimism_sd_units']:9.3f}")
         print()
 
     # The number H4 turns on: the weakest model that still clears the registered
     # +0.05 best-fitness margin, per budget and error model.
-    print("weakest surrogate (lowest spearman) still clearing H4's +0.05 margin:")
+    # H4 requires BOTH registered margins: best fitness > 0.05 AND optimum hit
+    # rate > 0.10. Reporting only the one that passes would be the whole point of
+    # pre-registration thrown away.
+    print("weakest surrogate (lowest spearman) clearing EACH registered H4 margin:")
     needed = {}
     for budget in BUDGETS:
         for model in MODELS:
-            ok = [r for r in rows if r["budget"] == budget and r["error_model"] == model
-                  and r["margin"] > 0.05]
+            sub = [r for r in rows if r["budget"] == budget and r["error_model"] == model]
+            fit_ok = [r["surrogate_spearman"] for r in sub if r["margin"] > 0.05]
+            hit_ok = [r["surrogate_spearman"] for r in sub if r["hit_margin"] > 0.10]
+            both = [r["surrogate_spearman"] for r in sub
+                    if r["margin"] > 0.05 and r["hit_margin"] > 0.10]
             key = f"B={budget},{model}"
-            needed[key] = min((r["surrogate_spearman"] for r in ok), default=None)
-            v = needed[key]
-            print(f"  {key:16s} spearman >= {v:.3f}" if v is not None else
-                  f"  {key:16s} never clears it")
+            needed[key] = {
+                "fitness_margin_0.05": min(fit_ok, default=None),
+                "hit_margin_0.10": min(hit_ok, default=None),
+                "both": min(both, default=None),
+            }
+            def fmt(v):
+                return f"{v:.3f}" if v is not None else "NEVER"
+            print(f"  {key:16s} fitness {fmt(needed[key]['fitness_margin_0.05']):>6s}  "
+                  f"hit {fmt(needed[key]['hit_margin_0.10']):>6s}  "
+                  f"both {fmt(needed[key]['both']):>6s}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({

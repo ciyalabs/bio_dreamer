@@ -1476,6 +1476,41 @@ the x-axis.
 | 5 | The margin **peaks at intermediate d and falls by d = 16**, where 100 calls is 0.15% of the space and no method does well. |
 | 6 | MCTS crosses the reciprocal-sign-epistasis valley that traps greedy, and its hit rate increases monotonically with budget. |
 
+### The planner configuration, chosen in Phase 5 and FROZEN for Phase 6
+
+Tuning a planner on the landscapes it will be judged on is how a negative result
+gets argued away and how a positive one gets manufactured. Phase 5 exists so the
+choice can be made somewhere that is neither: these landscapes are synthetic,
+they are never reported as a result, and TEV, GB1 and TrpB4 are untouched.
+
+Grid: `c_puct` x `rollout_depth` x `max_mutations`, 6 x 4 x 3, 100 runs per cell,
+d = 12, epistasis 0.3, B = 100 (`scripts/phase5_tune.py`).
+
+**Chosen and frozen: `c_puct = 0.25`, `rollout_depth = 0`.** These are now the
+defaults in `biodreamer/planning/mcts.py` and may not be re-tuned on real data.
+
+Both choices follow from the budget rather than from search theory.
+`rollout_depth = 0` won by a wide margin because a rollout of depth k costs k
+extra **true** fitness reads per iteration -- this implementation evaluated every
+step of the walk, not just its endpoint -- so depth 2 tripled the price of an
+iteration in order to buy a random triple mutant. Moving that budget to tree
+nodes took the result from 0.640 to 0.776. `c_puct = 0.25`, far below the usual
+1.4, is the same arithmetic: 100 reads over a 4096-point space does not pay for
+breadth.
+
+The grid spread was 0.263, so configuration is not a detail here. The tuned
+planner still loses to greedy under the oracle-cost economy, 0.776 against
+0.967, and that is now a *tuned* planner losing, which is the only version of
+that statement worth making.
+
+`max_mutations` is a hard ceiling rather than a tuning knob: at a cap of 2 every
+one of the 24 (c_puct, rollout) cells returns exactly 0.5123, because the
+reachable set is smaller than the budget and the search exhausts it. Caps of 4
+and 12 are indistinguishable (0.7748, 0.7757). Phase 6's trust region sets this,
+so it is left at the default of 4 and not treated as tuned.
+
+---
+
 Prediction 1 is the one with teeth: it can void the experiment rather than merely
 score badly. Predictions 3 and 5 are deliberately unflattering to the planner,
 recorded because the Phase 4 scoring came out at two of six with **every** wrong

@@ -82,14 +82,25 @@ def test_it_respects_the_mutational_cap():
 
 
 def test_the_same_seed_gives_the_same_search():
-    ls = PottsLandscape.random(n_sites=5, n_residues=3, coupling_strength=1.0, seed=4).to_landscape()
+    """Determinism is the requirement; seed-sensitivity is how we know it is wired.
+
+    The second assertion used to compare the top-20 on a 243-sequence space. Once
+    the tuned defaults made the search more exploitative (rollout_depth=0), it
+    measured most of that space whatever the seed and the top-20 came out
+    identical -- so the test failed while nothing was wrong. It now asks the
+    question it meant to ask, on a space large enough for the answer to mean
+    something: does the seed change WHICH sequences get measured?
+    """
+    ls = PottsLandscape.random(n_sites=12, n_residues=2, coupling_strength=1.0, seed=4).to_landscape()
 
     def run(seed):
-        o = CountingOracle(ls, budget=150)
-        return MCTSPlanner(max_mutations=4, seed=seed).propose(ls, budget=20, oracle=o)
+        o = CountingOracle(ls, budget=100)
+        got = MCTSPlanner(max_mutations=12, seed=seed).propose(ls, budget=20, oracle=o)
+        return got, set(o.cache)
 
-    assert run(0) == run(0)
-    assert run(0) != run(1)
+    a, b, c = run(0), run(0), run(1)
+    assert a == b, "same seed must reproduce exactly"
+    assert a[1] != c[1], "the seed must change which sequences are measured"
 
 
 def test_more_budget_is_not_worse():

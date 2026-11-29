@@ -67,9 +67,28 @@ class MCTSPlanner:
     the planner drops into the same harness without a special case.
     """
 
+    # Chosen by `scripts/phase5_tune.py` on synthetic Potts landscapes and FROZEN
+    # for Phase 6. Phase 5 is the only place this project may tune a planner: the
+    # landscapes here are synthetic and never reported as a result, while TEV,
+    # GB1 and TrpB4 are held out for H4. Grid: c_puct x rollout_depth x
+    # max_mutations, 6 x 4 x 3, 100 runs per cell, d = 12, epistasis 0.3, B = 100.
+    #
+    # `rollout_depth = 0` won by a wide margin and the reason is the budget. A
+    # rollout of depth k costs k extra TRUE fitness reads per iteration, and this
+    # implementation evaluated every step of the walk rather than only its
+    # endpoint, so depth 2 tripled the price of an iteration to buy a random
+    # triple mutant. Spending that budget on tree nodes instead moved the result
+    # from 0.640 to 0.776. `c_puct = 0.25` -- much less exploration than the
+    # usual 1.4 -- follows from the same arithmetic: 100 reads over a 4096-point
+    # space does not pay for breadth.
+    #
+    # The grid spread was 0.263, so these are not cosmetic choices. The tuned
+    # planner still loses to greedy under this economy (0.776 against 0.967);
+    # see results/synthetic_planner.md for why that is a statement about the
+    # economy rather than about planning.
     max_mutations: int = 4
-    c_puct: float = 1.4
-    rollout_depth: int = 2
+    c_puct: float = 0.25
+    rollout_depth: int = 0
     seed: int = 0
     max_iterations: int = 200_000
 
