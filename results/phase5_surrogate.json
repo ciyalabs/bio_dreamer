@@ -1,0 +1,395 @@
+{
+  "config": {
+    "d": 12,
+    "epistasis": 0.3,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "budgets": [
+      10,
+      30,
+      100,
+      300
+    ],
+    "noise": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "planner": "exact top-B of the surrogate (no search error)"
+  },
+  "rows": [
+    {
+      "budget": 10,
+      "noise_rho": 0.0,
+      "surrogate_spearman": 1.0,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.7027696286131795,
+      "over_optimism_sd_units": 0.0
+    },
+    {
+      "budget": 10,
+      "noise_rho": 0.05,
+      "surrogate_spearman": 0.9986560634118394,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.7027696286131795,
+      "over_optimism_sd_units": 0.010724500220594574
+    },
+    {
+      "budget": 10,
+      "noise_rho": 0.1,
+      "surrogate_spearman": 0.9946953741698563,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.7027696286131795,
+      "over_optimism_sd_units": 0.0406381657417104
+    },
+    {
+      "budget": 10,
+      "noise_rho": 0.2,
+      "surrogate_spearman": 0.979408276716368,
+      "gain": 0.9993134170445084,
+      "hit": 0.9,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.7020830456576879,
+      "over_optimism_sd_units": 0.16939139812542803
+    },
+    {
+      "budget": 10,
+      "noise_rho": 0.35,
+      "surrogate_spearman": 0.9409294983204342,
+      "gain": 0.9864159781003847,
+      "hit": 0.5,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.6891856067135642,
+      "over_optimism_sd_units": 0.4661870534502547
+    },
+    {
+      "budget": 10,
+      "noise_rho": 0.5,
+      "surrogate_spearman": 0.8896057072011896,
+      "gain": 0.972105014823953,
+      "hit": 0.4,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.6748746434371324,
+      "over_optimism_sd_units": 0.8065546159635879
+    },
+    {
+      "budget": 10,
+      "noise_rho": 1.0,
+      "surrogate_spearman": 0.6977999671156965,
+      "gain": 0.9198557068660165,
+      "hit": 0.3,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.622625335479196,
+      "over_optimism_sd_units": 2.3643214734192695
+    },
+    {
+      "budget": 10,
+      "noise_rho": 2.0,
+      "surrogate_spearman": 0.43803993483614717,
+      "gain": 0.8332433223703681,
+      "hit": 0.1,
+      "greedy_gain": 0.29723037138682057,
+      "greedy_hit": 0.0,
+      "margin": 0.5360129509835476,
+      "over_optimism_sd_units": 5.604897377069584
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.0,
+      "surrogate_spearman": 1.0,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.35235677515492425,
+      "over_optimism_sd_units": 0.0
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.05,
+      "surrogate_spearman": 0.9986560634118394,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.35235677515492425,
+      "over_optimism_sd_units": 0.010675866002165434
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.1,
+      "surrogate_spearman": 0.9946953741698563,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.35235677515492425,
+      "over_optimism_sd_units": 0.039708922816884915
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.2,
+      "surrogate_spearman": 0.979408276716368,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.35235677515492425,
+      "over_optimism_sd_units": 0.14590261510446745
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.35,
+      "surrogate_spearman": 0.9409294983204342,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.35235677515492425,
+      "over_optimism_sd_units": 0.36915685574020135
+    },
+    {
+      "budget": 30,
+      "noise_rho": 0.5,
+      "surrogate_spearman": 0.8896057072011896,
+      "gain": 0.989114469180881,
+      "hit": 0.6,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.3414712443358052,
+      "over_optimism_sd_units": 0.6780989623401592
+    },
+    {
+      "budget": 30,
+      "noise_rho": 1.0,
+      "surrogate_spearman": 0.6977999671156965,
+      "gain": 0.9420577912956288,
+      "hit": 0.3,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.2944145664505531,
+      "over_optimism_sd_units": 2.052525231022206
+    },
+    {
+      "budget": 30,
+      "noise_rho": 2.0,
+      "surrogate_spearman": 0.43803993483614717,
+      "gain": 0.9198557068660165,
+      "hit": 0.3,
+      "greedy_gain": 0.6476432248450757,
+      "greedy_hit": 0.0,
+      "margin": 0.2722124820209407,
+      "over_optimism_sd_units": 4.905217649060588
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.0,
+      "surrogate_spearman": 1.0,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.0
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.05,
+      "surrogate_spearman": 0.9986560634118394,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.00688864248669731
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.1,
+      "surrogate_spearman": 0.9946953741698563,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.02597231607439099
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.2,
+      "surrogate_spearman": 0.979408276716368,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.10190212722973728
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.35,
+      "surrogate_spearman": 0.9409294983204342,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.2968373394887724
+    },
+    {
+      "budget": 100,
+      "noise_rho": 0.5,
+      "surrogate_spearman": 0.8896057072011896,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.03529934701137982,
+      "over_optimism_sd_units": 0.5667779611671667
+    },
+    {
+      "budget": 100,
+      "noise_rho": 1.0,
+      "surrogate_spearman": 0.6977999671156965,
+      "gain": 0.9742984180076011,
+      "hit": 0.4,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": 0.009597765018980908,
+      "over_optimism_sd_units": 1.6596932637798378
+    },
+    {
+      "budget": 100,
+      "noise_rho": 2.0,
+      "surrogate_spearman": 0.43803993483614717,
+      "gain": 0.9341138385981764,
+      "hit": 0.3,
+      "greedy_gain": 0.9647006529886202,
+      "greedy_hit": 0.5,
+      "margin": -0.03058681439044375,
+      "over_optimism_sd_units": 4.12937745007409
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.0,
+      "surrogate_spearman": 1.0,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.0
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.05,
+      "surrogate_spearman": 0.9986560634118394,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.0046818867017199865
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.1,
+      "surrogate_spearman": 0.9946953741698563,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.018541652506431923
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.2,
+      "surrogate_spearman": 0.979408276716368,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.07165347020514126
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.35,
+      "surrogate_spearman": 0.9409294983204342,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.2198855788337429
+    },
+    {
+      "budget": 300,
+      "noise_rho": 0.5,
+      "surrogate_spearman": 0.8896057072011896,
+      "gain": 1.0,
+      "hit": 1.0,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": 0.0015166623504990762,
+      "over_optimism_sd_units": 0.42267163414625114
+    },
+    {
+      "budget": 300,
+      "noise_rho": 1.0,
+      "surrogate_spearman": 0.6977999671156965,
+      "gain": 0.9969432005096655,
+      "hit": 0.9,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": -0.0015401371398354735,
+      "over_optimism_sd_units": 1.3215105527981557
+    },
+    {
+      "budget": 300,
+      "noise_rho": 2.0,
+      "surrogate_spearman": 0.43803993483614717,
+      "gain": 0.9615717055171242,
+      "hit": 0.3,
+      "greedy_gain": 0.9984833376495009,
+      "greedy_hit": 0.9,
+      "margin": -0.03691163213237669,
+      "over_optimism_sd_units": 3.3256785795456407
+    }
+  ],
+  "max_noise_beating_greedy": {
+    "10": 2.0,
+    "30": 2.0,
+    "100": 1.0,
+    "300": 0.5
+  }
+}
