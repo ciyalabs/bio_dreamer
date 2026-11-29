@@ -1593,8 +1593,11 @@ the two measure different things and the conflict is the owner's to resolve.
       `biodreamer/world_model/model_a.py`. Over the **residual** `Δ = h_next − h`, which is
       what B predicts, so H2 compares heads rather than targets.
 - [x] Shortcut / self-consistency objective for few-step sampling.
-- [ ] **Verify `K = 4` sampling matches many-step sampling** — implemented and unit-tested
-      (`few_step_fidelity` in `scripts/eval_h2.py`); **not yet measured on a real assay**.
+- [x] **Verify `K = 4` sampling matches many-step sampling** — measured on PHOT_CHLRE,
+      2026-11-29: **FAILS**. The DDPM arm scores `few_step_fidelity` −0.0079 (and ≈ 0 at
+      K = 2 and K = 16 alike, so more steps do not close it); the flow arm diverged in
+      training and returns `nan`. The toy's 0.975/0.994 did not transfer. See
+      `results/h2_dynamics.md`.
 - [x] DDPM variant behind a flag, for the ablation (`--arch ddpm`, sharing the same
       conditioning network as the flow arm so the ablation is about the process).
 - [ ] Trajectory-level prediction where trajectory data permits (attacks error compounding
@@ -1625,16 +1628,30 @@ buffer ships with the checkpoint so inference never needs the training data.
 
 ## Step 4.2 — H2: A versus B `M`
 
-**Experiments.** Three arms — flow matching, DDPM, deterministic:
-- [ ] Multi-step error compounding (same protocol as 3.4).
-- [ ] Diversity among top-ranked candidates.
-- [ ] **Wall-clock and sampling cost per rollout** — part of the hypothesis, not a footnote.
-- [ ] Uncertainty quality from flow-sample variance versus ensemble disagreement.
+**Experiments.** Three arms — flow matching, DDPM, deterministic. Run 2026-11-29 on
+PHOT_CHLRE, 3 seeds per arm from one encode:
+- [x] Multi-step error compounding (same protocol as 3.4). B **−0.00096 ± 0.00020** (does
+      not compound, confirming 3.4); DDPM **+0.064**; flow diverged.
+- [x] Diversity among top-ranked candidates. B 1.011 ± 0.198, DDPM 1.039, flow 0.590 —
+      and the registered `≥ 1.10` ratio is **underpowered** against a 19.6% seed sd.
+- [x] **Wall-clock and sampling cost per rollout.** B 1.18e−05 s/transition against DDPM
+      5.70e−04 and flow 4.97e−04: **48.2× and 42.0×**, which trips the 5× cost override.
+- [ ] Uncertainty quality from flow-sample variance versus ensemble disagreement — not run.
+      Both generative arms failed the Step 4.1 gate that is its precondition, so a variance
+      measured from a sampler that is near-uncorrelated with itself across step counts
+      would not mean anything.
 
 **Go / no-go.** If B matches A at a fraction of the cost, **report that** — it is a legitimate
 finding, it simplifies the system, and the pre-registration already allows for it.
 
 **Outputs.** `results/h2_dynamics.md`; H2 verdict.
+
+**Result: H2 FAILS.** B is sufficient; the registered outcome is to simplify the
+architecture. One qualification is load-bearing: the `flow` arm **diverged on all three
+seeds**, so its failure is an optimiser instability and not a measurement of generative
+dynamics. A repair is registered with its own prediction, and four defects in this
+project's own measurement code — one of which was producing a noise co-primary **in A's
+favour** — were found by this run and fixed before the verdict was read.
 
 ---
 
