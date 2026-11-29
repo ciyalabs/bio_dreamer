@@ -270,7 +270,14 @@ class ResidueWorldModelA(ResidueWorldModelB):
         return x * self.delta_scale
 
     def _ddpm_sample(self, x, h, a, o, k: int):
-        """Strided ancestral sampling, so the DDPM arm is costed at the same K."""
+        """Strided DETERMINISTIC sampling, so the DDPM arm is costed at the same K.
+
+        No noise is drawn per step: the only randomness is the initial `x`. That is a
+        DDIM-style traversal, not ancestral DDPM, and it is what makes the same-noise
+        `few_step_fidelity` test well defined -- with per-step draws, two step counts
+        consume the generator differently and the comparison measures the RNG.
+        `ddpm_steps` is the ladder length; k > ddpm_steps repeats indices.
+        """
         abar = self._abar.to(x.device)
         idx = torch.linspace(self.ddpm_steps - 1, 0, k, device=x.device).long()
         b = x.shape[0]

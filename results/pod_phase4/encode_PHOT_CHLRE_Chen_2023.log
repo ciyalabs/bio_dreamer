@@ -1,0 +1,61 @@
+planning: 1 assays, max_transitions=0
+
+  PHOT_CHLRE_Chen_2023: 1,231,742 transitions, 165,427 states, L=118, 19.5M res, 50.0 GB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/538 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/538 [00:00<00:05, 95.10it/s]Loading weights: 100%|██████████| 538/538 [00:00<00:00, 2476.82it/s]
+[transformers] [1mEsmForMaskedLM LOAD REPORT[0m from: westlake-repl/SaProt_650M_AF2
+Key                                | Status  | 
+-----------------------------------+---------+-
+esm.contact_head.regression.bias   | MISSING | 
+esm.contact_head.regression.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    192/165,427  1,807 res/s  ~180 min left
+    4,032/165,427  15,506 res/s  ~20 min left
+    7,872/165,427  19,052 res/s  ~16 min left
+    11,712/165,427  20,752 res/s  ~15 min left
+    15,552/165,427  21,656 res/s  ~14 min left
+    19,392/165,427  22,290 res/s  ~13 min left
+    23,232/165,427  22,708 res/s  ~12 min left
+    27,072/165,427  23,016 res/s  ~12 min left
+    30,912/165,427  23,272 res/s  ~11 min left
+    34,752/165,427  23,425 res/s  ~11 min left
+    38,592/165,427  23,596 res/s  ~11 min left
+    42,432/165,427  23,720 res/s  ~10 min left
+    46,272/165,427  23,829 res/s  ~10 min left
+    50,112/165,427  23,895 res/s  ~9 min left
+    53,952/165,427  23,964 res/s  ~9 min left
+    57,792/165,427  24,051 res/s  ~9 min left
+    61,632/165,427  24,104 res/s  ~8 min left
+    65,472/165,427  24,163 res/s  ~8 min left
+    69,312/165,427  24,197 res/s  ~8 min left
+    73,152/165,427  24,230 res/s  ~7 min left
+    76,992/165,427  24,269 res/s  ~7 min left
+    80,832/165,427  24,299 res/s  ~7 min left
+    84,672/165,427  24,331 res/s  ~7 min left
+    88,512/165,427  24,355 res/s  ~6 min left
+    92,352/165,427  24,384 res/s  ~6 min left
+    96,192/165,427  24,410 res/s  ~6 min left
+    100,032/165,427  24,414 res/s  ~5 min left
+    103,872/165,427  24,426 res/s  ~5 min left
+    107,712/165,427  24,447 res/s  ~5 min left
+    111,552/165,427  24,449 res/s  ~4 min left
+    115,392/165,427  24,472 res/s  ~4 min left
+    119,232/165,427  24,469 res/s  ~4 min left
+    123,072/165,427  24,479 res/s  ~3 min left
+    126,912/165,427  24,479 res/s  ~3 min left
+    130,752/165,427  24,488 res/s  ~3 min left
+    134,592/165,427  24,494 res/s  ~2 min left
+    138,432/165,427  24,500 res/s  ~2 min left
+    142,272/165,427  24,517 res/s  ~2 min left
+    146,112/165,427  24,516 res/s  ~2 min left
+    149,952/165,427  24,523 res/s  ~1 min left
+    153,792/165,427  24,510 res/s  ~1 min left
+    157,632/165,427  24,518 res/s  ~1 min left
+    161,472/165,427  24,520 res/s  ~0 min left
+    165,312/165,427  24,513 res/s  ~0 min left
+  PHOT_CHLRE_Chen_2023: done, 19,520,386 residues in 13.3 min (24,512 res/s), 50.0 GB
+
+total 50.0 GB, 19.5M residues, 13.3 min
+wrote data/processed/residue_encoding_log.json

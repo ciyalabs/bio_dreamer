@@ -4,8 +4,13 @@
 `step(h, pos, aa)` signature. This script adds only what H2 needs on top:
 
   few_step_fidelity          Step 4.1's gate. Cosine between the residual sampled at K=4
-                             and at K=128 FROM THE SAME NOISE DRAW, so it measures the
-                             integrator and not sampling variance.
+                             and at a reference step count FROM THE SAME NOISE DRAW, so it
+                             measures the integrator and not sampling variance. The
+                             reference is capped at the arm's own ladder: the DDPM arm has
+                             only `ddpm_steps` noise levels, and asking it for 128 strided
+                             steps makes `linspace(99, 0, 128).long()` repeat indices, so
+                             the "accurate" reference re-noises at a level it already
+                             left. That is not a gold standard to compare K=4 against.
   error_growth_slope         least-squares slope of `latent_vs_identity` over k. Each arm
                              is normalised by its OWN identity baseline, which is what
                              makes a ratio across arms meaningful at all -- the arms train
@@ -94,9 +99,21 @@ class PointEstimate(torch.nn.Module):
         return torch.stack([self.model.step(h, pos, aa) for _ in range(self.n)]).mean(0)
 
 
+def reference_steps(model, k_ref: int = FIDELITY_K_REF) -> int:
+    """The finest step count the arm's sampler actually resolves.
+
+    Flow matching integrates a continuous ODE, so any k is meaningful. The DDPM arm walks
+    a fixed ladder of `ddpm_steps` discrete levels; beyond that, strided indices repeat and
+    the trajectory stops being a finer version of the same path.
+    """
+    return min(k_ref, getattr(model, "ddpm_steps", k_ref)) \
+        if getattr(model, "mode", "flow") == "ddpm" else k_ref
+
+
 @torch.no_grad()
-def few_step_fidelity(model, h, pos, aa, k: int = 4, k_ref: int = FIDELITY_K_REF) -> float:
+def few_step_fidelity(model, h, pos, aa, k: int = 4, k_ref: int | None = None) -> float:
     """Same noise draw, two step counts. 1.0 means K=4 integrates to the same place."""
+    k_ref = reference_steps(model) if k_ref is None else k_ref
     state = torch.get_rng_state()
     few = model.sample_residual(h, pos, aa, n_steps=k)
     torch.set_rng_state(state)
@@ -185,12 +202,14 @@ def main() -> int:
 
     # ---- Step 4.1 gate (generative arms only) ---------------------------------------
     if arch != "b":
+        out["fidelity_reference_steps"] = reference_steps(raw)
         out["few_step_fidelity"] = few_step_fidelity(raw, h_t, pos, aa)
         out["few_step_fidelity_k2"] = few_step_fidelity(raw, h_t, pos, aa, k=2)
         out["few_step_fidelity_k16"] = few_step_fidelity(raw, h_t, pos, aa, k=16)
         print(f"  few_step_fidelity K=4 {out['few_step_fidelity']:.4f}  "
               f"(K=2 {out['few_step_fidelity_k2']:.4f}, "
-              f"K=16 {out['few_step_fidelity_k16']:.4f})")
+              f"K=16 {out['few_step_fidelity_k16']:.4f})  "
+              f"vs K={out['fidelity_reference_steps']} reference")
 
     # the model the ACCURACY numbers are produced with, and its true cost
     model = raw if arch == "b" else PointEstimate(raw, args.point_samples)

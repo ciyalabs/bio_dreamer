@@ -1,0 +1,43 @@
+/workspace/bio_dreamer/scripts/train_wm_b.py:220: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  tot["dyn"] += float(l_dyn)
+device=cuda  state=residue  assays=1  max_transitions=60000
+PHOT_CHLRE_Chen_2023: 60,000 transitions over 86,290 states, transitions retained 100% (variants cached 99%) (6s to build)
+    ep0 batch 50/421
+    ep0 batch 100/421
+    ep0 batch 150/421
+    ep0 batch 200/421
+    ep0 batch 250/421
+    ep0 batch 300/421
+    ep0 batch 350/421
+    ep0 batch 400/421
+  ep  0 w=0.00 dyn=257.0513 inv=0.3424 rew=0.3983 sig=0.0440 con=0.0000 rec=0.0000 | preserved=0.330 pos@1=1.000 vs_identity=16.969
+    ep1 batch 50/421
+    ep1 batch 100/421
+    ep1 batch 150/421
+    ep1 batch 200/421
+    ep1 batch 250/421
+    ep1 batch 300/421
+    ep1 batch 350/421
+    ep1 batch 400/421
+  ep  1 w=0.00 dyn=257.0347 inv=0.0071 rew=0.2007 sig=0.0306 con=0.0000 rec=0.0000 | preserved=0.369 pos@1=1.000 vs_identity=16.984
+    ep2 batch 50/421
+    ep2 batch 100/421
+    ep2 batch 150/421
+    ep2 batch 200/421
+    ep2 batch 250/421
+    ep2 batch 300/421
+    ep2 batch 350/421
+    ep2 batch 400/421
+  ep  2 w=0.00 dyn=257.0540 inv=0.0011 rew=0.1266 sig=0.0259 con=0.0000 rec=0.0000 | preserved=0.419 pos@1=1.000 vs_identity=15.934
+    ep3 batch 50/421
+    ep3 batch 100/421
+    ep3 batch 150/421
+    ep3 batch 200/421
+    ep3 batch 250/421
+    ep3 batch 300/421
+    ep3 batch 350/421
+    ep3 batch 400/421
+  ep  3 w=0.17 dyn=72.9720 inv=0.0193 rew=0.1299 sig=0.0401 con=0.0000 rec=0.0000 | preserved=0.378 pos@1=1.000 vs_identity=4.401
+    ep4 batch 50/421
+    ep4 batch 100/421

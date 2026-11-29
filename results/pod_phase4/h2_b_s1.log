@@ -1,0 +1,13 @@
+PHOT_CHLRE_Chen_2023  arch=b  K=4  seed=1  L=118
+  sec/transition 0.000012 at 1 sample(s)
+  k=1  n=2000  vs_identity 0.0286  reward_corr 0.9981  vs_measured 0.9636
+  k=2  n=2000  vs_identity 0.0265  reward_corr 0.9960  vs_measured 0.9602
+  k=3  n=2000  vs_identity 0.0233  reward_corr 0.9941  vs_measured 0.9553
+  k=4  n=1014  vs_identity 0.0223  reward_corr 0.9912  vs_measured 0.9519
+  k=5  n=250   vs_identity 0.0221  reward_corr 0.9901  vs_measured 0.9501
+  k=6  n=49    vs_identity 0.0239  reward_corr 0.9872  vs_measured 0.9511
+  k=7  n=15    vs_identity 0.0262  reward_corr 0.9791  vs_measured 0.8761
+  k=8  n=1     vs_identity 0.0163  reward_corr 0.0000  vs_measured 0.0000
+  error_growth_slope -0.00102   reward_corr_slope -0.08547
+  candidate_diversity 0.7735 +- 0.3933
+wrote results/pod_phase4/h2_b_s1.json

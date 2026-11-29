@@ -1,0 +1,1 @@
+assay=PHOT_CHLRE_Chen_2023 epochs=20 seeds='0 1 2' archs='b flow ddpm' K=4 point_samples=8

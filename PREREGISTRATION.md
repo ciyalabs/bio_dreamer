@@ -1059,6 +1059,95 @@ original pre-registration, and it is logged as one rather than quietly patched.
 architecture."** That is a publishable result, and Step 0.1 already established the
 flow-matching code was pre-existing, so adopting A is not a sunk cost needing defence.
 
+### The first full-scale Phase 4 run: the `flow` arm DIVERGED, and three defects in my own measurement code
+
+Recorded 2026-11-29, while the run was still in progress, before the H2 write-up existed.
+
+**The `flow` arm does not train at full scale.** All three seeds diverge, at the same place
+in the dynamics-weight ramp, after being finite *and improving* the epoch before:
+
+| epoch | `w` | `dyn` loss (seed 0) | `vs_identity` (seed 0) | seed 1 | seed 2 |
+|---|---|---|---|---|---|
+| 3 | 0.17 | 179.9 | 0.553 | 0.639 | 0.613 |
+| 4 | 0.33 | 142.9 | 0.541 | 0.631 | 0.716 |
+| 5 | 0.50 | 131.1 | 0.500 | **3.3e33** | **9.1e32** |
+| 6 | 0.67 | **6.1e17** | **7.0e29** | inf | 1.7e35 |
+| 19 | 1.00 | 2.6e24 | inf | inf | inf |
+
+`--clip-grad 1.0` was active on every arm and did not prevent it; once `dyn` dominates, the
+clip renormalises the *whole* gradient onto the diverging direction, which is visible in the
+other heads being dragged along (`inv` 0.005 → 32, `rew` 0.22 → 631).
+
+**What this does and does not license.** H2 FAILS on this arm, but the failure is an
+optimiser instability, **not** evidence that generative dynamics cannot help. Writing it up
+as the latter would be the single most misleading thing available in this phase, so the
+collector now prints the distinction and `tests/unit/test_collect_h2.py` pins it. Note also
+that *before* diverging the arm was already 7-10× worse than B (0.54-0.72 against 0.075 at
+the same epoch), so the repair below is very unlikely to change H2's verdict — it is run
+because the registered claim must rest on a measurement of a model that trained, not
+because the outcome is in doubt.
+
+**The suspected cause, stated before the test that discriminates it.** The self-consistency
+term is active from the first gradient step the dynamics head ever receives: `w` ramps the
+*dynamics* loss from 0, but `--shortcut-weight` is a constant 1.0, so levels `j = 0..7` are
+trained **only** by a bootstrap off a randomly-initialised field, recursively, while the
+flow term anchors `j = 8` alone. The target is also evaluated off-path, at
+`x_mid = xs + d·v1`, where the field has never been trained.
+
+- **Diagnostic, 8 epochs, one seed:** `--shortcut-weight 0` (pure flow matching, no
+  bootstrap). **Prediction: it trains stably** — if it also diverges, the cause is the
+  256× dynamics-loss scaling or the ramp, not the bootstrap, and the repair below is wrong.
+- **Repair, if the diagnostic confirms it:** hold the shortcut term at zero until the flow
+  term has trained, then ramp it. The flow arm is then re-run at the registered 20 epochs ×
+  3 seeds and reported as the arm's measurement, **with the diverged attempt reported
+  alongside it**. This is a repair of an arm that never ran, not a retry of an arm that
+  lost; it does not consume the one permitted 2×-epochs run, and it is not available as a
+  precedent for re-running an arm that trains and loses.
+- **Prediction for the repaired arm, recorded now:** it trains, and **still loses H2** —
+  the 42× cost ratio already measured trips the override unless accuracy improves ≥ 10%,
+  and B is at `latent_vs_identity` 0.025 with reward correlation 0.956.
+
+**Three defects in the measurement code, all mine, all found by this run.** None is a
+result; each one either destroyed a verdict or manufactured one:
+
+1. **The collector crashed on the diverged arm.** `inf`/`nan` reached `statistics.pstdev`,
+   which raised `AttributeError`, so the arm that trained *correctly* also got no verdict.
+   A non-finite arm is now reported as `DIVERGED` and fails, and the finite arms still
+   score.
+2. **The co-primary was read off one chain.** `reward_corr_vs_measured` was taken at the
+   deepest `k` present, where `build_chains` finds **1-2 chains** on PHOT. A correlation
+   over one point is 0.0 by construction and over two is ±1.0 — the run really did report
+   B at **0.000** and the DDPM arm at **+1.000** this way, i.e. the number H2's verdict
+   rests on was pure noise, and it favoured A. It is now read at the deepest `k` with
+   ≥ 100 chains, and the full k-profile with chain counts is printed so the choice is
+   checkable. **Disclosure:** the 100-chain floor was chosen after seeing `n = 1` produce
+   0.0. It is a correction to an undefined statistic rather than a choice between outcomes,
+   and B leads A at *every* k with a real chain count, so no floor in range changes the
+   verdict — but the ordering is disclosed rather than presented as pre-specified.
+3. **Step 4.1's gate was measured against a reference the sampler cannot reach.**
+   `FIDELITY_K_REF = 128` exceeds the DDPM arm's ladder of `ddpm_steps = 100`, so
+   `linspace(99, 0, 128).long()` repeats indices and the "accurate" reference re-noises at
+   levels it had already left. The reference is now capped at the arm's own ladder. The
+   DDPM arm's gate reading of **−0.0065** was taken against the uncapped reference and is
+   re-measured; it is a cheap eval-only re-run, no retraining.
+
+A fourth, cosmetic: `_ddpm_sample`'s docstring said "ancestral" while the sampler is
+deterministic (DDIM-style, no per-step draw). That is the property that makes the same-noise
+fidelity test well defined at all, so the docstring was not merely wrong but wrong about the
+thing the test depends on.
+
+### Scoring the recorded Phase 4 predictions
+
+| Prediction | Outcome |
+|---|---|
+| Step 4.1 passes (`few_step_fidelity ≥ 0.95`) | **WRONG.** DDPM −0.0065 (against a broken reference; re-measuring). Flow: `nan`, the arm diverged. The toy's 0.975/0.994 did not transfer |
+| H2 fails | **right so far**, but for a reason I did not predict: the flow arm diverged rather than merely underperforming |
+| `candidate_diversity_ratio ≥ 1.10` passes | **WRONG.** DDPM 0.999, flow 0.584. "A is generative; it will produce spread" was an assumption, not a measurement |
+| The cost override probably decides H2 | **right.** 48× (DDPM) and 42× (flow), against a 5× bar |
+| B's slope ≤ 0, so the slope ratio is not applicable | **right.** B −0.00096 ± 0.00020 over three seeds |
+
+Two of five right, and the two wrong ones were both predictions in A's favour.
+
 ---
 
 ## Amendments
@@ -1068,6 +1157,9 @@ threshold stays visible.
 
 | Date | What | From | To | Reason |
 |---|---|---|---|---|
+| 2026-11-29 | **`few_step_fidelity`'s reference step count** | `K = 128` for every arm | **capped at the arm's own ladder** (`min(128, ddpm_steps)`, so 100 for the DDPM arm; unchanged for flow) | A defect, not a threshold change. The DDPM sampler strides a fixed ladder of 100 noise levels, so `linspace(99, 0, 128).long()` repeats indices and the reference re-noises at levels it already left -- it is not a finer traversal of the same path and so not a gold standard to compare K=4 against. The 0.95 bar is untouched. The DDPM arm's reading of -0.0065 was taken against the uncapped reference and is re-measured eval-only. `tests/unit/test_eval_h2.py` pins the cap and proves the index repetition |
+| 2026-11-29 | **where the co-primary `reward_corr_vs_measured` is read** | the deepest `k` present | the deepest `k` with **>= 100 chains**, with the full k-profile and chain counts printed | A defect, not a threshold change. At the deepest k, `build_chains` finds 1-2 chains on PHOT; a correlation over one point is 0.0 by construction and over two is +-1.0. The run reported B at **0.000** and the DDPM arm at **+1.000** on exactly that basis, so the number H2's verdict rests on was noise **in A's favour**. Disclosure: the 100-chain floor was chosen after seeing n=1 produce 0.0, so the ordering is not pre-specified; it corrects an undefined statistic rather than selecting an outcome, and B leads A at every k with a real chain count. `tests/unit/test_collect_h2.py` pins all four cases |
+| 2026-11-29 | **a diverged arm's verdict** | `statistics.pstdev` raised `AttributeError` on `inf`/`nan` and killed the collector, so NO arm got a verdict | **reported as `DIVERGED`, fails H2, and flagged as an optimiser instability rather than as evidence against generative dynamics**; finite arms still score | A defect. The `flow` arm diverged on all three seeds at full scale and the distinction matters more than the verdict: "A loses" and "my optimiser blew up" support completely different write-ups. The repair, the discriminating diagnostic and the prediction for the repaired arm are all registered above **before** the re-run |
 | 2026-11-29 | *(rejected)* **a decodability-based replacement for the rank clause** | `rank_preserved_vs_input` mean >= 0.70, min >= 0.50 | *no change* -- the replacement is **discarded** | Proposed because effective rank measures spectral FLATNESS, not information, so a lossless rescaling can read as collapse. Registered with the condition that would kill it: admissible only if it FAILS the runs already known to have collapsed. It passed four of six, including `Q8WTC7` at latent effective rank **1.47** decoding its 1280-d input at R^2 0.892 with every leading PC recovered. Least squares is scale-blind and effective rank is not, so the registered metric is the better instrument -- a conclusion against the change I was trying to make. `tests/unit/test_collapse_probe.py` pins it |
 | 2026-11-29 | **Step 3.2 recorded as a FINAL FAIL, and Phase 4 proceeds anyway** | a blocking gate | **still FAIL, not reclassified**; Phase 4 may use the model, and the claim "the latent does not collapse" is NOT available to the project | Five architecture arms were run and none passes; the measured frontier shows preserved rank is **anti-correlated** with one-step accuracy and reward fit across five configurations and two assays, so the proxy cannot be satisfied together with the capability it stands in for. Steps 3.3/3.4 measure that capability directly and pass. The objection that this is how gates are made meaningless is recorded in full at the decision, and H4's negative-control condition is designated as the consequence check: if it trips, this decision is the first explanation to test |
 | 2026-11-29 | **Step 3.2's collapse gate, STRENGTHENED** | `rank_preserved_vs_input` mean >= 0.7 and min >= 0.5 | *the same*, **AND** `one_step_vs_identity` mean <= 0.25 and max <= 0.5 | The rank clauses are one-sided and a model that has learned nothing clears them: `scripts/where_rank_dies.py` measures the adapter preserving 0.71-0.79 of the input rank at RANDOM INITIALISATION on four assays. A rank number alone can be manufactured, so the gate certified that structure survived without requiring that anything was learned. The new clauses are calibrated on numbers already in hand -- the `--latent-norm` configuration measures mean 0.089 and max 0.176 across six assays -- so they are set at a level already achieved and can only make the gate HARDER. Registered before the arms that are meant to pass it were run. The registered baseline fails the new clauses outright, at CAPSD 1.000 |
