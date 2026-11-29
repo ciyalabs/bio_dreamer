@@ -60,6 +60,12 @@ def test_code_thresholds_match_the_registered_ones():
         "PRESERVED_FLOOR_MIN": next(
             t["value"] for t in ts
             if t["metric"] == "rank_preserved_vs_input" and t.get("aggregate") == "min"),
+        "ONE_STEP_CEIL_MEAN": next(
+            t["value"] for t in ts
+            if t["metric"] == "one_step_vs_identity" and t.get("aggregate") == "mean"),
+        "ONE_STEP_CEIL_MAX": next(
+            t["value"] for t in ts
+            if t["metric"] == "one_step_vs_identity" and t.get("aggregate") == "max"),
     }
     for script in ("scripts/train_wm_b.py", "scripts/collect_phase3.py"):
         src = (ROOT / script).read_text()
@@ -69,6 +75,24 @@ def test_code_thresholds_match_the_registered_ones():
             assert float(m.group(1)) == value, (
                 f"{script} has {name} = {m.group(1)} but plan.yaml registers {value}"
             )
+
+
+def test_the_gate_requires_the_model_to_be_a_model_not_just_high_rank():
+    """The rank clauses are ONE-SIDED and an untrained adapter clears them.
+
+    `scripts/where_rank_dies.py` measures 0.71-0.79 preservation at random
+    initialisation, so rank alone cannot be the gate. Deleting the one-step clauses
+    would make a model that has learned nothing pass Step 3.2.
+    """
+    ts = _step("3.2")["thresholds"]
+    step = [t for t in ts if t["metric"] == "one_step_vs_identity"]
+    assert len(step) == 2, "the gate needs a mean AND a max one-step condition"
+    assert all(t["op"] == "<=" for t in step), "one-step is an error ratio: lower is better"
+    assert all(t.get("added") == "2026-11-29" for t in step), (
+        "these were added after the first FAIL and must stay dated as such")
+    # calibrated on numbers already in hand, so it is strictly harder, never a rescue
+    by_agg = {t["aggregate"]: t["value"] for t in step}
+    assert by_agg["mean"] <= 0.25 and by_agg["max"] <= 0.5
 
 
 def test_step_3_4_deviation_is_registered_not_just_described_in_code():

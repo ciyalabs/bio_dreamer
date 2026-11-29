@@ -1453,6 +1453,70 @@ Two findings that only the multi-assay run could produce:
   the baseline is genuinely better one-step (0.009 against 0.083) with a working reward
   head, and that cost is the real price of the LayerNorm.
 
+
+### 🔎 Where the rank dies — and the gate gets harder (2026-11-29)
+
+`scripts/where_rank_dies.py` pushes real per-residue rows through the trained adapters
+stage by stage. No retraining: it reads the checkpoints a finished run leaves behind.
+
+| | D7PM05 | GFP | Q6WV12 | CAPSD |
+|---|---:|---:|---:|---:|
+| **untrained adapter** | **0.711** | **0.732** | **0.746** | **0.790** |
+| trained, `--latent-norm` | 0.228 | 0.243 | 0.288 | 0.414 |
+| trained, registered baseline | 0.120 | 0.101 | 0.076 | 0.024 |
+
+**The architecture clears the 0.70 gate at initialisation and training destroys it.** The
+damage is inside the two `Linear` layers (D7PM05 68.5 → 29.0 at the first); the GELU
+between them *raises* rank. So this is optimisation-driven collapse, with no capacity
+excuse — which is exactly the failure mode Step 3.2 was registered to catch.
+
+Two corrections follow, both against my own earlier record:
+
+- **The claim that 0.70 was mis-calibrated is withdrawn.** A random projection of this
+  data reaches 0.71–0.79, so the bar is close to "lose no more than a random projection
+  would". It is reachable. The FAIL stands unqualified.
+- **The gate was one-sided**, and has been strengthened: an untrained adapter scoring
+  0.75 would have passed it. Step 3.2 now also requires `one_step_vs_identity` mean
+  ≤ 0.25 and max ≤ 0.50, calibrated on measurements already in hand (0.089 / 0.176) so
+  the change can only make it harder. Registered before the fix arms were run.
+
+
+### ❌ FINAL: the fix attempt fails, the metric replacement fails, Step 3.2 stays FAILED (2026-11-29)
+
+**Five architecture arms** (`scripts/phase3_fix_arms.sh`, D7PM05 + GFP, 20 epochs, one
+A40, 2 h 51 m), registered with a selection rule and per-arm predictions beforehand:
+
+| arm | rank mean | rank min | 1step mean | 1step max | reward loss |
+|---|---:|---:|---:|---:|---:|
+| `lnorm` (control) | 0.248 | 0.236 | 0.070 | 0.093 | **0.695** |
+| `recon` | 0.294 | 0.280 | 0.080 | 0.084 | 0.821 |
+| `orth` | 0.539 | 0.511 | 0.227 | 0.243 | 0.920 |
+| `orth_recon` | 0.611 | 0.580 | 0.252 | 0.285 | 0.929 |
+| `frozen` (control) | **0.748** | 0.745 | 0.435 | 0.460 | 0.849 |
+
+**No arm passes.** Two of three predictions were wrong (`recon` predicted to pass,
+reached 0.294; `orth` predicted to fail below 0.5, came second at 0.539). Sorted by rank,
+the one-step error rises **monotonically with no exceptions** and the reward loss is best
+at the *lowest* rank. The gate's required point — rank ≥ 0.70 with one-step ≤ 0.25 — lies
+above that frontier.
+
+**A metric replacement was attempted and killed by its own control.**
+`scripts/collapse_probe.py` measures held-out linear decodability of the 1280-d input row
+from the trained latent, on the reasoning that effective rank reads spectral flatness
+rather than information. It was registered with the condition that it is admissible only
+if it FAILS the runs already known to have collapsed. **It passed four of six** —
+including `Q8WTC7`, whose latent has effective rank **1.47** and still decodes its input
+at R² 0.892 with every leading PC recovered. Least squares is scale-blind; effective rank
+is not. The probe is **discarded** and the registered metric is, on this evidence, the
+better instrument.
+
+**Step 3.2 is a FAIL and is not reclassified.** Phase 4 proceeds carrying it explicitly:
+Steps 3.3/3.4 measure the downstream capability directly and pass, the claim "the latent
+does not collapse" is **not** available to the project, and H4's negative-control
+condition is the designated tripwire. Full reasoning, including the objection that this
+is how gates are made meaningless, is in `PREREGISTRATION.md`.
+
+
 ---
 
 ## Step 3.3 — One-step accuracy `S` ✅

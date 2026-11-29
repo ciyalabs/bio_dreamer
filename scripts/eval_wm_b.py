@@ -116,7 +116,12 @@ def main() -> int:
     cfg = ck["config"]
     model = ResidueWorldModelB(
         d_in=tr.z.shape[2], d_model=cfg["d_model"], length=length,
-        latent_norm=cfg.get("latent_norm", False), seed=cfg["seed"],
+        latent_norm=cfg.get("latent_norm", False),
+        # an 'orth' adapter stores its weights under a parametrisation, so the model has
+        # to be rebuilt the same way or load_state_dict sees a different key set
+        adapter_mode=cfg.get("adapter", "free"),
+        recon=cfg.get("recon_weight", 0.0) > 0,
+        seed=cfg["seed"],
     ).to(device)
     # The token head (remedy 1) was added after the first checkpoints were written, so a
     # pre-remedy checkpoint has no `token.*` weights. That is the ONLY absence this will

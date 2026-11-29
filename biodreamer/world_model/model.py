@@ -170,6 +170,7 @@ class ResidueWorldModelB(nn.Module):
     def __init__(self, d_in: int = 1280, d_model: int = 256, length: int = 1024,
                  n_aa: int = 20, d_action: int = 64, hidden: int = 512,
                  max_offset: int = 64, latent_norm: bool = False,
+                 adapter_mode: str = "free", recon: bool = False,
                  seed: int = 0) -> None:
         super().__init__()
         self.d_model = d_model
@@ -190,10 +191,55 @@ class ResidueWorldModelB(nn.Module):
         # from 0.030 to 0.995, i.e. the trained model ends up no better than predicting
         # that nothing changed. A LayerNorm removes the scale direction and leaves the
         # distributional shape, which is the part SIGReg is meant to govern.
-        self.adapter = nn.Sequential(
-            nn.Linear(d_in, hidden), nn.GELU(), nn.Linear(hidden, d_model),
-            *([nn.LayerNorm(d_model)] if latent_norm else []),
-        )
+        # `adapter_mode` targets the MEASURED cause of the Step 3.2 failure. Pushing
+        # real per-residue rows through the trained adapters stage by stage
+        # (scripts/where_rank_dies.py) shows the rank is destroyed inside the Linear
+        # layers -- D7PM05 goes 68.5 -> 29.0 at the first one -- while GELU RESTORES rank
+        # (29.0 -> 46.2). The same architecture at random initialisation preserves
+        # 0.71-0.79 of the input rank on all four assays measured, i.e. it clears the 0.7
+        # gate BEFORE training and fails it after. The collapse is in the optimisation of
+        # those matrices, not in the architecture's capacity.
+        #
+        #   free    the registered architecture: Linear -> GELU -> Linear, unconstrained.
+        #   orth    ONE Linear carrying an orthogonal parametrisation, no hidden layer.
+        #           A semi-orthogonal linear map cannot lower the effective rank of its
+        #           input's covariance at all -- W Cov(z) W^T has the same spectrum
+        #           restricted to W's row space, and the bias shifts the mean without
+        #           touching the covariance. So this is a GUARANTEE, not a pressure, and
+        #           there is no weight to tune: an anti-collapse term that can be turned
+        #           up until the gate passes is not evidence that the gate was met.
+        #           The hidden layer and GELU are dropped deliberately. Keeping them with
+        #           orthogonal Linears is NOT enough: under a rank-1 target the optimiser
+        #           routes around the constraint by saturating the GELU and collapses to
+        #           0.29 anyway (`test_orth_resists_a_collapse_pressure...` measures both).
+        #           All the nonlinear capacity stays in the dynamics, inverse and reward
+        #           heads, which are untouched.
+        #   frozen  the registered adapter held at initialisation. A CONTROL, not a
+        #           candidate: it bounds preservation and shows how much the adapter's
+        #           own learning was contributing in the first place.
+        if adapter_mode not in {"free", "orth", "frozen"}:
+            raise ValueError(f"adapter_mode must be free|orth|frozen, got {adapter_mode!r}")
+        self.adapter_mode = adapter_mode
+        ln = [nn.LayerNorm(d_model)] if latent_norm else []
+        if adapter_mode == "orth":
+            from torch.nn.utils.parametrizations import orthogonal  # noqa: PLC0415
+            self.adapter = nn.Sequential(nn.Linear(d_in, d_model), *ln)
+            orthogonal(self.adapter[0])
+        else:
+            self.adapter = nn.Sequential(
+                nn.Linear(d_in, hidden), nn.GELU(), nn.Linear(hidden, d_model), *ln,
+            )
+            if adapter_mode == "frozen":
+                for q in self.adapter.parameters():
+                    q.requires_grad_(False)
+        # An input-reconstruction head. The registered objective never asks the latent to
+        # retain the input's directions: inverse-position is solved at 1.000 in one epoch,
+        # reward is one-dimensional, and the token head is shared across rows so it costs
+        # ~20 directions. Linear reconstruction of the 1280-d row from the 256-d latent is
+        # the one term whose optimum IS the input's principal subspace, so it asks for
+        # exactly what the gate measures. Off by default -- the registered design has no
+        # decoder.
+        self.decode = nn.Linear(d_model, d_in) if recon else None
         self.pos_emb = nn.Embedding(length, d_action)
         self.aa_emb = nn.Embedding(n_aa, d_action)
         # 2 * max_offset + 1 signed buckets, plus one shared bucket for "further than
@@ -254,6 +300,12 @@ class ResidueWorldModelB(nn.Module):
 
     def predict_reward(self, h: torch.Tensor) -> torch.Tensor:
         return self.reward(h.mean(1)).squeeze(-1)
+
+    def reconstruct(self, h: torch.Tensor) -> torch.Tensor:
+        """`(B, L, d_model)` -> `(B, L, d_in)`. Raises if the decoder is off."""
+        if self.decode is None:
+            raise ValueError("model was built without recon=True")
+        return self.decode(h)
 
     def rows(self, h: torch.Tensor) -> torch.Tensor:
         """`(B, L, d)` -> `(B * L, d)`, the sample SIGReg and the rank gate both use."""

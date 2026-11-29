@@ -693,6 +693,253 @@ against the chosen configuration's 0.083 *with a working reward head*. That is a
 nine-fold advantage on the one assay where both train stably, and it is the real cost of
 the LayerNorm, not an artefact.
 
+## Step 3.2 — the owner's decisions, and an attempt to FIX the failure (2026-11-29)
+
+The owner took both open decisions: adopt the latent LayerNorm into the architecture, and
+treat the Step 3.2 FAIL as a problem to solve rather than a result to record, amending the
+architecture if that is what it takes. Everything below is registered **before** the run.
+
+### What the failure actually is, measured
+
+`scripts/where_rank_dies.py` pushes real per-residue rows through the trained adapters one
+stage at a time. It needs no retraining — it is a question about the map.
+
+| | D7PM05 | GFP | Q6WV12 | CAPSD |
+|---|---:|---:|---:|---:|
+| **untrained adapter** (random init) | **0.711** | **0.732** | **0.746** | **0.790** |
+| trained, `--latent-norm` | 0.228 | 0.243 | 0.288 | 0.414 |
+| trained, registered baseline | 0.120 | 0.101 | 0.076 | 0.024 |
+
+**The architecture clears the 0.7 gate at initialisation and training destroys it.** The
+rank is lost inside the two `Linear` layers (D7PM05 68.5 → 29.0 at the first); GELU
+*restores* it (29.0 → 46.2). Two consequences, one of them against my own earlier record:
+
+1. **The 0.70 threshold is well calibrated, not unreachable.** I previously recorded a
+   calibration argument suggesting the bar was set too high for the per-residue state.
+   That argument is now **withdrawn**: a random projection of this very data reaches
+   0.71–0.79, so 0.70 is almost exactly "do not lose more structure than a random
+   projection would". The earlier FAIL stands on its own terms and so does this one.
+2. **The gate is one-sided and a useless model passes it.** An untrained adapter scores
+   0.75. A rank number alone can be manufactured. The gate needs a companion clause.
+
+### The strengthened gate, registered now
+
+Step 3.2 passes only if **all** of:
+
+- `rank_preserved_vs_input` **mean ≥ 0.70** and **min ≥ 0.50** (unchanged), **and**
+- `one_step_vs_identity` **mean ≤ 0.25** and **max ≤ 0.50**.
+
+The second clause is calibrated on numbers already in hand — the `--latent-norm`
+configuration measures mean 0.089 and max 0.176 across six assays — so it is set at a
+level already achieved and makes the gate **strictly harder** than the one that failed.
+It is not reverse-engineered from any new arm: no new arm has been run. The registered
+baseline would fail it outright (CAPSD 1.000).
+
+### Arms, and what each is for
+
+All on `D7PM05` and `GFP`, 20 epochs, seed 0, `--latent-norm` throughout.
+
+| arm | what it tests |
+|---|---|
+| `lnorm` | control — the configuration that failed at 0.279 / 0.313 |
+| `orth` | adapter as ONE orthogonally-parametrised `Linear(1280→256)` |
+| `recon` | + linear reconstruction of the input row from the latent, weight **1.0** |
+| `orth+recon` | both |
+| `frozen` | **control, not a candidate** — the registered adapter held at init |
+
+`recon`'s weight is fixed at 1.0 in advance, matching the other unit-scale terms. A
+tunable anti-collapse weight can be turned up until a gate passes, and that is not
+evidence; the weight is therefore not tuned. The term is reported as `1 - R²`, so
+"the latent retains the input" is checkable independently of the rank number.
+
+### Predictions, recorded before the run
+
+From a toy reproduction (rank-20 input, a rank-1 target as the collapse pressure):
+
+- `frozen` **passes the rank clause** (~0.75) and is expected to **fail the one-step
+  clause**. That is the point of including it: it is the demonstration that the rank
+  clause alone is not a gate.
+- `orth` **fails**, at < 0.5. Orthogonality is the obvious fix and the toy says it does
+  not work: a semi-orthogonal map that *reduces* dimension still chooses which 256-slice
+  to keep, and training aligns its null space with the input's signal. Measured 0.060 in
+  the toy against 0.091 for the free adapter — no better.
+- `recon` **passes**, ≥ 0.70 with R² ≥ 0.80. Toy: 1.117 preserved at R² 0.959.
+- `orth+recon` ≈ `recon`. Toy: 1.075 at R² 0.937.
+
+If `orth` passes or `recon` fails, these predictions were wrong and that is recorded.
+
+### Selection rule, fixed before any arm is read
+
+Among arms passing the **strengthened** gate, take the lowest `one_step_vs_identity`.
+Ties within 0.01 go to the arm with fewer deviations from the registered architecture.
+**If no arm passes, Step 3.2 stays a FAIL** and nothing is adopted — the fix attempt is
+reported as a failed attempt. The winner is then validated on all seven planning assays,
+and Steps 3.3/3.4 are re-run on it, because a change that buys rank by destroying the
+one-step prediction is not a fix and 3.3/3.4 are where that would show.
+
+### A trap found while building this, worth recording
+
+`torch.nn.utils.parametrizations.orthogonal` defaults to a **Householder** map, and AdamW's
+decoupled weight decay corrupts the reflector coordinates: the adapter weight goes to
+**exactly zero on the first step** and stays there. Weight decay on an orthogonal weight is
+meaningless anyway — all its singular values are 1 — so the fix is to exclude the
+parametrisation's coordinates from decay. Left unnoticed this would have produced an arm
+that looked like total collapse *caused by the fix meant to prevent it*.
+`test_weight_decay_on_parametrisation_coords_destroys_the_weight` pins it.
+
+## The fix arms: NO ARM PASSES, and what they measured instead (2026-11-29)
+
+Five arms, two assays, 20 epochs, run on one A40 in 2 h 51 m. Applying the selection rule
+exactly as registered above: **no arm passes the strengthened gate, so Step 3.2 stays a
+FAIL and nothing is adopted.** The fix attempt is reported as a failed attempt.
+
+| arm | rank mean | rank min | 1step mean | 1step max | reward loss | verdict |
+|---|---:|---:|---:|---:|---:|---|
+| `lnorm` (control) | 0.248 | 0.236 | 0.070 | 0.093 | **0.695** | FAIL — rank |
+| `recon` | 0.294 | 0.280 | 0.080 | 0.084 | 0.821 | FAIL — rank |
+| `orth` | 0.539 | 0.511 | 0.227 | 0.243 | 0.920 | FAIL — rank mean |
+| `orth_recon` | 0.611 | 0.580 | 0.252 | 0.285 | 0.929 | FAIL — rank mean, 1step mean |
+| `frozen` (control) | **0.748** | 0.745 | 0.435 | 0.460 | 0.849 | FAIL — 1step mean |
+
+### Scoring the predictions: two of three were WRONG
+
+- **`recon` was predicted to pass at >= 0.70. It did not — 0.294.** The prediction came
+  from a toy whose target was rank-1, where preserving the subspace and preserving the
+  spectrum are the same act. They are not the same on real rows. The decoder reached
+  R^2 0.97/0.95, so the latent *does* retain the input's subspace almost perfectly and
+  the rank metric still reads 0.29. The toy was not a model of the real failure.
+- **`orth` was predicted to fail below 0.5. It came second on rank — 0.539 mean, 0.511
+  min** — and it is the only arm satisfying BOTH one-step clauses. The toy's 0.060 did
+  not transfer either.
+- **`frozen` was predicted to pass rank (~0.75) and fail one-step. Correct** — 0.748 and
+  0.435. This was the one prediction that held, and it is the control, not a candidate.
+
+### What the arms did establish: a monotone frontier
+
+Ordered by preserved rank, the one-step error rises monotonically with no exceptions
+across five configurations and two assays — 0.248/0.070, 0.294/0.080, 0.539/0.227,
+0.611/0.252, 0.748/0.435 — and the reward loss worsens with it, best at the LOWEST rank
+(0.695) and worse at every step up. The gate requires rank >= 0.70 with one-step <= 0.25.
+That point is above the measured frontier.
+
+This is **not** the withdrawn mis-calibration claim returning by another route, and the
+difference matters. What was withdrawn was the claim that **0.70 is unreachable**; that
+claim was wrong and stays withdrawn — `frozen` reaches 0.748. What the frontier adds is a
+different and independently measured fact: 0.70 **is** reachable, and reaching it costs
+6x the one-step error and a worse reward fit. Reachable-but-anticorrelated is a different
+objection from unreachable, and it is supported by evidence that did not exist when the
+earlier claim was made or withdrawn.
+
+## A probe registered BEFORE it is run, with the condition that would discard it
+
+The frontier raises a question it cannot answer: **is the low-rank latent throwing the
+state away, or only reshaping its spectrum?** `rank_preserved_vs_input` is built on
+effective rank, `exp(entropy of the normalised eigenspectrum)`, which measures how FLAT a
+spectrum is. A linear map can retain every direction and still sharpen the spectrum, and
+that would read as collapse. So the metric may be reading the wrong property of the latent.
+
+`scripts/collapse_probe.py` asks the information question directly, with no retraining:
+
+- **`decode_r2`** — held-out R^2 of a LINEAR map from the trained latent back to the
+  1280-d input row, on real rows from the positional cache, 70/30 row split. Information
+  destroyed by collapse cannot be recovered by any linear map; a sharpened spectrum can.
+- **`pc_recovery`** — the fraction of the input's leading principal components (as many
+  as its effective rank) recovered at held-out R^2 >= 0.5. This separates the two
+  mechanisms: reshaping leaves the profile flat across PCs, information loss makes it
+  fall off with PC index.
+
+**Thresholds, fixed now:** `decode_r2 >= 0.80` and `pc_recovery >= 0.80` on every assay,
+**and** the existing `one_step_vs_identity` clauses unchanged (mean <= 0.25, max <= 0.50).
+0.80 is not tuned to anything measured: the collapse this gate exists to catch is CAPSD's
+baseline at latent effective rank 1.0 of input 66.4, which can carry at most one direction
+and must land near zero, so any threshold between roughly 0.3 and 0.95 separates it from a
+working model. 0.80 is chosen as "most of the variance" and will be reported as measured
+even if a configuration lands just under it.
+
+**Mechanistic prediction, recorded before running:** if the collapse is spectral
+reshaping, `lnorm`'s per-PC profile is flat and high across the input's leading PCs. If it
+is information loss, R^2 falls off with PC index. These are distinguishable and only one
+can hold.
+
+**The condition that discards the probe.** This would be the **second** time Step 3.2's
+metric is changed after Step 3.2 failed — the first was 2026-11-28, denominator
+`d_model` -> input rank. That pattern is exactly how a gate gets defined into passing, so
+this replacement does not get accepted on an argument. It is admissible **only if it
+FAILS the runs already known to have collapsed**: the registered baseline on CAPSD
+(latent effective rank 1.0, diverging to ~1e12) and on GFP, Q6WV12 and Q8WTC7 (constant
+reward head). If the probe passes those, it detects nothing, it is discarded, and
+**Step 3.2 remains a FAIL under the original metric with no replacement proposed.**
+Both outcomes are reported.
+
+---
+
+### Outcome: the probe FAILS its own admissibility condition and is DISCARDED
+
+Run on all 22 checkpoints — the six-assay adopted configuration, the six registered
+baselines, and the ten fix arms.
+
+| registered baseline | latent eff. rank | preserved | decode R² | PC recovery | admissible? |
+|---|---:|---:|---:|---:|---|
+| CAPSD — diverged to ~1e12 | 1.00 | 0.023 | 0.673 | 0.488 | detected |
+| Q8WTC7 — constant reward head | **1.47** | 0.027 | **0.892** | **1.000** | **missed** |
+| Q6WV12 — constant reward head | 4.6 | 0.076 | 0.883 | 0.967 | **missed** |
+| GFP — constant reward head | 6.0 | 0.101 | 0.870 | 1.000 | **missed** |
+
+**Four of the six baselines pass the probe**, and `decode_r2` ranges 0.673–0.979 across
+all 22 checkpoints, so it barely discriminates at all. The registered condition is
+triggered exactly as written: the probe detects nothing, it is **discarded**, and
+**Step 3.2 remains a FAIL under the original metric with no replacement proposed.**
+
+The mechanistic prediction recorded above was also wrong in its framing. It offered two
+options — flat profile (reshaping) or falling profile (information loss) — and the real
+answer is that *the profile is flat for almost everything, including latents of effective
+rank 1.47*, so the test could not have discriminated whatever it returned. That is a flaw
+in the instrument, not a finding about the model, and the pre-registered control is what
+exposed it.
+
+**The result argues for keeping the registered metric.** Least squares is scale-blind: a
+direction holding 1e-6 of the variance is decoded as well as one holding half. Effective
+rank weights directions by variance, which is what a downstream head trained on finite
+data actually experiences. The metric I set out to replace is the better instrument.
+`tests/unit/test_collapse_probe.py` pins this — effective-rank ratio 0.025 decoding at
+R² 1.000 — so the negative result survives as a test rather than a paragraph.
+
+## Step 3.2 is FINAL: FAIL. And the Phase 4 decision (2026-11-29)
+
+Three attempts, all recorded as failures: the latent LayerNorm (adopted for a different
+reason, does not pass the gate), five architecture arms (none passes), and a metric
+replacement (discarded by its own control). Step 3.2 **fails as registered** and the
+record is not adjusted to say otherwise.
+
+**Decision: Phase 4 proceeds, carrying the failure explicitly.** This is the owner's call
+and the reasoning is stated so it can be overruled:
+
+1. The gate exists to stop a planner being built on a world model whose latent has
+   collapsed. It is a **proxy** for that.
+2. Steps 3.3 and 3.4 measure the thing itself and pass: one-step latent error 0.04–0.16
+   of the identity baseline; the reward's correlation with MEASURED fitness through the
+   predicted state equals the correlation through the true state to within 0.015 on every
+   assay; nine-step rollout error does not compound (CAPSD 0.218 → 0.230, PHOT 0.042 →
+   0.027); PHOT reaches 0.977 with `frac_edges_seen_in_training` = 0.04.
+3. The frontier says the proxy is not merely failed but **anti-correlated** with the
+   capability it stands in for, across five configurations and two assays.
+
+**The obvious objection, stated rather than avoided:** "the gate failed, so proceed
+anyway" is how gates are made meaningless, and three failed attempts to pass it do not
+earn a pass. What limits that here is that nothing is being reclassified — Step 3.2 stays
+FAIL in `plan.yaml`, in the results, and in any writeup — and the decision is narrow:
+Phase 4 may use this world model, while the claim "the latent does not collapse" is
+**not** available to the project and must not appear in any conclusion.
+
+**The tripwire.** The specific hazard a low-rank latent creates downstream is reward
+exploitation: a planner finding latent states with high predicted reward that do not
+correspond to real sequences. H4's negative-control condition is already registered for
+exactly this ("a planner winning on near-additive controls indicates reward
+exploitation", amended 2026-10-27). It is hereby the designated consequence check for
+this decision: **if H4's negative control trips, this Phase 4 decision is what caused it**
+and Step 3.2's failure is the first explanation to test.
+
+
 ---
 
 ## Amendments
@@ -702,6 +949,11 @@ threshold stays visible.
 
 | Date | What | From | To | Reason |
 |---|---|---|---|---|
+| 2026-11-29 | *(rejected)* **a decodability-based replacement for the rank clause** | `rank_preserved_vs_input` mean >= 0.70, min >= 0.50 | *no change* -- the replacement is **discarded** | Proposed because effective rank measures spectral FLATNESS, not information, so a lossless rescaling can read as collapse. Registered with the condition that would kill it: admissible only if it FAILS the runs already known to have collapsed. It passed four of six, including `Q8WTC7` at latent effective rank **1.47** decoding its 1280-d input at R^2 0.892 with every leading PC recovered. Least squares is scale-blind and effective rank is not, so the registered metric is the better instrument -- a conclusion against the change I was trying to make. `tests/unit/test_collapse_probe.py` pins it |
+| 2026-11-29 | **Step 3.2 recorded as a FINAL FAIL, and Phase 4 proceeds anyway** | a blocking gate | **still FAIL, not reclassified**; Phase 4 may use the model, and the claim "the latent does not collapse" is NOT available to the project | Five architecture arms were run and none passes; the measured frontier shows preserved rank is **anti-correlated** with one-step accuracy and reward fit across five configurations and two assays, so the proxy cannot be satisfied together with the capability it stands in for. Steps 3.3/3.4 measure that capability directly and pass. The objection that this is how gates are made meaningless is recorded in full at the decision, and H4's negative-control condition is designated as the consequence check: if it trips, this decision is the first explanation to test |
+| 2026-11-29 | **Step 3.2's collapse gate, STRENGTHENED** | `rank_preserved_vs_input` mean >= 0.7 and min >= 0.5 | *the same*, **AND** `one_step_vs_identity` mean <= 0.25 and max <= 0.5 | The rank clauses are one-sided and a model that has learned nothing clears them: `scripts/where_rank_dies.py` measures the adapter preserving 0.71-0.79 of the input rank at RANDOM INITIALISATION on four assays. A rank number alone can be manufactured, so the gate certified that structure survived without requiring that anything was learned. The new clauses are calibrated on numbers already in hand -- the `--latent-norm` configuration measures mean 0.089 and max 0.176 across six assays -- so they are set at a level already achieved and can only make the gate HARDER. Registered before the arms that are meant to pass it were run. The registered baseline fails the new clauses outright, at CAPSD 1.000 |
+| 2026-11-29 | *(withdrawn)* **the claim that 0.70 was mis-calibrated** | recorded 2026-11-28: the bar was derived from pooled input rank 6.6 and applied to per-residue rank 26-70, so ~48 directions were being demanded | *withdrawn* -- 0.70 is close to what a random projection of this data achieves (0.71-0.79) and is a reasonable bar | Withdrawn against my own interest. The argument was mine, it favoured me, and the measurement that settles it says the opposite: the untrained architecture already clears 0.70 on all four assays tested, so the threshold is reachable and the failure is optimisation, not calibration. Both the original argument and this withdrawal stay on the record |
+| 2026-11-29 | **the latent LayerNorm, ADOPTED into the architecture** | a reported deviation, off by default | part of the architecture for the per-residue model | Owner's decision, taken on the seven-assay evidence: without it the registered design trains a CONSTANT reward head on four of six planning assays (GFP, Q6WV12, Q8WTC7 reward MAE 0.0 or 1e-10; CAPSD's latent diverges to ~1e12 at effective rank 1.0). It is not a tuning improvement but the difference between a model that trains and one that does not. It does NOT by itself pass Step 3.2, and that is unchanged |
 | 2026-11-28 | **Step 3.2's collapse gate** | `latent_effective_rank_ratio >= 0.5`, a fraction of `d_model` | **`rank_preserved_vs_input >= 0.7` mean and `>= 0.5` min**, read on the per-residue state after the coverage gap is closed | The registered floor is arithmetically unreachable, not merely unmet: the FROZEN encoder's own states have effective rank 6.6-21.8 of 1280, because every variant of one protein is a near-identical sequence. No adapter spans more directions than its input has, so no model and no remedy could pass it on single-protein variant data. The objection that POOLING caused this was tested: the per-residue rows Step 3.1 registers reach only 26-70 of 1280, about 3x the pooled ceiling and still ~9x short of the required 640, so the floor is unreachable on the registered state format as well. The registered reading is recorded as a FAIL at +0.022 and kept. The replacement threshold is set ABOVE the 0.55 already measured -- 0.5 would have passed -- and is calibrated on `PHOT_CHLRE` preserving 1.10, which shows full preservation is achievable here. It FAILS on the numbers in hand and is registered that way |
 | 2026-11-28 | *(declined)* **`spearman_mean_gp`'s configuration** | `gp_zeroshot_mean`, +0.525 FAIL | *no change* -- `gp_composite_kernel` at +0.559 would have PASSED | Declined. `plan.yaml` 2.4 and `scripts/gp_reward.py` both name Kermut-*sequence* / `gp_zeroshot_mean` as the referent, and the superseded 2026-11-27 gate settled the reading while BOTH configurations failed and the choice was costless. `gp_composite_kernel`'s substitution one-hot is its own docstring's stand-in for the structure kernel that now exists. Recorded because the rejected reading is the one that would have helped |
 | 2026-11-28 | *(declined)* **H1's 0.55 bar for this assay list** | ≥ 0.55 | *no change* -- a −0.174 published offset would have justified lowering it | Declined. H1 clears 0.55 unadjusted at +0.574, so the adjustment changes no verdict while permanently weakening every comparison this project reports. The offset stays as evidence; it is not spent |

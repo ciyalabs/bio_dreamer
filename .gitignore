@@ -319,3 +319,8 @@ results/pod_phase3/checkpoints_baseline/
 # results/world_model_B.md (the token loss reaching 0.0000 by epoch 1, the
 # baseline dynamics loss wandering 0.8-39) exist only here. ~660 KB of text.
 !results/pod_phase3/*.log
+
+# Phase 3 fix-arm checkpoints: 10 .pt across five configurations on two assays.
+# The metrics and logs beside them are the evidence; these are the rental's product.
+results/pod_phase3_fix/ck_*/
+!results/pod_phase3_fix/*.log

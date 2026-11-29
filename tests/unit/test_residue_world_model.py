@@ -3,8 +3,10 @@
 import numpy as np
 import pytest
 import torch
+import torch.nn as nn
 
 from biodreamer.world_model import ResidueWorldModelB, residue_diagnostics
+from biodreamer.world_model.collapse import effective_rank
 
 B, L, D_IN, D_MODEL = 6, 24, 32, 16
 
@@ -247,3 +249,166 @@ def test_contrastive_target_is_the_diagonal_not_an_arbitrary_pairing():
         same_aa = torch.zeros(B, dtype=torch.long)
         loss = float(m.contrastive(h_t, h_next, same_pos, same_aa))
     assert loss == pytest.approx(math.log(B), rel=1e-4)
+
+
+# ---------------------------------------------------------------------------
+# Step 3.2 fix: the adapter is where the rank dies
+# ---------------------------------------------------------------------------
+
+def _adamw(model, lr=0.02):
+    """AdamW with weight decay kept OFF the orthogonal parametrisation's coordinates.
+
+    This mirrors `scripts/train_wm_b.py`. Decaying Householder reflectors cannot shrink
+    the weight they generate -- its singular values are all 1 -- but it does corrupt
+    them: with weight decay on, the adapter weight drops to exactly zero on the first
+    step. `test_weight_decay_on_parametrisation_coords_destroys_the_weight` pins that.
+    """
+    decay, no_decay = [], []
+    for n_, q in model.named_parameters():
+        if q.requires_grad:
+            (no_decay if "parametrizations" in n_ else decay).append(q)
+    return torch.optim.AdamW([{"params": decay, "weight_decay": 1e-4},
+                              {"params": no_decay, "weight_decay": 0.0}], lr=lr)
+
+
+def test_weight_decay_on_parametrisation_coords_destroys_the_weight():
+    """Regression test for a trap that would have silently invalidated the whole arm.
+
+    Reported as a collapse, this looks exactly like the failure `orth` exists to fix.
+    """
+    m = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="orth")
+    bad = torch.optim.AdamW(m.parameters(), lr=0.1, weight_decay=1e-4)
+    z = torch.randn(3, 4, 32)
+    bad.zero_grad()
+    m.encode(z).pow(2).mean().backward()
+    bad.step()
+    assert float(m.adapter[0].weight.abs().max()) == 0.0, (
+        "if this no longer zeroes the weight, torch changed the parametrisation and the "
+        "no_decay split in train_wm_b.py can be revisited")
+
+
+def _low_rank_rows(n=600, d=64, rank=20, seed=0):
+    """Rows with a known effective rank, the shape of real per-residue states."""
+    g = torch.Generator().manual_seed(seed)
+    basis = torch.randn(rank, d, generator=g)
+    coef = torch.randn(n, rank, generator=g)
+    return coef @ basis
+
+
+def test_orth_adapter_stays_orthonormal_through_an_optimiser_step():
+    """The whole point of `orth` is that it holds DURING training, not just at init."""
+    m = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="orth")
+    opt = _adamw(m, lr=0.1)
+    z = torch.randn(3, 4, 32)
+    for _ in range(3):
+        opt.zero_grad()
+        # a loss that WANTS to collapse the latent: drive every row to zero
+        m.encode(z).pow(2).mean().backward()
+        opt.step()
+    w = m.adapter[0].weight                      # (d_model, d_in) = (8, 32)
+    assert torch.allclose(w @ w.T, torch.eye(8), atol=1e-4), (
+        "orthogonal parametrisation did not survive an optimiser step")
+
+
+def test_frozen_adapter_does_not_move_but_the_heads_do():
+    m = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="frozen")
+    before = m.adapter[0].weight.clone()
+    head_before = m.reward[0].weight.clone()
+    opt = torch.optim.AdamW([q for q in m.parameters() if q.requires_grad], lr=0.1)
+    z = torch.randn(3, 4, 32)
+    opt.zero_grad()
+    m.predict_reward(m.encode(z)).pow(2).mean().backward()
+    opt.step()
+    assert torch.equal(m.adapter[0].weight, before), "frozen adapter moved"
+    assert not torch.equal(m.reward[0].weight, head_before), "heads should still train"
+
+
+def _collapse_arm(mode, recon_w, steps=300, seed=0):
+    """Train an adapter against a pressure whose optimum is a rank-1 latent.
+
+    Shrinking every direction equally would NOT lower effective rank -- the measure is
+    scale-invariant. A low-rank TARGET is the pressure that does, and it is what a
+    dynamics loss applies when flattening its target is the cheapest way to be right.
+    """
+    z = _low_rank_rows(n=600, d=64, rank=20).reshape(60, 10, 64)
+    torch.manual_seed(seed)
+    m = ResidueWorldModelB(d_in=64, d_model=32, length=10, hidden=48,
+                           adapter_mode=mode, recon=recon_w > 0)
+    opt = _adamw(m, lr=0.02)
+    torch.manual_seed(1)
+    target = torch.randn(32)
+    for _ in range(steps):
+        opt.zero_grad()
+        h = m.encode(z)
+        loss = (h - target).pow(2).mean()
+        if recon_w:
+            loss = loss + recon_w * ((m.reconstruct(h) - z).pow(2).mean() / z.var())
+        loss.backward()
+        opt.step()
+    with torch.no_grad():
+        h = m.encode(z)
+        preserved = (effective_rank(m.rows(h).numpy())
+                     / effective_rank(z.reshape(-1, 64).numpy()))
+        r2 = (1 - float((m.reconstruct(h) - z).pow(2).mean() / z.var())
+              ) if recon_w else float("nan")
+    return preserved, r2
+
+
+def test_the_free_adapter_collapses_under_a_low_rank_target():
+    """The Step 3.2 failure reproduced in miniature."""
+    preserved, _ = _collapse_arm("free", 0.0)
+    assert preserved < 0.35, f"expected collapse, got {preserved:.3f}"
+
+
+def test_orthogonality_alone_does_NOT_prevent_the_collapse():
+    """A measured negative result, kept because it is the obvious fix and it fails.
+
+    A semi-orthogonal map cannot be rank-deficient, so the intuition is that it cannot
+    lose rank. That intuition is wrong for a map that REDUCES dimension: W still chooses
+    which d_model-dimensional slice of the input to keep, and training is free to align
+    W's null space with the input's signal directions. 1280 -> 256 leaves a 1024-
+    dimensional null space, which is more than enough room to hide an input whose
+    effective rank is 54-90.
+    """
+    preserved, _ = _collapse_arm("orth", 0.0)
+    assert preserved < 0.35, (
+        f"orth held {preserved:.3f}; if orthogonality alone now prevents the collapse, "
+        "the reasoning in model.py's adapter_mode comment needs revisiting")
+
+
+def test_reconstruction_preserves_rank_under_the_same_pressure():
+    """The fix. Its optimum IS the input's principal subspace, which is what the gate
+    measures, and R^2 is an independent readout that the latent really does retain the
+    input -- a rank number alone can be manufactured by noise."""
+    preserved, r2 = _collapse_arm("free", 1.0)
+    assert preserved > 0.70, f"recon should hold the rank, got {preserved:.3f}"
+    assert r2 > 0.80, f"rank held but the input is not recoverable (R2={r2:.3f})"
+
+
+def test_reconstruct_needs_the_decoder_and_returns_input_shape():
+    m = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16)
+    with pytest.raises(ValueError, match="recon=True"):
+        m.reconstruct(torch.randn(2, 4, 8))
+    m2 = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, recon=True)
+    assert m2.reconstruct(torch.randn(2, 4, 8)).shape == (2, 4, 32)
+
+
+def test_an_orth_checkpoint_round_trips_through_a_rebuilt_model():
+    """eval_wm_b rebuilds from `config`; an orth model stores parametrised weights, so a
+    rebuild that ignored adapter_mode would silently load nothing into the adapter."""
+    m = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="orth")
+    sd = m.state_dict()
+    same = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="orth")
+    missing, unexpected = same.load_state_dict(sd, strict=False)
+    assert not [k for k in missing if k.startswith("adapter")], missing
+    assert not unexpected, unexpected
+    # `orth` is a single Linear(d_in -> d_model) while `free` is Linear -> GELU ->
+    # Linear, so a rebuild that ignored adapter_mode cannot quietly half-load: it raises.
+    wrong = ResidueWorldModelB(d_in=32, d_model=8, length=4, hidden=16, adapter_mode="free")
+    with pytest.raises(RuntimeError, match="size mismatch"):
+        wrong.load_state_dict(sd, strict=False)
+
+
+def test_adapter_mode_is_validated():
+    with pytest.raises(ValueError, match="free|orth|frozen"):
+        ResidueWorldModelB(d_in=8, d_model=4, length=2, hidden=4, adapter_mode="nope")

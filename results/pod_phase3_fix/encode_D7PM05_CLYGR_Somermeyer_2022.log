@@ -1,0 +1,24 @@
+planning: 1 assays, max_transitions=0
+
+  D7PM05_CLYGR_Somermeyer_2022: 20,513 transitions, 12,040 states, L=235, 2.8M res, 7.2 GB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/538 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/538 [00:00<00:05, 96.58it/s]Loading weights: 100%|██████████| 538/538 [00:00<00:00, 2513.15it/s]
+[transformers] [1mEsmForMaskedLM LOAD REPORT[0m from: westlake-repl/SaProt_650M_AF2
+Key                                | Status  | 
+-----------------------------------+---------+-
+esm.contact_head.regression.weight | MISSING | 
+esm.contact_head.regression.bias   | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    96/12,040  2,357 res/s  ~20 min left
+    2,016/12,040  17,077 res/s  ~2 min left
+    3,936/12,040  20,168 res/s  ~2 min left
+    5,856/12,040  21,598 res/s  ~1 min left
+    7,776/12,040  22,430 res/s  ~1 min left
+    9,696/12,040  22,909 res/s  ~0 min left
+    11,616/12,040  23,252 res/s  ~0 min left
+  D7PM05_CLYGR_Somermeyer_2022: done, 2,829,400 residues in 2.0 min (23,302 res/s), 7.2 GB
+
+total 7.2 GB, 2.8M residues, 2.0 min
+wrote data/processed/residue_encoding_log.json

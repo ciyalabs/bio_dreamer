@@ -1,0 +1,219 @@
+/workspace/bio_dreamer/scripts/train_wm_b.py:194: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  tot["dyn"] += float(l_dyn)
+device=cuda  state=residue  assays=1  max_transitions=60000
+GFP_AEQVI_Sarkisyan_2016: 29,074 transitions over 17,514 states, transitions retained 100% (variants cached 34%) (1s to build)
+    ep0 batch 50/408
+    ep0 batch 100/408
+    ep0 batch 150/408
+    ep0 batch 200/408
+    ep0 batch 250/408
+    ep0 batch 300/408
+    ep0 batch 350/408
+    ep0 batch 400/408
+  ep  0 w=0.00 dyn=3.0478 inv=1.8875 rew=0.9531 sig=0.1352 con=0.0000 rec=0.3978 | preserved=0.223 pos@1=1.000 vs_identity=1.278
+    ep1 batch 50/408
+    ep1 batch 100/408
+    ep1 batch 150/408
+    ep1 batch 200/408
+    ep1 batch 250/408
+    ep1 batch 300/408
+    ep1 batch 350/408
+    ep1 batch 400/408
+  ep  1 w=0.00 dyn=5.1127 inv=0.1306 rew=0.9319 sig=0.0662 con=0.0000 rec=0.1243 | preserved=0.261 pos@1=1.000 vs_identity=1.271
+    ep2 batch 50/408
+    ep2 batch 100/408
+    ep2 batch 150/408
+    ep2 batch 200/408
+    ep2 batch 250/408
+    ep2 batch 300/408
+    ep2 batch 350/408
+    ep2 batch 400/408
+  ep  2 w=0.00 dyn=5.6534 inv=0.0637 rew=0.8997 sig=0.0553 con=0.0000 rec=0.0834 | preserved=0.293 pos@1=0.996 vs_identity=1.233
+    ep3 batch 50/408
+    ep3 batch 100/408
+    ep3 batch 150/408
+    ep3 batch 200/408
+    ep3 batch 250/408
+    ep3 batch 300/408
+    ep3 batch 350/408
+    ep3 batch 400/408
+  ep  3 w=0.17 dyn=1.4566 inv=0.0484 rew=0.8655 sig=0.0640 con=0.0000 rec=0.0839 | preserved=0.228 pos@1=0.996 vs_identity=0.381
+    ep4 batch 50/408
+    ep4 batch 100/408
+    ep4 batch 150/408
+    ep4 batch 200/408
+    ep4 batch 250/408
+    ep4 batch 300/408
+    ep4 batch 350/408
+    ep4 batch 400/408
+  ep  4 w=0.33 dyn=0.8321 inv=0.0295 rew=0.8919 sig=0.0670 con=0.0000 rec=0.0728 | preserved=0.247 pos@1=1.000 vs_identity=0.226
+    ep5 batch 50/408
+    ep5 batch 100/408
+    ep5 batch 150/408
+    ep5 batch 200/408
+    ep5 batch 250/408
+    ep5 batch 300/408
+    ep5 batch 350/408
+    ep5 batch 400/408
+  ep  5 w=0.50 dyn=0.7852 inv=0.0177 rew=0.7837 sig=0.0627 con=0.0000 rec=0.0567 | preserved=0.252 pos@1=1.000 vs_identity=0.232
+    ep6 batch 50/408
+    ep6 batch 100/408
+    ep6 batch 150/408
+    ep6 batch 200/408
+    ep6 batch 250/408
+    ep6 batch 300/408
+    ep6 batch 350/408
+    ep6 batch 400/408
+  ep  6 w=0.67 dyn=0.6166 inv=0.0139 rew=0.8098 sig=0.0615 con=0.0000 rec=0.0521 | preserved=0.255 pos@1=1.000 vs_identity=0.174
+    ep7 batch 50/408
+    ep7 batch 100/408
+    ep7 batch 150/408
+    ep7 batch 200/408
+    ep7 batch 250/408
+    ep7 batch 300/408
+    ep7 batch 350/408
+    ep7 batch 400/408
+  ep  7 w=0.83 dyn=0.5328 inv=0.0162 rew=0.7356 sig=0.0610 con=0.0000 rec=0.0472 | preserved=0.267 pos@1=1.000 vs_identity=0.151
+    ep8 batch 50/408
+    ep8 batch 100/408
+    ep8 batch 150/408
+    ep8 batch 200/408
+    ep8 batch 250/408
+    ep8 batch 300/408
+    ep8 batch 350/408
+    ep8 batch 400/408
+  ep  8 w=1.00 dyn=0.4682 inv=0.0176 rew=0.6975 sig=0.0587 con=0.0000 rec=0.0422 | preserved=0.269 pos@1=0.996 vs_identity=0.141
+    ep9 batch 50/408
+    ep9 batch 100/408
+    ep9 batch 150/408
+    ep9 batch 200/408
+    ep9 batch 250/408
+    ep9 batch 300/408
+    ep9 batch 350/408
+    ep9 batch 400/408
+  ep  9 w=1.00 dyn=0.4211 inv=0.0141 rew=0.7163 sig=0.0574 con=0.0000 rec=0.0390 | preserved=0.284 pos@1=1.000 vs_identity=0.124
+    ep10 batch 50/408
+    ep10 batch 100/408
+    ep10 batch 150/408
+    ep10 batch 200/408
+    ep10 batch 250/408
+    ep10 batch 300/408
+    ep10 batch 350/408
+    ep10 batch 400/408
+  ep 10 w=1.00 dyn=0.3882 inv=0.0127 rew=0.6839 sig=0.0562 con=0.0000 rec=0.0349 | preserved=0.289 pos@1=1.000 vs_identity=0.113
+    ep11 batch 50/408
+    ep11 batch 100/408
+    ep11 batch 150/408
+    ep11 batch 200/408
+    ep11 batch 250/408
+    ep11 batch 300/408
+    ep11 batch 350/408
+    ep11 batch 400/408
+  ep 11 w=1.00 dyn=0.3645 inv=0.0135 rew=0.6380 sig=0.0562 con=0.0000 rec=0.0321 | preserved=0.280 pos@1=1.000 vs_identity=0.100
+    ep12 batch 50/408
+    ep12 batch 100/408
+    ep12 batch 150/408
+    ep12 batch 200/408
+    ep12 batch 250/408
+    ep12 batch 300/408
+    ep12 batch 350/408
+    ep12 batch 400/408
+  ep 12 w=1.00 dyn=0.3252 inv=0.0060 rew=0.6380 sig=0.0551 con=0.0000 rec=0.0288 | preserved=0.304 pos@1=1.000 vs_identity=0.101
+    ep13 batch 50/408
+    ep13 batch 100/408
+    ep13 batch 150/408
+    ep13 batch 200/408
+    ep13 batch 250/408
+    ep13 batch 300/408
+    ep13 batch 350/408
+    ep13 batch 400/408
+  ep 13 w=1.00 dyn=0.3428 inv=0.0060 rew=0.5859 sig=0.0524 con=0.0000 rec=0.0268 | preserved=0.307 pos@1=1.000 vs_identity=0.107
+    ep14 batch 50/408
+    ep14 batch 100/408
+    ep14 batch 150/408
+    ep14 batch 200/408
+    ep14 batch 250/408
+    ep14 batch 300/408
+    ep14 batch 350/408
+    ep14 batch 400/408
+  ep 14 w=1.00 dyn=0.3434 inv=0.0203 rew=0.5658 sig=0.0525 con=0.0000 rec=0.0264 | preserved=0.311 pos@1=1.000 vs_identity=0.102
+    ep15 batch 50/408
+    ep15 batch 100/408
+    ep15 batch 150/408
+    ep15 batch 200/408
+    ep15 batch 250/408
+    ep15 batch 300/408
+    ep15 batch 350/408
+    ep15 batch 400/408
+  ep 15 w=1.00 dyn=0.3506 inv=0.0046 rew=0.5617 sig=0.0517 con=0.0000 rec=0.0256 | preserved=0.316 pos@1=1.000 vs_identity=0.097
+    ep16 batch 50/408
+    ep16 batch 100/408
+    ep16 batch 150/408
+    ep16 batch 200/408
+    ep16 batch 250/408
+    ep16 batch 300/408
+    ep16 batch 350/408
+    ep16 batch 400/408
+  ep 16 w=1.00 dyn=0.3443 inv=0.0114 rew=0.5490 sig=0.0529 con=0.0000 rec=0.0261 | preserved=0.314 pos@1=1.000 vs_identity=0.092
+    ep17 batch 50/408
+    ep17 batch 100/408
+    ep17 batch 150/408
+    ep17 batch 200/408
+    ep17 batch 250/408
+    ep17 batch 300/408
+    ep17 batch 350/408
+    ep17 batch 400/408
+  ep 17 w=1.00 dyn=0.3557 inv=0.0055 rew=0.5114 sig=0.0525 con=0.0000 rec=0.0246 | preserved=0.329 pos@1=1.000 vs_identity=0.098
+    ep18 batch 50/408
+    ep18 batch 100/408
+    ep18 batch 150/408
+    ep18 batch 200/408
+    ep18 batch 250/408
+    ep18 batch 300/408
+    ep18 batch 350/408
+    ep18 batch 400/408
+  ep 18 w=1.00 dyn=0.3689 inv=0.0081 rew=0.4677 sig=0.0525 con=0.0000 rec=0.0240 | preserved=0.346 pos@1=1.000 vs_identity=0.098
+    ep19 batch 50/408
+    ep19 batch 100/408
+    ep19 batch 150/408
+    ep19 batch 200/408
+    ep19 batch 250/408
+    ep19 batch 300/408
+    ep19 batch 350/408
+    ep19 batch 400/408
+  ep 19 w=1.00 dyn=0.3389 inv=0.0231 rew=0.8025 sig=0.0626 con=0.0000 rec=0.0483 | preserved=0.308 pos@1=1.000 vs_identity=0.075
+run a3149f80 started with a dirty or unverifiable working tree; it will be flagged as non-reproducible in the report
+  checkpoint -> results/pod_phase3_fix/ck_recon/wm_residue__GFP_AEQVI_Sarkisyan_2016.pt (10 MB)
+
+========================================================================
+  latent_effective_rank_ratio        +0.0705
+  min_rank_ratio                     +0.0705
+  input_effective_rank               +58.6195
+  rank_preserved_vs_input            +0.3078
+  min_rank_preserved_vs_input        +0.3078
+  inverse_position_top1              +1.0000
+  inverse_aa_top1                    +0.9922
+  one_step_vs_identity               +0.0747
+  max_one_step_vs_identity           +0.0747
+  one_step_normalised                +0.0360
+  sigreg_stat                        +0.0623
+
+  SUPERSEDED reading, reported not hidden:
+    latent_effective_rank_ratio >= 0.5 (of d_model 256)  -> FAIL as registered
+    the frozen encoder's OWN states have effective rank only 58.6 of 1280, so no adapter
+    could pass this floor on single-protein variant data. Unreachable, not merely unmet.
+
+  GATE (amended 2026-11-28, registered before this run):
+    rank_preserved_vs_input mean >= 0.7  +0.3078  FAIL
+    rank_preserved_vs_input min  >= 0.5  +0.3078  FAIL
+    one_step_vs_identity mean <= 0.25   +0.0747  PASS
+    one_step_vs_identity max  <= 0.5   +0.0747  PASS
+    -> FAIL
+    The threshold was set ABOVE the 0.55 already in hand (the originally
+    proposed 0.5 would have passed), calibrated on PHOT_CHLRE preserving
+    1.10. Before applying the remedy ladder, check transition counts: on
+    the pooled run preservation tracked them 0.22/0.34/1.10 at
+    3,769/20,142/60,000. Starvation and collapse look alike in this metric
+    and the ladder only fixes one of them.
+wrote results/pod_phase3_fix/recon_wm_residue_GFP_AEQVI_Sarkisyan_2016.json

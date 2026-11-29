@@ -238,6 +238,161 @@ registered architecture fails to train a usable reward head on four of six plann
 assays. That is an argument for amending the architecture, and it is recorded here as a
 deviation awaiting the owner's decision — not as a pass.
 
+## Where the rank actually dies, and what that says about the gate
+
+`scripts/where_rank_dies.py` pushes real per-residue rows from the positional cache
+through the trained adapters one stage at a time. It retrains nothing — this is a
+question about the map, answerable from the checkpoints a finished run already leaves
+behind.
+
+| stage | D7PM05 | GFP | Q6WV12 | CAPSD |
+|---|---:|---:|---:|---:|
+| input rows (1280-d) | 68.5 | 58.7 | 60.5 | 42.6 |
+| **untrained** after `Linear 1280→512` | 0.853 | 0.865 | 0.868 | 0.883 |
+| **untrained** after GELU | 0.857 | 0.867 | 0.875 | 0.888 |
+| **untrained** after `Linear 512→256` | 0.704 | 0.721 | 0.738 | 0.778 |
+| **untrained** after LayerNorm | **0.711** | **0.732** | **0.746** | **0.790** |
+| trained `--latent-norm`, final | 0.228 | 0.243 | 0.288 | 0.414 |
+| trained registered baseline, final | 0.120 | 0.101 | 0.076 | 0.024 |
+
+Three things fall out, and the first two change how the failure should be read.
+
+**1. The architecture clears the gate at initialisation and training destroys it.** A
+randomly initialised adapter preserves **0.71–0.79**, which is at or above the 0.70 bar.
+Nothing about the state format, the encoder, or the 256-dimensional bottleneck prevents a
+pass. What fails is the optimisation.
+
+**2. The 0.70 threshold is therefore well calibrated, and my earlier calibration argument
+is withdrawn.** Part 1 above records a case that the bar was set too high for the
+per-residue state, derived from pooled input ranks. It is wrong in the direction that
+favoured me. A random projection of this exact data reaches 0.71–0.79, so 0.70 is close
+to "do not lose more structure than a random projection would" — a reasonable thing to
+ask of an adapter whose job is to carry the state forward. The FAIL stands unqualified.
+
+**3. The damage is inside the two `Linear` layers; GELU is not the culprit.** On D7PM05
+the first linear takes 68.5 → 29.0 and the second takes 46.2 → 13.1, while the GELU
+between them *raises* rank 29.0 → 46.2. Gradient descent is driving those two matrices
+towards low-rank maps, and the LayerNorm deviation recovers part of what the second one
+throws away (13.1 → 15.6) without addressing the cause.
+
+**A consequence worth stating plainly: the gate as registered is one-sided.** An untrained
+adapter — a model that has learned nothing at all — scores 0.75 and would pass. A rank
+number on its own can be manufactured; it certifies that structure survived, not that
+anything was learned. The gate has therefore been **strengthened** (plan.yaml, 2026-11-29,
+before the arms below were run) with two clauses requiring the model to beat "predict no
+change" by a factor of four, calibrated on numbers already in hand so that the change can
+only make the gate harder.
+
+## The fix arms: no arm passes, and the trade-off they expose
+
+`scripts/phase3_fix_arms.sh` ran five configurations on two assays, 20 epochs each, on one
+A40 in 2 h 51 m. The arms, the selection rule and per-arm predictions were registered in
+`PREREGISTRATION.md` before the run. Reward loss is the training objective's reward term,
+included because it is the one readout here that is about the model's *use* rather than
+its geometry.
+
+| arm | adapter | recon | rank mean | rank min | 1step mean | 1step max | reward loss |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `lnorm` (control) | free | 0 | 0.248 | 0.236 | 0.070 | 0.093 | **0.695** |
+| `recon` | free | 1.0 | 0.294 | 0.280 | 0.080 | 0.084 | 0.821 |
+| `orth` | orthogonal | 0 | 0.539 | 0.511 | 0.227 | 0.243 | 0.920 |
+| `orth_recon` | orthogonal | 1.0 | 0.611 | 0.580 | 0.252 | 0.285 | 0.929 |
+| `frozen` (control) | held at init | 0 | **0.748** | 0.745 | 0.435 | 0.460 | 0.849 |
+
+Gate: rank mean ≥ 0.70 **and** min ≥ 0.50, **and** one-step mean ≤ 0.25 **and** max ≤ 0.50.
+**No arm passes.** By the registered selection rule, Step 3.2 stays a FAIL and nothing is
+adopted.
+
+**Two of the three predictions were wrong.** `recon` was predicted to pass at ≥ 0.70 and
+reached 0.294. `orth` was predicted to fail below 0.5 and came second at 0.539, the only
+arm satisfying both one-step clauses. Only the `frozen` prediction held (0.748 rank,
+failing one-step at 0.435), and `frozen` is the control. The predictions came from a toy
+whose target was rank-1 — a case where preserving the input's *subspace* and preserving
+its *spectrum* are the same act. On real rows they are not, which is the whole finding
+below.
+
+**Sorted by rank, the one-step error rises monotonically with no exceptions** across five
+configurations and two assays: 0.248 → 0.070, 0.294 → 0.080, 0.539 → 0.227, 0.611 →
+0.252, 0.748 → 0.435. The reward loss moves the same way, and is *best at the lowest
+rank*. The gate asks for rank ≥ 0.70 together with one-step ≤ 0.25; that point sits above
+the measured frontier. Every configuration that bought rank paid for it in exactly the
+capability the world model exists to provide.
+
+This is a different objection from the calibration argument withdrawn above, and the
+distinction is load-bearing. Withdrawn was the claim that **0.70 is unreachable** —
+`frozen` reaches 0.748, so that claim was wrong and stays withdrawn. What the frontier
+adds is that 0.70 **is** reachable and that reaching it costs six times the one-step
+error. Reachable-but-anticorrelated is a separate finding resting on evidence that did
+not exist when the earlier claim was made.
+
+One arm also carries an independent readout. `recon` trains a decoder from the 256-d
+latent back to the 1280-d input row, and it reaches **R² 0.97 on D7PM05 and 0.95 on
+GFP** — while `rank_preserved_vs_input` reads 0.280 and 0.308 for the same checkpoints.
+A latent that reconstructs its input to R² 0.97 has not thrown the input away. That is
+the observation the next section tests properly.
+
+## Trying to replace the metric — and the control that killed the replacement
+
+The frontier above raises a question it cannot settle. `rank_preserved_vs_input` is built
+on effective rank, `exp(entropy of the normalised eigenspectrum)`, which measures how
+*flat* a spectrum is. A linear map can keep every direction and still sharpen the
+spectrum, and that would read as collapse. So the metric might be reading the wrong
+property, and the `recon` arm's R² 0.97 is exactly what that would look like.
+
+`scripts/collapse_probe.py` tests it directly, with no retraining: the held-out R² of a
+**linear** decoder from the trained latent back to the 1280-d input row, on real rows from
+the positional cache, plus `pc_recovery`, the fraction of the input's leading principal
+components recovered at R² ≥ 0.5.
+
+Because this would have been the **second** time Step 3.2's metric changed after Step 3.2
+failed — the first was 2026-11-28, denominator `d_model` → input rank — the probe was
+registered with the condition that would discard it, before it was run: *admissible only
+if it FAILS the runs already known to have collapsed.*
+
+| registered baseline | latent eff. rank | preserved | decode R² | PC recovery | probe says |
+|---|---:|---:|---:|---:|---|
+| CAPSD — diverged to ~1e12 | 1.00 | 0.023 | 0.673 | 0.488 | collapsed ✓ |
+| Q8WTC7 — constant reward head | **1.47** | 0.027 | **0.892** | **1.000** | healthy ✗ |
+| Q6WV12 — constant reward head | 4.6 | 0.076 | 0.883 | 0.967 | healthy ✗ |
+| GFP — constant reward head | 6.0 | 0.101 | 0.870 | 1.000 | healthy ✗ |
+| D7PM05 — the one honest baseline | 8.2 | 0.120 | 0.826 | 0.623 | mixed |
+| PHOT | 5.9 | 0.259 | 0.979 | 1.000 | healthy |
+
+**Four of the six baselines pass the probe, and `decode_r2` spans 0.673–0.979 across all
+22 checkpoints — it barely separates anything.** A latent whose effective rank is **1.47**
+of an input's 55.1 reconstructs that 1280-d input at R² 0.892 and returns every leading
+principal component. The probe is therefore **discarded** under its own registered
+condition, and no replacement metric is proposed.
+
+The reason is structural, and it argues *against* the change the probe was written to
+justify. Least squares is **scale-blind**: a direction carrying 1e-6 of the variance is
+decoded as well as one carrying half, because the decoder simply multiplies by a large
+number. Effective rank weights directions *by variance* — which is what a downstream head
+trained on finite data actually experiences. So the registered metric is the better
+instrument, and the attempt to replace it has produced an argument for keeping it.
+
+`tests/unit/test_collapse_probe.py` pins this as a measured negative result rather than
+a note: a synthetic latent at effective-rank ratio **0.025** decodes at **R² 1.000** with
+every PC recovered, and the blindness only breaks when the surviving directions are pushed
+to 1e-5, where float32 storage finally loses them. A detector whose sensitivity is set by
+the storage format is not a detector.
+
+One bug was caught here by that test file rather than by a run looking wrong: a fully
+collapsed latent centres to all-zeros, so a ridge defined purely relative to the latent's
+own scale is itself zero and the solve raises `LinAlgError` — on precisely the CAPSD
+checkpoint the probe exists to judge. An absolute floor of 1e-12 sends that case to
+`w = 0`, R² = 0, which is the truth rather than a crash.
+
+### Step 3.2, final
+
+**FAIL**, under the metric as registered, with no replacement and no remedy. Three
+attempts were made to change that — five architecture arms, a metric replacement, and the
+LayerNorm deviation before them — and all three are recorded as failures. The per-residue
+latent compresses the state far harder than the design intended (effective rank 12.8–17.6
+against inputs of 22.7–68.5), the compression is real rather than an artefact of the
+measure, and the frontier says it is *what makes the model accurate*. Steps 3.3 and 3.4
+pass on their own direct evidence, which is a separate claim from this one.
+
 ---
 
 # Part 2 — Steps 3.1–3.2 on the POOLED state (superseded pipeline validation)

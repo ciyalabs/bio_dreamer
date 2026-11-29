@@ -25,6 +25,8 @@ TOKEN_LOSS=none
 TOKEN_WEIGHT=1.0
 SIGREG=1.0
 LATENT_NORM=""
+ADAPTER=free
+RECON_WEIGHT=0.0
 EMA_DECAY=0.0
 CONTRASTIVE=0.0
 MAX_TRANSITIONS=60000
@@ -40,6 +42,8 @@ while [[ $# -gt 0 ]]; do
     --token-weight)    TOKEN_WEIGHT="$2"; shift 2 ;;
     --sigreg)          SIGREG="$2"; shift 2 ;;
     --latent-norm)     LATENT_NORM="--latent-norm"; shift ;;
+    --adapter)         ADAPTER="$2"; shift 2 ;;
+    --recon-weight)    RECON_WEIGHT="$2"; shift 2 ;;
     --ema-decay)       EMA_DECAY="$2"; shift 2 ;;
     --contrastive)     CONTRASTIVE="$2"; shift 2 ;;
     --max-transitions) MAX_TRANSITIONS="$2"; shift 2 ;;
@@ -78,6 +82,7 @@ PY
 mkdir -p "$OUT_DIR"
 echo "token-loss=$TOKEN_LOSS weight=$TOKEN_WEIGHT sigreg=$SIGREG \
 ema=$EMA_DECAY contrastive=$CONTRASTIVE latent_norm='$LATENT_NORM' epochs=$EPOCHS \
+adapter=$ADAPTER recon=$RECON_WEIGHT \
 also_baseline=$ALSO_BASELINE" | tee "$OUT_DIR/config.txt"
 
 for A in "${ASSAYS[@]}"; do
@@ -96,6 +101,7 @@ for A in "${ASSAYS[@]}"; do
       --epochs "$EPOCHS" --batch "$TB" --max-transitions "$MAX_TRANSITIONS" \
       --token-loss "$TOKEN_LOSS" --token-weight "$TOKEN_WEIGHT" --sigreg "$SIGREG" \
       --ema-decay "$EMA_DECAY" --contrastive "$CONTRASTIVE" $LATENT_NORM \
+      --adapter "$ADAPTER" --recon-weight "$RECON_WEIGHT" \
       --save-checkpoint "$OUT_DIR/checkpoints" \
       --out "$OUT_DIR/wm_residue_$A.json" 2>&1 | tee "$OUT_DIR/train_$A.log"
 

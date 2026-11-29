@@ -443,6 +443,28 @@ phases:
             value: 0.5
             aggregate: min
             hypothesis: no-collapse
+          # STRENGTHENED 2026-11-29, BEFORE the run these are read against, and in the
+          # direction that makes the gate harder. The rank clauses above are ONE-SIDED:
+          # scripts/where_rank_dies.py measures the adapter at random initialisation
+          # preserving 0.71-0.79 of the input rank on four assays, so an untrained model
+          # -- one that has learned nothing at all -- clears them. A rank number on its
+          # own can be manufactured. These two clauses require the model to also be a
+          # model. They are calibrated on numbers ALREADY IN HAND: the --latent-norm
+          # configuration measures mean 0.089 and max 0.176 across six assays, so the bar
+          # is set at a level already achieved and is not reverse-engineered from any
+          # later arm. The registered baseline FAILS it outright, at CAPSD 1.000.
+          - metric: one_step_vs_identity
+            op: "<="
+            value: 0.25
+            aggregate: mean
+            hypothesis: no-collapse
+            added: "2026-11-29"
+          - metric: one_step_vs_identity
+            op: "<="
+            value: 0.5
+            aggregate: max
+            hypothesis: no-collapse
+            added: "2026-11-29"
         read_on: >
           The PER-RESIDUE state step 3.1 registers, not the pooled state, and only AFTER
           the transition cache-coverage gap is closed. Both conditions are registered here

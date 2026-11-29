@@ -25,6 +25,8 @@ import numpy as np
 RANK_FLOOR = 0.5
 PRESERVED_FLOOR_MEAN = 0.7
 PRESERVED_FLOOR_MIN = 0.5
+ONE_STEP_CEIL_MEAN = 0.25        # strengthened 2026-11-29, see plan.yaml step 3.2
+ONE_STEP_CEIL_MAX = 0.5
 
 
 def main() -> int:
@@ -96,11 +98,17 @@ def main() -> int:
             np.mean([r["inverse_position_top1"] for r in rows.values()])),
         "one_step_vs_identity": float(
             np.mean([r["one_step_vs_identity"] for r in rows.values()])),
+        "max_one_step_vs_identity": float(
+            max(r["one_step_vs_identity"] for r in rows.values())),
     }
     sup_pass = summary["latent_effective_rank_ratio"] >= RANK_FLOOR
     mean_ok = summary["rank_preserved_vs_input"] >= PRESERVED_FLOOR_MEAN
     min_ok = summary["min_rank_preserved_vs_input"] >= PRESERVED_FLOOR_MIN
-    passed = mean_ok and min_ok
+    # strengthened 2026-11-29: the rank clauses alone are cleared by an UNTRAINED
+    # adapter, so the model must also beat "predict no change" by a factor of four
+    step_ok = summary["one_step_vs_identity"] <= ONE_STEP_CEIL_MEAN
+    step_max_ok = summary["max_one_step_vs_identity"] <= ONE_STEP_CEIL_MAX
+    passed = mean_ok and min_ok and step_ok and step_max_ok
 
     print(f"\n{'=' * 78}")
     print(f"  SUPERSEDED  latent_effective_rank_ratio >= {RANK_FLOOR}   "
@@ -111,6 +119,11 @@ def main() -> int:
     print(f"  GATE        rank_preserved_vs_input min  >= {PRESERVED_FLOOR_MIN}  "
           f"{summary['min_rank_preserved_vs_input']:+.4f}  "
           f"{'PASS' if min_ok else 'FAIL'}")
+    print(f"  GATE        one_step_vs_identity   mean <= {ONE_STEP_CEIL_MEAN}  "
+          f"{summary['one_step_vs_identity']:+.4f}  {'PASS' if step_ok else 'FAIL'}")
+    print(f"  GATE        one_step_vs_identity   max  <= {ONE_STEP_CEIL_MAX}  "
+          f"{summary['max_one_step_vs_identity']:+.4f}  "
+          f"{'PASS' if step_max_ok else 'FAIL'}")
     print(f"\n  STEP 3.2 -> {'PASS -- no collapse' if passed else 'FAIL'}"
           f"   (read on the per-residue state, {len(rows)} "
           f"assay{'s' if len(rows) != 1 else ''})")
@@ -145,7 +158,9 @@ def main() -> int:
                     "superseded_gate_passed": sup_pass,
                     "thresholds": {"latent_effective_rank_ratio": RANK_FLOOR,
                                    "rank_preserved_vs_input_mean": PRESERVED_FLOOR_MEAN,
-                                   "rank_preserved_vs_input_min": PRESERVED_FLOOR_MIN},
+                                   "rank_preserved_vs_input_min": PRESERVED_FLOOR_MIN,
+                                   "one_step_vs_identity_mean": ONE_STEP_CEIL_MEAN,
+                                   "one_step_vs_identity_max": ONE_STEP_CEIL_MAX},
                     "per_assay": rows, "skipped": skipped,
                     "state": "residue"})
     out = args.out or str(Path(args.dir) / f"{args.prefix}summary.json")

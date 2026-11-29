@@ -54,6 +54,12 @@ OUT = Path("data/processed/wm_b.json")
 RANK_FLOOR = 0.5                 # latent_effective_rank_ratio, superseded, still reported
 PRESERVED_FLOOR_MEAN = 0.7       # rank_preserved_vs_input, mean over assays
 PRESERVED_FLOOR_MIN = 0.5        # rank_preserved_vs_input, worst assay
+# Strengthened 2026-11-29 (plan.yaml step 3.2). The rank clauses are one-sided: an
+# UNTRAINED adapter preserves 0.71-0.79 of the input rank (scripts/where_rank_dies.py),
+# so they can be cleared by a model that has learned nothing. These require the model to
+# also be a model, at a level the --latent-norm configuration already meets.
+ONE_STEP_CEIL_MEAN = 0.25        # one_step_vs_identity, mean over assays
+ONE_STEP_CEIL_MAX = 0.5          # one_step_vs_identity, worst assay
 
 
 def run_residue(tr, args, device) -> dict:
@@ -78,9 +84,22 @@ def run_residue(tr, args, device) -> dict:
     itr, iva = split(len(tr), seed=args.seed)
     model = ResidueWorldModelB(
         d_in=z.shape[2], d_model=args.d_model, length=length,
-        latent_norm=args.latent_norm, seed=args.seed,
+        latent_norm=args.latent_norm, adapter_mode=args.adapter,
+        recon=args.recon_weight > 0, seed=args.seed,
     ).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    # Weight decay must NOT touch an orthogonal parametrisation's coordinates. Those
+    # coordinates are Householder reflectors, not the weight: the weight they generate
+    # already has all singular values equal to 1, so decaying them cannot shrink it --
+    # it only corrupts them. Measured: with weight_decay=1e-4 on the reflectors, the
+    # adapter weight goes to EXACTLY zero on the first AdamW step and stays there, which
+    # would have been reported as a total collapse caused by the fix meant to prevent it.
+    decay, no_decay = [], []
+    for n_, q in model.named_parameters():
+        if q.requires_grad:
+            (no_decay if "parametrizations" in n_ else decay).append(q)
+    opt = torch.optim.AdamW(
+        [{"params": decay, "weight_decay": 1e-4},
+         {"params": no_decay, "weight_decay": 0.0}], lr=args.lr)
     ce = nn.CrossEntropyLoss()
 
     # Remedy 2 on Step 3.2's ladder: an EMA target encoder. World Model B removes it by
@@ -105,7 +124,7 @@ def run_residue(tr, args, device) -> dict:
         w = dynamics_weight(epoch, args.warmup, args.ramp)
         perm = itr[np.random.default_rng(args.seed + epoch).permutation(len(itr))]
         tot = {"dyn": 0.0, "inv": 0.0, "rew": 0.0, "sig": 0.0, "tok": 0.0,
-               "con": 0.0}
+               "con": 0.0, "rec": 0.0}
         nb = 0
         for s0 in range(0, len(perm), args.batch):
             b = perm[s0 : s0 + args.batch]
@@ -135,6 +154,14 @@ def run_residue(tr, args, device) -> dict:
             l_inv = ce(lp, pos) + ce(la, aa)
             l_rew = (model.predict_reward(h_next) - y[tr.dst[b]].to(device)).pow(2).mean()
             l_sig = model.sigreg(model.rows(h_next))
+            # fraction of input variance left UNexplained by a linear read-out of the
+            # latent: 0 is perfect recovery, 1 is predicting the input's mean. Scaling it
+            # this way makes it comparable to the other terms and makes the logged value
+            # directly interpretable as 1 - R^2.
+            l_rec = torch.zeros((), device=device)
+            if args.recon_weight > 0:
+                l_rec = ((model.reconstruct(h_next) - z_dst).pow(2).mean()
+                         / z_dst.var().clamp(min=1e-8))
             # Remedy 1 on Step 3.2's registered ladder. `mutated` is the ladder's own
             # wording -- the token at the substituted site only -- and `all` is the
             # stronger MLM-style anchor over every residue. Both are reported; neither
@@ -159,7 +186,8 @@ def run_residue(tr, args, device) -> dict:
             if args.contrastive > 0 and w > 0:
                 l_con = model.contrastive(h_t, h_next, pos, aa, args.temperature)
             loss = (w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
-                    + args.token_weight * l_tok + w * args.contrastive * l_con)
+                    + args.token_weight * l_tok + w * args.contrastive * l_con
+                    + args.recon_weight * l_rec)
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -174,6 +202,7 @@ def run_residue(tr, args, device) -> dict:
             tot["sig"] += float(l_sig)
             tot["tok"] += float(l_tok)
             tot["con"] += float(l_con)
+            tot["rec"] += float(l_rec)
             nb += 1
             if nb % 50 == 0:
                 print(f"    ep{epoch} batch {nb}/{len(perm) // args.batch}", flush=True)
@@ -189,7 +218,8 @@ def run_residue(tr, args, device) -> dict:
         history.append(d)
         print(
             f"  ep{epoch:>3d} w={w:.2f} dyn={d['dyn']:.4f} inv={d['inv']:.4f} "
-            f"rew={d['rew']:.4f} sig={d['sig']:.4f} con={d['con']:.4f} | "
+            f"rew={d['rew']:.4f} sig={d['sig']:.4f} con={d['con']:.4f} "
+            f"rec={d['rec']:.4f} | "
             f"preserved={d['rank_preserved_vs_input']:.3f} "
             f"pos@1={d['inverse_position_top1']:.3f} "
             f"vs_identity={d['one_step_vs_identity']:.3f}",
@@ -299,6 +329,23 @@ def main() -> int:
     )
     ap.add_argument("--temperature", type=float, default=0.1)
     ap.add_argument(
+        "--adapter", choices=["free", "orth", "frozen"], default="free",
+        help="How the adapter's two Linear layers are trained. 'free' is the registered "
+             "architecture. 'orth' keeps their rows orthonormal via an orthogonal "
+             "parametrisation, which targets the measured cause of the Step 3.2 failure: "
+             "the rank is destroyed inside those two matrices, while the same "
+             "architecture at random init preserves 0.71-0.79 of the input rank. "
+             "'frozen' holds them at init and is a CONTROL that bounds preservation.",
+    )
+    ap.add_argument(
+        "--recon-weight", type=float, default=0.0,
+        help="Weight on linear reconstruction of the 1280-d input row from the latent, "
+             "reported as fraction of input variance UNexplained (so 0 is perfect and 1 "
+             "is predicting the mean). The registered objective never asks the latent to "
+             "retain the input's directions; this term's optimum is exactly the input's "
+             "principal subspace. A deviation, reported as one.",
+    )
+    ap.add_argument(
         "--latent-norm", action="store_true",
         help="LayerNorm the adapter output. NOT part of the registered architecture: it "
              "removes a degenerate direction where the inverse and token cross-entropies "
@@ -394,6 +441,7 @@ def main() -> int:
         "inverse_position_top1": float(np.mean([f["inverse_position_top1"] for f in finals])),
         "inverse_aa_top1": float(np.mean([f["inverse_aa_top1"] for f in finals])),
         "one_step_vs_identity": float(np.mean([f["one_step_vs_identity"] for f in finals])),
+        "max_one_step_vs_identity": float(max(f["one_step_vs_identity"] for f in finals)),
         "one_step_normalised": float(np.mean([f["one_step_normalised"] for f in finals])),
         "sigreg_stat": float(np.mean([f["sigreg_stat"] for f in finals])),
     }
@@ -401,6 +449,8 @@ def main() -> int:
     passed = (
         summary["rank_preserved_vs_input"] >= PRESERVED_FLOOR_MEAN
         and summary["min_rank_preserved_vs_input"] >= PRESERVED_FLOOR_MIN
+        and summary["one_step_vs_identity"] <= ONE_STEP_CEIL_MEAN
+        and summary["max_one_step_vs_identity"] <= ONE_STEP_CEIL_MAX
     )
     print(f"\n{'=' * 72}")
     for k, v in summary.items():
@@ -422,6 +472,12 @@ def main() -> int:
     print(f"    rank_preserved_vs_input min  >= {PRESERVED_FLOOR_MIN}  "
           f"{summary['min_rank_preserved_vs_input']:+.4f}  "
           f"{'PASS' if summary['min_rank_preserved_vs_input'] >= PRESERVED_FLOOR_MIN else 'FAIL'}")
+    print(f"    one_step_vs_identity mean <= {ONE_STEP_CEIL_MEAN}   "
+          f"{summary['one_step_vs_identity']:+.4f}  "
+          f"{'PASS' if summary['one_step_vs_identity'] <= ONE_STEP_CEIL_MEAN else 'FAIL'}")
+    print(f"    one_step_vs_identity max  <= {ONE_STEP_CEIL_MAX}   "
+          f"{summary['max_one_step_vs_identity']:+.4f}  "
+          f"{'PASS' if summary['max_one_step_vs_identity'] <= ONE_STEP_CEIL_MAX else 'FAIL'}")
     print(f"    -> {'PASS -- no collapse' if passed else 'FAIL'}")
     if not passed:
         print("    The threshold was set ABOVE the 0.55 already in hand (the originally\n"
@@ -438,6 +494,8 @@ def main() -> int:
                         "latent_effective_rank_ratio": RANK_FLOOR,
                         "rank_preserved_vs_input_mean": PRESERVED_FLOOR_MEAN,
                         "rank_preserved_vs_input_min": PRESERVED_FLOOR_MIN,
+                        "one_step_vs_identity_mean": ONE_STEP_CEIL_MEAN,
+                        "one_step_vs_identity_max": ONE_STEP_CEIL_MAX,
                     },
                     "config": vars(args),
                     "skipped_for_too_few_transitions": skipped,

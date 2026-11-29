@@ -1,0 +1,27 @@
+planning: 1 assays, max_transitions=0
+
+  GFP_AEQVI_Sarkisyan_2016: 29,074 transitions, 17,514 states, L=238, 4.2M res, 10.7 GB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/538 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/538 [00:00<00:05, 104.65it/s]Loading weights: 100%|██████████| 538/538 [00:00<00:00, 2807.33it/s]
+[transformers] [1mEsmForMaskedLM LOAD REPORT[0m from: westlake-repl/SaProt_650M_AF2
+Key                                | Status  | 
+-----------------------------------+---------+-
+esm.contact_head.regression.weight | MISSING | 
+esm.contact_head.regression.bias   | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    96/17,514  4,630 res/s  ~15 min left
+    2,016/17,514  20,801 res/s  ~3 min left
+    3,936/17,514  22,865 res/s  ~2 min left
+    5,856/17,514  23,662 res/s  ~2 min left
+    7,776/17,514  24,024 res/s  ~2 min left
+    9,696/17,514  24,299 res/s  ~1 min left
+    11,616/17,514  24,451 res/s  ~1 min left
+    13,536/17,514  24,593 res/s  ~1 min left
+    15,456/17,514  24,679 res/s  ~0 min left
+    17,376/17,514  24,756 res/s  ~0 min left
+  GFP_AEQVI_Sarkisyan_2016: done, 4,168,332 residues in 2.8 min (24,748 res/s), 10.7 GB
+
+total 10.7 GB, 4.2M residues, 2.8 min
+wrote data/processed/residue_encoding_log.json
