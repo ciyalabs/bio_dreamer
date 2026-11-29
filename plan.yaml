@@ -609,6 +609,12 @@ phases:
         experiments:
           - id: ruggedness_sweep
             name: Planning margin over greedy and additive null versus epistatic horizon
+          - id: planner_tuning
+            name: Planner hyperparameters, chosen on synthetic data and frozen for Phase 6
+          - id: surrogate_accuracy
+            name: Margin versus world-model accuracy, in the economy H4 actually runs in
+          - id: oracle_budget_pricing
+            name: Every baseline priced in distinct oracle calls (Step 6.3's blocking requirement)
           - id: horizon_sweep
             name: Horizon sweep well past 4
         outputs: [results/synthetic_planner.md]

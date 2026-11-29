@@ -27,12 +27,15 @@ cannot clear it. B = 1000 is greedy's own operating point, and the requirement t
 there was added to `PREREGISTRATION.md` **before any planner result existed**, explicitly
 as the hardest point on the curve.
 
-**3. The planner is correct but budget-inefficient, and that is a statement about the
-economy rather than about planning.** Under an economy where every tree node costs a true
-measurement, tuned MCTS loses to greedy by 0.19. Under the economy H4 actually runs in —
-search a learned model for free, spend the budget on verification — even a weak model wins
-comfortably. Phase 5's first version measured only the former and would have reported it as
-though it bore on H4. It does not.
+**3. The planner is correct, and whether it beats greedy is a question about the budget and
+the economy rather than about planning.** Where every tree node costs a true measurement,
+tuned MCTS loses to greedy by 0.19 at B = 100 — but **overtakes it on optimum hit rate by
+B = 400 (0.90 against 0.83) and reaches 1.00 against greedy's saturated 0.83 by B = 800**.
+Greedy is cheap and saturates; the planner is expensive and does not. Under the economy H4
+actually runs in — search a learned model for free, spend the budget on verification — even
+a weak model wins comfortably at every budget tested. Phase 5's first version measured only
+the oracle-cost economy at one budget and would have reported "MCTS loses to greedy" as
+though it bore on H4. It does not, and stated without the budget it is not even true.
 
 ---
 
@@ -89,10 +92,13 @@ finding that 26% of dimension-3 hypercubes admit no monotone shortest path while
 still solves 99% of them, and it is bad news for any claim of the form "the landscape is
 epistatic, therefore greedy fails".
 
-**Hit rates say something the gain column hides.** Over the same sweep: additive null
-1.00 → 0.00, greedy 0.80 → 0.36, MCTS 0.05 → 0.01, random ≈ 0.03. Epistasis costs greedy the
-*exact optimum* far faster than it costs it most of the achievable gain. H4 registers both
-metrics; this says the hit rate is the discriminating one.
+**Hit rates say something the gain column hides.** Over the same sweep (epistasis
+0.00 → 0.70): additive null 1.00 → 0.00,
+greedy 0.80 → 0.36,
+MCTS 0.10 → 0.02,
+random 0.06 → 0.03. Epistasis costs greedy
+the *exact optimum* far faster than it costs it most of the achievable gain. H4 registers
+both metrics; this says the hit rate is the discriminating one.
 
 ---
 
@@ -104,9 +110,11 @@ Epistasis fixed at 0.30, B = 100, caps at d.
 |---:|---:|---:|---:|---:|---:|---:|
 | 4 | 16 | 1.000 | 1.000 | 1.000 | 1.000 | +0.000 |
 | 6 | 64 | 1.000 | 0.999 | 1.000 | 1.000 | +0.000 |
-| 8 | 256 | 0.996 | 0.998 | 0.981 | 0.932 | −0.002 |
-| 10 | 1024 | 0.871 | 0.988 | 0.958 | 0.886 | −0.117 |
-| 12 | 4096 | 0.776 | 0.967 | 0.858 | 0.787 | −0.191 |
+| 8 | 256 | 0.996 | 0.998 | 0.981 | 0.932 | -0.002 |
+| 10 | 1024 | 0.871 | 0.988 | 0.958 | 0.886 | -0.117 |
+| 12 | 4096 | 0.776 | 0.967 | 0.858 | 0.787 | -0.191 |
+| 14 | 16384 | 0.608 | 0.941 | 0.879 | 0.731 | -0.333 |
+| 16 | 65536 | 0.557 | 0.873 | 0.768 | 0.659 | -0.317 |
 
 At d = 4 and d = 6 the budget of 100 exceeds or nearly exceeds the entire space (16 and 64
 sequences), so every method finds the optimum and the margin is zero by construction. Those
@@ -129,11 +137,19 @@ of check that exposed the DDPM sampler in Phase 4:
 
 | budget | 25 | 50 | 100 | 200 | 400 | 800 |
 |---|---:|---:|---:|---:|---:|---:|
-| MCTS hit | 0.00 | 0.00 | 0.02 | 0.10 | 0.30 | 0.53 |
+| MCTS hit | 0.00 | 0.02 | 0.18 | 0.43 | 0.90 | 1.00 |
 | greedy hit | 0.00 | 0.11 | 0.62 | 0.83 | 0.83 | 0.83 |
+| MCTS gain | 0.632 | 0.763 | 0.871 | 0.961 | 0.997 | 1.000 |
+| greedy gain | 0.723 | 0.923 | 0.988 | 0.998 | 0.998 | 0.998 |
 
 So the planner works. It is simply expensive per unit of information under this economy, and
 greedy is extremely cheap.
+
+**It overtakes greedy, just not at B = 100.** On optimum hit rate the tuned planner passes
+greedy at B = 400 (0.90 against 0.83) and stays ahead, because greedy's
+hit rate saturates at 0.83 while the planner's keeps climbing. The statement "MCTS loses to
+greedy" is therefore true only in the small-budget regime that H4 registers, and the first
+draft of this document's headline overstated it by leaving the budget out.
 
 ---
 
@@ -302,7 +318,7 @@ that looks like a finding and is mostly draw noise.
 | 2 | the margin rises with measured epistasis | **WRONG.** Flat at ≈ −0.2 across 0.0–0.7 |
 | 3 | margin at epistasis 0.5 is positive but small (0.02–0.10) | **WRONG.** −0.202 |
 | 4 | margin ≈ 0 at d = 4 and d = 6, because the budget exceeds the space | **right.** +0.000 at both |
-| 5 | margin peaks at intermediate d and falls by d = 16 | **WRONG.** Monotone decreasing from d = 8, never positive |
+| 5 | margin peaks at intermediate d and falls by d = 16 | **WRONG.** It never peaks: 0.000, 0.000, −0.002, −0.117, −0.191, −0.333, −0.317. Falling throughout, and never positive. The slight recovery at d = 16 is not a peak |
 | 6 | MCTS crosses the valley; its hit rate is monotone in budget | **right.** Returns BB; 0.00 → 0.53 |
 
 **Three of six, and all three wrong predictions were in the planner's favour.** That is the
