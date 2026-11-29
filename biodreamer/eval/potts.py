@@ -297,58 +297,99 @@ class PottsLandscape:
         cls,
         path: str | Path,
         sites: list[int] | None = None,
-        n_residues: int = 2,
+        n_residues: int | None = None,
         name: str | None = None,
     ) -> "PottsLandscape":
-        """Load a SLIP Potts state dict and restrict it to a mutable sub-landscape.
+        """Load a SLIP / Mogwai Potts state dict and restrict it to a sub-landscape.
 
-        SLIP ships `{protein}_model_state_dict.npz` holding a full-length model:
-        `h` of shape (L, 20) and `J` of shape (L, L, 20, 20), fit to a Pfam
-        alignment. A full-length Potts model is not a landscape a planner can be
-        validated on — L is in the hundreds — so a handful of `sites` are made
-        mutable and the rest are frozen at the wild type. Freezing a site folds
-        its couplings into the remaining fields, which is done here exactly rather
-        than dropped.
+        The file holds `bias` (L, A), `weight` (L, A, L, A) and `query_seq` (L,),
+        and the conventions are not the obvious ones. Both arrays are **negated**
+        -- Mogwai stores logits, so its couplings are the negative of the energy
+        couplings -- and `weight` is axis-ordered (i, a, j, b), not (i, j, a, b).
+        Both are taken from `potts_model.load_from_mogwai_npz` in
+        `data/raw/slip/repo`, not guessed; an earlier version of this method
+        guessed keys `h`/`J` and the wrong axis order, and would have produced a
+        silently transposed landscape.
 
-        The parameter files are NOT in this repository; `data/raw/slip/repo/
-        download_data.sh` fetches them. Until then this path is untested against
-        real files and is marked as such in `results/synthetic_planner.md`.
+        A full-length Potts model is not something a planner can be validated on,
+        so a handful of `sites` are made mutable and the rest frozen at the wild
+        type. Freezing is exact: a frozen site's couplings become a field on the
+        mutable ones, which is computed here rather than dropped.
+
+        Residues are reindexed so that index 0 is the wild type at every site,
+        matching `random`, where the wild type is `alphabet[0] * n_sites`. With
+        `n_residues` set, each site keeps its wild type plus the next
+        `n_residues - 1` residues in file order.
+
+        The parameter files for the five real proteins are NOT in this
+        repository; `data/raw/slip/repo/download_data.sh` fetches them. The test
+        fixture that ships with SLIP is, and
+        `test_the_slip_loader_reproduces_slips_own_energy` checks this method
+        against SLIP's own einsum on it.
         """
         with np.load(Path(path)) as d:
-            keys = {k.lower(): k for k in d.files}
-            if "h" not in keys or "j" not in keys:
-                raise KeyError(f"expected 'h' and 'J' in {path}, found {sorted(d.files)}")
-            h_full = np.asarray(d[keys["h"]], dtype=float)
-            j_full = np.asarray(d[keys["j"]], dtype=float)
+            missing = {"bias", "weight", "query_seq"} - set(d.files)
+            if missing:
+                raise KeyError(f"{path} is missing {sorted(missing)}; found {sorted(d.files)}")
+            bias = -1.0 * np.asarray(d["bias"], dtype=float)
+            w = -1.0 * np.asarray(d["weight"], dtype=float)
+            wt_full = np.asarray(d["query_seq"], dtype=int)
 
-        L, A = h_full.shape
+        # (L, A, L, A) -> (L, L, A, A), exactly as load_from_mogwai_npz does
+        j_full = np.moveaxis(w, [0, 1, 2, 3], [0, 2, 1, 3])
+        L, A = bias.shape
         if j_full.shape != (L, L, A, A):
-            raise ValueError(f"J is {j_full.shape}, expected {(L, L, A, A)}")
+            raise ValueError(f"weight gives {j_full.shape}, expected {(L, L, A, A)}")
 
-        sites = list(range(min(6, L))) if sites is None else list(sites)
-        alphabet = tuple("ACDEFGHIKLMNPQRSTVWY"[:n_residues])
+        sites = list(range(L)) if sites is None else list(sites)
         keep = np.array(sites, dtype=int)
-        res = np.arange(n_residues)
+        n_res = A if n_residues is None else int(n_residues)
+        if not 2 <= n_res <= A:
+            raise ValueError(f"n_residues must be in [2, {A}], got {n_res}")
 
-        # Wild type = argmax field at every position, including the frozen ones.
-        wt_full = h_full.argmax(axis=1)
+        # Per site: the wild-type residue first, then the next in file order.
+        sel = np.array(
+            [[wt_full[i]] + [r for r in range(A) if r != wt_full[i]][: n_res - 1] for i in sites],
+            dtype=int,
+        )
+
+        # The two assumptions this method makes about the file, checked rather
+        # than assumed: a zero coupling diagonal and symmetric blocks. Both hold
+        # for SLIP's own fixture; a file that broke either would be silently
+        # mis-read, since `fitness` sums ordered pairs and halves.
+        for i in range(L):
+            if not np.allclose(j_full[i, i], 0.0):
+                raise ValueError(f"{path}: coupling block [{i},{i}] is not zero")
+        if not np.allclose(j_full, np.transpose(j_full, (1, 0, 3, 2))):
+            raise ValueError(f"{path}: couplings are not symmetric")
 
         frozen = np.array([i for i in range(L) if i not in set(sites)], dtype=int)
-        h = h_full[np.ix_(keep, res)].copy()
+        n = len(sites)
+        h = np.empty((n, n_res))
+        for k, i in enumerate(sites):
+            h[k] = bias[i, sel[k]]
+            for f in frozen:
+                # a frozen partner contributes a field, not a constant
+                h[k] += j_full[i, f, sel[k], wt_full[f]]
+
+        # ...and the frozen sites' own fields and mutual couplings are a genuine
+        # constant. Dropping it would leave every sub-landscape fitness shifted
+        # relative to the full model, which no result depends on but which makes
+        # "freezing is exact" false. Parked on site 0, as in `centre_couplings`.
         if len(frozen):
-            # sum_f J[i, f, a, wt_f] -- the frozen sites' contribution is a field
-            # on the mutable ones, not a constant, and dropping it would change
-            # which sequence is optimal.
-            contrib = np.zeros_like(h)
-            for n_i, i in enumerate(keep):
-                for f in frozen:
-                    contrib[n_i] += j_full[i, f, res, wt_full[f]]
-            h += contrib
+            const = float(bias[frozen, wt_full[frozen]].sum())
+            for a_i, f in enumerate(frozen):
+                for g in frozen[a_i + 1 :]:
+                    const += float(j_full[f, g, wt_full[f], wt_full[g]])
+            h[0] += const
 
-        J = j_full[np.ix_(keep, keep, res, res)].copy()
-        for k in range(len(keep)):
-            J[k, k] = 0.0
+        J = np.zeros((n, n, n_res, n_res))
+        for k, i in enumerate(sites):
+            for m, jj in enumerate(sites):
+                if k != m:
+                    J[k, m] = j_full[np.ix_([i], [jj], sel[k], sel[m])][0, 0]
 
-        wt = "".join(alphabet[min(int(wt_full[i]), n_residues - 1)] for i in sites)
-        label = name or f"slip_{Path(path).stem}_d{len(sites)}_a{n_residues}"
+        alphabet = tuple("ACDEFGHIKLMNPQRSTVWY"[:n_res])
+        wt = alphabet[0] * n
+        label = name or f"slip_{Path(path).stem}_d{n}_a{n_res}"
         return cls(label, alphabet, h, J, wt)

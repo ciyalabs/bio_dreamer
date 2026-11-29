@@ -11,6 +11,8 @@ reach a GPU run earlier in this project.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -253,3 +255,79 @@ def test_calibration_refuses_what_it_cannot_do_exactly():
     b = PottsLandscape.random(n_sites=4, n_residues=2, coupling_strength=1.0, seed=0)
     with pytest.raises(ValueError, match="must be in"):
         b.calibrated_to(1.0)
+
+
+# --------------------------------------------------------------------------- #
+# The SLIP loader. Its conventions are not the obvious ones and an earlier
+# version of it guessed them wrong, so it is checked against SLIP's own code.
+# --------------------------------------------------------------------------- #
+
+SLIP_FIXTURE = Path("data/raw/slip/repo/test_data/fakepdb_model_state_dict.npz")
+
+
+@pytest.mark.skipif(not SLIP_FIXTURE.exists(), reason="SLIP repo not cloned")
+def test_the_slip_loader_reproduces_slips_own_energy():
+    """Cross-checked against `potts_model._potts_energy`, reimplemented here.
+
+    SLIP negates both arrays (Mogwai stores logits) and stores `weight` as
+    (i, a, j, b) rather than (i, j, a, b). Getting either wrong yields a
+    landscape that is finite, plausible and silently not the model in the file.
+    """
+    with np.load(SLIP_FIXTURE) as d:
+        bias = -1.0 * np.asarray(d["bias"], float)
+        w = -1.0 * np.asarray(d["weight"], float)
+    H = np.moveaxis(w, [0, 1, 2, 3], [0, 2, 1, 3])  # load_from_mogwai_npz
+    L, A = bias.shape
+
+    p = PottsLandscape.from_slip_npz(SLIP_FIXTURE)
+    assert p.n_sites == L and p.n_residues == A
+
+    # SLIP: linear = field . x ; quadratic = 0.5 * x' H x   (scales both 1.0)
+    def slip_energy(idx: np.ndarray) -> float:
+        onehot = np.zeros((L, A))
+        onehot[np.arange(L), idx] = 1.0
+        lin = np.einsum("ij,ij->", bias, onehot)
+        quad = 0.5 * np.einsum("ijkl,ik,jl->", H, onehot, onehot)
+        return float(lin + quad)
+
+    # the loader reindexes residues so index 0 is the wild type at each site
+    with np.load(SLIP_FIXTURE) as d:
+        wt_full = np.asarray(d["query_seq"], int)
+    sel = np.array([[wt_full[i]] + [r for r in range(A) if r != wt_full[i]] for i in range(L)])
+
+    for seq in p.enumerate_sequences():
+        local = [p.alphabet.index(c) for c in seq]
+        idx = np.array([sel[i][local[i]] for i in range(L)])
+        assert p.fitness(seq) == pytest.approx(slip_energy(idx), abs=1e-9), seq
+
+
+@pytest.mark.skipif(not SLIP_FIXTURE.exists(), reason="SLIP repo not cloned")
+def test_the_slip_wild_type_is_residue_zero_everywhere():
+    p = PottsLandscape.from_slip_npz(SLIP_FIXTURE)
+    assert p.wild_type == p.alphabet[0] * p.n_sites
+
+
+@pytest.mark.skipif(not SLIP_FIXTURE.exists(), reason="SLIP repo not cloned")
+def test_freezing_a_site_is_exact_not_a_truncation():
+    """A frozen partner contributes a FIELD on the mutable sites, not a constant.
+
+    Dropping it would change which sequence is optimal, which is the whole point
+    of the sub-landscape.
+    """
+    full = PottsLandscape.from_slip_npz(SLIP_FIXTURE)
+    sub = PottsLandscape.from_slip_npz(SLIP_FIXTURE, sites=[0, 1])
+    # every sequence of the sub-landscape, with site 2 held at its wild type
+    for seq in sub.enumerate_sequences():
+        same = full.fitness(seq + full.wild_type[2])
+        assert sub.fitness(seq) == pytest.approx(same, abs=1e-9), seq
+
+
+@pytest.mark.skipif(not SLIP_FIXTURE.exists(), reason="SLIP repo not cloned")
+def test_the_loader_rejects_a_file_in_the_wrong_format():
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as td:
+        bad = Path(td) / "bad.npz"
+        np.savez(bad, h=np.zeros((3, 2)), J=np.zeros((3, 3, 2, 2)))
+        with pytest.raises(KeyError, match="missing"):
+            PottsLandscape.from_slip_npz(bad)
