@@ -249,12 +249,35 @@ def test_calibration_changes_only_the_couplings():
 
 
 def test_calibration_refuses_what_it_cannot_do_exactly():
-    p = PottsLandscape.random(n_sites=4, n_residues=3, coupling_strength=1.0, seed=0)
-    with pytest.raises(ValueError, match="binary alphabet"):
-        p.calibrated_to(0.3)
     b = PottsLandscape.random(n_sites=4, n_residues=2, coupling_strength=1.0, seed=0)
     with pytest.raises(ValueError, match="must be in"):
         b.calibrated_to(1.0)
+
+
+def test_the_variance_split_agrees_with_the_exact_walsh_decomposition():
+    """`variance_split` generalises calibration past binary; on binary it must
+    reproduce the Walsh answer exactly, or the generalisation is a new bug."""
+    for seed in (0, 1, 2):
+        p = PottsLandscape.random(n_sites=8, n_residues=2, coupling_strength=1.5, seed=seed)
+        v1, v2 = p.variance_split()
+        frac = walsh_variance_by_order(p.to_landscape().fitness, 8)
+        assert v2 / (v1 + v2) == pytest.approx(
+            sum(v for o, v in frac.items() if o >= 2), abs=1e-9
+        ), seed
+
+
+def test_calibration_works_on_a_twenty_letter_alphabet():
+    """The real assays are 4 sites x 20 residues, and matching their measured
+    ruggedness is the whole reason this is not restricted to binary."""
+    for target in (0.3, 0.5, 0.75, 0.95):
+        p = PottsLandscape.random(n_sites=4, n_residues=20, coupling_strength=1.0, seed=0)
+        q = p.calibrated_to(target)
+        v1, v2 = q.variance_split()
+        assert v2 / (v1 + v2) == pytest.approx(target, abs=1e-9), target
+        # and it matches what an additive fit actually sees
+        ls = q.to_landscape()
+        add_r2 = AdditiveNull().fit(ls).r2(ls)
+        assert add_r2 == pytest.approx(1.0 - target, abs=0.02), (target, add_r2)
 
 
 # --------------------------------------------------------------------------- #

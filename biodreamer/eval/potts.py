@@ -250,6 +250,32 @@ class PottsLandscape:
         label = name or f"potts_d{n_sites}_a{n_residues}_k{coupling_strength:g}_s{seed}"
         return cls(label, alphabet, h, J, wt)
 
+    def variance_split(self) -> tuple[float, float]:
+        """(additive variance, pure-pair variance) over the uniform sequence measure.
+
+        Only meaningful on CENTRED couplings, which is what `random` and
+        `from_slip_npz` produce: once each coupling block has zero marginal means,
+        the additive and pair parts are orthogonal under a uniform product
+        measure, so the two variances add to the total and neither contaminates
+        the other.
+
+        Computed by enumeration, which works for any alphabet.
+        `walsh_variance_by_order` is exact too but only for binary sites, and
+        restricting the calibration to binary was an unnecessary limit -- the
+        real assays are 20-letter, and matching their measured ruggedness needs
+        this.
+        """
+        seqs = self.enumerate_sequences()
+        idx = {a: i for i, a in enumerate(self.alphabet)}
+        S = np.array([[idx[c] for c in s] for s in seqs], dtype=np.intp)
+        n = self.n_sites
+        add = self.field[np.arange(n), S].sum(axis=1)
+        pair = np.zeros(len(seqs))
+        for i in range(n):
+            for j in range(i + 1, n):
+                pair += self.coupling[i, j][S[:, i], S[:, j]]
+        return float(np.var(add)), float(np.var(pair))
+
     def calibrated_to(self, epistatic_fraction: float) -> "PottsLandscape":
         """Rescale the couplings so the MEASURED order->=2 variance hits a target.
 
@@ -268,18 +294,13 @@ class PottsLandscape:
         """
         if not 0.0 <= epistatic_fraction < 1.0:
             raise ValueError("epistatic_fraction must be in [0, 1)")
-        if self.n_residues != 2:
-            raise ValueError("calibrated_to needs a binary alphabet for an exact decomposition")
-        from .decompose import walsh_variance_by_order
 
         if epistatic_fraction == 0.0:
             return PottsLandscape(
                 self.name, self.alphabet, self.field, np.zeros_like(self.coupling), self.wild_type
             )
 
-        frac = walsh_variance_by_order(self.to_landscape().fitness, self.n_sites)
-        v2 = sum(v for o, v in frac.items() if o >= 2)
-        v1 = frac.get(1, 0.0)
+        v1, v2 = self.variance_split()
         if v2 <= 0 or v1 <= 0:
             raise ValueError(f"cannot calibrate a draw with v1={v1}, v2={v2}")
         # c^2 * v2 / (v1 + c^2 * v2) = t  ->  c^2 = t * v1 / ((1 - t) * v2)
