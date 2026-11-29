@@ -1518,6 +1518,84 @@ prediction favouring the thing I had built.
 
 ---
 
+## Phase 5's result, and the H4 prediction it registers
+
+Recorded 2026-11-30, **before Phase 6 begins and before any held-out landscape is read**.
+Full detail in `results/synthetic_planner.md`.
+
+### The prediction
+
+**At the registered decisive budget B = 100, on the real four-site twenty-residue assay
+shape, clearing BOTH registered H4 margins requires a surrogate with Spearman ~ 0.690
+against the truth.** The noise grid is coarse, so this is the conservative end of an
+interval: Spearman 0.690 clears both margins and 0.430 does not, so the true requirement
+lies in (0.43, 0.69]. This project's reward head measures **+0.409** (Step 2.2, our assay
+list) and **+0.574** (H1 as measured), against an H1 gate of 0.55. All three are below the
+requirement.
+
+So Phase 5 registers, in advance, the expectation that **H4 will FAIL on its hit-rate
+condition**. If H4 nevertheless passes, that is informative and the explanation must be
+found -- the most likely candidates being that the synthetic landscapes misrepresent the
+real ones (see the limitation below) or that the reward head's Spearman on the planning
+assays is higher than on H1's test set.
+
+### Why the hit-rate margin is the binding one
+
+At B = 100 the fitness margin clears at Spearman ~0.23 while the hit-rate margin needs
+~0.69. Every baseline Step 1.1 measured on the real landscapes has an optimum hit rate of
+**0.00** at B = 100, so `optimum_hit_rate_margin_over_best_baseline > 0.10` reduces to an
+absolute requirement: the planner must hit the global optimum in more than one run in ten,
+from 100 of 160,000 sequences. Registered as-is, **not relaxed**.
+
+### Robustness
+
+The requirement is **insensitive to ruggedness**, which was not expected. Calibrating the
+synthetic draws to each landscape's measured non-additive variance fraction
+(TrpB4 0.743,
+GB1 0.806,
+TEV 0.952) moves it hardly at all, because the
+binding constraint is rank fidelity at the very top of the distribution -- getting one
+specific sequence into a top-100 list -- and that is not a ruggedness property.
+
+The first version used 6 seeds, giving a hit-rate resolution of 1/6 = 0.167 against a
+threshold of 0.10: it could not resolve its own bar. Same defect class as
+`candidate_diversity_ratio` in Phase 4, caught this time before it decided anything, and
+re-run at 24 seeds. **My guess about it was wrong, though**: I expected GB1's outlying 0.430
+to vanish with more seeds and it did not -- the 24-seed run returns 0.430 for GB1 too. The
+power problem was real; the inference I drew from it was not.
+
+### The limitation that matters most, and it is on the primary landscape
+
+**Matching the variance decomposition does not match the landscape.** A synthetic draw
+reproduces TrpB4's real B = 100 baseline closely (0.616 against
+0.583), GB1's poorly (0.626 against
+0.802), and **TEV's not at all (0.644 against
+0.124)**. TEV is the registered primary. A third of
+its variance is read noise, only 0.42% of its variants beat the wild type, and its optimum
+sits at 1.40 against a wild type of 0.414 -- a distribution a Gaussian Potts draw does not
+reproduce.
+
+The fitness margin is therefore *easier* on real TEV than this estimate implies. The
+hit-rate margin is unaffected, because all real baselines score 0.00 there. Since the
+hit-rate margin binds, the prediction stands -- but it is indicative for TEV, not
+calibrated.
+
+### Three ways the estimate is generous to the planner
+
+Each means the true requirement is **higher** than stated, not lower: the planner is given
+perfect search inside the model; the surrogate is equally accurate everywhere, including far
+from any training data; and its error is unstructured Gaussian noise, where a real model is
+wrong systematically and its top-100 can be wrong in a correlated way.
+
+### Consequence for Phase 6, registered now
+
+The decisive quantity for H4 is **reward-model accuracy, not planner design**. Step 6.1's
+effort belongs on the surrogate's calibration rather than on its trust region, whose premise
+is weak at this shape: 81% of a four-site landscape sits at the maximum Hamming distance, so
+there is no "far from the training data" for a mutational trust region to exclude.
+
+---
+
 ## Amendments
 
 Any change after Phase 1 begins is logged here with its date and reason. The original

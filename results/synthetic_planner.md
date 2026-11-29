@@ -271,6 +271,106 @@ measured variants. Those are different populations.
 
 ---
 
+## Robustness: the requirement at the ruggedness the real landscapes actually have
+
+The number above — Spearman ≈ 0.70 at B = 100 — was measured on Potts draws whose
+non-additive variance fraction happened to be 0.477. Step 1.1 has already measured the real
+ones, and **every one of them is more epistatic than that**:
+
+| landscape | non-additive variance | real best baseline at B = 100 | synthetic at the same ε | greedy ×5 (real) |
+|---|---:|---:|---:|---|
+| TrpB4 | 0.743 | 0.583 | 0.627 | 0.40 at 1096 calls |
+| GB1 | 0.806 | 0.802 | 0.628 | 0.70 at 1266 calls |
+| TEV | 0.952 | 0.124 | 0.617 | 0.00 at 895 calls |
+
+More epistasis weakens greedy, which *lowers* the bar the planner has to clear — so a
+requirement derived at 0.477 overstates how hard H4 is. Repeating the measurement with the
+draws calibrated to each measured fraction (24 seeds, B = 100):
+
+| calibrated to | ε | 6 seeds | 24 seeds |
+|---|---:|---:|---:|
+| synthetic_default | 0.477 | 0.690 | **0.690** |
+| TrpB4 | 0.743 | 0.690 | **0.690** |
+| GB1 | 0.806 | 0.431 | **0.430** |
+| TEV | 0.952 | 0.690 | **0.690** |
+
+**A precision caveat first.** The noise grid is coarse, so "0.690" means *0.690 clears the
+threshold and 0.430 does not*. The true requirement is an interval, not a point: it lies in
+(0.43, 0.69] where the table says 0.690, and in (0.23, 0.43] where it says 0.430.
+
+**The requirement barely moves with ruggedness.** Three of the four levels give 0.690 and
+GB1 gives 0.430 -- but that gap is *one seed wide*. At Spearman 0.430 the optimum hit rate
+is 0.125 at GB1's ruggedness and 0.083 at TEV's, against a threshold of 0.10, and one seed
+in 24 is 0.042. The honest reading is a requirement of about 0.69 with a borderline region
+near 0.43, not a trend; I had expected more epistasis to lower the bar noticeably and it
+does not.
+
+Why it is so flat is worth stating. The binding constraint is rank fidelity at the very top
+of the distribution -- getting one specific sequence, the global optimum, into a top-100 list
+drawn from 160,000 -- and raising the epistatic variance fraction from 0.48 to 0.95 does not
+change that much. Ruggedness governs how hard the landscape is to *climb*, which is what
+hurts greedy; it does not govern how hard the optimum is to *rank*, which is what the
+surrogate has to do.
+
+At TEV's measured ruggedness, 24 seeds:
+
+| surrogate Spearman | gain | optimum hit rate | fitness margin | hit margin |
+|---:|---:|---:|---:|---:|
+| 1.000 | 1.000 | 1.00 | +0.383 | +1.000 |
+| 0.967 | 1.000 | 1.00 | +0.383 | +1.000 |
+| 0.885 | 0.995 | 0.88 | +0.378 | +0.875 |
+| 0.690 | 0.972 | 0.42 | +0.355 | +0.417 |
+| 0.430 | 0.860 | 0.08 | +0.243 | +0.083 |
+| 0.232 | 0.712 | 0.04 | +0.095 | +0.042 |
+| 0.118 | 0.652 | 0.00 | +0.035 | +0.000 |
+
+### The 6-seed version could not resolve its own threshold — and my guess about it was wrong
+
+The first run used 6 seeds. An optimum hit rate over 6 landscapes moves in steps of
+1/6 = 0.167, against a registered threshold of **0.10**, so the measurement could not resolve
+its own bar. That is the same defect class as Phase 4's `candidate_diversity_ratio`, and it
+was caught here before it decided anything.
+
+**But the specific suspicion was wrong.** I expected GB1's outlying 0.431 to be a one-seed
+artefact that would disappear at 24 seeds. It did not: the 24-seed run returns 0.430 for GB1
+as well. The power problem was real and the inference I drew from it was not — GB1's lower
+requirement is a genuine, if borderline, feature of that ruggedness. Recorded because
+"underpowered" is an argument about what a measurement *cannot* show, and I used it to
+predict what this one *would* show.
+
+### A limitation that matters most for the primary landscape
+
+Matching the variance decomposition does **not** match the landscape. The table above shows
+a synthetic draw reproducing TrpB4's real baseline closely (0.627 against 0.583), GB1's
+poorly (0.628 against 0.802), and **TEV's not at all (0.617 against 0.124)**. TEV is the
+registered primary. Its real baselines are far weaker than any synthetic draw here produces,
+because a third of its variance is read noise, only 0.42% of its variants beat the wild type,
+and its optimum sits at 1.40 against a wild type of 0.414 — a fitness distribution a Gaussian
+Potts draw does not reproduce.
+
+Which way this cuts depends on the margin. The **fitness** margin is much *easier* on real
+TEV than the synthetic estimate suggests, because the baseline to beat is 0.124 rather than
+0.644. The **hit-rate** margin is unaffected: every real baseline has a hit rate of 0.00 at
+B = 100, so the condition reduces to the planner hitting the optimum in more than one run in
+ten, exactly as on the synthetic draws. Since the hit-rate margin is the binding one, the
+headline requirement survives — but it should be read as indicative for TEV specifically,
+not as a calibrated number.
+
+### Three ways this bound is generous to the planner
+
+Each one means the real requirement is *higher* than 0.70, not lower.
+
+1. **Perfect search.** The planner takes the exact top-B of the surrogate by enumeration. A
+   real planner adds search error on top of model error.
+2. **Uniform error.** The surrogate is equally accurate everywhere, including far from any
+   training data. The distance-weighted variant barely differs here only because a four-site
+   landscape has no "far" to speak of — 81% of it sits at the maximum Hamming distance.
+3. **Unstructured error.** Gaussian noise added to the truth is the most benign error a model
+   can have. A real model is wrong *systematically*: it misses whole directions, so its top
+   100 can be wrong in a correlated way that noise of the same Spearman would not produce.
+
+---
+
 ## Over-optimism, and what it says about the trust region
 
 Step 6.1's premise is that the optimiser finds precisely the points where the surrogate is

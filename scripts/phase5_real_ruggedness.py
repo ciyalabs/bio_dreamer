@@ -49,8 +49,14 @@ OUT = Path("results/phase5_real_ruggedness.json")
 AUDIT = Path("data/processed/epistasis_audit.json")
 
 N_SITES, N_RESIDUES = 4, 20
-SEEDS = list(range(6))
-BUDGETS = [100, 300]
+# 24, not 6. With 6 seeds the optimum-hit-rate resolution is 1/6 = 0.167 against a
+# REGISTERED threshold of 0.10, so the measurement could not resolve its own bar:
+# one seed hitting or missing flipped the verdict, which is exactly what the
+# GB1 row did (0.431 against 0.690 everywhere else). Same defect class as Phase
+# 4's candidate_diversity_ratio, caught here before it decided anything.
+# 24 seeds give a resolution of 0.042.
+SEEDS = list(range(24))
+BUDGETS = [100]  # the registered decisive budget; B=300 is in the 6-seed run
 NOISE = [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
 # matched to Step 1.1's measured non-additive variance fractions
 RUGGEDNESS = {"synthetic_default": 0.477, "TrpB4": 0.743, "GB1": 0.806, "TEV": 0.952}
