@@ -56,6 +56,15 @@ def main() -> int:
                 "It is recorded as an unmeasured threshold in its own right, which is a "
                 "worse deficiency than a thin seed count and is not fixed by this "
                 "step.\n")
+            if any(c["metric"] == "error_growth_slope_ratio" for c in nm):
+                add("That one is unmeasured for a reason that is on the record rather "
+                    "than by neglect: `results/h2_dynamics.md` reports it **NOT "
+                    "APPLICABLE** because the denominator, World Model B's error-growth "
+                    "slope, is itself <= 0 (-0.00096 +/- 0.00020) -- B's rollout error "
+                    "does not compound, so a ratio against it is undefined -- and the "
+                    "flow arm it would be compared to diverged on all three seeds. The "
+                    "condition is **not met rather than waived**; it cannot be made "
+                    "meaningful by running more seeds.\n")
         split = sorted({c["step"] for c in counted
                         if c["source"].startswith("distinct seed")
                         and c["step"].startswith("2.")})

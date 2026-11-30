@@ -1,0 +1,95 @@
+{
+ "source": "results/residue_gate",
+ "per_assay": {
+  "CAPSD_AAV2S_Sinai_2021": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.10423754155635834,
+   "sigreg_final": 0.4774639904499054,
+   "rank_first": 7.7829413414001465,
+   "rank_final": 1.0010679165522258,
+   "inverse_position_top1_first": 0.9986979166666666,
+   "inverse_position_top1_final": 0.69140625,
+   "inverse_aa_top1_final": 0.078125,
+   "sigreg_delta": 0.37322644889354706,
+   "rank_delta": -6.78187342484792
+  },
+  "D7PM05_CLYGR_Somermeyer_2022": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.1413461541136106,
+   "sigreg_final": 0.2987555265426636,
+   "rank_first": 6.81059726079305,
+   "rank_final": 4.218103647232056,
+   "inverse_position_top1_first": 0.9986979166666666,
+   "inverse_position_top1_final": 1.0,
+   "inverse_aa_top1_final": 0.9661458333333334,
+   "sigreg_delta": 0.15740937242905298,
+   "rank_delta": -2.592493613560994
+  },
+  "GFP_AEQVI_Sarkisyan_2016": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.12501893937587738,
+   "sigreg_final": 0.26131937901179,
+   "rank_first": 7.023425738016765,
+   "rank_final": 4.121271053949992,
+   "inverse_position_top1_first": 1.0,
+   "inverse_position_top1_final": 1.0,
+   "inverse_aa_top1_final": 0.9765625,
+   "sigreg_delta": 0.1363004396359126,
+   "rank_delta": -2.9021546840667725
+  },
+  "PHOT_CHLRE_Chen_2023": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.08199440687894821,
+   "sigreg_final": 0.08088929951190948,
+   "rank_first": 9.890215237935385,
+   "rank_final": 13.959911664326986,
+   "inverse_position_top1_first": 1.0,
+   "inverse_position_top1_final": 1.0,
+   "inverse_aa_top1_final": 0.98828125,
+   "sigreg_delta": -0.0011051073670387268,
+   "rank_delta": 4.069696426391602
+  },
+  "Q6WV12_9MAXI_Somermeyer_2022": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.10824017226696014,
+   "sigreg_final": 0.3132241765658061,
+   "rank_first": 8.405328432718912,
+   "rank_final": 3.971864382425944,
+   "inverse_position_top1_first": 1.0,
+   "inverse_position_top1_final": 1.0,
+   "inverse_aa_top1_final": 0.9752604166666666,
+   "sigreg_delta": 0.20498400429884595,
+   "rank_delta": -4.433464050292969
+  },
+  "Q8WTC7_9CNID_Somermeyer_2022": {
+   "n_seeds": 3,
+   "epochs": 20,
+   "sigreg_first": 0.12402563045422237,
+   "sigreg_final": 0.42447129885355633,
+   "rank_first": 7.952906449635823,
+   "rank_final": 1.5031238396962483,
+   "inverse_position_top1_first": 1.0,
+   "inverse_position_top1_final": 0.9986979166666666,
+   "inverse_aa_top1_final": 0.5377604166666666,
+   "sigreg_delta": 0.30044566839933395,
+   "rank_delta": -6.449782609939575
+  }
+ },
+ "sigreg_stat": {
+  "n_assays_rising": 5,
+  "n_assays": 6,
+  "mean_delta": 0.1952101377149423,
+  "spearman_delta_vs_rank_delta": -0.9428571428571428
+ },
+ "inverse_recovery_during_training": {
+  "position_top1_final_mean": 0.9483506944444445,
+  "position_top1_final_min": 0.69140625,
+  "aa_top1_final_mean": 0.7536892361111112,
+  "aa_top1_final_min": 0.078125
+ }
+}

@@ -15,6 +15,8 @@ A definition chosen before the answer was known, and not by me: **a headline num
 
 **The minimum excludes 1 registered threshold that was never measured** — `4.2 error_growth_slope_ratio`. A number that was never produced has no seed count to take a minimum over, so excluding it is the only coherent reading; but it is excluded, not satisfied, and counting it as zero would fail this gate. It is recorded as an unmeasured threshold in its own right, which is a worse deficiency than a thin seed count and is not fixed by this step.
 
+That one is unmeasured for a reason that is on the record rather than by neglect: `results/h2_dynamics.md` reports it **NOT APPLICABLE** because the denominator, World Model B's error-growth slope, is itself <= 0 (-0.00096 +/- 0.00020) -- B's rollout error does not compound, so a ratio against it is undefined -- and the flow arm it would be compared to diverged on all three seeds. The condition is **not met rather than waived**; it cannot be made meaningful by running more seeds.
+
 **For step(s) 2.2, 2.4 the seeds are *split* seeds, not training seeds.** They re-draw H1's 300-point training split and refit; they do not re-initialise a network. That is the variance the H1 headline was most exposed to, and re-seeding it is what withdrew `zeroshot_feature_margin`'s PASS below — but it is a narrower claim than seed-robustness of a trained model, and the census's seed column does not distinguish them.
 
 

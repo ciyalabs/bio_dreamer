@@ -2126,11 +2126,15 @@ against a registered floor of 3.
 Two qualifications belong with that number rather than after it:
 
 - **The minimum excludes one registered threshold that was never measured**
-  (`4.2 error_growth_slope_ratio`, a ratio against a flow arm that never trained). A
-  number never produced has no seed count to minimise over, so excluding it is the only
-  coherent reading — but it is *excluded, not satisfied*, and counting it as zero would
-  fail this gate. It stays recorded as an unmeasured threshold, which is the worse
-  deficiency and is not fixed here.
+  (`4.2 error_growth_slope_ratio`). A number never produced has no seed count to minimise
+  over, so excluding it is the only coherent reading — but it is *excluded, not
+  satisfied*, and counting it as zero would fail this gate. It is unmeasured for a reason
+  already on the record rather than by neglect: `results/h2_dynamics.md` reports it **NOT
+  APPLICABLE**, because the denominator — World Model B's error-growth slope — is itself
+  ≤ 0 (−0.00096 ± 0.00020), so B's rollout error does not compound and a ratio against it
+  is undefined, and the flow arm it would be compared against diverged on all three seeds.
+  The condition is **not met rather than waived** and no number of seeds can make it
+  meaningful.
 - **For Steps 2.2 and 2.4 the seeds are *split* seeds, not training seeds.** They re-draw
   H1's 300-point split and refit; they do not re-initialise a network. That is the
   variance H1 was most exposed to — it is what withdrew `zeroshot_feature_margin` — but it
