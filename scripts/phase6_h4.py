@@ -247,7 +247,11 @@ def measure(name: str) -> dict:
     o = CountingOracle(ls)
     buy_the_scan(ls, o)
     add = AdditiveNull().fit_on_singles(ls)
-    add_pred = add.predict([ls.sequences()[r] for r in rows])
+    # `Landscape.sequences()` is not cached, so `ls.sequences()[r]` inside a
+    # comprehension rebuilds the whole list once per row -- O(n^2), about 6e9
+    # operations on TEV, which is why the first H4 launch produced no output at all.
+    all_seqs = np.array(ls.sequences())
+    add_pred = add.predict(all_seqs[rows].tolist())
     rho_add = float(spearmanr(pred, add_pred).statistic)
 
     # Can either margin be measured here at all? If the best single mutant IS the

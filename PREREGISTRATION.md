@@ -1869,6 +1869,63 @@ quantities a threshold depends on after every filter.**
 | P11 | `surrogate_exact` -- the exact top of the surrogate by enumeration, a ceiling no planner can beat inside this surrogate -- also clears neither, so the shortfall is the world model and not the search | the ceiling clearing a margin the planner misses |
 
 
+### Scoring the Phase 6 predictions (P1–P9), from Step 6.1's measurements
+
+| # | prediction | measured | verdict |
+|---|---|---|---|
+| P1 | campaign surrogate (the scan) scores **< 0.69** on GB1 | **+0.234** | **right** |
+| P2 | …and lands in **[0.40, 0.60]** | +0.234 | **wrong** — far below |
+| P3 | transfer surrogate (prior alone) scores **< 0.30** on GB1 | +0.171 | **right** |
+| P4 | the surrogate's own top 100 is over-optimistic by **> 1 posterior sd** | **+15.48 sd** (ParD3), **+5.43 sd** (TEV), −0.44 sd (GB1), −0.63 sd (TrpB4) | **right on 2 of 4** |
+| P5 | the mutational trust region rejects **< 5%** at any threshold leaving the optimum admissible | 0.0% at t = 3, the only such threshold | **right** |
+| P6 | posterior sd correlates with \|error\| on the top 1,000 at **< 0.3** | +0.179 (GB1), −0.488 (TEV), −0.024 (TrpB4), **+0.596 (ParD3)** | **right on 3 of 4** |
+| P7 | the surrogate scores **higher on ParD3 than on GB1** | +0.601 against +0.234 | **right** |
+| P8 | substituting the single-sequence prior costs **> 0.05** Spearman | MSA-T +0.234, masked-marginal +0.236; cost **−0.002** | **wrong** |
+| P9 | the two priors' own Spearman differ by **> 0.10** | +0.171 against +0.106; **0.065** | **wrong** |
+
+**Five and a half of nine, and the error pattern finally breaks.** Phase 4 scored 2 of 6
+and Phase 5 scored 3 of 6, with *every* wrong prediction in both phases favouring the
+thing I had built. This time the errors split both ways: P2 is wrong because the
+surrogate is **worse** than I predicted, while P8 and P9 are wrong in the project's
+favour — the prior substitution forced on TEV and TrpB4 costs essentially nothing.
+
+**A correction, made against my own first reading.** I initially scored P4 as simply
+wrong, from GB1's inflation of −0.790. That was reading one landscape and generalising.
+Per landscape the top-100 over-optimism is **+15.48 sd on ParD3 and +5.43 sd on TEV**,
+against −0.44 on GB1 and −0.63 on TrpB4 — so the classic offline-MBO pathology is
+severe on half the set and inverted on the other half, and P4 is right on two of four
+rather than wrong. The first scoring was the convenient one, since "the failure mode
+does not occur" is a tidier story than "it occurs catastrophically on two landscapes".
+
+That last point matters more than its size. The Phase 6 addendum registered the
+substitution as a deviation and required its cost to be measured rather than assumed
+**precisely because assuming it would have let a degraded prior be blamed for a method's
+failure** — the error Step 2.2 made and withdrew. The measurement says the deviation is
+nearly free, which removes that escape route: TEV's and TrpB4's shortfall cannot be
+attributed to the prior.
+
+### Three findings no prediction anticipated
+
+**The posterior is wildly overconfident, on every landscape.** A calibrated 1-sd interval
+contains 0.683 of the truth. Measured: **0.060** (GB1), 0.046 (ParD3), 0.281 (TEV), 0.191
+(TrpB4). The standardised residual's sd reaches **~5 × 10⁵** on ParD3 and TEV, meaning the
+GP assigns near-zero predictive variance to variants it gets badly wrong. This is Step
+2.3's quantity measured on held-out landscapes for the first time, and it bears directly
+on H3, whose mechanism test is about calibration: there is almost no calibration here for
+a policy ranking to track.
+
+**The surrogate can learn a landscape — just not an epistatic one.** It reaches **+0.864**
+on ParD3 at 1,127 labels and plateaus near +0.25 on all three H4 landscapes, where 28× the
+registered allocation buys +0.04. Capacity and fitting are therefore not the limit. The one
+landscape it learns is the near-additive negative control, which is the behaviour of an
+additive model. (Confound, stated: ParD3 is 7,882 variants against 80k–150k, so the same
+`n` is a larger fraction of it; at matched label counts the gap narrows but does not close,
+57 labels on ParD3 beating 76 on GB1 by +0.601 to +0.234.)
+
+**On TrpB4 the GP is worse than the prior it was built on** — +0.205 against +0.213. Adding
+76 true labels to the prior makes the model worse on that landscape.
+
+
 ---
 
 ## Amendments
