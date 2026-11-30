@@ -1,0 +1,1008 @@
+{
+  "config": {
+    "budget": 100,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "miscalibration_sd_scales": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "etas": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "deviation": "the calibration correlation runs across the miscalibration sweep, not across landscapes; see the module docstring"
+  },
+  "landscapes": [
+    {
+      "landscape": "TEV",
+      "prior": "saprot",
+      "n_training_labels": 68,
+      "k_verified": 31,
+      "levels": {
+        "0.25": {
+          "sd_scale": 0.25,
+          "coverage_1sd": 0.07487127966846666,
+          "calibration_quality": -0.6078287203315333,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "mcts": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 1e-12,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "0.5": {
+          "sd_scale": 0.5,
+          "coverage_1sd": 0.1469169910837624,
+          "calibration_quality": -0.5357830089162375,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "mcts": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 1e-12,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "1.0": {
+          "sd_scale": 1.0,
+          "coverage_1sd": 0.28137636569132235,
+          "calibration_quality": -0.4013236343086776,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "mcts": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 1e-12,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "2.0": {
+          "sd_scale": 2.0,
+          "coverage_1sd": 0.499937209594374,
+          "calibration_quality": -0.18276279040562599,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "mcts": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 1e-12,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "4.0": {
+          "sd_scale": 4.0,
+          "coverage_1sd": 0.7214366444807233,
+          "calibration_quality": -0.03873664448072334,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            },
+            "mcts": {
+              "gain_mean": 1.0,
+              "gain_sd": 0.0,
+              "hit_mean": 1.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 1e-12,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.0
+        }
+      }
+    },
+    {
+      "landscape": "TrpB4",
+      "prior": "saprot",
+      "n_training_labels": 76,
+      "k_verified": 23,
+      "levels": {
+        "0.25": {
+          "sd_scale": 0.25,
+          "coverage_1sd": 0.039458552495145446,
+          "calibration_quality": -0.6432414475048546,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5483532578013148,
+              "gain_sd": 0.025400706406062082,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "gflownet_beta4",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "mcts",
+            "ppo_entropy0.01"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 0.0031750883017578157,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.011179946989535727
+        },
+        "0.5": {
+          "sd_scale": 0.5,
+          "coverage_1sd": 0.08275675709644377,
+          "calibration_quality": -0.5999432429035562,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5483532578013148,
+              "gain_sd": 0.025400706406062082,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "gflownet_beta4",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "mcts",
+            "ppo_entropy0.01"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 0.003175088301757802,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.011179946989535727
+        },
+        "1.0": {
+          "sd_scale": 1.0,
+          "coverage_1sd": 0.19136046855067274,
+          "calibration_quality": -0.49133953144932724,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5483532578013148,
+              "gain_sd": 0.025400706406062082,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "gflownet_beta4",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "active_inference_eta0",
+            "mcts",
+            "ppo_entropy0.01"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 0.003175088301757788,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.011179946989535727
+        },
+        "2.0": {
+          "sd_scale": 2.0,
+          "coverage_1sd": 0.5298531380200969,
+          "calibration_quality": -0.15284686197990305,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5483532578013148,
+              "gain_sd": 0.025400706406062082,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "gflownet_beta4",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "active_inference_eta0",
+            "mcts",
+            "ppo_entropy0.01"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 0.003175088301757788,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.011179946989535727
+        },
+        "4.0": {
+          "sd_scale": 4.0,
+          "coverage_1sd": 0.9981964318257515,
+          "calibration_quality": -0.3154964318257515,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5483532578013148,
+              "gain_sd": 0.025400706406062082,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5644393487435435,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5532594017540078,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "gflownet_beta4",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "active_inference_eta0",
+            "mcts",
+            "ppo_entropy0.01"
+          ],
+          "top_gap": 0.0,
+          "pooled_seed_sd": 0.003175088301757788,
+          "gap_over_seed_sd": 0.0,
+          "epistemic_advantage_over_eta0": 0.011179946989535727
+        }
+      }
+    },
+    {
+      "landscape": "GB1",
+      "prior": "MSA_Transformer_ensemble",
+      "n_training_labels": 76,
+      "k_verified": 23,
+      "levels": {
+        "0.25": {
+          "sd_scale": 0.25,
+          "coverage_1sd": 0.013062399571505089,
+          "calibration_quality": -0.6696376004284949,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5673927519372162,
+              "gain_sd": 0.014119431063867606,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.04235829319160267,
+          "pooled_seed_sd": 0.0017649288839834507,
+          "gap_over_seed_sd": 23.999999986401633,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "0.5": {
+          "sd_scale": 0.5,
+          "coverage_1sd": 0.02685457953936797,
+          "calibration_quality": -0.655845420460632,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5673927519372162,
+              "gain_sd": 0.014119431063867606,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.04235829319160267,
+          "pooled_seed_sd": 0.0017649288839834507,
+          "gap_over_seed_sd": 23.999999986401633,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "1.0": {
+          "sd_scale": 1.0,
+          "coverage_1sd": 0.05988885913229781,
+          "calibration_quality": -0.6228111408677022,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5673927519372162,
+              "gain_sd": 0.014119431063867606,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "active_inference_eta4",
+            "mcts"
+          ],
+          "top_gap": 0.04235829319160267,
+          "pooled_seed_sd": 0.0017649288839834507,
+          "gap_over_seed_sd": 23.999999986401633,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "2.0": {
+          "sd_scale": 2.0,
+          "coverage_1sd": 0.1876472951258704,
+          "calibration_quality": -0.49505270487412956,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5673927519372162,
+              "gain_sd": 0.014119431063867606,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.5091845330370528,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "active_inference_eta2",
+            "mcts",
+            "active_inference_eta4"
+          ],
+          "top_gap": 0.04235829319160267,
+          "pooled_seed_sd": 0.0017649288839834646,
+          "gap_over_seed_sd": 23.999999986401445,
+          "epistemic_advantage_over_eta0": 0.0
+        },
+        "4.0": {
+          "sd_scale": 4.0,
+          "coverage_1sd": 0.8320768612747723,
+          "calibration_quality": -0.14937686127477234,
+          "policies": {
+            "ppo_entropy0.01": {
+              "gain_mean": 0.5673927519372162,
+              "gain_sd": 0.014119431063867606,
+              "hit_mean": 0.0
+            },
+            "gflownet_beta4": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta0.5": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta1": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta2": {
+              "gain_mean": 0.5091845330370528,
+              "gain_sd": 1.1102230246251565e-16,
+              "hit_mean": 0.0
+            },
+            "active_inference_eta4": {
+              "gain_mean": 0.43367204561101963,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            },
+            "mcts": {
+              "gain_mean": 0.5250344587456135,
+              "gain_sd": 0.0,
+              "hit_mean": 0.0
+            }
+          },
+          "ranking": [
+            "ppo_entropy0.01",
+            "gflownet_beta4",
+            "active_inference_eta0",
+            "active_inference_eta0.5",
+            "active_inference_eta1",
+            "mcts",
+            "active_inference_eta2",
+            "active_inference_eta4"
+          ],
+          "top_gap": 0.04235829319160267,
+          "pooled_seed_sd": 0.0017649288839834646,
+          "gap_over_seed_sd": 23.999999986401445,
+          "epistemic_advantage_over_eta0": 0.0
+        }
+      }
+    }
+  ],
+  "verdict": {
+    "readable": true,
+    "conditions": {
+      "policy_gap_over_seed_sd": {
+        "observed": 23.999999986401633,
+        "op": ">=",
+        "threshold": 2.0,
+        "pass": true
+      },
+      "n_seeds": {
+        "observed": 10,
+        "op": ">=",
+        "threshold": 5,
+        "pass": true
+      },
+      "spearman_calibration_vs_policy_rank": {
+        "observed": 0.06546536707079771,
+        "op": ">=",
+        "threshold": 0.5,
+        "pass": false
+      },
+      "eta_zero_reported": {
+        "observed": 1,
+        "op": "==",
+        "threshold": 1,
+        "pass": true
+      }
+    },
+    "H3": "FAIL",
+    "landscapes_measured": [
+      "TEV",
+      "TrpB4",
+      "GB1"
+    ]
+  }
+}

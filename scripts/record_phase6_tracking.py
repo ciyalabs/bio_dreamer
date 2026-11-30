@@ -172,6 +172,36 @@ def record_6_2() -> None:
         )
 
 
+def record_6_4() -> None:
+    if not HOR.exists():
+        print(f"  {HOR} missing, skipping 6.4")
+        return
+    doc = json.loads(HOR.read_text())
+    for row in doc["rows"]:
+        with api.run(
+            "6.4", "his3_dim5_8",
+            variant={"dimension": row["dimension"], "budget": row["budget"]},
+            notes=NOTE.format(src=HOR)
+            + " ORACLE-COST economy, not the surrogate economy Step 6.3 runs in;"
+              " HIS3 hypercube corners are not encoded.",
+        ) as run:
+            m = row["methods"]["mcts"]
+            run.log_metrics({
+                "best_fitness_margin_over_best_baseline": m["fitness_margin"],
+                "optimum_hit_rate_margin_over_best_baseline": m["hit_margin"],
+                "mcts_gain": m["gain_mean"],
+                "best_baseline_gain": row["best_baseline_gain"],
+                "n_hypercubes": float(row["n_hypercubes"]),
+            })
+    VERDICT_HINTS.append(
+        "bdtrack verdict 6.4 go --rationale " + json.dumps(
+            "The planner's advantage does not appear at any horizon from 4 to 9 "
+            "sites: 0 of 24 (dimension, budget) cells clear either H4 bar, margins "
+            "within -0.036..+0.028 on fitness and -0.080..+0.042 on hit rate."
+        )
+    )
+
+
 def main() -> None:
     record_6_1()
     record_6_3()
