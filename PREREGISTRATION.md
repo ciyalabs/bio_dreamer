@@ -2044,6 +2044,36 @@ ANDed-threshold reading above. Both were in machinery I wrote for this step rath
 in the registered design, and both would have produced a publishable-looking number with
 the wrong meaning attached.
 
+### A registered H4 experiment that was NOT run: `h4_vs_published`
+
+Step 6.3 registers a comparison against **DynaPPO, µProtein / µSearch, StructEvo and
+ProSpero**. It was not run, and that is recorded here rather than left to be noticed as
+a gap in the write-up.
+
+**Why not.** Each is a separate codebase with its own environment, data preparation and
+oracle convention. Reproducing four of them faithfully enough for a per-oracle-call
+comparison is a project-sized task, and quoting their published numbers instead would
+compare across different protocols, different landscapes and different budget
+definitions — the exact error Step 2.5 was created to measure and that
+`vs_literature` was promoted to a precondition over.
+
+**Why its absence does not change H4's verdict.** H4 is a margin over *the strongest
+baseline priced in the same currency*. On TrpB4, greedy with five restarts is already
+stronger than the planner at every budget, and on GB1 every method ties. Adding further
+published methods can only raise the baseline, so the comparison cannot turn a negative
+margin positive. It is therefore moot for the verdict and would matter only for a
+positive result, which this is not.
+
+**What it would be needed for.** If a later revision of the world model cleared the
+margins against the in-house baselines, this comparison becomes load-bearing and must be
+run before any claim is made. Recorded as a standing debt against that branch, not as a
+discharged item.
+
+The negative controls are in the same position and were reported above: ParD2 is
+permanently unavailable, protein-level DHFR is unencoded, and ParD3 — recovered for this
+purpose — turns out to have a single-mutant optimum, so the falsification clause it was
+meant to restore cannot fail on it.
+
 ---
 
 ## Amendments
