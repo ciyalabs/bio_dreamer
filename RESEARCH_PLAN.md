@@ -885,8 +885,12 @@ additive null, which is the claim that actually matters.
 - [ ] vs ProSST / VenusREM zero-shot
 - [ ] vs a regression head trained directly on the frozen encoder (isolates what the world-model
       training actually adds)
-- [ ] Higher-order extrapolation: train on <300 singles+doubles, test on unseen 3+ mutants —
+- [x] Higher-order extrapolation: train on <300 singles+doubles, test on unseen 3+ mutants —
       the protocol the Cerebra and MULTI-evolve numbers use, so results are comparable.
+      *This is not a separate run: it is the H1 protocol itself.* `h1_split` caps training
+      at 300 order≤2 variants and `H1_TEST_MIN_ORDER = 3` makes the test set every unseen
+      order≥3 variant (`scripts/h1_benchmark.py:140`), so every H1 number in this step is
+      already a higher-order extrapolation number.
 
 **Go / no-go.** Must beat the additive null and land in range of Kermut / Cerebra. If it does
 not, **do not proceed to Phase 3** — fix the reward model. A planner cannot rescue a bad oracle.
@@ -903,6 +907,17 @@ was edited; the script wrote the verdict whichever way it fell.
 | `margin_over_additive_null` | > 0.05 | +0.085 | PASS |
 | `frac_assays_beating_null` | ≥ 0.70 | **0.636** (7/11) | **FAIL** |
 | `spearman_mean_vs_frozen_regression` | > 0 | +0.108 | PASS |
+
+**A note on the tracker's "declared but not yet run" flag for this step (2026-12-01).** It
+lists `higher_order_extrapolation`, `vs_frozen_regression` and `vs_additive_null_run` as
+unrun. All three are **measured**; they are recorded under the `vs_additive_null`
+experiment id rather than under their own, because one script produces all of them in one
+pass. `h1_benchmark.py` computes `frozen_regression_mean` and
+`spearman_mean_vs_frozen_regression` (that is `vs_frozen_regression`), writes `h1_pass`
+and `margin_over_additive_null` (that is `vs_additive_null_run`), and does it all on the
+order≤2 → order≥3 split (that is `higher_order_extrapolation`). The flag is a labelling
+artifact, not missing work, and it is left rather than papered over with runs that would
+only relabel measurements already in the ledger.
 
 **The finding that matters more than the verdict:**
 
