@@ -33,7 +33,16 @@ class Provenance:
         return asdict(self)
 
 
-def _git(*args: str) -> str | None:
+def _git(*args: str, allow_empty: bool = False) -> str | None:
+    """Runs git. Returns None when git FAILED.
+
+    `allow_empty` separates "git succeeded and said nothing" from "git failed", which
+    for `status --porcelain` is the difference between a clean tree and no answer.
+    Without it a clean tree returned None and `collect()` read None as dirty, so
+    `git_dirty` was True for every run ever recorded and the flag could not be
+    falsified. Found by Step 7.2 while checking whether committing first would clear
+    it: it would not have, for any commit.
+    """
     try:
         out = subprocess.run(
             ["git", *args],
@@ -46,14 +55,15 @@ def _git(*args: str) -> str | None:
         return None
     if out.returncode != 0:
         return None
-    return out.stdout.strip() or None
+    text = out.stdout.strip()
+    return text if allow_empty else (text or None)
 
 
 def collect() -> Provenance:
     """gathers code and environment provenance. never raises."""
     sha = _git("rev-parse", "HEAD")
     branch = _git("rev-parse", "--abbrev-ref", "HEAD")
-    status = _git("status", "--porcelain")
+    status = _git("status", "--porcelain", allow_empty=True)
     return Provenance(
         git_sha=sha,
         git_branch=branch,

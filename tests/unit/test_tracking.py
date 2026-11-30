@@ -396,3 +396,49 @@ def test_real_project_plan_is_valid():
     assert "6.3" in ids  # H4, the central claim
     assert plan.step("6.3").gate is True
     assert any(t.metric == "correlation_with_additive" for t in plan.step("6.3").thresholds)
+
+
+def test_a_clean_tree_is_not_reported_as_dirty():
+    """`git_dirty` must be falsifiable.
+
+    `_git` collapsed "git succeeded and printed nothing" into None, and `collect()`
+    reads None as dirty so that an unverifiable run is never called reproducible. The
+    two cases are different and for `status --porcelain` the first one IS a clean tree,
+    so every run ever recorded carried `git_dirty=1` and the tracker's
+    "N runs from a dirty tree" flag could not be falsified by committing.
+    """
+    from unittest.mock import patch
+
+    from biodreamer.tracking import provenance
+
+    class _Done:
+        def __init__(self, out: str, rc: int = 0) -> None:
+            self.stdout, self.returncode, self.stderr = out, rc, ""
+
+    def fake(args, **kw):
+        if args[1:3] == ["status", "--porcelain"]:
+            return _Done("")          # clean tree: success, no output
+        return _Done("deadbeef")
+
+    with patch.object(provenance.subprocess, "run", side_effect=fake):
+        assert provenance.collect().git_dirty is False, (
+            "a clean tree is being reported as dirty"
+        )
+
+    def fake_dirty(args, **kw):
+        if args[1:3] == ["status", "--porcelain"]:
+            return _Done(" M scripts/x.py")
+        return _Done("deadbeef")
+
+    with patch.object(provenance.subprocess, "run", side_effect=fake_dirty):
+        assert provenance.collect().git_dirty is True
+
+    def fake_broken(args, **kw):
+        if args[1:3] == ["status", "--porcelain"]:
+            return _Done("", rc=128)   # git failed
+        return _Done("deadbeef")
+
+    with patch.object(provenance.subprocess, "run", side_effect=fake_broken):
+        assert provenance.collect().git_dirty is True, (
+            "an unverifiable tree must still count as dirty"
+        )
