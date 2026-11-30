@@ -9,14 +9,14 @@
     "steps_not_started": 7,
     "steps_thresholds_failed": 4,
     "steps_blocked": 4,
-    "runs_total": 380,
+    "runs_total": 382,
     "runs_failed": 4,
     "runs_dirty": 334,
     "runs_stale_plan": 223,
     "gates_open": 2,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-11-30T23:21:03+00:00",
+  "generated_at": "2026-11-30T23:31:11+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -10127,6 +10127,61 @@
       ],
       "missing_experiments": [],
       "runs": [
+        {
+          "id": "3960886db82d4636a163fb63ade067b6",
+          "experiment": "inverse_recovery_during_training",
+          "variant": {
+            "scope": "6 planning assays x 3 seeds, 20 epochs",
+            "source": "results/residue_gate",
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T23:30:53.145898+00:00",
+          "duration_s": 0.01369,
+          "git_sha": "06822517cba4fdf4764e50f1f4d934fa01a6620e",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "aa_top1_final_mean": 0.7536892361111112,
+            "aa_top1_final_min": 0.078125,
+            "position_top1_final_mean": 0.9483506944444445,
+            "position_top1_final_min": 0.69140625
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "fba036621ec04eda8108dd5a34df1d9b",
+          "experiment": "sigreg_stat",
+          "variant": {
+            "scope": "6 planning assays x 3 seeds, 20 epochs",
+            "source": "results/residue_gate",
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T23:30:53.045041+00:00",
+          "duration_s": 0.027206,
+          "git_sha": "06822517cba4fdf4764e50f1f4d934fa01a6620e",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "n_assays_sigreg_rising": 5.0,
+            "n_assays_sigreg_rising_pooled": 1.0,
+            "sigreg_delta_mean": 0.1952101377149423,
+            "sigreg_delta_mean_pooled": -0.02335357500447167,
+            "sigreg_stat_final": 0.30935394515593845,
+            "sigreg_stat_first": 0.11414380744099617,
+            "spearman_sigreg_delta_vs_rank_delta": -0.9428571428571428
+          },
+          "artifacts": [],
+          "error": null
+        },
         {
           "id": "28c15d9020dc47baa1814dab99c3e00e",
           "experiment": "inverse_recovery_during_training",

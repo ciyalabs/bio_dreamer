@@ -3,7 +3,7 @@
 _Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate with `bdtrack export`._
 
 - Steps complete: **17/34**
-- Runs recorded: **380** (4 failed, 334 from a dirty tree)
+- Runs recorded: **382** (4 failed, 334 from a dirty tree)
 - Gates open: **2** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -367,6 +367,8 @@ _Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate wi
 
 | Run | Experiment | Variant | Metrics | Code |
 |---|---|---|---|---|
+| `3960886d` | inverse_recovery_during_training | scope=6 planning assays x 3 seeds, 20 epochs, source=results/residue_gate, state=residue | aa_top1_final_mean=0.7537, aa_top1_final_min=0.07812, position_top1_final_mean=0.9484, position_top1_final_min=0.6914 | 0682251 |
+| `fba03662` | sigreg_stat | scope=6 planning assays x 3 seeds, 20 epochs, source=results/residue_gate, state=residue | n_assays_sigreg_rising=5, n_assays_sigreg_rising_pooled=1, sigreg_delta_mean=0.1952, sigreg_delta_mean_pooled=-0.02335, sigreg_stat_final=0.3094, sigreg_stat_first=0.1141, spearman_sigreg_delta_vs_rank_delta=-0.9429 | 0682251 |
 | `28c15d90` | inverse_recovery_during_training | scope=6 planning assays x 3 seeds, 20 epochs, source=results/residue_gate, state=residue | aa_top1_final_mean=0.7537, aa_top1_final_min=0.07812, position_top1_final_mean=0.9484, position_top1_final_min=0.6914 | 5f1e303 |
 | `fa00de8e` | sigreg_stat | scope=6 planning assays x 3 seeds, 20 epochs, source=results/residue_gate, state=residue | n_assays_sigreg_rising=5, sigreg_delta_mean=0.1952, sigreg_stat_final=0.3094, sigreg_stat_first=0.1141, spearman_sigreg_delta_vs_rank_delta=-0.9429 | 5f1e303 |
 | `19a6021f` | latent_rank | assay=Q8WTC7_9CNID_Somermeyer_2022, instance=planning, model=world_model_B, replication=step_7.2, seed=2, state=residue | con=0, dyn=7750, dynamics_weight=1, epoch=19, identity_baseline_mse=1.318e+07, input_effective_rank=56.84, inv=0.9508, inverse_aa_top1=0.2344, inverse_position_top1=1, latent_dim=256, latent_effective_rank=1.335, latent_effective_rank_ratio=0.005214, latent_std=233.6, one_step_mse=5.575e+06, one_step_normalised=0.2048, one_step_vs_identity=0.4229, rank_preserved_vs_input=0.02348, rec=0, rew=0.9872, sig=0.4867, sigreg_stat=0.4925, tok=0 | fe34378 |

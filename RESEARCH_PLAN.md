@@ -1612,6 +1612,31 @@ consistent with Step 7.1's finding that switching SIGReg off changes rank preser
 +0.0068 (+0.2 seed sd, inside noise): a term that is already being ignored costs nothing
 to remove. Six points is six points, so this is a direction, not a law.
 
+**And the trade-off is a property of the state, not of the objective.** The same
+diagnostic on the pooled runs — free, the histories were already on disk — comes out the
+other way round:
+
+| state | SIGReg statistic rises on | mean Δ statistic | spearman(Δstat, Δrank) |
+|---|---:|---:|---:|
+| per-residue (registered) | **5 of 6** assays | **+0.1952** | −0.943 |
+| pooled | 1 of 6 assays | **−0.0234** | −0.600 |
+
+Where the optimiser *can* satisfy the regulariser and the dynamics/inverse/reward heads
+together it does; in the per-residue state it cannot, and SIGReg is what loses. This is a
+second, independent reason the pooled arm preserves more rank — one that has nothing to do
+with the denominator confound above — and it is the mechanism behind the ordering, not
+just a restatement of it.
+
+> **The experiment this motivates, and why it is not run here.** If SIGReg is being
+> outvoted rather than failing, raising its weight should move rank; Step 7.1 only tested
+> on/off at the registered weight of 1.0. That test is only meaningful **in the
+> per-residue state**, because the pooled arm has no trade-off to fix — and the
+> per-residue caches are 7–52 GB per assay and need a real GPU, so it is not runnable on
+> the 4 GB local box. Recorded as the next experiment for Step 3.2 rather than guessed
+> at. Note the likely outcome is a frontier, not a pass: the Phase 3 ladder already shows
+> rank and one-step error rising together (`orth` 0.539/0.227, `frozen` 0.748/0.435), and
+> the gate's required point sits above that frontier.
+
 **The inverse head keeps solving its task throughout the collapse.** Position top-1 ends
 at 1.000 on four assays and 0.999 on a fifth, while effective rank on those same assays
 falls by 40–80%. You can recover *which position changed* from a rank-4 latent. Read with
