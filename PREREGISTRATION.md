@@ -1926,6 +1926,52 @@ additive model. (Confound, stated: ParD3 is 7,882 variants against 80k–150k, s
 76 true labels to the prior makes the model worse on that landscape.
 
 
+### The finding that subsumes the rest: the additive null matches the reward model
+
+Measured 2026-11-30, **while H4 was still running and before its verdict was read.**
+Both models are fitted on the same training set — the complete single-mutant scan —
+and scored by Spearman against the full landscape.
+
+| landscape | additive null | the project's surrogate | difference |
+|---|---:|---:|---:|
+| GB1 | **+0.246** | +0.234 | −0.012 |
+| ParD3 | **+0.605** | +0.601 | −0.004 |
+| TEV | +0.205 | **+0.214** | +0.009 |
+| TrpB4 | +0.196 | **+0.205** | +0.009 |
+
+The surrogate is `gp_structure_kernel`: frozen SaProt embeddings, Kermut's eq. 4
+composite kernel with the ProteinMPNN site kernel, an alignment-based prior mean, and a
+GP fitted by marginal likelihood. The null is **one coefficient per observed
+substitution**, fitted by least squares on the same 76 labels. On these four landscapes
+they are the same model to within ±0.012.
+
+**This explains the rest of Step 6.1 rather than sitting beside it.** An additive model
+saturates as soon as every substitution has been observed once, which is exactly what
+the scan provides — so more labels cannot help, and the label curve is flat. A
+near-additive landscape is one an additive model fits almost exactly — so ParD3 is the
+best-predicted landscape and reaches +0.86. And a model that is behaving additively will
+rank-correlate strongly with the explicit additive null — measured at +0.787 on TEV.
+
+**It is also a sharper statement than H4's falsification clause can make.**
+`correlation_with_additive <= 0.95` asks whether the two models' *predictions* agree; at
++0.787 it does not trip. The accuracy comparison asks whether the extra machinery buys
+any *skill*, and the answer is no. H4 can pass its own anti-additivity condition while
+the model it is built on is, in accuracy terms, the null.
+
+**What it does not say.** H1 measured `margin_over_additive_null` at **+0.250** on the
+ProteinGym benchmark assays, and that result stands — this is not a withdrawal of it.
+The claim here is narrower and specific: **the reward model's advantage over the additive
+null does not transfer to combinatorially complete four-site landscapes.** Those differ
+from H1's assays in three ways at once — four sites rather than a whole protein, complete
+rather than sparse coverage, and ~90% of variants below 10% of wild-type fitness — and
+this measurement does not separate which of the three is responsible. Saying which would
+need an experiment that is not in Phase 6.
+
+Recorded here rather than in the write-up alone because it reframes what Phase 6 measured:
+not "can a planner exploit a learned world model", but "on this landscape class the
+learned world model is an additive model, so there is no epistatic structure for a
+planner to exploit in the first place."
+
 ---
 
 ## Amendments
