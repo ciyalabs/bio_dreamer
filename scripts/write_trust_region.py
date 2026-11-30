@@ -1,0 +1,218 @@
+"""Generate results/trust_region.md from results/phase6_surrogate.json.
+
+Written as a generator rather than by hand so that every number in the report
+traces to the committed JSON, and so a re-run cannot leave a stale figure in the
+prose -- the defect that put 6-seed numbers in the Phase 5 write-up next to the
+24-seed conclusion.
+
+Run:  .venv/bin/python -I scripts/write_trust_region.py
+"""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+
+SRC = Path("results/phase6_surrogate.json")
+OUT = Path("results/trust_region.md")
+REQ = 0.690   # Phase 5's registered requirement
+
+
+def fmt(v, spec="+.3f"):
+    return "n/a" if v is None else format(v, spec)
+
+
+def main() -> int:
+    doc = json.loads(SRC.read_text())
+    done = [r for r in doc["landscapes"] if "skipped" not in r]
+    skipped = [r for r in doc["landscapes"] if "skipped" in r]
+
+    # headline table: the registered allocation, per landscape
+    head = []
+    for r in done:
+        reg = r["decisive_prior"]
+        key = next((k for k in r["configs"]
+                    if k.startswith(f"{reg}/scan_") and
+                    r["configs"][k]["n_train"] == r["scan_size"]), None)
+        if key is None:
+            key = sorted((k for k in r["configs"] if k.startswith(f"{reg}/scan_")),
+                         key=lambda k: r["configs"][k]["n_train"])[-1]
+        c = r["configs"][key]
+        prior_only = r["configs"].get(f"{reg}/prior_only", {})
+        head.append(
+            f"| {r['landscape']} | {reg.replace('_', ' ')} | {r['scan_size']} | "
+            f"{fmt(prior_only.get('spearman'))} | **{fmt(c['spearman'])}** | "
+            f"{fmt(c['spearman_order3plus'])} | {fmt(c['top23']['gain_fraction'])} | "
+            f"{int(c['top23']['hit_optimum'])} |"
+        )
+
+    # the label curve
+    curve_rows = []
+    for r in done:
+        reg = r["decisive_prior"]
+        pts = sorted(
+            ((k, v) for k, v in r["configs"].items()
+             if k.startswith(f"{reg}/labels_")),
+            key=lambda kv: kv[1]["n_train"],
+        )
+        if pts:
+            cells = " | ".join(f"{v['spearman_order3plus']:+.3f}" for _, v in pts)
+            curve_rows.append(f"| {r['landscape']} | {cells} |")
+    curve_n = []
+    for r in done:
+        reg = r["decisive_prior"]
+        curve_n = [v["n_train"] for k, v in sorted(
+            ((k, v) for k, v in r["configs"].items() if k.startswith(f"{reg}/labels_")),
+            key=lambda kv: kv[1]["n_train"])]
+        if curve_n:
+            break
+
+    # prior substitution penalty, on the one landscape with both
+    pen = []
+    for r in done:
+        ks = [k for k in r["configs"] if k.startswith("MSA_Transformer_ensemble/scan_")]
+        ks2 = [k for k in r["configs"] if k.startswith("saprot/scan_")]
+        if ks and ks2:
+            a = r["configs"][sorted(ks, key=lambda k: r["configs"][k]["n_train"])[-1]]
+            b = r["configs"][sorted(ks2, key=lambda k: r["configs"][k]["n_train"])[-1]]
+            pa = r["configs"].get("MSA_Transformer_ensemble/prior_only", {})
+            pb = r["configs"].get("saprot/prior_only", {})
+            pen.append((r["landscape"], pa.get("spearman"), pb.get("spearman"),
+                        a["spearman"], b["spearman"]))
+
+    # over-optimism and uncertainty
+    oo = []
+    for r in done:
+        reg = r["decisive_prior"]
+        k = sorted((k for k in r["configs"] if k.startswith(f"{reg}/scan_")),
+                   key=lambda k: r["configs"][k]["n_train"])[-1]
+        c = r["configs"][k]
+        cal = c.get("calibration", {})
+        ufe = c.get("uncertainty_finds_error", {})
+        oo.append(
+            f"| {r['landscape']} | {fmt(c['top100'].get('over_optimism'))} | "
+            f"{fmt(c['top100'].get('over_optimism_in_posterior_sd'), '+.2f')} | "
+            f"{fmt(cal.get('coverage_1sd'), '.3f')} | {fmt(cal.get('z_sd'), '.2f')} | "
+            f"{fmt(ufe.get('spearman_all'))} | {fmt(ufe.get('spearman_top1000'))} |"
+        )
+
+    # trust region
+    tr_rows, abl_rows = [], []
+    for r in done:
+        tr = r.get("trust_region")
+        if not tr:
+            continue
+        m = tr["mutational"]
+        tr_rows.append(
+            f"| {r['landscape']} | {m['max_distance']} | {m['optimum_distance']} | "
+            f"{m['reject_fraction_at_threshold'].get(str(m['optimum_distance']), 0.0):.1%} | "
+            f"{tr['admissible_fraction']:.1%} |"
+        )
+        for B, row in sorted(tr.get("ablation", {}).items(), key=lambda kv: int(kv[0])):
+            abl_rows.append(
+                f"| {r['landscape']} | {B} | {row['off']['k_verified']} | "
+                f"{row['off']['gain_fraction']:.3f} | {row['on']['gain_fraction']:.3f} | "
+                f"{row['off']['inflation']:+.3f} | {row['on']['inflation']:+.3f} |"
+            )
+
+    md = f"""# Step 6.1 — what the reward model knows about a held-out landscape
+
+Phase 5 registered the prediction that H4 fails, and registered the quantity that
+decides it: **the surrogate's Spearman against the truth has to reach about
+{REQ:.2f}** at B = 100 for both H4 margins to clear. Phase 5 could only estimate the
+requirement, on synthetic Potts draws. This measures the left-hand side, on the real
+landscapes, with the real reward model, in the campaign the registered budget rule
+defines.
+
+Calibration is measured **before** the trust region, which is the order Phase 5
+registered as its recommendation for this step.
+
+## The headline
+
+The surrogate is `gp_structure_kernel` from Step 2.4 — Kermut eq. 4 with the
+ProteinMPNN site kernel, the configuration that passed H1 at +0.574 — refitted on the
+complete single-mutant scan of each landscape, which is the registered allocation.
+
+| landscape | prior mean | scan | prior alone | **GP on the scan** | order ≥ 3 only | top-23 gain | hit |
+|---|---|---:|---:|---:|---:|---:|---:|
+{chr(10).join(head)}
+
+Against a requirement of **{REQ:.3f}**.
+
+## How many labels would it take?
+
+This is the question Phase 5 said Phase 6 should spend its effort on. These training
+sets draw from order ≤ 2 and are **budget-illegal** at any B this project reports —
+no configuration here could be entered into the H4 comparison. They answer a different
+question: how far the surrogate is from the accuracy H4 needs, measured in labels.
+Scored on order ≥ 3 only, so a training point is never also a test point.
+
+| landscape | {" | ".join(f"n={n}" for n in curve_n)} |
+|---|{"---:|" * len(curve_n)}
+{chr(10).join(curve_rows)}
+
+## What substituting the prior costs
+
+`f0` was registered as the MSA Transformer ensemble, which exists only for ProteinGym
+assays — so TEV and TrpB4 cannot have it, and the masked-marginal prior is substituted
+there. GB1 is the one landscape where both can be read, so the penalty is measured
+rather than assumed:
+
+| landscape | MSA-T alone | masked-marginal alone | GP w/ MSA-T | GP w/ masked-marginal |
+|---|---:|---:|---:|---:|
+{chr(10).join(f"| {n} | {fmt(a)} | {fmt(b)} | {fmt(c)} | {fmt(d)} |" for n, a, b, c, d in pen)}
+
+## Over-optimism, and whether the uncertainty finds its own mistakes
+
+Offline model-based optimisation's characteristic failure is that the optimiser finds
+precisely the points where the surrogate is over-optimistic. The first two columns
+measure that directly, on the surrogate's own top 100. The last two ask whether the
+posterior sd knows where the errors are — `spearman_top1000` is the one that matters,
+because the top of the distribution is the only region a planner visits.
+
+| landscape | over-optimism (top 100) | in posterior sd | 1-sd coverage | z sd | ρ(sd, \\|err\\|) all | ρ(sd, \\|err\\|) top 1000 |
+|---|---:|---:|---:|---:|---:|---:|
+{chr(10).join(oo)}
+
+A calibrated 1-sd interval contains 0.683 of the truth.
+
+## The trust region, and why its premise is weak here
+
+The registered predicate has three parts. One of them **cannot be built**: no world
+model exists for a held-out landscape and none can be trained for one, since every
+checkpoint is per-assay and all five landscapes are banned from training. Fitting one
+on a landscape's own labels would make it part of the campaign surrogate rather than an
+independent check, which is the opposite of what the component is for. `f0` substitutes,
+declared as a deviation; the registered predicate is not claimed to have been tested.
+
+| landscape | max distance to the scan | optimum's distance | rejected at that threshold | admissible overall |
+|---|---:|---:|---:|---:|
+{chr(10).join(tr_rows)}
+
+Phase 5 registered the expectation that a mutational trust region is close to vacuous
+at this shape, because the training set is the complete single-mutant scan and so every
+variant in a four-site landscape sits within Hamming 3 of a training point. The table
+above is that prediction meeting the data.
+
+## The ablation
+
+"off" takes the surrogate's top-k outright; "on" admits only candidates inside every
+component of the predicate. `inflation` is predicted minus true fitness over the picks —
+the over-optimism the safeguard exists to prevent.
+
+| landscape | B | k verified | gain off | gain on | inflation off | inflation on |
+|---|---:|---:|---:|---:|---:|---:|
+{chr(10).join(abl_rows)}
+"""
+    if skipped:
+        md += "\n## Not measured\n\n"
+        for r in skipped:
+            md += f"- **{r['landscape']}** — {r['skipped']}\n"
+    OUT.write_text(md, encoding="utf-8")
+    print(f"wrote {OUT} ({len(md.splitlines())} lines)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
