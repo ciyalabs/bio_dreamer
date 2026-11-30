@@ -445,6 +445,16 @@ def main() -> int:
              "arms need it and giving only them a stabiliser would confound H2.")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument(
+        "--track-step", default="3.2",
+        help="which plan step this run belongs to. Default 3.2, because that is what "
+             "this script normally measures. An ABLATION of the architecture is not a "
+             "reading of Step 3.2's gate and must not be averaged into it: three "
+             "pooled-state runs recorded here on 2026-11-30 moved the gate's "
+             "`rank_preserved_vs_input` mean from 0.1597 to 0.2725, because the tracker "
+             "aggregates every run at a step. Pass the step the run actually belongs "
+             "to, or `none` for a run that is evidence for a decision not yet taken.",
+    )
+    ap.add_argument(
         "--state", default="pooled", choices=["pooled", "residue"],
         help="'residue' is the state Step 3.1 registers and the one the amended Step 3.2 "
              "gate is read on; 'pooled' reproduces the superseded validation run.",
@@ -583,22 +593,25 @@ def main() -> int:
     )
     print(f"wrote {args.out}")
 
-    with tracking.run(
-        "3.2", "latent_rank",
-        variant={"instance": "planning", "model": "world_model_B",
-                 "state": args.state, "ema": False},
-        config={k: v for k, v in vars(args).items() if k != "out"},
-        seed=args.seed,
-        datasets=[f"data/processed/{'residue' if args.state == 'residue' else 'pooled'}"
-                  "_cache"],
-        notes=("World Model B with no EMA target; SIGReg is the only anti-collapse "
-               "mechanism, so the effective-rank ratio is the gate. Diagnostics are "
-               "logged every epoch because the question is whether the representation "
-               "degrades over training, which the loss curve cannot answer -- a "
-               "collapsed model has a LOW prediction loss."),
-    ) as r:
-        r.log_metrics(summary)
-        r.log_artifact(args.out, kind="table")
+    if args.track_step.lower() == "none":
+        print("  --track-step none: not recorded in the ledger")
+    else:
+        with tracking.run(
+            args.track_step, "latent_rank",
+            variant={"instance": "planning", "model": "world_model_B",
+                     "state": args.state, "ema": False},
+            config={k: v for k, v in vars(args).items() if k != "out"},
+            seed=args.seed,
+            datasets=[f"data/processed/{'residue' if args.state == 'residue' else 'pooled'}"
+                      "_cache"],
+            notes=("World Model B with no EMA target; SIGReg is the only anti-collapse "
+                   "mechanism, so the effective-rank ratio is the gate. Diagnostics are "
+                   "logged every epoch because the question is whether the representation "
+                   "degrades over training, which the loss curve cannot answer -- a "
+                   "collapsed model has a LOW prediction loss."),
+        ) as r:
+            r.log_metrics(summary)
+            r.log_artifact(args.out, kind="table")
     return 0
 
 

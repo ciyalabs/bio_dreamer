@@ -60,8 +60,12 @@ run_seed() {
   local s="$1" out="$OUT_DIR/pooled_gate_seed${s}.json"
   if [[ -f "$out" ]]; then echo "have $out"; return; fi
   echo "=== pooled gate, seed $s === $(date -u +%H:%M)"
+  # --track-step none: these runs are evidence for a Step 3.2 decision NOT YET TAKEN,
+  # and the tracker aggregates every run at a step. Three pooled runs recorded under
+  # 3.2 on 2026-11-30 moved that gate's mean from 0.1597 to 0.2725 by being averaged
+  # into a reading of a different architecture. The JSON each run writes is the record.
   $PY -I scripts/train_wm_b.py --state pooled --epochs "$EPOCHS" \
-      --batch "$BATCH" --max-transitions "$CAP" --seed "$s" \
+      --batch "$BATCH" --max-transitions "$CAP" --seed "$s" --track-step none \
       --out "$out" > "$OUT_DIR/seed${s}.log" 2>&1
   echo "    seed $s done $(date -u +%H:%M)"
 }

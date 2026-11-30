@@ -1,0 +1,149 @@
+{
+  "seed": 1,
+  "metrics": {
+    "spearman_mean": 0.4262229292425598,
+    "spearman_median": 0.4221512186290104,
+    "additive_null_mean": 0.3124511924852332,
+    "margin_over_additive_null": 0.1137717367573266,
+    "frac_assays_beating_null": 0.7272727272727273,
+    "frozen_regression_mean": 0.30575613457770273,
+    "frozen_regression_depth_mean": 0.3576906184254885,
+    "spearman_mean_vs_frozen_regression": 0.12046679466485705,
+    "n_assays": 11.0,
+    "h1_pass": 0.0
+  },
+  "verdict": {
+    "spearman_mean": {
+      "value": 0.4262229292425598,
+      "op": ">=",
+      "threshold": 0.55,
+      "pass": false
+    },
+    "margin_over_additive_null": {
+      "value": 0.1137717367573266,
+      "op": ">",
+      "threshold": 0.05,
+      "pass": true
+    },
+    "frac_assays_beating_null": {
+      "value": 0.7272727272727273,
+      "op": ">=",
+      "threshold": 0.7,
+      "pass": true
+    },
+    "spearman_mean_vs_frozen_regression": {
+      "value": 0.12046679466485705,
+      "op": ">",
+      "threshold": 0.0,
+      "pass": true
+    }
+  },
+  "per_assay": {
+    "CAPSD_AAV2S_Sinai_2021": {
+      "head": 0.6270226112842371,
+      "additive_null": 0.14336479867704727,
+      "frozen_ridge": 0.25595890781217806,
+      "frozen_ridge_depth": 0.5940576111514302,
+      "n_test": 30963,
+      "banned": false,
+      "beats_null": true
+    },
+    "D7PM05_CLYGR_Somermeyer_2022": {
+      "head": 0.4314006698664465,
+      "additive_null": 0.35951082656687233,
+      "frozen_ridge": 0.27056859616494805,
+      "frozen_ridge_depth": 0.4248432546671406,
+      "n_test": 13198,
+      "banned": false,
+      "beats_null": true
+    },
+    "F7YBW8_MESOW_Aakre_2015": {
+      "head": 0.40605251669925946,
+      "additive_null": 0.42017204221302185,
+      "frozen_ridge": 0.3552872448685521,
+      "frozen_ridge_depth": 0.3654491027733961,
+      "n_test": 8656,
+      "banned": true,
+      "beats_null": false
+    },
+    "F7YBW8_MESOW_Ding_2023": {
+      "head": 0.5381746408087725,
+      "additive_null": 0.3340475714831106,
+      "frozen_ridge": 0.5187220452056028,
+      "frozen_ridge_depth": 0.6524267682593959,
+      "n_test": 7756,
+      "banned": true,
+      "beats_null": true
+    },
+    "GCN4_YEAST_Staller_2018": {
+      "head": 0.15898509742534714,
+      "additive_null": 0.029883783031865726,
+      "frozen_ridge": -0.12884152373599983,
+      "frozen_ridge_depth": -0.1797960922266752,
+      "n_test": 2550,
+      "banned": false,
+      "beats_null": true
+    },
+    "GFP_AEQVI_Sarkisyan_2016": {
+      "head": 0.5073029299625937,
+      "additive_null": 0.32737736058386663,
+      "frozen_ridge": 0.3514398879980269,
+      "frozen_ridge_depth": 0.2943591116190017,
+      "n_test": 37853,
+      "banned": false,
+      "beats_null": true
+    },
+    "HIS7_YEAST_Pokusaeva_2019": {
+      "head": 0.3985006579485715,
+      "additive_null": 0.36858978987547414,
+      "frozen_ridge": 0.42226132850246606,
+      "frozen_ridge_depth": 0.5102275325142215,
+      "n_test": 494494,
+      "banned": true,
+      "beats_null": true
+    },
+    "PHOT_CHLRE_Chen_2023": {
+      "head": 0.4221512186290104,
+      "additive_null": 0.36399029148368073,
+      "frozen_ridge": 0.47506121970726545,
+      "frozen_ridge_depth": 0.29349059704450653,
+      "n_test": 165231,
+      "banned": false,
+      "beats_null": true
+    },
+    "Q6WV12_9MAXI_Somermeyer_2022": {
+      "head": 0.411824501552324,
+      "additive_null": 0.4674782024927025,
+      "frozen_ridge": 0.3016881932801993,
+      "frozen_ridge_depth": 0.35314586778898566,
+      "n_test": 14268,
+      "banned": false,
+      "beats_null": false
+    },
+    "Q8WTC7_9CNID_Somermeyer_2022": {
+      "head": 0.28312856640088163,
+      "additive_null": 0.3003834883667946,
+      "frozen_ridge": 0.15472557399090536,
+      "frozen_ridge_depth": 0.2427329581204445,
+      "n_test": 21049,
+      "banned": false,
+      "beats_null": false
+    },
+    "SPG1_STRSG_Wu_2016": {
+      "head": 0.5039088110907134,
+      "additive_null": 0.3221649625631288,
+      "frozen_ridge": 0.3864460065605856,
+      "frozen_ridge_depth": 0.38366009096852616,
+      "n_test": 147193,
+      "banned": true,
+      "beats_null": true
+    }
+  },
+  "literature_cited": {
+    "ProteinNPT": 0.56,
+    "MULTI-evolve": 0.61,
+    "Kermut": 0.62,
+    "Cerebra": 0.65
+  },
+  "instance": "benchmark"
+}

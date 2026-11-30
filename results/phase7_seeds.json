@@ -6,8 +6,8 @@
  "n_not_measured": 1,
  "min_seeds_on_headline": 1,
  "weakest": {
-  "step": "2.2",
-  "metric": "frac_assays_beating_null"
+  "step": "3.2",
+  "metric": "latent_effective_rank_ratio"
  },
  "h1_split_seed_sweep": {
   "spearman_mean_gp": {
@@ -155,12 +155,17 @@
    "condition": "spearman_mean >= 0.55",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": 1,
+   "n_seeds": 5,
    "source": "distinct seed values across runs",
-   "n_runs": 2,
+   "n_runs": 7,
    "values": [
     0.40857171860705344,
-    0.42826090096709063
+    0.42826090096709063,
+    0.4071367131520272,
+    0.4262229292425598,
+    0.41558864983347255,
+    0.4262915715915851,
+    0.4400253396970232
    ]
   },
   {
@@ -169,12 +174,17 @@
    "condition": "margin_over_additive_null > 0.05",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": 1,
+   "n_seeds": 5,
    "source": "distinct seed values across runs",
-   "n_runs": 2,
+   "n_runs": 7,
    "values": [
     0.08469052414766881,
-    0.104379706507706
+    0.104379706507706,
+    0.08325551869264258,
+    0.1137717367573266,
+    0.084689592854156,
+    0.1014061267845422,
+    0.08990269484439811
    ]
   },
   {
@@ -183,11 +193,16 @@
    "condition": "frac_assays_beating_null >= 0.7",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": 1,
+   "n_seeds": 5,
    "source": "distinct seed values across runs",
-   "n_runs": 2,
+   "n_runs": 7,
    "values": [
     0.6363636363636364,
+    0.5454545454545454,
+    0.6363636363636364,
+    0.7272727272727273,
+    0.6363636363636364,
+    0.7272727272727273,
     0.5454545454545454
    ]
   },
@@ -197,12 +212,17 @@
    "condition": "spearman_mean_vs_frozen_regression > 0.0",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": 1,
+   "n_seeds": 5,
    "source": "distinct seed values across runs",
-   "n_runs": 2,
+   "n_runs": 7,
    "values": [
     0.10767055406297943,
-    0.12735973642301662
+    0.12735973642301662,
+    0.10622928938721321,
+    0.12046679466485705,
+    0.11734687609612526,
+    0.11248644510771522,
+    0.12293540122757929
    ]
   },
   {
@@ -346,9 +366,9 @@
    "condition": "latent_effective_rank_ratio >= 0.5",
    "hypothesis": "no-collapse",
    "deterministic": false,
-   "n_seeds": 3,
+   "n_seeds": 1,
    "source": "distinct seed values across runs",
-   "n_runs": 17,
+   "n_runs": 13,
    "values": [
     0.022763662040233612,
     0.022205103188753128,
@@ -362,11 +382,7 @@
     0.1570480614900589,
     0.15300360321998596,
     0.06629377603530884,
-    0.13997867703437805,
-    0.015376009978353977,
-    0.019725436344742775,
-    0.01928630657494068,
-    0.019928548485040665
+    0.13997867703437805
    ]
   },
   {
@@ -375,9 +391,9 @@
    "condition": "rank_preserved_vs_input >= 0.7 [mean]",
    "hypothesis": "no-collapse",
    "deterministic": false,
-   "n_seeds": 3,
+   "n_seeds": 1,
    "source": "distinct seed values across runs",
-   "n_runs": 16,
+   "n_runs": 12,
    "values": [
     0.5531112776970003,
     0.04873324589786801,
@@ -390,11 +406,7 @@
     0.1745813288308972,
     0.17008533637807,
     0.0736949912253117,
-    0.1556062724543697,
-    0.4421288267352855,
-    0.6667871163538942,
-    0.6399534651532232,
-    0.694461506406647
+    0.1556062724543697
    ]
   },
   {
@@ -403,9 +415,9 @@
    "condition": "rank_preserved_vs_input >= 0.5 [min]",
    "hypothesis": "no-collapse",
    "deterministic": false,
-   "n_seeds": 3,
+   "n_seeds": 1,
    "source": "distinct seed values across runs",
-   "n_runs": 16,
+   "n_runs": 12,
    "values": [
     0.5531112776970003,
     0.04873324589786801,
@@ -418,11 +430,7 @@
     0.1745813288308972,
     0.17008533637807,
     0.0736949912253117,
-    0.1556062724543697,
-    0.4421288267352855,
-    0.6667871163538942,
-    0.6399534651532232,
-    0.694461506406647
+    0.1556062724543697
    ]
   },
   {
@@ -431,9 +439,9 @@
    "condition": "one_step_vs_identity <= 0.25 [mean]",
    "hypothesis": "no-collapse",
    "deterministic": false,
-   "n_seeds": 3,
+   "n_seeds": 1,
    "source": "distinct seed values across runs",
-   "n_runs": 17,
+   "n_runs": 13,
    "values": [
     0.14883029957612356,
     0.1301471721380949,
@@ -447,11 +455,7 @@
     3.2091832160949707,
     0.27218568325042725,
     3.109555721282959,
-    9.455652236938477,
-    6.828270435333252,
-    0.029525423422455788,
-    0.025894923135638237,
-    0.02704089879989624
+    9.455652236938477
    ]
   },
   {
@@ -460,9 +464,9 @@
    "condition": "one_step_vs_identity <= 0.5 [max]",
    "hypothesis": "no-collapse",
    "deterministic": false,
-   "n_seeds": 3,
+   "n_seeds": 1,
    "source": "distinct seed values across runs",
-   "n_runs": 17,
+   "n_runs": 13,
    "values": [
     0.14883029957612356,
     0.1301471721380949,
@@ -476,11 +480,7 @@
     3.2091832160949707,
     0.27218568325042725,
     3.109555721282959,
-    9.455652236938477,
-    6.828270435333252,
-    0.029525423422455788,
-    0.025894923135638237,
-    0.02704089879989624
+    9.455652236938477
    ]
   },
   {

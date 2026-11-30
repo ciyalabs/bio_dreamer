@@ -27,6 +27,7 @@ INV = Path("results/phase7_inventory.json")
 ABL = Path("results/phase7_ablations.json")
 SEEDS = Path("results/phase7_seeds.json")
 STEP25 = Path("results/phase7_step25.json")
+RESIDUE_GATE = Path("results/residue_gate")
 REPRO = Path("results/phase7_repro.json")
 DDPM = Path("results/pod_ddpm_fixed")
 
@@ -182,6 +183,56 @@ def record_2_5() -> int:
     return n
 
 
+def record_step32_replication() -> int:
+    """Step 3.2's gate re-read on the REGISTERED state at 3 seeds, per assay.
+
+    Step 3.2 was read once. Its five threshold metrics were the last headline numbers in
+    the project still resting on a single seed, and the only reason Step 7.2's
+    `min_seeds_on_headline` sat at 1. This records the replication: the registered
+    per-residue state, the same six planning assays, the same 20 epochs and 60,000 cap,
+    at seeds 0/1/2.
+
+    One run per (assay, seed), because the gate aggregates `rank_preserved_vs_input`
+    mean/min ACROSS assays and the tracker's own `[mean]`/`[min]` rules then do that
+    aggregation over these rows.
+
+    **A caveat that belongs with the number, not after it.** Step 3.2 already held 13
+    runs spanning several architectures and epoch counts -- b/flow/ddpm at 3, 6 and 14
+    epochs -- so its ledger reading was already a mean over a heterogeneous set. These
+    rows improve that pool without fixing it. The clean 3-seed reading, over the six
+    assays and nothing else, is in `results/phase7_gate.json`.
+    """
+    if not RESIDUE_GATE.exists():
+        print(f"  {RESIDUE_GATE} missing, skipping the Step 3.2 replication")
+        return 0
+    n = 0
+    for f in sorted(RESIDUE_GATE.glob("*__seed*.json")):
+        doc = json.loads(f.read_text())
+        cfg = doc.get("config", {}) or {}
+        for assay, rec in (doc.get("per_assay") or {}).items():
+            fin = rec.get("final") or {}
+            if not fin:
+                continue
+            with api.run(
+                "3.2", "latent_rank",
+                variant={"instance": "planning", "model": "world_model_B",
+                         "state": "residue", "assay": assay,
+                         "seed": int(cfg.get("seed", 0)),
+                         "replication": "step_7.2"},
+                config={k: v for k, v in cfg.items() if k != "out"},
+                seed=int(cfg.get("seed", 0)),
+                notes="Step 7.2's seed replication of Step 3.2's gate on the REGISTERED "
+                      "per-residue state. Recorded from " + str(f) + ". The step's "
+                      "pre-existing 13 runs span several architectures and epoch counts, "
+                      "so the ledger's aggregate remains a mixture; the clean reading is "
+                      "results/phase7_gate.json.",
+            ) as run:
+                run.log_metrics({k: v for k, v in fin.items()
+                                 if isinstance(v, (int, float))})
+            n += 1
+    return n
+
+
 def record_4_1_seed_correction() -> int:
     """Step 7.2's census found Step 4.1's gate recorded without its seed count."""
     files = sorted(DDPM.glob("h2_ddpm_s*.json"))
@@ -237,6 +288,8 @@ def main() -> int:
     n += record_7_2()
     print("2.5 — three thresholds that had never been measured")
     n += record_2_5()
+    print("3.2 — the gate's seed replication, the last single-seed headline numbers")
+    n += record_step32_replication()
     print("4.1 — seed-count correction found by 7.2's census")
     n += record_4_1_seed_correction()
     print(f"\nrecorded {n} run(s)")
