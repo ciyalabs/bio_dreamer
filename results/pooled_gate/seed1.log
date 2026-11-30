@@ -1,0 +1,165 @@
+/home/samani/Downloads/projs/bio_dreamer/scripts/train_wm_b.py:321: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  tot["dyn"] += float(l_dyn)
+device=cuda  state=pooled  assays=7  max_transitions=60000
+CAPSD_AAV2S_Sinai_2021: 45,848 transitions over 27,771 states, transitions retained 100% (variants cached 100%) (2s to build)
+  ep  0 w=0.00 dyn=0.4309 inv=6.6278 rew=1.0167 sig=0.1631 | rank_ratio=0.016 pos@1=0.102 vs_identity=41.574
+  ep  1 w=0.00 dyn=0.5439 inv=5.0212 rew=0.9714 sig=0.1588 | rank_ratio=0.015 pos@1=0.326 vs_identity=2.865
+  ep  2 w=0.00 dyn=0.7630 inv=3.6621 rew=0.8853 sig=0.1593 | rank_ratio=0.015 pos@1=0.438 vs_identity=2.199
+  ep  3 w=0.17 dyn=0.1251 inv=2.7885 rew=0.8546 sig=0.1598 | rank_ratio=0.017 pos@1=0.537 vs_identity=0.191
+  ep  4 w=0.33 dyn=0.1511 inv=2.1655 rew=0.8760 sig=0.1362 | rank_ratio=0.018 pos@1=0.605 vs_identity=0.287
+  ep  5 w=0.50 dyn=0.1851 inv=1.8256 rew=0.9240 sig=0.1357 | rank_ratio=0.018 pos@1=0.629 vs_identity=0.193
+  ep  6 w=0.67 dyn=0.1648 inv=1.5883 rew=0.9090 sig=0.1341 | rank_ratio=0.018 pos@1=0.672 vs_identity=0.141
+  ep  7 w=0.83 dyn=0.1389 inv=1.4088 rew=0.9146 sig=0.1322 | rank_ratio=0.018 pos@1=0.711 vs_identity=0.164
+  ep  8 w=1.00 dyn=0.1935 inv=1.4763 rew=0.9334 sig=0.1410 | rank_ratio=0.018 pos@1=0.652 vs_identity=0.286
+  ep  9 w=1.00 dyn=0.1106 inv=1.3059 rew=0.8807 sig=0.1411 | rank_ratio=0.018 pos@1=0.714 vs_identity=0.196
+  ep 10 w=1.00 dyn=0.1030 inv=1.1566 rew=0.8364 sig=0.1394 | rank_ratio=0.018 pos@1=0.698 vs_identity=0.249
+  ep 11 w=1.00 dyn=0.1129 inv=1.1254 rew=0.8139 sig=0.1381 | rank_ratio=0.018 pos@1=0.724 vs_identity=0.202
+  ep 12 w=1.00 dyn=0.0911 inv=1.0109 rew=0.9535 sig=0.1375 | rank_ratio=0.019 pos@1=0.786 vs_identity=0.082
+  ep 13 w=1.00 dyn=0.0857 inv=0.9026 rew=0.8874 sig=0.1354 | rank_ratio=0.020 pos@1=0.765 vs_identity=0.136
+  ep 14 w=1.00 dyn=0.0868 inv=0.8255 rew=0.8239 sig=0.1364 | rank_ratio=0.020 pos@1=0.817 vs_identity=0.092
+  ep 15 w=1.00 dyn=0.1090 inv=0.8055 rew=0.8078 sig=0.1365 | rank_ratio=0.019 pos@1=0.813 vs_identity=0.122
+  ep 16 w=1.00 dyn=0.0771 inv=0.7366 rew=0.7740 sig=0.1305 | rank_ratio=0.020 pos@1=0.787 vs_identity=0.103
+  ep 17 w=1.00 dyn=0.0724 inv=0.7060 rew=0.7663 sig=0.1306 | rank_ratio=0.021 pos@1=0.800 vs_identity=0.096
+  ep 18 w=1.00 dyn=0.0750 inv=0.6416 rew=0.7398 sig=0.1276 | rank_ratio=0.021 pos@1=0.844 vs_identity=0.076
+  ep 19 w=1.00 dyn=0.0634 inv=0.5624 rew=0.7524 sig=0.1272 | rank_ratio=0.021 pos@1=0.850 vs_identity=0.081
+D7PM05_CLYGR_Somermeyer_2022: 20,513 transitions over 12,040 states, transitions retained 100% (variants cached 100%) (1s to build)
+  ep  0 w=0.00 dyn=0.4560 inv=8.2641 rew=0.9872 sig=0.0876 | rank_ratio=0.039 pos@1=0.011 vs_identity=111.912
+  ep  1 w=0.00 dyn=0.4589 inv=8.1414 rew=0.9747 sig=0.0687 | rank_ratio=0.039 pos@1=0.022 vs_identity=46.253
+  ep  2 w=0.00 dyn=0.5408 inv=7.2433 rew=0.9791 sig=0.0987 | rank_ratio=0.025 pos@1=0.095 vs_identity=3.071
+  ep  3 w=0.17 dyn=0.2481 inv=4.5837 rew=0.9801 sig=0.0947 | rank_ratio=0.032 pos@1=0.294 vs_identity=0.339
+  ep  4 w=0.33 dyn=0.3380 inv=2.9415 rew=0.9999 sig=0.0786 | rank_ratio=0.034 pos@1=0.451 vs_identity=0.364
+  ep  5 w=0.50 dyn=0.3409 inv=2.2892 rew=0.9872 sig=0.0791 | rank_ratio=0.035 pos@1=0.544 vs_identity=0.243
+  ep  6 w=0.67 dyn=0.2966 inv=1.9992 rew=0.9684 sig=0.0686 | rank_ratio=0.036 pos@1=0.570 vs_identity=0.291
+  ep  7 w=0.83 dyn=0.3073 inv=1.7532 rew=0.9773 sig=0.0695 | rank_ratio=0.036 pos@1=0.641 vs_identity=0.220
+  ep  8 w=1.00 dyn=0.3316 inv=1.6539 rew=0.9733 sig=0.0714 | rank_ratio=0.036 pos@1=0.674 vs_identity=0.182
+  ep  9 w=1.00 dyn=0.1507 inv=1.4721 rew=0.9813 sig=0.0719 | rank_ratio=0.037 pos@1=0.710 vs_identity=0.153
+  ep 10 w=1.00 dyn=0.1189 inv=1.2576 rew=0.9649 sig=0.0690 | rank_ratio=0.037 pos@1=0.748 vs_identity=0.099
+  ep 11 w=1.00 dyn=0.1856 inv=1.1633 rew=0.9636 sig=0.0699 | rank_ratio=0.036 pos@1=0.762 vs_identity=0.151
+  ep 12 w=1.00 dyn=0.1350 inv=1.0940 rew=0.9610 sig=0.0703 | rank_ratio=0.036 pos@1=0.755 vs_identity=0.120
+  ep 13 w=1.00 dyn=0.1725 inv=1.0378 rew=0.9980 sig=0.0722 | rank_ratio=0.036 pos@1=0.755 vs_identity=0.140
+  ep 14 w=1.00 dyn=0.1519 inv=0.9557 rew=0.9859 sig=0.0737 | rank_ratio=0.036 pos@1=0.824 vs_identity=0.104
+  ep 15 w=1.00 dyn=0.1861 inv=0.9074 rew=0.9949 sig=0.0739 | rank_ratio=0.036 pos@1=0.818 vs_identity=0.113
+  ep 16 w=1.00 dyn=0.1533 inv=0.8582 rew=0.9785 sig=0.0741 | rank_ratio=0.035 pos@1=0.821 vs_identity=0.149
+  ep 17 w=1.00 dyn=0.1438 inv=0.7790 rew=0.9500 sig=0.0709 | rank_ratio=0.035 pos@1=0.769 vs_identity=0.180
+  ep 18 w=1.00 dyn=0.1950 inv=0.7562 rew=0.9730 sig=0.0718 | rank_ratio=0.035 pos@1=0.812 vs_identity=0.141
+  ep 19 w=1.00 dyn=0.1448 inv=0.6837 rew=0.9776 sig=0.0735 | rank_ratio=0.036 pos@1=0.880 vs_identity=0.086
+GCN4_YEAST_Staller_2018: 144 transitions over 119 states, transitions retained 100% (variants cached 100%) (0s to build)
+  SKIPPED: 144 < --min-transitions 1,000
+GFP_AEQVI_Sarkisyan_2016: 29,074 transitions over 17,514 states, transitions retained 100% (variants cached 100%) (3s to build)
+  ep  0 w=0.00 dyn=0.4289 inv=8.0887 rew=0.9545 sig=0.1567 | rank_ratio=0.022 pos@1=0.008 vs_identity=27.268
+  ep  1 w=0.00 dyn=0.5491 inv=7.1312 rew=0.9328 sig=0.1424 | rank_ratio=0.019 pos@1=0.142 vs_identity=2.317
+  ep  2 w=0.00 dyn=1.0629 inv=4.7262 rew=0.9535 sig=0.1285 | rank_ratio=0.019 pos@1=0.315 vs_identity=1.551
+  ep  3 w=0.17 dyn=0.4598 inv=3.3372 rew=0.8726 sig=0.1116 | rank_ratio=0.022 pos@1=0.458 vs_identity=0.268
+  ep  4 w=0.33 dyn=0.4470 inv=2.8070 rew=0.9775 sig=0.1058 | rank_ratio=0.024 pos@1=0.498 vs_identity=0.233
+  ep  5 w=0.50 dyn=0.3015 inv=2.3019 rew=0.9151 sig=0.0984 | rank_ratio=0.025 pos@1=0.630 vs_identity=0.171
+  ep  6 w=0.67 dyn=0.2387 inv=1.8727 rew=0.8585 sig=0.0951 | rank_ratio=0.026 pos@1=0.663 vs_identity=0.179
+  ep  7 w=0.83 dyn=0.2841 inv=1.6992 rew=0.9161 sig=0.0922 | rank_ratio=0.027 pos@1=0.712 vs_identity=0.163
+  ep  8 w=1.00 dyn=0.1765 inv=1.3754 rew=0.9521 sig=0.0894 | rank_ratio=0.027 pos@1=0.741 vs_identity=0.129
+  ep  9 w=1.00 dyn=0.1790 inv=1.1685 rew=0.9230 sig=0.0909 | rank_ratio=0.028 pos@1=0.752 vs_identity=0.204
+  ep 10 w=1.00 dyn=0.1955 inv=1.1174 rew=0.9563 sig=0.0896 | rank_ratio=0.028 pos@1=0.819 vs_identity=0.105
+  ep 11 w=1.00 dyn=0.1529 inv=0.9301 rew=0.9346 sig=0.0880 | rank_ratio=0.029 pos@1=0.833 vs_identity=0.090
+  ep 12 w=1.00 dyn=0.2011 inv=0.8634 rew=0.9989 sig=0.0852 | rank_ratio=0.029 pos@1=0.846 vs_identity=0.093
+  ep 13 w=1.00 dyn=0.1540 inv=0.7370 rew=0.9338 sig=0.0847 | rank_ratio=0.030 pos@1=0.867 vs_identity=0.108
+  ep 14 w=1.00 dyn=0.2306 inv=0.7013 rew=0.9064 sig=0.0832 | rank_ratio=0.031 pos@1=0.877 vs_identity=0.094
+  ep 15 w=1.00 dyn=0.2026 inv=0.6390 rew=0.8334 sig=0.0843 | rank_ratio=0.031 pos@1=0.868 vs_identity=0.093
+  ep 16 w=1.00 dyn=0.1990 inv=0.5932 rew=0.9084 sig=0.0791 | rank_ratio=0.030 pos@1=0.899 vs_identity=0.077
+  ep 17 w=1.00 dyn=0.1658 inv=0.5320 rew=0.9212 sig=0.0807 | rank_ratio=0.030 pos@1=0.865 vs_identity=0.103
+  ep 18 w=1.00 dyn=0.2241 inv=0.5630 rew=0.9034 sig=0.0850 | rank_ratio=0.029 pos@1=0.890 vs_identity=0.080
+  ep 19 w=1.00 dyn=0.1620 inv=0.4979 rew=0.7815 sig=0.0826 | rank_ratio=0.030 pos@1=0.908 vs_identity=0.083
+PHOT_CHLRE_Chen_2023: 60,000 transitions over 86,167 states, transitions retained 100% (variants cached 100%) (13s to build)
+  ep  0 w=0.00 dyn=0.9304 inv=3.8616 rew=0.6686 sig=0.1691 | rank_ratio=0.015 pos@1=0.953 vs_identity=1.228
+  ep  1 w=0.00 dyn=4.0643 inv=0.1804 rew=0.3463 sig=0.1595 | rank_ratio=0.017 pos@1=0.999 vs_identity=1.142
+  ep  2 w=0.00 dyn=4.8452 inv=0.0258 rew=0.2329 sig=0.1432 | rank_ratio=0.018 pos@1=1.000 vs_identity=1.126
+  ep  3 w=0.17 dyn=0.4201 inv=0.0141 rew=0.1816 sig=0.1369 | rank_ratio=0.019 pos@1=1.000 vs_identity=0.049
+  ep  4 w=0.33 dyn=0.1864 inv=0.0069 rew=0.1629 sig=0.1301 | rank_ratio=0.019 pos@1=1.000 vs_identity=0.043
+  ep  5 w=0.50 dyn=0.1539 inv=0.0046 rew=0.1469 sig=0.1290 | rank_ratio=0.020 pos@1=1.000 vs_identity=0.040
+  ep  6 w=0.67 dyn=0.1416 inv=0.0036 rew=0.1457 sig=0.1267 | rank_ratio=0.020 pos@1=1.000 vs_identity=0.040
+  ep  7 w=0.83 dyn=0.1234 inv=0.0031 rew=0.1546 sig=0.1229 | rank_ratio=0.021 pos@1=1.000 vs_identity=0.035
+  ep  8 w=1.00 dyn=0.1150 inv=0.0026 rew=0.1394 sig=0.1179 | rank_ratio=0.022 pos@1=1.000 vs_identity=0.034
+  ep  9 w=1.00 dyn=0.1076 inv=0.0022 rew=0.1274 sig=0.1148 | rank_ratio=0.023 pos@1=1.000 vs_identity=0.041
+  ep 10 w=1.00 dyn=0.0879 inv=0.0020 rew=0.1253 sig=0.1107 | rank_ratio=0.024 pos@1=1.000 vs_identity=0.033
+  ep 11 w=1.00 dyn=0.0931 inv=0.0018 rew=0.1240 sig=0.1095 | rank_ratio=0.024 pos@1=1.000 vs_identity=0.046
+  ep 12 w=1.00 dyn=0.0753 inv=0.0016 rew=0.1142 sig=0.1097 | rank_ratio=0.025 pos@1=1.000 vs_identity=0.027
+  ep 13 w=1.00 dyn=0.0670 inv=0.0011 rew=0.1082 sig=0.1065 | rank_ratio=0.025 pos@1=1.000 vs_identity=0.027
+  ep 14 w=1.00 dyn=0.0660 inv=0.0009 rew=0.1031 sig=0.1001 | rank_ratio=0.026 pos@1=1.000 vs_identity=0.025
+  ep 15 w=1.00 dyn=0.0703 inv=0.0010 rew=0.1158 sig=0.0975 | rank_ratio=0.027 pos@1=1.000 vs_identity=0.027
+  ep 16 w=1.00 dyn=0.0670 inv=0.0009 rew=0.1037 sig=0.0912 | rank_ratio=0.028 pos@1=1.000 vs_identity=0.026
+  ep 17 w=1.00 dyn=0.0629 inv=0.0007 rew=0.0972 sig=0.0909 | rank_ratio=0.029 pos@1=1.000 vs_identity=0.024
+  ep 18 w=1.00 dyn=0.0588 inv=0.0006 rew=0.0969 sig=0.0869 | rank_ratio=0.030 pos@1=1.000 vs_identity=0.024
+  ep 19 w=1.00 dyn=0.0567 inv=0.0005 rew=0.0959 sig=0.0855 | rank_ratio=0.030 pos@1=1.000 vs_identity=0.023
+Q6WV12_9MAXI_Somermeyer_2022: 34,111 transitions over 19,241 states, transitions retained 100% (variants cached 100%) (3s to build)
+  ep  0 w=0.00 dyn=0.4017 inv=8.1403 rew=0.9974 sig=0.1011 | rank_ratio=0.037 pos@1=0.029 vs_identity=44.761
+  ep  1 w=0.00 dyn=0.5614 inv=6.5872 rew=1.0021 sig=0.0994 | rank_ratio=0.027 pos@1=0.213 vs_identity=1.820
+  ep  2 w=0.00 dyn=1.6657 inv=2.9407 rew=1.0010 sig=0.0929 | rank_ratio=0.031 pos@1=0.508 vs_identity=1.352
+  ep  3 w=0.17 dyn=0.7114 inv=1.7581 rew=0.9919 sig=0.0766 | rank_ratio=0.032 pos@1=0.658 vs_identity=0.401
+  ep  4 w=0.33 dyn=0.5446 inv=1.3949 rew=1.0012 sig=0.0750 | rank_ratio=0.033 pos@1=0.728 vs_identity=0.113
+  ep  5 w=0.50 dyn=0.4889 inv=1.2045 rew=1.0116 sig=0.0737 | rank_ratio=0.032 pos@1=0.777 vs_identity=0.132
+  ep  6 w=0.67 dyn=0.2628 inv=0.9975 rew=1.0021 sig=0.0749 | rank_ratio=0.032 pos@1=0.800 vs_identity=0.148
+  ep  7 w=0.83 dyn=0.1499 inv=0.8215 rew=0.9841 sig=0.0768 | rank_ratio=0.032 pos@1=0.851 vs_identity=0.083
+  ep  8 w=1.00 dyn=0.2064 inv=0.7415 rew=0.9931 sig=0.0788 | rank_ratio=0.032 pos@1=0.844 vs_identity=0.114
+  ep  9 w=1.00 dyn=0.2652 inv=0.7750 rew=0.9841 sig=0.0776 | rank_ratio=0.032 pos@1=0.861 vs_identity=0.093
+  ep 10 w=1.00 dyn=0.1817 inv=0.6205 rew=0.9903 sig=0.0750 | rank_ratio=0.032 pos@1=0.849 vs_identity=0.103
+  ep 11 w=1.00 dyn=0.1513 inv=0.5637 rew=1.0071 sig=0.0764 | rank_ratio=0.033 pos@1=0.886 vs_identity=0.087
+  ep 12 w=1.00 dyn=0.1820 inv=0.5036 rew=0.9789 sig=0.0766 | rank_ratio=0.032 pos@1=0.885 vs_identity=0.101
+  ep 13 w=1.00 dyn=0.1489 inv=0.4594 rew=0.9830 sig=0.0740 | rank_ratio=0.032 pos@1=0.904 vs_identity=0.077
+  ep 14 w=1.00 dyn=0.1287 inv=0.3900 rew=0.9713 sig=0.0718 | rank_ratio=0.033 pos@1=0.927 vs_identity=0.066
+  ep 15 w=1.00 dyn=0.2095 inv=0.3817 rew=0.9549 sig=0.0758 | rank_ratio=0.033 pos@1=0.921 vs_identity=0.086
+  ep 16 w=1.00 dyn=0.1439 inv=0.3445 rew=0.9843 sig=0.0737 | rank_ratio=0.032 pos@1=0.909 vs_identity=0.096
+  ep 17 w=1.00 dyn=0.1593 inv=0.3069 rew=0.9562 sig=0.0725 | rank_ratio=0.033 pos@1=0.910 vs_identity=0.107
+  ep 18 w=1.00 dyn=0.1514 inv=0.3281 rew=0.9747 sig=0.0747 | rank_ratio=0.033 pos@1=0.937 vs_identity=0.080
+  ep 19 w=1.00 dyn=0.1284 inv=0.2501 rew=0.9379 sig=0.0713 | rank_ratio=0.034 pos@1=0.939 vs_identity=0.079
+Q8WTC7_9CNID_Somermeyer_2022: 34,533 transitions over 19,233 states, transitions retained 100% (variants cached 100%) (2s to build)
+  ep  0 w=0.00 dyn=0.4308 inv=8.1541 rew=0.9863 sig=0.1000 | rank_ratio=0.029 pos@1=0.041 vs_identity=34.883
+  ep  1 w=0.00 dyn=0.6138 inv=6.6182 rew=0.9796 sig=0.1107 | rank_ratio=0.024 pos@1=0.252 vs_identity=1.812
+  ep  2 w=0.00 dyn=1.4569 inv=3.5200 rew=0.9741 sig=0.0956 | rank_ratio=0.028 pos@1=0.449 vs_identity=1.369
+  ep  3 w=0.17 dyn=0.6169 inv=2.2239 rew=0.9764 sig=0.0860 | rank_ratio=0.030 pos@1=0.576 vs_identity=0.215
+  ep  4 w=0.33 dyn=0.6049 inv=1.7994 rew=0.9904 sig=0.0838 | rank_ratio=0.031 pos@1=0.630 vs_identity=0.292
+  ep  5 w=0.50 dyn=0.3257 inv=1.4995 rew=0.9808 sig=0.0791 | rank_ratio=0.032 pos@1=0.704 vs_identity=0.106
+  ep  6 w=0.67 dyn=0.2650 inv=1.1997 rew=0.9911 sig=0.0821 | rank_ratio=0.032 pos@1=0.740 vs_identity=0.135
+  ep  7 w=0.83 dyn=0.3046 inv=1.1367 rew=0.9883 sig=0.0808 | rank_ratio=0.031 pos@1=0.780 vs_identity=0.125
+  ep  8 w=1.00 dyn=0.2589 inv=0.9605 rew=0.9884 sig=0.0790 | rank_ratio=0.031 pos@1=0.820 vs_identity=0.103
+  ep  9 w=1.00 dyn=0.1930 inv=0.8120 rew=0.9739 sig=0.0838 | rank_ratio=0.031 pos@1=0.850 vs_identity=0.090
+  ep 10 w=1.00 dyn=0.2172 inv=0.7193 rew=0.9960 sig=0.0820 | rank_ratio=0.031 pos@1=0.845 vs_identity=0.137
+  ep 11 w=1.00 dyn=0.2034 inv=0.6473 rew=0.9973 sig=0.0769 | rank_ratio=0.031 pos@1=0.851 vs_identity=0.139
+  ep 12 w=1.00 dyn=0.2201 inv=0.5980 rew=0.9813 sig=0.0761 | rank_ratio=0.032 pos@1=0.893 vs_identity=0.086
+  ep 13 w=1.00 dyn=0.1774 inv=0.5081 rew=0.9846 sig=0.0762 | rank_ratio=0.032 pos@1=0.896 vs_identity=0.077
+  ep 14 w=1.00 dyn=0.1756 inv=0.4766 rew=0.9804 sig=0.0774 | rank_ratio=0.032 pos@1=0.915 vs_identity=0.082
+  ep 15 w=1.00 dyn=0.1813 inv=0.4398 rew=0.9839 sig=0.0755 | rank_ratio=0.032 pos@1=0.922 vs_identity=0.073
+  ep 16 w=1.00 dyn=0.2381 inv=0.4354 rew=0.9849 sig=0.0777 | rank_ratio=0.032 pos@1=0.899 vs_identity=0.105
+  ep 17 w=1.00 dyn=0.1939 inv=0.4258 rew=0.9959 sig=0.0778 | rank_ratio=0.032 pos@1=0.881 vs_identity=0.119
+  ep 18 w=1.00 dyn=0.1660 inv=0.4327 rew=0.9642 sig=0.0783 | rank_ratio=0.032 pos@1=0.919 vs_identity=0.071
+  ep 19 w=1.00 dyn=0.1762 inv=0.3514 rew=0.9743 sig=0.0747 | rank_ratio=0.031 pos@1=0.919 vs_identity=0.091
+
+========================================================================
+  latent_effective_rank_ratio        +0.0302
+  min_rank_ratio                     +0.0209
+  input_effective_rank               +21.6548
+  rank_preserved_vs_input            +0.4705
+  min_rank_preserved_vs_input        +0.2592
+  inverse_position_top1              +0.9160
+  inverse_aa_top1                    +0.9773
+  one_step_vs_identity               +0.0736
+  max_one_step_vs_identity           +0.0908
+  one_step_normalised                +0.0329
+  sigreg_stat                        +0.0862
+
+  SUPERSEDED reading, reported not hidden:
+    latent_effective_rank_ratio >= 0.5 (of d_model 256)  -> FAIL as registered
+    the frozen encoder's OWN states have effective rank only 21.7 of 1280, so no adapter
+    could pass this floor on single-protein variant data. Unreachable, not merely unmet.
+
+  GATE (amended 2026-11-28, registered before this run):
+    rank_preserved_vs_input mean >= 0.7  +0.4705  FAIL
+    rank_preserved_vs_input min  >= 0.5  +0.2592  FAIL
+    one_step_vs_identity mean <= 0.25   +0.0736  PASS
+    one_step_vs_identity max  <= 0.5   +0.0908  PASS
+    -> FAIL
+    The threshold was set ABOVE the 0.55 already in hand (the originally
+    proposed 0.5 would have passed), calibrated on PHOT_CHLRE preserving
+    1.10. Before applying the remedy ladder, check transition counts: on
+    the pooled run preservation tracked them 0.22/0.34/1.10 at
+    3,769/20,142/60,000. Starvation and collapse look alike in this metric
+    and the ladder only fixes one of them.
+wrote results/pooled_gate/pooled_gate_seed1.json
+  --track-step none: not recorded in the ledger
