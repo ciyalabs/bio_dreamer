@@ -220,6 +220,8 @@ def measure(name: str) -> dict:
     t0 = time.time()
     pred, sd_post, prior, tr = fit_surrogate(camp)
     y = ls.fitness[rows]
+    wt_fit = ls.wild_type_fitness()
+    opt_seq, opt_fit = ls.global_optimum()
     rho_truth = float(spearmanr(pred, y).statistic)
 
     # the falsification clause: how much of the surrogate IS the additive null
@@ -229,9 +231,22 @@ def measure(name: str) -> dict:
     add_pred = add.predict([ls.sequences()[r] for r in rows])
     rho_add = float(spearmanr(pred, add_pred).statistic)
 
+    # Can either margin be measured here at all? If the best single mutant IS the
+    # global optimum then the mandatory scan finds it by construction, every method
+    # reaches gain 1.0 and hit 1.0, and both margins are identically 0.00 -- not
+    # failed, unmeasurable. Registered in PREREGISTRATION.md before this was run;
+    # it is true of depth-filtered TEV, the registered primary, and of ParD3.
+    order = ls.order()
+    best_single = float(ls.fitness[order == 1].max())
+    scan_finds_optimum = bool(abs(best_single - opt_fit) < 1e-9)
+
     print(f"\n=== {name} ===  prior {prior}, {len(tr)} training labels, "
           f"surrogate rho vs truth {rho_truth:+.3f}, vs additive null {rho_add:+.3f} "
           f"({time.time() - t0:.0f}s)")
+    if scan_finds_optimum:
+        print(f"  !! the optimum {opt_seq} is a SINGLE MUTANT at {opt_fit:.4f}, which "
+              "the mandatory scan buys. Both H4 margins are 0.00 by construction here "
+              "-- UNMEASURABLE, not failed.")
 
     rowsout = {}
     for B in BUDGETS:
@@ -273,6 +288,12 @@ def measure(name: str) -> dict:
         "correlation_with_additive": rho_add,
         "n_variants": ls.n,
         "n_featured": len(rows),
+        "optimum": opt_seq,
+        "optimum_fitness": opt_fit,
+        "optimum_order": int(order[int(np.argmax(ls.fitness))]),
+        "best_single_mutant": best_single,
+        "scan_finds_optimum": scan_finds_optimum,
+        "margins_measurable": not scan_finds_optimum,
         "budgets": rowsout,
     }
 
@@ -284,7 +305,36 @@ def verdict(results: list[dict]) -> dict:
     if PRIMARY not in by:
         out["why_not"] = f"{PRIMARY} has no features; see results['landscapes']"
         return out
-    p = by[PRIMARY]["budgets"][100]
+    prim = by[PRIMARY]
+    if not prim["margins_measurable"]:
+        # The registered primary cannot express either decisive condition: its
+        # optimum is a single mutant, so the scan every method pays for finds it.
+        out.update({
+            "H4": "NOT DECIDABLE AS REGISTERED",
+            "why": (
+                f"{PRIMARY}'s optimum {prim['optimum']} is a single mutant at "
+                f"{prim['optimum_fitness']:.4f}; the mandatory single-mutant scan "
+                "finds it, so both decisive margins are identically 0.00 for every "
+                "method. Not failed -- unmeasurable. See PREREGISTRATION.md."
+            ),
+            "measurable_landscapes": [
+                r["landscape"] for r in by.values() if r["margins_measurable"]
+            ],
+            "secondary_evidence": {
+                r["landscape"]: {
+                    m: {"fitness_margin": r["budgets"][100][m]["fitness_margin"],
+                        "hit_margin": r["budgets"][100][m]["hit_margin"]}
+                    for m in PLANNERS
+                }
+                for r in by.values()
+                if r["margins_measurable"] and 100 in r["budgets"]
+            },
+            "correlation_with_additive": max(
+                r["correlation_with_additive"] for r in by.values()
+            ),
+        })
+        return out
+    p = prim["budgets"][100]
     # the registered planner, not the enumeration ceiling
     reg = max((f"mcts_{q}" for q in MODEL_BUDGETS),
               key=lambda m: p[m]["gain_fraction"])
@@ -330,6 +380,16 @@ def main() -> int:
     print("\n==== H4 ====")
     if not v["readable"]:
         print(f"  NOT READABLE: {v['why_not']}")
+    elif v.get("H4") == "NOT DECIDABLE AS REGISTERED":
+        print(f"  verdict: {v['H4']}")
+        print(f"  {v['why']}")
+        print(f"  margins ARE measurable on: {v['measurable_landscapes']}")
+        for ln, ms in v["secondary_evidence"].items():
+            for m, mm in ms.items():
+                print(f"     {ln:8s} {m:16s} fitness {mm['fitness_margin']:+.3f} "
+                      f"(bar >0.05)   hit {mm['hit_margin']:+.3f} (bar >0.10)")
+        print(f"  correlation_with_additive (max) {v['correlation_with_additive']:+.4f} "
+              f"(bar <=0.95)")
     else:
         for k, c in v["conditions"].items():
             print(f"  {'PASS' if c['pass'] else 'FAIL'}  {k} {c['op']} "
