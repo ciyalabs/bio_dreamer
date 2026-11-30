@@ -3,7 +3,7 @@
 _Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate with `bdtrack export`._
 
 - Steps complete: **15/34**
-- Runs recorded: **294** (4 failed, 290 from a dirty tree)
+- Runs recorded: **310** (4 failed, 306 from a dirty tree)
 - Gates open: **3** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -427,12 +427,32 @@ _Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate wi
 | `39fe6a10` | rejection_rates | landscape=GB1 | admissible_fraction=0.004713, max_distance_to_training_set=3, optimum_distance_to_training_set=3 | 9d0fe2b ⚠dirty |
 | `00bbea5a` | admissibility_calibration | landscape=GB1, prior=MSA_Transformer_ensemble | interval_coverage_1sd=0.05989, over_optimism_sd_top100=-0.4379, over_optimism_sd_top23=-1.684, phase5_requirement=0.69, surrogate_spearman=0.2338, surrogate_spearman_order3plus=0.2208, uncertainty_error_rho_top1000=0.1795, z_sd=1.224 | 9d0fe2b ⚠dirty |
 
-### 6.2 — H3: Policy comparison · `not-started`
-- ⬜ `policy_gap_over_seed_sd >= 2` → observed `—`
-- ⬜ `n_seeds >= 5 [min]` → observed `—`
-- ⬜ `spearman_calibration_vs_policy_rank >= 0.5` → observed `—`
-- ⬜ `eta_zero_reported == 1` → observed `—`
-- Pending: `active_inference`, `gflownet`, `low_data_regime`, `mcts`, `policy_vs_calibration`, `ppo_entropy`
+### 6.2 — H3: Policy comparison · `blocked`
+- Verdict: **no-go** (2026-11-30T08:29:20+00:00) H3's headline is CONTRADICTED and its mechanism is NOT supported. A real policy difference exists on GB1: PPO+entropy 0.5674 against seven policies tied at exactly 0.5250, a gap of 0.042 at three times its own seed sd (the pooled-sd version reads 24.0 and is an artefact of seven deterministic policies; not quoted). On TrpB4 the gap is 0.000 and on TEV everything reaches 1.000 because its optimum is scan-reachable. Active Inference's epistemic term contributes +0.0000 on GB1 and TEV and +0.011 on TrpB4, so PPO with an entropy bonus beats it -- the registered expected outcome. The reason is Step 6.1's calibration result acting as a mechanism: the posterior is so overconfident (1-sd coverage 0.013-0.060 on GB1 against 0.683) that mean + eta*sd never reorders the top 23, so expected free energy collapses to greedy whatever eta is. spearman_calibration_vs_policy_rank is +0.244 against a 0.5 bar, so calibration does not explain the ranking. DECLARED DEVIATION: the correlation runs across a miscalibration sweep rather than across four landscapes, and is read on a FIXED eta=1 because max-over-eta is algebraically confounded with sd scaling.
+- ✅ `policy_gap_over_seed_sd >= 2` → observed `3`
+- ✅ `n_seeds >= 5 [min]` → observed `10`
+- ❌ `spearman_calibration_vs_policy_rank >= 0.5` → observed `0.2443`
+- ✅ `eta_zero_reported == 1` → observed `1`
+- Pending: `gflownet`, `low_data_regime`, `mcts`, `ppo_entropy`
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `028a671f` | policy_vs_calibration | read_on=epistemic_advantage_fixed_eta1, scope=global | eta_zero_reported=1, n_seeds=10, spearman_calibration_vs_policy_rank=0.2443 | 4f58040 ⚠dirty |
+| `5dfe2c65` | active_inference | landscape=GB1, sd_scale=4.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.8321, n_seeds=10, policy_gap_over_seed_sd=3 | 4f58040 ⚠dirty |
+| `27019839` | active_inference | landscape=GB1, sd_scale=2.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.1876, n_seeds=10, policy_gap_over_seed_sd=3 | 4f58040 ⚠dirty |
+| `9e8d7439` | active_inference | landscape=GB1, sd_scale=1.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.05989, n_seeds=10, policy_gap_over_seed_sd=3 | 4f58040 ⚠dirty |
+| `d3a65169` | active_inference | landscape=GB1, sd_scale=0.5 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.02685, n_seeds=10, policy_gap_over_seed_sd=3 | 4f58040 ⚠dirty |
+| `dbf03bee` | active_inference | landscape=GB1, sd_scale=0.25 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.01306, n_seeds=10, policy_gap_over_seed_sd=3 | 4f58040 ⚠dirty |
+| `83ab8a72` | active_inference | landscape=TrpB4, sd_scale=4.0 | epistemic_advantage_over_eta0=0.01118, eta_zero_reported=1, interval_coverage_1sd=0.9982, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `6d27dd82` | active_inference | landscape=TrpB4, sd_scale=2.0 | epistemic_advantage_over_eta0=0.01118, eta_zero_reported=1, interval_coverage_1sd=0.5299, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `ee3c252a` | active_inference | landscape=TrpB4, sd_scale=1.0 | epistemic_advantage_over_eta0=0.01118, eta_zero_reported=1, interval_coverage_1sd=0.1914, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `bab4d5d2` | active_inference | landscape=TrpB4, sd_scale=0.5 | epistemic_advantage_over_eta0=0.01118, eta_zero_reported=1, interval_coverage_1sd=0.08276, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `2e86ca38` | active_inference | landscape=TrpB4, sd_scale=0.25 | epistemic_advantage_over_eta0=0.01118, eta_zero_reported=1, interval_coverage_1sd=0.03946, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `d6b014d1` | active_inference | landscape=TEV, sd_scale=4.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.7214, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `c9ca5c46` | active_inference | landscape=TEV, sd_scale=2.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.4999, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `a60beb99` | active_inference | landscape=TEV, sd_scale=1.0 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.2814, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `d78be379` | active_inference | landscape=TEV, sd_scale=0.5 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.1469, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
+| `0a61293a` | active_inference | landscape=TEV, sd_scale=0.25 | epistemic_advantage_over_eta0=0, eta_zero_reported=1, interval_coverage_1sd=0.07487, n_seeds=10, policy_gap_over_seed_sd=0 | 4f58040 ⚠dirty |
 
 ### 6.3 — H4: Multi-step planning **[GATE]** · `blocked`
 - Verdict: **no-go** (2026-11-30T08:13:53+00:00) H4 NOT DECIDABLE AS REGISTERED on the primary, and FAILS wherever it is measurable. Depth-filtered TEV's optimum MDHS is a SINGLE MUTANT, so the mandatory single-mutant scan every method pays for finds it and both decisive margins are identically 0.00 for every method -- unmeasurable, not failed. ParD3 is degenerate the same way, so margin_on_negative_controls cannot fail either; its PASS is not evidence. Where measurable (TrpB4, GB1) the planner clears neither bar: across all 48 (landscape, budget, planner) cells the largest fitness margin is +0.0264 (TrpB4 B=300, half the 0.05 bar) and the largest optimum-hit-rate margin is EXACTLY 0.000. surrogate_exact -- the enumeration ceiling bounding any planner inside this surrogate -- clears neither either, so the search is not the constraint. correlation_with_additive maxes at +0.787 and PASSES, while the accuracy comparison shows the surrogate and the additive null are the same model (+0.234 vs +0.246 on GB1, and matching within 0.012 on all four), so H4 can pass its anti-additivity clause with the null underneath it. Greedy with 5 restarts is the strongest method on TrpB4 at every budget. Registered consequence: RESEARCH_PLAN Step 8.1's decision table.

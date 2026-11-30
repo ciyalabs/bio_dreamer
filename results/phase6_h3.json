@@ -94,7 +94,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 8,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -156,7 +159,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 8,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -218,7 +224,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 8,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -280,7 +289,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 8,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -342,7 +354,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 8,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         }
@@ -412,7 +427,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 0.0031750883017578157,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 3,
           "epistemic_advantage_over_eta0": 0.011179946989535727,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -474,7 +492,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757802,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 4,
           "epistemic_advantage_over_eta0": 0.011179946989535727,
           "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
@@ -536,7 +557,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 5,
           "epistemic_advantage_over_eta0": 0.011179946989535727,
           "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
@@ -598,7 +622,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 5,
           "epistemic_advantage_over_eta0": 0.011179946989535727,
           "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
@@ -660,7 +687,10 @@
           ],
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
+          "top_policy_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
+          "gap_over_pooled_seed_sd": 0.0,
+          "n_policies_with_zero_seed_sd": 5,
           "epistemic_advantage_over_eta0": 0.011179946989535727,
           "epistemic_advantage_fixed_eta1": 0.011179946989535727
         }
@@ -730,7 +760,10 @@
           ],
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
-          "gap_over_seed_sd": 23.999999986401633,
+          "top_policy_seed_sd": 0.014119431064867606,
+          "gap_over_seed_sd": 2.999999999787516,
+          "gap_over_pooled_seed_sd": 23.999999986401633,
+          "n_policies_with_zero_seed_sd": 7,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -792,7 +825,10 @@
           ],
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
-          "gap_over_seed_sd": 23.999999986401633,
+          "top_policy_seed_sd": 0.014119431064867606,
+          "gap_over_seed_sd": 2.999999999787516,
+          "gap_over_pooled_seed_sd": 23.999999986401633,
+          "n_policies_with_zero_seed_sd": 7,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -854,7 +890,10 @@
           ],
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
-          "gap_over_seed_sd": 23.999999986401633,
+          "top_policy_seed_sd": 0.014119431064867606,
+          "gap_over_seed_sd": 2.999999999787516,
+          "gap_over_pooled_seed_sd": 23.999999986401633,
+          "n_policies_with_zero_seed_sd": 7,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -916,7 +955,10 @@
           ],
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834646,
-          "gap_over_seed_sd": 23.999999986401445,
+          "top_policy_seed_sd": 0.014119431064867606,
+          "gap_over_seed_sd": 2.999999999787516,
+          "gap_over_pooled_seed_sd": 23.999999986401445,
+          "n_policies_with_zero_seed_sd": 6,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         },
@@ -978,7 +1020,10 @@
           ],
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834646,
-          "gap_over_seed_sd": 23.999999986401445,
+          "top_policy_seed_sd": 0.014119431064867606,
+          "gap_over_seed_sd": 2.999999999787516,
+          "gap_over_pooled_seed_sd": 23.999999986401445,
+          "n_policies_with_zero_seed_sd": 6,
           "epistemic_advantage_over_eta0": 0.0,
           "epistemic_advantage_fixed_eta1": 0.0
         }
@@ -989,18 +1034,19 @@
     "readable": true,
     "conditions": {
       "policy_gap_over_seed_sd": {
-        "observed": 23.999999986401633,
+        "observed": 2.999999999787516,
         "op": ">=",
         "threshold": 2.0,
         "pass": true,
-        "reading": "a real difference between policy classes"
+        "reading": "a real difference between policy classes",
+        "note": "read on the LEADING policy's own seed sd; the pooled version is inflated because most policies are exactly deterministic"
       },
       "spearman_calibration_vs_policy_rank": {
         "observed": 0.24425210522959862,
         "op": ">=",
         "threshold": 0.5,
         "pass": false,
-        "reading": "calibration does NOT explain the (absent) ranking"
+        "reading": "calibration does NOT explain the policy ranking"
       },
       "n_seeds": {
         "observed": 10,

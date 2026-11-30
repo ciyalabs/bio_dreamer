@@ -95,6 +95,38 @@ episode is a one-step bandit**: there is no credit assignment problem, so the en
 bonus is the only part of PPO doing work. A tie between them here is a statement about
 the landscape's shape, not evidence that the methods are equivalent.
 
+## What the run says
+
+**Active Inference's epistemic term contributes nothing.** η ∈ {{0.5, 1, 2, 4}} give
+results identical to η = 0 on GB1 and TEV, and +0.011 over it on TrpB4. The
+pre-registration states the consequence in advance: *"If PPO with an entropy bonus
+matches or beats Active Inference, that is the reported result."* It beats it.
+
+**And the reason is Step 6.1's calibration result, acting as a mechanism.** On GB1 all
+seven non-PPO policies tie at **exactly 0.5250** — η = 0, the GFlowNet and MCTS all rank
+by the posterior mean, and the η > 0 policies do too, because the posterior sd is small
+enough that `mean + η·sd` never reorders the top 23. Step 6.1 measured that posterior as
+wildly overconfident (1-sd coverage 0.013–0.060 on GB1 against a calibrated 0.683). **An
+epistemic acquisition needs an epistemic term large enough to change a decision, and this
+one is not.** Expected free energy therefore collapses to greedy whatever η is set to.
+
+**The dominance is landscape-specific**, and the single number in the verdict table hides
+that. On GB1 PPO + entropy leads by 0.042 against seven policies tied at 0.5250 — three
+times its own seed sd. On TrpB4 the gap is 0.000. On TEV everything reaches 1.000, because
+its optimum is a single mutant bought by the mandatory scan, so no policy can be
+distinguished there at all.
+
+**A denominator worth naming.** `policy_gap_over_seed_sd` is reported against the leading
+policy's own seed sd. Pooling the sd across all policies — the first version of this
+collector — gives **24.0** instead of 3.0 on GB1, because seven of the eight are exactly
+deterministic (a fixed ranking's top-k does not vary with the seed) and averaging over
+seven zeros drives the denominator to 0.0018. The gap is real either way and the verdict
+is unchanged, but 24.0 is an artefact and is not the number quoted.
+
+**The mechanism test fails.** `spearman_calibration_vs_policy_rank` is +0.244 against a
+bar of 0.5, so H3's proposed explanation — that the policy ranking is explained by how
+well calibrated the uncertainty is — is not supported by this measurement.
+
 ## Results
 
 {chr(10).join(chr(10) + b for b in blocks)}

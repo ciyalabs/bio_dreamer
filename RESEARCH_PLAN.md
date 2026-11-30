@@ -1835,6 +1835,28 @@ awkward.
 
 **Outputs.** `results/h3_policy.md`; H3 verdict.
 
+### ⚠️ Verdict 2026-11-30 — headline CONTRADICTED, mechanism NOT supported
+
+A real policy difference exists, but only on one landscape. On GB1 **PPO + entropy
+reaches 0.5674 against seven policies tied at exactly 0.5250** — a gap of 0.042, three
+times its own seed sd. On TrpB4 the gap is 0.000; on TEV every policy reaches 1.000
+because its optimum is bought by the mandatory scan.
+
+**Active Inference's epistemic term contributes nothing**: η ∈ {0.5, 1, 2, 4} match
+η = 0 exactly on GB1 and TEV, and beat it by +0.011 on TrpB4. The registered expectation
+— *"if PPO with an entropy bonus matches or beats Active Inference, that is the reported
+result"* — is met.
+
+**Step 6.1's calibration result is the mechanism.** The seven-way exact tie happens
+because the posterior sd is too small to reorder the top 23, so `mean + η·sd` is just
+`mean`. With 1-sd coverage at 0.013–0.060 on GB1 against a calibrated 0.683, expected
+free energy collapses to greedy whatever η is set to.
+
+`spearman_calibration_vs_policy_rank` is **+0.244** against a 0.5 bar, so calibration
+does not explain the ranking. Two declared deviations: the correlation runs across a
+miscalibration sweep rather than four landscapes, and is read on a **fixed η = 1**
+because max-over-η is algebraically confounded with sd scaling.
+
 ---
 
 ## Step 6.3 — H4: Multi-step planning `L` ⚠️ **the main event**

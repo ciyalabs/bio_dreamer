@@ -6,17 +6,17 @@
     "steps_complete": 15,
     "steps_running": 0,
     "steps_partial": 2,
-    "steps_not_started": 11,
+    "steps_not_started": 10,
     "steps_thresholds_failed": 3,
-    "steps_blocked": 3,
-    "runs_total": 294,
+    "steps_blocked": 4,
+    "runs_total": 310,
     "runs_failed": 4,
-    "runs_dirty": 290,
+    "runs_dirty": 306,
     "runs_stale_plan": 223,
     "gates_open": 3,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-11-30T08:14:11+00:00",
+  "generated_at": "2026-11-30T08:30:12+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -9759,51 +9759,671 @@
       "name": "H3: Policy comparison",
       "phase": "6",
       "gate": false,
-      "state": "not-started",
-      "verdict": null,
+      "state": "blocked",
+      "verdict": {
+        "decision": "no-go",
+        "rationale": "H3's headline is CONTRADICTED and its mechanism is NOT supported. A real policy difference exists on GB1: PPO+entropy 0.5674 against seven policies tied at exactly 0.5250, a gap of 0.042 at three times its own seed sd (the pooled-sd version reads 24.0 and is an artefact of seven deterministic policies; not quoted). On TrpB4 the gap is 0.000 and on TEV everything reaches 1.000 because its optimum is scan-reachable. Active Inference's epistemic term contributes +0.0000 on GB1 and TEV and +0.011 on TrpB4, so PPO with an entropy bonus beats it -- the registered expected outcome. The reason is Step 6.1's calibration result acting as a mechanism: the posterior is so overconfident (1-sd coverage 0.013-0.060 on GB1 against 0.683) that mean + eta*sd never reorders the top 23, so expected free energy collapses to greedy whatever eta is. spearman_calibration_vs_policy_rank is +0.244 against a 0.5 bar, so calibration does not explain the ranking. DECLARED DEVIATION: the correlation runs across a miscalibration sweep rather than across four landscapes, and is read on a FIXED eta=1 because max-over-eta is algebraically confounded with sd scaling.",
+        "decided_at": "2026-11-30T08:29:20+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [
         {
           "condition": "policy_gap_over_seed_sd >= 2",
           "hypothesis": "H3",
-          "observed": null,
-          "outcome": "no-data",
+          "observed": 2.999999999787516,
+          "outcome": "pass",
           "aggregate": "latest",
-          "per_variant": []
+          "per_variant": [
+            {
+              "value": 2.999999999787516,
+              "variant": "landscape=GB1, sd_scale=4.0"
+            },
+            {
+              "value": 2.999999999787516,
+              "variant": "landscape=GB1, sd_scale=2.0"
+            },
+            {
+              "value": 2.999999999787516,
+              "variant": "landscape=GB1, sd_scale=1.0"
+            },
+            {
+              "value": 2.999999999787516,
+              "variant": "landscape=GB1, sd_scale=0.5"
+            },
+            {
+              "value": 2.999999999787516,
+              "variant": "landscape=GB1, sd_scale=0.25"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TrpB4, sd_scale=4.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TrpB4, sd_scale=2.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TrpB4, sd_scale=1.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TrpB4, sd_scale=0.5"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TrpB4, sd_scale=0.25"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, sd_scale=4.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, sd_scale=2.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, sd_scale=1.0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, sd_scale=0.5"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, sd_scale=0.25"
+            }
+          ]
         },
         {
           "condition": "n_seeds >= 5 [min]",
           "hypothesis": "H3",
-          "observed": null,
-          "outcome": "no-data",
+          "observed": 10.0,
+          "outcome": "pass",
           "aggregate": "min",
-          "per_variant": []
+          "per_variant": [
+            {
+              "value": 10.0,
+              "variant": "read_on=epistemic_advantage_fixed_eta1, scope=global"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=GB1, sd_scale=4.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=GB1, sd_scale=2.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=GB1, sd_scale=1.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=GB1, sd_scale=0.5"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=GB1, sd_scale=0.25"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TrpB4, sd_scale=4.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TrpB4, sd_scale=2.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TrpB4, sd_scale=1.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TrpB4, sd_scale=0.5"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TrpB4, sd_scale=0.25"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TEV, sd_scale=4.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TEV, sd_scale=2.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TEV, sd_scale=1.0"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TEV, sd_scale=0.5"
+            },
+            {
+              "value": 10.0,
+              "variant": "landscape=TEV, sd_scale=0.25"
+            }
+          ]
         },
         {
           "condition": "spearman_calibration_vs_policy_rank >= 0.5",
           "hypothesis": "H3",
-          "observed": null,
-          "outcome": "no-data",
+          "observed": 0.24425210522959862,
+          "outcome": "fail",
           "aggregate": "latest",
-          "per_variant": []
+          "per_variant": [
+            {
+              "value": 0.24425210522959862,
+              "variant": "read_on=epistemic_advantage_fixed_eta1, scope=global"
+            }
+          ]
         },
         {
           "condition": "eta_zero_reported == 1",
           "hypothesis": "H3",
-          "observed": null,
-          "outcome": "no-data",
+          "observed": 1.0,
+          "outcome": "pass",
           "aggregate": "latest",
-          "per_variant": []
+          "per_variant": [
+            {
+              "value": 1.0,
+              "variant": "read_on=epistemic_advantage_fixed_eta1, scope=global"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=GB1, sd_scale=4.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=GB1, sd_scale=2.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=GB1, sd_scale=1.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=GB1, sd_scale=0.5"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=GB1, sd_scale=0.25"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB4, sd_scale=4.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB4, sd_scale=2.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB4, sd_scale=1.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB4, sd_scale=0.5"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB4, sd_scale=0.25"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TEV, sd_scale=4.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TEV, sd_scale=2.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TEV, sd_scale=1.0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TEV, sd_scale=0.5"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TEV, sd_scale=0.25"
+            }
+          ]
         }
       ],
       "missing_experiments": [
-        "active_inference",
         "gflownet",
         "low_data_regime",
         "mcts",
-        "policy_vs_calibration",
         "ppo_entropy"
       ],
-      "runs": []
+      "runs": [
+        {
+          "id": "028a671fd32d45a79107e3a7f387cdc7",
+          "experiment": "policy_vs_calibration",
+          "variant": {
+            "read_on": "epistemic_advantage_fixed_eta1",
+            "scope": "global"
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:45.874369+00:00",
+          "duration_s": 0.014002,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "eta_zero_reported": 1.0,
+            "n_seeds": 10.0,
+            "spearman_calibration_vs_policy_rank": 0.24425210522959862
+          },
+          "artifacts": [
+            {
+              "path": "results/phase6_h3.json",
+              "kind": "result",
+              "description": "H3 measurements"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "5dfe2c65dd364ea496828aae5ca1442e",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "GB1",
+            "sd_scale": 4.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:27.071569+00:00",
+          "duration_s": 0.036343,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.8320768612747723,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 2.999999999787516
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "27019839b01b4901ae9ef52f217b7578",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "GB1",
+            "sd_scale": 2.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.985303+00:00",
+          "duration_s": 0.016715,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.1876472951258704,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 2.999999999787516
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "9e8d7439547341b39a8b8be3a00be384",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "GB1",
+            "sd_scale": 1.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.900984+00:00",
+          "duration_s": 0.017059,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.05988885913229781,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 2.999999999787516
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d3a651697fa442049935cbcbcb882f76",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "GB1",
+            "sd_scale": 0.5
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.816463+00:00",
+          "duration_s": 0.016885,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.02685457953936797,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 2.999999999787516
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "dbf03beedea5439a91b72e025b5ae16b",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "GB1",
+            "sd_scale": 0.25
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.730511+00:00",
+          "duration_s": 0.017543,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.013062399571505089,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 2.999999999787516
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "83ab8a72778947f8b64f68528139690f",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TrpB4",
+            "sd_scale": 4.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.643958+00:00",
+          "duration_s": 0.017445,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.011179946989535727,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.9981964318257515,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "6d27dd82e6a94442ac943769346023a6",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TrpB4",
+            "sd_scale": 2.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.558242+00:00",
+          "duration_s": 0.017554,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.011179946989535727,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.5298531380200969,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "ee3c252a4fcc41179ca0e237e809fc02",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TrpB4",
+            "sd_scale": 1.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.471482+00:00",
+          "duration_s": 0.017935,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.011179946989535727,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.19136046855067274,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "bab4d5d2dd494fbd839d613b057cf69d",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TrpB4",
+            "sd_scale": 0.5
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.360663+00:00",
+          "duration_s": 0.018526,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.011179946989535727,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.08275675709644377,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "2e86ca387fe8463bbf2b954a677c25df",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TrpB4",
+            "sd_scale": 0.25
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.275039+00:00",
+          "duration_s": 0.017421,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.011179946989535727,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.039458552495145446,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d6b014d171794d228bfef6c067cf63af",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TEV",
+            "sd_scale": 4.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.190827+00:00",
+          "duration_s": 0.017181,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.7214366444807233,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c9ca5c4636cc40168b68530f3057c3cd",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TEV",
+            "sd_scale": 2.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.104050+00:00",
+          "duration_s": 0.017759,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.499937209594374,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a60beb993fbc43d183cfb2c64ab66173",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TEV",
+            "sd_scale": 1.0
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:26.019139+00:00",
+          "duration_s": 0.017228,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.28137636569132235,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d78be379efa34446bf4598287aed837e",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TEV",
+            "sd_scale": 0.5
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:25.906326+00:00",
+          "duration_s": 0.016449,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.1469169910837624,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "0a61293a20bb41058c717f7e0191068a",
+          "experiment": "active_inference",
+          "variant": {
+            "landscape": "TEV",
+            "sd_scale": 0.25
+          },
+          "status": "completed",
+          "started_at": "2026-11-30T08:29:25.814830+00:00",
+          "duration_s": 0.018257,
+          "git_sha": "4f580405febb69336f4c107eebf4a4d4793443d0",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "epistemic_advantage_over_eta0": 0.0,
+            "eta_zero_reported": 1.0,
+            "interval_coverage_1sd": 0.07487127966846666,
+            "n_seeds": 10.0,
+            "policy_gap_over_seed_sd": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        }
+      ]
     },
     {
       "id": "6.3",

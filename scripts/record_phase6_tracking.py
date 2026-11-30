@@ -165,6 +165,27 @@ def record_6_2() -> None:
                     "eta_zero_reported": 1.0,
                     "n_seeds": float(len(doc["config"]["seeds"])),
                 })
+    # The mechanism statistic is computed ACROSS the whole miscalibration sweep, not
+    # per landscape, so it has no per-run home. Logged once against an explicit
+    # `scope: global` variant rather than left as "observed --" in the ledger, which
+    # is how a registered condition quietly stops being checked.
+    if v.get("readable") and "spearman_calibration_vs_policy_rank" in v["conditions"]:
+        c = v["conditions"]["spearman_calibration_vs_policy_rank"]
+        with api.run(
+            "6.2", "policy_vs_calibration",
+            variant={"scope": "global", "read_on": v.get("mechanism_read_on", "")},
+            notes=NOTE.format(src=H3)
+            + " Computed across the miscalibration sweep (all landscapes, all sd"
+              " scales), so it is a single global number by construction. Read on a"
+              " FIXED eta=1: max-over-eta is algebraically confounded with sd scaling.",
+        ) as run:
+            run.log_metrics({
+                "spearman_calibration_vs_policy_rank": c["observed"],
+                "eta_zero_reported": 1.0,
+                "n_seeds": float(len(doc["config"]["seeds"])),
+            })
+            run.log_artifact(str(H3), "result", "H3 measurements")
+
     if v.get("readable"):
         VERDICT_HINTS.append(
             f"bdtrack verdict 6.2 {'go' if v['H3'] == 'PASS' else 'no-go'} "
