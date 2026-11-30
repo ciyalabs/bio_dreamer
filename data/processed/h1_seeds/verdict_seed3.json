@@ -1,0 +1,56 @@
+{
+  "primary": "gp_zeroshot_mean",
+  "models": {
+    "gp_zeroshot_mean": {
+      "metrics": {
+        "spearman_mean": 0.5238313218758347,
+        "margin_over_additive_null": 0.19995012741645007,
+        "frac_assays_beating_null": 0.8181818181818182,
+        "spearman_mean_vs_frozen_regression": 0.2229301573317607
+      },
+      "verdict": {
+        "spearman_mean": false,
+        "margin_over_additive_null": true,
+        "frac_assays_beating_null": true,
+        "spearman_mean_vs_frozen_regression": true
+      },
+      "n_assays": 11,
+      "assays_beating_null": 9
+    },
+    "gp_composite_kernel": {
+      "metrics": {
+        "spearman_mean": 0.5600185299953956,
+        "margin_over_additive_null": 0.23613733553601096,
+        "frac_assays_beating_null": 0.8181818181818182,
+        "spearman_mean_vs_frozen_regression": 0.2591173654513216
+      },
+      "verdict": {
+        "spearman_mean": true,
+        "margin_over_additive_null": true,
+        "frac_assays_beating_null": true,
+        "spearman_mean_vs_frozen_regression": true
+      },
+      "n_assays": 11,
+      "assays_beating_null": 9
+    },
+    "gp_structure_kernel": {
+      "metrics": {
+        "spearman_mean": 0.5844034306815535,
+        "margin_over_additive_null": 0.2605222362221689,
+        "frac_assays_beating_null": 0.8181818181818182,
+        "spearman_mean_vs_frozen_regression": 0.28350226613747953
+      },
+      "verdict": {
+        "spearman_mean": true,
+        "margin_over_additive_null": true,
+        "frac_assays_beating_null": true,
+        "spearman_mean_vs_frozen_regression": true
+      },
+      "n_assays": 11,
+      "assays_beating_null": 9
+    }
+  },
+  "baselines_from": "data/processed/h1_benchmark.json",
+  "note": "thresholds read from plan.yaml step 2.2; baselines reused from the 2.2 run, not recomputed; only the model column changes",
+  "source": "data/processed/h1_seeds/seed3.json"
+}

@@ -1,0 +1,278 @@
+{
+  "instance": "benchmark",
+  "seed": 4,
+  "assays": [
+    "CAPSD_AAV2S_Sinai_2021",
+    "D7PM05_CLYGR_Somermeyer_2022",
+    "F7YBW8_MESOW_Aakre_2015",
+    "F7YBW8_MESOW_Ding_2023",
+    "GCN4_YEAST_Staller_2018",
+    "GFP_AEQVI_Sarkisyan_2016",
+    "HIS7_YEAST_Pokusaeva_2019",
+    "PHOT_CHLRE_Chen_2023",
+    "Q6WV12_9MAXI_Somermeyer_2022",
+    "Q8WTC7_9CNID_Somermeyer_2022",
+    "SPG1_STRSG_Wu_2016"
+  ],
+  "zeroshot": {
+    "saprot/masked-marginals": {
+      "per_assay": {
+        "CAPSD_AAV2S_Sinai_2021": 0.21770317696282812,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.031698954243679515,
+        "F7YBW8_MESOW_Aakre_2015": 0.15416715752395327,
+        "F7YBW8_MESOW_Ding_2023": 0.6362352499388677,
+        "GCN4_YEAST_Staller_2018": 0.16182956868724613,
+        "GFP_AEQVI_Sarkisyan_2016": 0.09892361201766098,
+        "HIS7_YEAST_Pokusaeva_2019": 0.11784410913534653,
+        "PHOT_CHLRE_Chen_2023": 0.8117610382233583,
+        "Q6WV12_9MAXI_Somermeyer_2022": -0.03527381730519531,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.040770156736593136,
+        "SPG1_STRSG_Wu_2016": 0.09043043833525383
+      },
+      "within_order": {
+        "CAPSD_AAV2S_Sinai_2021": 0.054997145633632234,
+        "D7PM05_CLYGR_Somermeyer_2022": -0.010628307251341992,
+        "F7YBW8_MESOW_Aakre_2015": 0.11708410385438658,
+        "F7YBW8_MESOW_Ding_2023": 0.4003266772384815,
+        "GCN4_YEAST_Staller_2018": 0.07765613937524819,
+        "GFP_AEQVI_Sarkisyan_2016": 0.02687753758647961,
+        "HIS7_YEAST_Pokusaeva_2019": 0.1115023023899225,
+        "PHOT_CHLRE_Chen_2023": 0.7947915774228406,
+        "Q6WV12_9MAXI_Somermeyer_2022": -0.050221604970270645,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.051595464260365584,
+        "SPG1_STRSG_Wu_2016": 0.03935461090439275
+      },
+      "within_order_mean": 0.13728588344758233,
+      "mean": 0.20404993918421874,
+      "median": 0.11784410913534653,
+      "min": -0.040770156736593136,
+      "n_positive": 9,
+      "seconds": 0.5
+    },
+    "saprot/wt-marginals": {
+      "per_assay": {
+        "CAPSD_AAV2S_Sinai_2021": 0.46155322514965974,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.3259280644427594,
+        "F7YBW8_MESOW_Aakre_2015": 0.27864294728235695,
+        "F7YBW8_MESOW_Ding_2023": 0.6638017899314772,
+        "GCN4_YEAST_Staller_2018": 0.18644403851184138,
+        "GFP_AEQVI_Sarkisyan_2016": 0.4538907946107361,
+        "HIS7_YEAST_Pokusaeva_2019": 0.207885682121606,
+        "PHOT_CHLRE_Chen_2023": 0.5294081275639557,
+        "Q6WV12_9MAXI_Somermeyer_2022": 0.14091073304143203,
+        "Q8WTC7_9CNID_Somermeyer_2022": 0.17372133460200045,
+        "SPG1_STRSG_Wu_2016": 0.10474452468051307
+      },
+      "within_order": {
+        "CAPSD_AAV2S_Sinai_2021": 0.10739878327014044,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.0029143875143862984,
+        "F7YBW8_MESOW_Aakre_2015": 0.041046297632044884,
+        "F7YBW8_MESOW_Ding_2023": 0.45389783321674043,
+        "GCN4_YEAST_Staller_2018": 0.10732366787745772,
+        "GFP_AEQVI_Sarkisyan_2016": 0.01977683299347422,
+        "HIS7_YEAST_Pokusaeva_2019": 0.037391202718151474,
+        "PHOT_CHLRE_Chen_2023": 0.7521309354732197,
+        "Q6WV12_9MAXI_Somermeyer_2022": -0.07754011245534864,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.0497917336073988,
+        "SPG1_STRSG_Wu_2016": 0.04362302043715404
+      },
+      "within_order_mean": 0.13074282864272924,
+      "mean": 0.3206301147216671,
+      "median": 0.27864294728235695,
+      "min": 0.10474452468051307,
+      "n_positive": 11,
+      "seconds": 0.5
+    },
+    "esm2/masked-marginals": {
+      "per_assay": {
+        "CAPSD_AAV2S_Sinai_2021": 0.3757061814094219,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.036488205445543875,
+        "F7YBW8_MESOW_Aakre_2015": 0.315675764762073,
+        "F7YBW8_MESOW_Ding_2023": 0.4240249813924442,
+        "GCN4_YEAST_Staller_2018": 0.26240850461968257,
+        "GFP_AEQVI_Sarkisyan_2016": 0.08134854128566717,
+        "HIS7_YEAST_Pokusaeva_2019": 0.40942206614419824,
+        "PHOT_CHLRE_Chen_2023": 0.7471305309455255,
+        "Q6WV12_9MAXI_Somermeyer_2022": -1.6803501964725596e-05,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.027552237318531528,
+        "SPG1_STRSG_Wu_2016": 0.11324405013420524
+      },
+      "within_order": {
+        "CAPSD_AAV2S_Sinai_2021": 0.1652522819629553,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.00027764875344014444,
+        "F7YBW8_MESOW_Aakre_2015": 0.22196360842988547,
+        "F7YBW8_MESOW_Ding_2023": 0.045199967534460324,
+        "GCN4_YEAST_Staller_2018": 0.26346101128451066,
+        "GFP_AEQVI_Sarkisyan_2016": 0.011446437594406583,
+        "HIS7_YEAST_Pokusaeva_2019": 0.36223351004194054,
+        "PHOT_CHLRE_Chen_2023": 0.7177625807575189,
+        "Q6WV12_9MAXI_Somermeyer_2022": -0.013960826006661082,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.036911421751154395,
+        "SPG1_STRSG_Wu_2016": 0.06897209594901184
+      },
+      "within_order_mean": 0.1641542631409377,
+      "mean": 0.2488981623016605,
+      "median": 0.26240850461968257,
+      "min": -0.027552237318531528,
+      "n_positive": 9,
+      "seconds": 0.5
+    },
+    "esm2/wt-marginals": {
+      "per_assay": {
+        "CAPSD_AAV2S_Sinai_2021": 0.4841415834457723,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.3194833636108906,
+        "F7YBW8_MESOW_Aakre_2015": 0.33799372156278884,
+        "F7YBW8_MESOW_Ding_2023": 0.4717301638953073,
+        "GCN4_YEAST_Staller_2018": 0.24325247191285065,
+        "GFP_AEQVI_Sarkisyan_2016": 0.43643366983693627,
+        "HIS7_YEAST_Pokusaeva_2019": 0.41865787551447914,
+        "PHOT_CHLRE_Chen_2023": 0.593641253108472,
+        "Q6WV12_9MAXI_Somermeyer_2022": 0.1457757146550707,
+        "Q8WTC7_9CNID_Somermeyer_2022": 0.17146310816399585,
+        "SPG1_STRSG_Wu_2016": 0.12288893172503278
+      },
+      "within_order": {
+        "CAPSD_AAV2S_Sinai_2021": 0.1630728953380289,
+        "D7PM05_CLYGR_Somermeyer_2022": 0.009101834563258185,
+        "F7YBW8_MESOW_Aakre_2015": 0.19092768592629958,
+        "F7YBW8_MESOW_Ding_2023": 0.06078860366137188,
+        "GCN4_YEAST_Staller_2018": 0.2591366067695479,
+        "GFP_AEQVI_Sarkisyan_2016": 0.013813423474955934,
+        "HIS7_YEAST_Pokusaeva_2019": 0.3936760224955857,
+        "PHOT_CHLRE_Chen_2023": 0.6868103095506132,
+        "Q6WV12_9MAXI_Somermeyer_2022": -0.03319550560199053,
+        "Q8WTC7_9CNID_Somermeyer_2022": -0.038240822293654365,
+        "SPG1_STRSG_Wu_2016": 0.07962507074504556
+      },
+      "within_order_mean": 0.1623196476935511,
+      "mean": 0.3404965324937815,
+      "median": 0.33799372156278884,
+      "min": 0.12288893172503278,
+      "n_positive": 11,
+      "seconds": 0.5
+    }
+  },
+  "prior_mean": {
+    "CAPSD_AAV2S_Sinai_2021": {
+      "ridge_count": 0.5523743160992303,
+      "ridge_count_zeroshot": 0.5527063222405526,
+      "ridge_count_within_order": 0.3593585500266333,
+      "ridge_count_zeroshot_within_order": 0.3605766047935656,
+      "ridge_count_zeroshot_wt": 0.5615874480993985
+    },
+    "D7PM05_CLYGR_Somermeyer_2022": {
+      "ridge_count": 0.3573565132591913,
+      "ridge_count_zeroshot": 0.35522850731639577,
+      "ridge_count_within_order": 0.2220554964380102,
+      "ridge_count_zeroshot_within_order": 0.21959478683087666,
+      "ridge_count_zeroshot_wt": 0.40141019813653567
+    },
+    "F7YBW8_MESOW_Aakre_2015": {
+      "ridge_count": 0.3654491027733961,
+      "ridge_count_zeroshot": 0.38656588451260854,
+      "ridge_count_within_order": 0.26375270998246014,
+      "ridge_count_zeroshot_within_order": 0.2939526770051762,
+      "ridge_count_zeroshot_wt": 0.3598974996393928
+    },
+    "F7YBW8_MESOW_Ding_2023": {
+      "ridge_count": 0.6524267682593959,
+      "ridge_count_zeroshot": 0.6815227426001099,
+      "ridge_count_within_order": 0.40141163098458127,
+      "ridge_count_zeroshot_within_order": 0.4424005546478748,
+      "ridge_count_zeroshot_wt": 0.6970316118310789
+    },
+    "GCN4_YEAST_Staller_2018": {
+      "ridge_count": -0.1797960922266752,
+      "ridge_count_zeroshot": 0.1625329962028152,
+      "ridge_count_within_order": -0.11758273098862877,
+      "ridge_count_zeroshot_within_order": 0.07763078263323628,
+      "ridge_count_zeroshot_wt": 0.18548280972629952
+    },
+    "GFP_AEQVI_Sarkisyan_2016": {
+      "ridge_count": 0.42444706229951,
+      "ridge_count_zeroshot": 0.42803636061452893,
+      "ridge_count_within_order": 0.288735134643258,
+      "ridge_count_zeroshot_within_order": 0.28915615871941014,
+      "ridge_count_zeroshot_wt": 0.024035218875095767
+    },
+    "HIS7_YEAST_Pokusaeva_2019": {
+      "ridge_count": 0.48446766231846755,
+      "ridge_count_zeroshot": 0.48367984937107955,
+      "ridge_count_within_order": 0.49130379772158,
+      "ridge_count_zeroshot_within_order": 0.4908418438125064,
+      "ridge_count_zeroshot_wt": 0.49333695136744987
+    },
+    "PHOT_CHLRE_Chen_2023": {
+      "ridge_count": 0.5807770568005751,
+      "ridge_count_zeroshot": 0.6567477132481434,
+      "ridge_count_within_order": 0.5139726647145967,
+      "ridge_count_zeroshot_within_order": 0.6179275515373995,
+      "ridge_count_zeroshot_wt": 0.6068136116253816
+    },
+    "Q6WV12_9MAXI_Somermeyer_2022": {
+      "ridge_count": 0.3768542676139962,
+      "ridge_count_zeroshot": 0.3797740382641043,
+      "ridge_count_within_order": 0.3274793068052858,
+      "ridge_count_zeroshot_within_order": 0.3308126370064342,
+      "ridge_count_zeroshot_wt": 0.38807517779644807
+    },
+    "Q8WTC7_9CNID_Somermeyer_2022": {
+      "ridge_count": 0.22613947879704627,
+      "ridge_count_zeroshot": 0.22557989157059075,
+      "ridge_count_within_order": 0.1732908134976859,
+      "ridge_count_zeroshot_within_order": 0.17270963936354625,
+      "ridge_count_zeroshot_wt": 0.24575059531897112
+    },
+    "SPG1_STRSG_Wu_2016": {
+      "ridge_count": 0.327713970765269,
+      "ridge_count_zeroshot": 0.32571008323949974,
+      "ridge_count_within_order": 0.3716572896424638,
+      "ridge_count_zeroshot_within_order": 0.37344247046052975,
+      "ridge_count_zeroshot_wt": 0.3351107828327622
+    }
+  },
+  "zeroshot_backbone_for_prior_mean": "saprot",
+  "zeroshot_means_all_backbones": {
+    "saprot": 0.20404993918421874,
+    "esm2": 0.2488981623016605
+  },
+  "ours": {
+    "reward head (depth-aware)": 0.409,
+    "frozen ridge + mutation count": 0.39,
+    "additive null": 0.324,
+    "frozen ridge": 0.301
+  },
+  "literature": {
+    "ProteinNPT": 0.56,
+    "MULTI-evolve": 0.61,
+    "Kermut": 0.62,
+    "Cerebra": 0.65
+  },
+  "metrics": {
+    "ridge_count_mean": 0.37892819152358204,
+    "ridge_count_zeroshot_mean": 0.421644035380039,
+    "zeroshot_feature_margin": 0.042715843856456936,
+    "zeroshot_feature_margin_median": 0.0029197706501080667,
+    "zeroshot_feature_margin_excluding_top_two": 0.005730504171551937,
+    "zeroshot_feature_margin_wt_marginals_sensitivity": 0.011847436226310182,
+    "ridge_count_within_order_mean": 0.29958496940617513,
+    "ridge_count_zeroshot_within_order_mean": 0.33354960971005054
+  },
+  "delta_per_assay": {
+    "CAPSD_AAV2S_Sinai_2021": 0.0003320061413223385,
+    "D7PM05_CLYGR_Somermeyer_2022": -0.0021280059427955522,
+    "F7YBW8_MESOW_Aakre_2015": 0.021116781739212442,
+    "F7YBW8_MESOW_Ding_2023": 0.02909597434071398,
+    "GCN4_YEAST_Staller_2018": 0.3423290884294904,
+    "GFP_AEQVI_Sarkisyan_2016": 0.0035892983150189184,
+    "HIS7_YEAST_Pokusaeva_2019": -0.0007878129473880002,
+    "PHOT_CHLRE_Chen_2023": 0.07597065644756829,
+    "Q6WV12_9MAXI_Somermeyer_2022": 0.0029197706501080667,
+    "Q8WTC7_9CNID_Somermeyer_2022": -0.0005595872264555213,
+    "SPG1_STRSG_Wu_2016": -0.0020038875257692434
+  },
+  "carried_by": [
+    "GCN4_YEAST_Staller_2018",
+    "PHOT_CHLRE_Chen_2023"
+  ]
+}

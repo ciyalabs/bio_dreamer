@@ -213,7 +213,8 @@ def run_residue(tr, args, device) -> dict:
             # run spent computing a loss that is then multiplied by nothing.
             if args.contrastive > 0 and w > 0:
                 l_con = model.contrastive(h_t, h_next, pos, aa, args.temperature)
-            loss = (w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
+            loss = (w * l_dyn + args.inverse_weight * l_inv + l_rew
+                    + args.sigreg * l_sig
                     + args.token_weight * l_tok + w * args.contrastive * l_con
                     + args.recon_weight * l_rec)
             opt.zero_grad()
@@ -310,7 +311,8 @@ def run_one(tr, args, device) -> dict:
             l_inv = ce(lp, pos[b]) + ce(la, aa[b])
             l_rew = (model.predict_reward(h_next) - y[dst[b]]).pow(2).mean()
             l_sig = model.sigreg(h_next)
-            loss = w * l_dyn + l_inv + l_rew + args.sigreg * l_sig
+            loss = (w * l_dyn + args.inverse_weight * l_inv + l_rew
+                    + args.sigreg * l_sig)
             opt.zero_grad()
             loss.backward()
             if args.clip_grad > 0:
@@ -353,6 +355,14 @@ def main() -> int:
              "the stronger MLM-style anchor over every residue.",
     )
     ap.add_argument("--token-weight", type=float, default=1.0)
+    ap.add_argument(
+        "--inverse-weight", type=float, default=1.0,
+        help="weight on the inverse-dynamics cross-entropies. 1.0 is the registered "
+             "architecture; 0 removes the head's gradient, which is Step 7.1's "
+             "`abl_inverse_head`. Step 1.4 recovers position and residue at 0.999 from "
+             "the FROZEN rows, so the term is expected to contribute almost nothing -- "
+             "and that expectation is what the ablation is for.",
+    )
     ap.add_argument(
         "--contrastive", type=float, default=0.0,
         help="remedy 3 on Step 3.2's ladder: weight on the action-contrastive (AC-MTM) "
@@ -457,7 +467,12 @@ def main() -> int:
     skipped: dict = {}
     for n in names:
         t0 = time.time()
-        tr = build(n, max_transitions=args.max_transitions, seed=args.seed,
+        # `or None` so 0 means UNCAPPED, matching scripts/encode_residue_states.py.
+        # Without it the two scripts read the same flag differently: 0 asks the encoder
+        # for every transition and asks `transition_index` for a sample of size zero,
+        # and the run then skips every assay below --min-transitions with no error.
+        # Measured 2026-11-30: fifteen Step 7.1 runs produced empty results that way.
+        tr = build(n, max_transitions=args.max_transitions or None, seed=args.seed,
                    state=args.state)
         print(f"{n}: {len(tr):,} transitions over {len(tr.z):,} states, "
               f"transitions retained {tr.transition_coverage:.0%} "

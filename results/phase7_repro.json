@@ -1,0 +1,91 @@
+{
+ "git_sha": "8756104e7d929a2e7d4fad0bf847032a0e9229f1",
+ "tree_dirty": true,
+ "targets": [
+  {
+   "target": "firewall",
+   "what": "Step 0.3's hard gate: the leakage firewall's own test suite",
+   "command": "/home/samani/Downloads/projs/bio_dreamer/.venv/bin/python -m pytest tests/unit/test_firewall.py -q",
+   "seconds": 0.6,
+   "exit_code": 0,
+   "tail": "...........................                                              [100%]\n27 passed in 0.35s",
+   "outcome": "reproduced"
+  },
+  {
+   "target": "epistasis",
+   "what": "Step 1.1's gate metrics over every landscape",
+   "command": "/home/samani/Downloads/projs/bio_dreamer/.venv/bin/python -I scripts/epistasis_audit.py --no-track",
+   "committed_artifact": "data/processed/epistasis_audit.json",
+   "seconds": 764.1,
+   "exit_code": 0,
+   "tail": "  ParD3    rse_count               0.0s\n\nwrote data/processed/epistasis_audit.json  (16 landscapes)",
+   "diff": {
+    "n_values_compared": 709,
+    "n_only_before": 0,
+    "n_only_after": 0,
+    "max_abs_diff": 0.0,
+    "max_abs_diff_at": "",
+    "max_rel_diff": 0.0,
+    "max_rel_diff_at": "",
+    "identical": true
+   },
+   "outcome": "identical"
+  },
+  {
+   "target": "h1",
+   "what": "the H1 headline at its registered split seed 0",
+   "committed_artifact": "data/processed/gp_reward_zs-msa-transformer_structkern.json",
+   "diff": {
+    "n_values_compared": 146,
+    "n_only_before": 0,
+    "n_only_after": 33,
+    "max_abs_diff": 0.0,
+    "max_abs_diff_at": "",
+    "max_rel_diff": 0.0,
+    "max_rel_diff_at": "",
+    "identical": false
+   },
+   "outcome": "identical on every shared value; 33 field(s) added"
+  },
+  {
+   "target": "manifest",
+   "what": "every sha256 recorded in DATA_REGISTER.md, recomputed from disk",
+   "files": [
+    {
+     "file": "data/raw/proteingym/DMS_ProteinGym_substitutions.zip",
+     "expected": "3a83766254ac",
+     "observed": "3a83766254ac",
+     "outcome": "match"
+    },
+    {
+     "file": "data/raw/proteingym/cv_folds_multiples_substitutions.zip",
+     "expected": "4f1453ee8ccf",
+     "observed": "4f1453ee8ccf",
+     "outcome": "match"
+    },
+    {
+     "file": "data/raw/proteingym/DMS_substitutions_reference.csv",
+     "expected": "a8f498011532",
+     "observed": "a8f498011532",
+     "outcome": "match"
+    },
+    {
+     "file": "zero_shot_substitutions_scores.zip",
+     "expected": "3fd7cdb5e78f",
+     "outcome": "not on disk"
+    },
+    {
+     "file": "data/raw/ssmula/data.zip",
+     "expected": "6acdf302d412",
+     "observed": "6acdf302d412",
+     "outcome": "match"
+    }
+   ],
+   "n_match": 4,
+   "n_mismatch": 0,
+   "n_missing": 1,
+   "outcome": "0 mismatch(es), 1 missing"
+  }
+ ],
+ "all_identical": false
+}

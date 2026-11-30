@@ -374,12 +374,23 @@ def main() -> int:
     pis: dict[str, float] = {}
     saved: dict[str, np.ndarray] = {}  # predictions + variances for Step 2.3
 
+    eligible_counts: dict[str, dict[str, int]] = {}
     for n in names:
         a = load_assay(n, limits)
-        tr, te = h1_split(a.order, seed=args.seed)
         z = np.load(CACHE / f"{BACKBONE}__{n}.npz")
         row = {k: i for i, k in enumerate(z["keys"])}
         emb = z["emb"]
+        # The training draw can only use variants that have an embedding. At seed 0 on
+        # the original cache exactly 300 are eligible, so this changes nothing; with the
+        # pool encoded it lets the split seed move, which Step 7.2 requires and which
+        # was impossible before (every seed but 0 raised KeyError).
+        cached = np.array([sequence_hash(str(sq)) in row for sq in a.sequence])
+        tr, te = h1_split(a.order, seed=args.seed, eligible=cached)
+        eligible_counts[n] = {
+            "order_le2_pool": int((a.order <= 2).sum()),
+            "order_le2_cached": int(cached[a.order <= 2].sum()),
+            "train": int(len(tr)),
+        }
 
         def feats(idx):
             return emb[[row[sequence_hash(s)] for s in a.sequence[idx]]].astype(np.float64)
@@ -527,7 +538,8 @@ def main() -> int:
               f"the 11-assay benchmark mean, not {args.instance}'s")
 
     OUT.write_text(json.dumps(
-        {"instance": args.instance, "seed": args.seed, "per_assay": res,
+        {"instance": args.instance, "seed": args.seed,
+         "split_eligibility": eligible_counts, "per_assay": res,
          "within_order": wo, "metrics": metrics,
          "composite_pi_per_assay": pis,
          "ridge_baseline_cited": RIDGE_BASELINE,
@@ -538,10 +550,14 @@ def main() -> int:
 
     with tracking.run(
         "2.4", "gp_composite_kernel",
+        # the split seed is in the variant as well as the seed column: Step 7.2 runs
+        # this at several split seeds and they are different measurements, not
+        # re-recordings of one
         variant={"instance": args.instance, "kernel": "rbf_sequence+composite",
                  "mean": "affine_zeroshot", "structure_kernel": False,
                  "zeroshot_backbone": args.zs_backbone,
-                 "embedding_backbone": args.embed_backbone},
+                 "embedding_backbone": args.embed_backbone,
+                 "split_seed": args.seed},
         config={"steps": args.steps, "lr": args.lr, "backbone": BACKBONE,
                 "zeroshot": args.zs_backbone},
         seed=args.seed, datasets=[str(CACHE), str(zs_file)],

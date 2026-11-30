@@ -338,3 +338,12 @@ results/pod_ddpm_fixed/ck_*/
 !results/pod_ddpm_fixed/*.log
 results/pod_repair/ck_*/
 !results/pod_repair/*.log
+
+# Step 7.2's reproducibility check keeps the committed artifact and the re-run side by
+# side. The `__committed` half is a copy of a file that is already in git under
+# data/processed/, so only the re-run is committed -- that is the half git does not have.
+results/phase7_repro_artifacts/*__committed.json
+
+# scripts/phase7_h1_seeds.sh keeps the committed seed-0 pair aside while it sweeps and
+# restores it on exit. Those two are working copies of files that are already in git.
+data/processed/h1_seeds/.committed_*

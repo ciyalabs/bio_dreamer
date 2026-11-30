@@ -130,10 +130,19 @@ def test_mmap_rows_reorders_without_materialising_the_whole_table(tmp_path):
     np.testing.assert_array_equal(view[np.array([4, 0])], table[[11, 7]])
 
 
-def test_transition_index_needs_no_cache_and_finds_more_than_the_pooled_one():
-    """The coverage gap: the pooled cache was built for the H1 split, which excludes the
-    low-order PARENTS of transitions. The index computed from mutant strings alone must
-    find strictly more, or encoding against it buys nothing.
+def test_transition_index_needs_no_cache_and_is_never_beaten_by_a_restricted_one():
+    """`transition_index(present=None)` is the upper bound: no cache can beat it.
+
+    This test used to assert the stronger thing -- that D7PM05's POOLED cache gives
+    strictly fewer transitions, because that cache was built for the H1 split and
+    excluded the low-order PARENTS of transitions (55 usable of 20,513). That was a fact
+    about the data on disk, not an invariant of the code, and Step 7.2 changed it:
+    encoding H1's full order<=2 training pool so the split seed could vary also supplied
+    every missing parent, and the pooled cache now reaches 100% coverage on this assay.
+
+    The coverage gap it was written to guard is documented in
+    `results/world_model_B.md`, and the invariant that survives is asserted here: a
+    `present` filter can only ever remove transitions, never add them.
     """
     from biodreamer.world_model import transition_index
 
@@ -150,8 +159,14 @@ def test_transition_index_needs_no_cache_and_finds_more_than_the_pooled_one():
         with np.load(f) as z:
             present = set(z["keys"])
         _, src_cached, _, _, _, cov_cached = transition_index(assay, present=present)
-        assert cov_cached < 1.0
-        assert len(src_cached) < len(src_all)
+        assert cov_cached <= 1.0
+        assert len(src_cached) <= len(src_all)
+
+    # and a filter that admits almost nothing must bite, which is what makes the
+    # inequality above a real check rather than a tautology
+    _, src_few, _, _, _, cov_few = transition_index(assay, present={"no-such-hash"})
+    assert len(src_few) == 0
+    assert cov_few < 1.0
 
 
 def test_build_rejects_an_unknown_state():

@@ -280,7 +280,13 @@ def main() -> int:
     loaded = {}
     for n in names:
         a = load_assay(n, limits)
-        tr, te = h1_split(a.order, seed=args.seed)
+        # Same eligibility fallback as scripts/gp_reward.py, for the same reason: the
+        # pooled cache was built for ONE training draw, so any other split seed asks for
+        # a variant with no embedding and dies on a KeyError. The mask is consulted only
+        # if the registered draw would do that, so seed 0 is bit-identical.
+        cached_emb = set(np.load(CACHE / f"{POOLED_BACKBONE}__{n}.npz")["keys"])
+        eligible = np.array([sequence_hash(str(sq)) in cached_emb for sq in a.sequence])
+        tr, te = h1_split(a.order, seed=args.seed, eligible=eligible)
         wt = resolve_wild_type(a, n)
         pos = sorted({p for m in a.mutant[te] for _, p, _ in parse_subs(m)})
         loaded[n] = (a, tr, te, wt, pos)

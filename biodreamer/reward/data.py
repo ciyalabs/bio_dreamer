@@ -124,17 +124,40 @@ def load_assay(name: str, limits: dict[str, float] | None = None) -> Assay:
 
 
 def h1_split(
-    order: np.ndarray, cap: int = H1_TRAIN_CAP, seed: int = 0
+    order: np.ndarray, cap: int = H1_TRAIN_CAP, seed: int = 0,
+    eligible: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Registered H1 protocol: <=`cap` order<=2 for training, all order>=3 for test.
 
     The cap is sampled rather than taken head-first, because ProteinGym files are
     often ordered by position and the first 300 rows would be the N-terminus.
+
+    `eligible` is a boolean mask of variants that can actually be used -- in practice,
+    the ones with an embedding. It exists because the cache was built for ONE draw: the
+    pool is 11,317 variants on D7PM05 and 300 of them are encoded, so every seed but 0
+    sampled variants that do not exist and died on a `KeyError` (measured 2026-11-30,
+    Step 7.2).
+
+    It is applied ONLY as a fallback. The registered draw is taken first, from the whole
+    order<=2 pool; the mask is consulted only if that draw asks for a variant that does
+    not exist, and then the draw is retaken from the eligible pool alone. That ordering
+    matters and the first version of this got it wrong: masking up front changes the
+    seed-0 split wherever MORE order<=2 variants happen to be cached than the original
+    draw used -- 4,098 of CAPSD's 11,365 against a draw of 300 -- and H1's published
+    number moved under it (max |delta| 0.328, caught by scripts/phase7_repro.py before
+    anything was committed). `tests/unit/test_reward.py` pins both halves.
     """
     low = np.flatnonzero(order <= 2)
     high = np.flatnonzero(order >= H1_TEST_MIN_ORDER)
     if len(low) > cap:
-        low = np.random.default_rng(seed).choice(low, size=cap, replace=False)
+        drawn = np.random.default_rng(seed).choice(low, size=cap, replace=False)
+        if eligible is not None and not eligible[drawn].all():
+            pool = low[eligible[low]]
+            drawn = (np.random.default_rng(seed).choice(pool, size=cap, replace=False)
+                     if len(pool) > cap else pool)
+        low = drawn
+    elif eligible is not None:
+        low = low[eligible[low]]
     return np.sort(low), high
 
 

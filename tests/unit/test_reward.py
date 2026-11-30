@@ -580,3 +580,75 @@ def test_shared_weight_still_works_without_an_assay_index():
     head.eval()
     out = head(torch.zeros(2, 8), order=torch.tensor([1, 5]))
     assert out["fitness"][0] > out["fitness"][1]
+
+
+def test_eligibility_mask_cannot_change_the_registered_h1_split():
+    """Step 7.2 added `eligible` to `h1_split`. H1's verdict must not move because of it.
+
+    The mask exists so the split SEED can vary once the order<=2 pool is encoded. On the
+    cache H1 was actually decided on, exactly `cap` variants are eligible per assay, the
+    sampling branch is never reached, and the training set is the same set it always
+    was. If this test fails, a published H1 number has silently changed.
+    """
+    import numpy as np
+
+    from biodreamer.reward.data import H1_TRAIN_CAP, h1_split
+
+    rng = np.random.default_rng(0)
+    order = np.concatenate([np.ones(5000, int), np.full(2000, 3)])
+    rng.shuffle(order)
+
+    # the cache as it was: one draw of `cap` order<=2 variants, nothing else
+    tr0, te0 = h1_split(order, seed=0)
+    cached = np.zeros(len(order), bool)
+    cached[tr0] = True
+    cached[order >= 3] = True
+
+    for seed in range(4):
+        tr, te = h1_split(order, seed=seed, eligible=cached)
+        assert np.array_equal(tr, tr0), (
+            f"seed {seed} moved the training set even though only {len(tr0)} variants "
+            "are eligible -- the registered split is no longer fixed"
+        )
+        assert np.array_equal(te, te0)
+
+    # and with the pool encoded, the seed is a real parameter again
+    everything = np.ones(len(order), bool)
+    draws = {tuple(h1_split(order, seed=s, eligible=everything)[0]) for s in range(4)}
+    assert len(draws) == 4, "with the pool encoded, different seeds must differ"
+    assert all(len(d) == H1_TRAIN_CAP for d in draws)
+
+
+def test_eligibility_is_a_fallback_and_not_a_filter():
+    """The registered draw wins whenever it is usable, even if MORE is cached.
+
+    This is the bug the first version had: masking the pool before drawing moves the
+    seed-0 split on every assay where extra order<=2 variants were cached by some other
+    workload -- 4,098 of CAPSD's 11,365 against a draw of 300 -- which silently changes
+    a published H1 number. The mask may only rescue a draw that would otherwise crash.
+    """
+    import numpy as np
+
+    from biodreamer.reward.data import h1_split
+
+    order = np.ones(5000, int)
+    order[4000:] = 3
+
+    registered, _ = h1_split(order, seed=0)
+    # a cache holding the registered draw AND 900 further order<=2 variants
+    generous = np.zeros(len(order), bool)
+    generous[registered] = True
+    generous[np.setdiff1d(np.arange(4000), registered)[:900]] = True
+    assert generous[:4000].sum() > len(registered)
+
+    kept, _ = h1_split(order, seed=0, eligible=generous)
+    assert np.array_equal(kept, registered), (
+        "a larger eligible pool changed the registered draw; the mask is filtering "
+        "when it should only be rescuing"
+    )
+
+    # but a draw that reaches an unencoded variant must fall back rather than crash
+    stingy = np.zeros(len(order), bool)
+    stingy[np.arange(0, 4000, 2)] = True          # half the pool, not the drawn half
+    rescued, _ = h1_split(order, seed=0, eligible=stingy)
+    assert stingy[rescued].all(), "the fallback returned variants with no embedding"

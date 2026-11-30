@@ -105,8 +105,13 @@ def main() -> int:
 
     with tracking.run(
         "2.4", "h1_verdict_rescored",
-        variant={"instance": "benchmark", "model": PRIMARY, "rescored": True},
-        config={"source": args.source}, seed=0, datasets=[str(H1), args.source],
+        # the split seed comes from the source rather than being hard-coded 0: Step 7.2
+        # re-reads the verdict at several split seeds, and a hard-coded 0 would record
+        # every one of them as the same single-seed run.
+        variant={"instance": "benchmark", "model": PRIMARY, "rescored": True,
+                 "split_seed": int(gp.get("seed", 0))},
+        config={"source": args.source}, seed=int(gp.get("seed", 0)),
+        datasets=[str(H1), args.source],
         notes=("H1's four registered conditions re-read against the Step 2.4 reward model. "
                "Thresholds come from plan.yaml and baselines are reused from the 2.2 run "
                "rather than recomputed, so only the model column changes. Primary is "

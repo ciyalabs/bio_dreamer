@@ -170,6 +170,55 @@ def h1_sequences(limit_assays: int | None = None) -> dict[str, list[str]]:
     return out
 
 
+def h1_reseed_sequences(limit_assays: int | None = None) -> dict[str, list[str]]:
+    """Every order<=2 variant of the H1 assays, not just the 300 one split drew.
+
+    Step 7.2 asks for >= 3 seeds on every headline number. H1's headline could not be
+    re-seeded at all: `h1_split` SAMPLES 300 training points from the order<=2 pool, and
+    the cache holds only the draw seed 0 made, so seeds 1-4 all died on a missing
+    embedding (`KeyError` on a sequence hash, measured 2026-11-30). Encoding the whole
+    pool -- 73,035 variants, of which 60,424 were missing -- makes the split seed a free
+    parameter instead of a fixed one.
+
+    The test half needs nothing: it is every order>=3 variant and is already cached.
+    """
+    # `assays_for("benchmark")` and NOT budget["h1_assays"]: the budget lists the 7
+    # assays the original encode was scoped to, while `scripts/gp_reward.py` scores 11.
+    # Encoding the budget's 7 would leave HIS7 and F7YBW8_Aakre short and the re-seed
+    # would still die on a missing key -- measured, not assumed.
+    from biodreamer.reward.data import assays_for
+
+    names = assays_for("benchmark")
+    wanted = set(names[:limit_assays] if limit_assays else names)
+    # Four of the eleven are on the firewall's banned list. H1 already trains on 300
+    # order<=2 variants of each, encoded under a different workload, but widening the
+    # TRAINING CORPUS for a held-out evaluation assay is exactly what the ban is for, so
+    # they are dropped here and the consequence is reported rather than worked around:
+    # their training draw stays frozen at whatever is already cached, so the split seed
+    # does not move on those assays.
+    banned = set(yaml.safe_load(REGISTRY.read_text())["banned_proteingym_assays"])
+    skipped = sorted(wanted & banned)
+    wanted = wanted - banned
+    if skipped:
+        print(f"  firewall: NOT widening {len(skipped)} banned assay(s): "
+              f"{', '.join(skipped)}")
+
+    out: dict[str, list[str]] = {}
+    with zipfile.ZipFile(PG_ZIP) as z:
+        for name in sorted(n for n in z.namelist() if n.endswith(".csv")):
+            assay = Path(name).stem
+            if assay not in wanted:
+                continue
+            df = pd.read_csv(
+                io.BytesIO(z.read(name)), usecols=["mutant", "mutated_sequence"]
+            )
+            order = df["mutant"].astype(str).str.count(":") + 1
+            seqs = (df.loc[order <= 2, "mutated_sequence"]
+                      .astype(str).str.upper().unique().tolist())
+            out[assay] = seqs
+    return out
+
+
 def landscape_sequences() -> dict[str, list[str]]:
     """Full combinatorial landscapes, as whole proteins. Phase 6 scores every candidate.
 
@@ -265,6 +314,7 @@ def probe_sequences(n: int = 200) -> dict[str, list[str]]:
 
 WORKLOADS = {
     "h1": h1_sequences,
+    "h1-reseed": h1_reseed_sequences,
     "landscapes": landscape_sequences,
     "phase6-features": phase6_feature_sequences,
     "probe": probe_sequences,

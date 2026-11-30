@@ -1,0 +1,293 @@
+{
+ "ablations": [
+  {
+   "id": "abl_pooling",
+   "question": "Per-residue versus pooled latent",
+   "status": "MISSING",
+   "metric": "rank_preserved_vs_input (Step 3.2's gate metric)",
+   "why_missing": "the two arms differ in assay set (every planning assay against GCN4 alone) and in epoch count (20 against 3) as well as in state, so the 0.553/0.146 gap cannot be attributed to pooling. The pooled arm also reaches that score on a cache that admits 55 of D7PM05's 20,513 transitions, so it is scored on a different and much easier transition set. A paired run is needed.",
+   "arms": {},
+   "also": {
+    "pooled, planning assays, 20 epochs (CONFOUNDED)": {
+     "value": 0.5531112776970003,
+     "source": "3.2/latent_rank@2d1584f2",
+     "kind": "ledger"
+    },
+    "per-residue, GCN4, 3 epochs (CONFOUNDED)": {
+     "value": 0.14603723733083562,
+     "source": "3.2/latent_rank@d9209694",
+     "kind": "ledger"
+    },
+    "pooling penalty on inverse-dynamics recovery (Step 1.4)": {
+     "value": 0.05740740740740746,
+     "source": "1.4/recovery_pooled_vs_residue@f106a417",
+     "kind": "ledger"
+    }
+   }
+  },
+  {
+   "id": "abl_inverse_head",
+   "question": "With / without inverse-dynamics head",
+   "status": "MISSING",
+   "metric": "rank_preserved_vs_input, one_step_vs_identity",
+   "why_missing": "never run. Step 3.1's docstring predicts the head contributes almost no gradient because Step 1.4 recovers position and residue at 0.999 from the frozen rows, and `world_model_B.md` measures inverse position top-1 at 1.000 from epoch 1 -- but predicting that a term does nothing is not the same as removing it and measuring that nothing changes.",
+   "arms": {},
+   "also": {
+    "the anchor task is already free in the frozen encoder (Step 1.4)": {
+     "value": 0.9990740740740741,
+     "source": "1.4/mutation_recovery@7784a874",
+     "kind": "ledger"
+    }
+   }
+  },
+  {
+   "id": "abl_sigreg",
+   "question": "With / without SIGReg, and the action-contrastive alternative",
+   "status": "MISSING",
+   "metric": "rank_preserved_vs_input, one_step_vs_identity",
+   "why_missing": "SIGReg OFF was never run at all -- the registered ladder adds rungs and never removes the one term the architecture already has, and SIGReg is described in Step 3.1 as the ONLY anti-collapse mechanism. The action-contrastive alternative was run but only in prose, on one assay at one seed, and not under the ledger.",
+   "arms": {},
+   "also": {
+    "action-contrastive alone, D7PM05, 20 epochs, seed 0": {
+     "value": 0.022,
+     "source": "results/world_model_B.md -- The remedy ladder, run in its registered order (prose only)",
+     "kind": "prose"
+    },
+    "action-contrastive + latent LayerNorm": {
+     "value": 0.25,
+     "source": "results/world_model_B.md -- The remedy ladder, run in its registered order (prose only)",
+     "kind": "prose"
+    }
+   }
+  },
+  {
+   "id": "abl_dynamics",
+   "question": "Flow matching vs DDPM vs deterministic",
+   "status": "MEASURED",
+   "metric": "error_growth_slope over a rollout; reward correlation at the end of it",
+   "note": "this ablation IS Phase 4, at 3 seeds. The flow arm is recorded as NOT SUCCESSFULLY TRAINED rather than as a loss: it diverged on 3 of 3 seeds, and PREREGISTRATION.md forbids reading it as evidence about flow matching.",
+   "arms": {
+    "deterministic (B), slope": {
+     "value": -0.0009557929200430715,
+     "source": "4.2/error_compounding_3arm@11de0117",
+     "kind": "ledger"
+    },
+    "DDPM, slope": {
+     "value": 0.050637432980158964,
+     "source": "4.2/error_compounding_3arm@11de0117",
+     "kind": "ledger"
+    },
+    "deterministic (B), reward corr": {
+     "value": 0.9562732179959615,
+     "source": "4.2/error_compounding_3arm@11de0117",
+     "kind": "ledger"
+    },
+    "DDPM, reward corr": {
+     "value": 0.6186200976371765,
+     "source": "4.2/error_compounding_3arm@11de0117",
+     "kind": "ledger"
+    },
+    "flow matching, diverged seeds": {
+     "value": 3.0,
+     "source": "4.1/flow_training@35119d29",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  },
+  {
+   "id": "abl_sampling_steps",
+   "question": "Few-step versus many-step sampling",
+   "status": "MEASURED",
+   "metric": "few_step_fidelity (K=4 against the many-step reference)",
+   "note": "Step 4.1's gate asks for >= 0.95 and the measurement is 0.039, so few-step sampling is not equivalent to many-step here. The cost arm says the many-step alternative costs 51x and buys negative accuracy, so neither side of the ablation supports the generative head.",
+   "arms": {
+    "few-step fidelity, DDPM, fixed-DDIM": {
+     "value": 0.0385356272260348,
+     "source": "4.1/few_step_equivalence@d667fce8",
+     "kind": "ledger"
+    },
+    "cost ratio, DDPM over deterministic": {
+     "value": 51.184038611223826,
+     "source": "4.2/sampling_cost@2a497d09",
+     "kind": "ledger"
+    },
+    "accuracy bought per unit cost": {
+     "value": -55.14772203094087,
+     "source": "4.2/sampling_cost@2a497d09",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  },
+  {
+   "id": "abl_eta",
+   "question": "Eta in the expected free energy, including 0",
+   "status": "MEASURED",
+   "metric": "epistemic_advantage_over_eta0 (best eta minus eta=0, fixed eta=1)",
+   "note": "this ablation IS Step 6.2, at 10 seeds and across a five-level miscalibration sweep. eta=0 is exactly greedy, and the epistemic term buys 0.0000 on two of three landscapes.",
+   "arms": {
+    "GB1, sd x1": {
+     "value": 0.0,
+     "source": "6.2/active_inference@9e8d7439",
+     "kind": "ledger"
+    },
+    "TEV, sd x1": {
+     "value": 0.0,
+     "source": "6.2/active_inference@a60beb99",
+     "kind": "ledger"
+    },
+    "TrpB4, sd x1": {
+     "value": 0.011179946989535727,
+     "source": "6.2/active_inference@ee3c252a",
+     "kind": "ledger"
+    },
+    "eta = 0 reported (registered as mandatory)": {
+     "value": 1.0,
+     "source": "6.2/active_inference@9e8d7439",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  },
+  {
+   "id": "abl_static_context",
+   "question": "Static structural context present versus absent",
+   "status": "MEASURED",
+   "metric": "spearman_mean over H1's 11 assays",
+   "note": "both arms come from the SAME ledger run, so they share the split, the assays and the mean function and differ only in the kernel. Step 2.5 registers `structure_kernel_margin > 0.05` for this comparison and the measured margin is **+0.0155**, so the structure kernel does not clear the bar registered for it. Kermut's own ablation ranks this component first, which is why it was worth testing and why the small margin is worth reporting rather than folding into a total.",
+   "arms": {
+    "structure kernel present (pi*k_struct + (1-pi)*k_seq)": {
+     "value": 0.5741445494488204,
+     "source": "2.4/gp_composite_kernel@d810698c",
+     "kind": "ledger"
+    },
+    "structure kernel absent (sequence kernel only)": {
+     "value": 0.5586098954932033,
+     "source": "2.4/gp_composite_kernel@d810698c",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  },
+  {
+   "id": "abl_backbone",
+   "question": "Encoder backbone swap",
+   "status": "MEASURED",
+   "metric": "spearman_mean over H1's 11 assays; positional rank in Step 1.3",
+   "note": "two backbone axes exist and they move the headline by different amounts: swapping the EMBEDDING backbone is worth +0.0242 (SaProt 0.4437 against ESM-2 0.4195, prior held at ESM-2), while swapping the ZERO-SHOT PRIOR is worth +0.0918 (MSA Transformer 0.5247 against SaProt 0.4329, embeddings held at SaProt) -- nearly four times as much. The prior, not the encoder, is what carries H1. Step 1.3 also measured the backbones the other way round: ESM-2's latent ranks the mutated position better than SaProt's (0.2651 against 0.1969), so the encoder this project chose is not the stronger one on that axis either.",
+   "arms": {
+    "embeddings from SaProt, prior from ESM-2": {
+     "value": 0.44370057243116984,
+     "source": "2.4/gp_composite_kernel@b95406cc",
+     "kind": "ledger"
+    },
+    "embeddings from ESM-2, prior from ESM-2": {
+     "value": 0.4194943048563712,
+     "source": "2.4/gp_composite_kernel@d45cfdd2",
+     "kind": "ledger"
+    },
+    "prior from SaProt": {
+     "value": 0.41015691705144974,
+     "source": "2.4/gp_composite_kernel@81afc340",
+     "kind": "ledger"
+    },
+    "prior from MSA Transformer": {
+     "value": 0.5247017027832664,
+     "source": "2.4/gp_composite_kernel@d810698c",
+     "kind": "ledger"
+    },
+    "latent rank at the mutated position, SaProt (Step 1.3)": {
+     "value": 0.19686012146688533,
+     "source": "1.3/backbone_sweep@edb4c87f",
+     "kind": "ledger"
+    },
+    "latent rank at the mutated position, ESM-2 (Step 1.3)": {
+     "value": 0.2650972210972211,
+     "source": "1.3/backbone_sweep@edb4c87f",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  },
+  {
+   "id": "abl_ema",
+   "question": "EMA target reinstated (does it help after all?)",
+   "status": "MISSING",
+   "metric": "rank_preserved_vs_input, final dynamics loss",
+   "why_missing": "run once, at one seed, on one assay, and recorded in prose rather than in the ledger. It is also the rung with the most interesting reported effect -- it barely moves rank but makes the dynamics loss monotone, 521 -> 0.42 against a baseline that wandered to 197 in one run and not in another. A claim about stability from a single seed is exactly what Step 7.2 forbids.",
+   "arms": {},
+   "also": {
+    "EMA decay 0.996, D7PM05, 20 epochs, seed 0 (remedy 2)": {
+     "value": 0.132,
+     "source": "results/world_model_B.md -- The remedy ladder, run in its registered order (prose only)",
+     "kind": "prose"
+    },
+    "registered baseline, same run": {
+     "value": 0.117,
+     "source": "results/world_model_B.md -- The remedy ladder, run in its registered order (prose only)",
+     "kind": "prose"
+    }
+   }
+  },
+  {
+   "id": "abl_trust_region",
+   "question": "Trust region on / off (from Step 6.1)",
+   "status": "MEASURED",
+   "metric": "realised gain fraction, and predicted-fitness inflation",
+   "note": "this ablation IS Step 6.1, over 4 landscapes x 3 budgets. The trust region removes predicted-fitness inflation almost exactly (to 1e-9) and costs realised gain on TrpB4 while buying it on TEV -- it is a safeguard, not an improvement, and it is reported as one.",
+   "arms": {
+    "TEV, B=100, off": {
+     "value": 0.43531292668031224,
+     "source": "6.1/trust_region_ablation@21f86b86",
+     "kind": "ledger"
+    },
+    "TEV, B=100, on": {
+     "value": 1.0,
+     "source": "6.1/trust_region_ablation@21f86b86",
+     "kind": "ledger"
+    },
+    "TrpB4, B=300, off": {
+     "value": 0.5825404227475813,
+     "source": "6.1/trust_region_ablation@cab0af6a",
+     "kind": "ledger"
+    },
+    "TrpB4, B=300, on": {
+     "value": 0.3970171372069397,
+     "source": "6.1/trust_region_ablation@cab0af6a",
+     "kind": "ledger"
+    },
+    "GB1, B=100, inflation off": {
+     "value": -0.7904123234873235,
+     "source": "6.1/trust_region_ablation@1a2aa350",
+     "kind": "ledger"
+    },
+    "GB1, B=100, inflation on": {
+     "value": -0.2081193296001831,
+     "source": "6.1/trust_region_ablation@1a2aa350",
+     "kind": "ledger"
+    }
+   },
+   "also": {}
+  }
+ ],
+ "summary": {
+  "n_registered": 10,
+  "n_measured": 6,
+  "n_missing": 4,
+  "measured": [
+   "abl_dynamics",
+   "abl_sampling_steps",
+   "abl_eta",
+   "abl_static_context",
+   "abl_backbone",
+   "abl_trust_region"
+  ],
+  "missing": [
+   "abl_pooling",
+   "abl_inverse_head",
+   "abl_sigreg",
+   "abl_ema"
+  ]
+ }
+}
