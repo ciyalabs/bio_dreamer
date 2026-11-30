@@ -54,6 +54,7 @@ BUDGET = 100                      # the registered decisive budget
 SEEDS = list(range(10))           # above the registered minimum of 5
 MISCALIBRATION = [0.25, 0.5, 1.0, 2.0, 4.0]
 ETAS = [0.0, 0.5, 1.0, 2.0, 4.0]  # 0 is the mandatory ablation
+MODEL_BUDGET = 20_000             # free surrogate queries the planner may spend
 TARGET_COVERAGE = 0.6827          # what a calibrated 1-sd interval should contain
 
 H3_GAP_OVER_SD = 2.0
@@ -101,34 +102,58 @@ def measure(name: str) -> dict:
 
     out: dict = {"landscape": name, "prior": prior, "n_training_labels": int(len(tr)),
                  "k_verified": int(k), "levels": {}}
+    # Only the epistemic policies read the posterior sd. `PPOEntropy` and `GFlowNet`
+    # optimise `view.reward()`, which is a rescaling of the mean; `eta = 0` is greedy
+    # on the mean; and MCTS searches a surrogate landscape built from the mean. So
+    # FOUR of the seven are invariant to the miscalibration sweep and their rows are
+    # identical at every level -- cached, a fivefold saving.
+    #
+    # That invariance is not just an optimisation. It means the correlation H3 tests
+    # is driven entirely by the eta > 0 policies, which is exactly what H3's stated
+    # mechanism claims, and it is worth saying rather than leaving implicit.
+    seqs_f = np.array(ls.sequences())[rows]
+    at = {q: i for i, q in enumerate(seqs_f)}
+    invariant: dict = {}
+
+    def _runs(policy, view):
+        return [verify(policy.rank(view, seed=s), camp, k) for s in SEEDS]
+
+    def _agg(runs):
+        return {
+            "gain_mean": float(np.mean([r["gain_fraction"] for r in runs])),
+            "gain_sd": float(np.std([r["gain_fraction"] for r in runs])),
+            "hit_mean": float(np.mean([r["hit_optimum"] for r in runs])),
+        }
+
     for c in MISCALIBRATION:
         sd = sd_post * c
         z = (y - pred) / (sd + 1e-12)
         coverage = float((np.abs(z) <= 1).mean())
         quality = -abs(coverage - TARGET_COVERAGE)
-        view = SurrogateView(np.array(ls.sequences())[rows], pred, sd, ls.wild_type)
+        view = SurrogateView(seqs_f, pred, sd, ls.wild_type)
         per = {}
         for p in policies():
-            runs = [verify(p.rank(view, seed=s), camp, k) for s in SEEDS]
-            per[p.name] = {
-                "gain_mean": float(np.mean([r["gain_fraction"] for r in runs])),
-                "gain_sd": float(np.std([r["gain_fraction"] for r in runs])),
-                "hit_mean": float(np.mean([r["hit_optimum"] for r in runs])),
-            }
+            reads_sd = isinstance(p, ExpectedFreeEnergy) and p.eta != 0.0
+            if not reads_sd and p.name in invariant:
+                per[p.name] = invariant[p.name]
+                continue
+            agg = _agg(_runs(p, view))
+            per[p.name] = agg
+            if not reads_sd:
+                invariant[p.name] = agg
         # the registered planner, on the same surrogate and the same budget
-        surr = Landscape(f"{ls.name}:surrogate", ls.variants[rows], pred, ls.wild_type)
-        runs = []
-        for s in SEEDS:
-            mo = CountingOracle(surr, budget=20_000)
-            ranked = MCTSPlanner(seed=s).propose(surr, 20_000, mo)
-            at = {q: i for i, q in enumerate(np.array(ls.sequences())[rows])}
-            order = np.array([at[q] for q in ranked if q in at])
-            runs.append(verify(order, camp, k))
-        per["mcts"] = {
-            "gain_mean": float(np.mean([r["gain_fraction"] for r in runs])),
-            "gain_sd": float(np.std([r["gain_fraction"] for r in runs])),
-            "hit_mean": float(np.mean([r["hit_optimum"] for r in runs])),
-        }
+        if "mcts" in invariant:
+            per["mcts"] = invariant["mcts"]
+        else:
+            surr = Landscape(f"{ls.name}:surrogate", ls.variants[rows], pred,
+                             ls.wild_type)
+            runs = []
+            for s in SEEDS:
+                mo = CountingOracle(surr, budget=MODEL_BUDGET)
+                ranked = MCTSPlanner(seed=s).propose(surr, MODEL_BUDGET, mo)
+                order = np.array([at[q] for q in ranked if q in at])
+                runs.append(verify(order, camp, k))
+            per["mcts"] = invariant["mcts"] = _agg(runs)
 
         ranked = sorted(per.items(), key=lambda kv: kv[1]["gain_mean"], reverse=True)
         pooled_sd = float(np.mean([v["gain_sd"] for _, v in ranked])) + 1e-12
