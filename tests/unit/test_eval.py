@@ -476,9 +476,39 @@ def test_variable_positions_spell_the_registered_wild_type():
     """Only landscapes whose positions are actually determined are registered."""
     from biodreamer.eval.landscape import KNOWN_WILD_TYPES, VARIABLE_POSITIONS
 
-    assert set(VARIABLE_POSITIONS) == {"GB1", "TrpB4"}
+    # ParD3 joined on 2026-11-30; ParD2 is still out, and for a reason the ParD3
+    # result does not touch -- no ProteinGym assay contains ParD2, so the join that
+    # resolved ParD3 has nothing to run against.
+    assert set(VARIABLE_POSITIONS) == {"GB1", "TrpB4", "ParD3"}
+    assert "ParD2" not in VARIABLE_POSITIONS
     for name in VARIABLE_POSITIONS:
         assert len(VARIABLE_POSITIONS[name]) == len(KNOWN_WILD_TYPES[name][0])
+
+
+@pytest.mark.skipif(not SSMULA_DIR.exists(), reason="SSMuLA data not downloaded")
+def test_pard3_sites_are_the_ones_the_JOIN_picks_not_the_ones_that_spell_DKE():
+    """The discriminating evidence for ParD3's site list, pinned.
+
+    35 increasing triples of the ParD3 parent spell DKE, so spelling the wild type
+    picks nothing. Two of those triples lie inside the positions ProteinGym mutates,
+    and joining the landscape's genotypes to `F7YBW8_MESOW_Aakre_2015` -- the same
+    protein, identity 1.000 -- separates them by two orders of magnitude in how much
+    data agrees. The committed answer before this test was (52, 64, 80), which is the
+    wrong one.
+    """
+    from itertools import combinations
+
+    from biodreamer.eval.landscape import VARIABLE_POSITIONS, read_fasta
+
+    parent = read_fasta("data/raw/ssmula/extracted/data/ParD3/ParD3.fasta")
+    spell_dke = [
+        t for t in combinations(range(1, len(parent) + 1), 3)
+        if "".join(parent[p - 1] for p in t) == "DKE"
+    ]
+    assert len(spell_dke) > 30, "spelling the wild type must be far from sufficient"
+    assert VARIABLE_POSITIONS["ParD3"] in spell_dke
+    assert (52, 64, 80) in spell_dke, "the wrong answer also spells DKE -- that is the point"
+    assert VARIABLE_POSITIONS["ParD3"] == (61, 64, 80)
 
 
 # ---- full-sequence splicing ----

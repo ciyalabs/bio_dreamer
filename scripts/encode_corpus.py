@@ -13,6 +13,10 @@ Workloads:
                 training, all order>=3 for testing. 0.8 GPU-h, 164 GB at d=1280.
     landscapes  the held-out combinatorial landscapes, needed in full for Phase 6
                 planning. ~108M residues.
+    phase6-features
+                top-up of the ProteinGym assays that back a Phase 6 landscape, so the
+                single-mutant scan the campaign surrogate trains on is encoded in the
+                SAME construct the MPNN matrix and the published prior are keyed to.
     probe       a small fixed subset, for benchmarking the rented card on arrival.
 
 Storage: a d=1280 per-residue cache is 2.5 KB per residue. `DATA_REGISTER.md`
@@ -206,6 +210,36 @@ def landscape_sequences() -> dict[str, list[str]]:
     return out
 
 
+def phase6_feature_sequences() -> dict[str, list[str]]:
+    """Every variant of the ProteinGym assays that back a Phase 6 landscape.
+
+    This is a TOP-UP, not a new workload, and the distinction is the whole point.
+    `landscape_sequences` splices variants into the SSMuLA parent FASTA; the Phase 2
+    pipeline reads the ProteinGym *construct*, which for GB1 is 448 residues rather
+    than the 56-residue domain. Those are different proteins, so their embeddings are
+    not interchangeable and encoding one does not serve the other. Encoding the
+    construct instead reuses what is already on disk: the ProteinMPNN site matrix,
+    the wild-type structure, and the published MSA Transformer prior are all keyed to
+    it, and none of them exists for the spliced parent.
+
+    The existing cache covers H1's split -- <=300 order<=2 variants per assay plus
+    every order>=3 -- because that is all H1 needed. A Phase 6 campaign surrogate
+    trains on the complete single-mutant scan, and 63 of GB1's 76 singles were never
+    sampled into those 300, so the registered training set is precisely the part that
+    is missing. `pool_group` merges by hash, so this encodes the gap and nothing more.
+    """
+    from biodreamer.eval.campaign import SOURCES  # noqa: PLC0415
+    from biodreamer.reward.data import load_assay  # noqa: PLC0415
+
+    out = {}
+    for name, (_, assay) in sorted(SOURCES.items()):
+        a = load_assay(assay)
+        out[assay] = a.sequence.tolist()
+        print(f"  {name:8s} -> {assay:28s} {len(a.sequence):>8,} variants, "
+              f"L={len(a.sequence[0])}")
+    return out
+
+
 def probe_sequences(n: int = 200) -> dict[str, list[str]]:
     """A fixed small batch of REAL proteins, to benchmark the card.
 
@@ -232,6 +266,7 @@ def probe_sequences(n: int = 200) -> dict[str, list[str]]:
 WORKLOADS = {
     "h1": h1_sequences,
     "landscapes": landscape_sequences,
+    "phase6-features": phase6_feature_sequences,
     "probe": probe_sequences,
     "planning": lambda: instance_sequences("planning"),
     "benchmark": lambda: instance_sequences("benchmark"),

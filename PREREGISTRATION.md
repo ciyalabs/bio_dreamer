@@ -1596,6 +1596,209 @@ there is no "far from the training data" for a mutational trust region to exclud
 
 ---
 
+## Phase 6 — the protocol, fixed before any held-out landscape is read (2026-11-30)
+
+Phase 6 spends the held-out landscapes. Every choice that could be made after seeing them
+is made here instead, and the ones that cannot be made in advance are named as such.
+
+### What the surrogate is, and what it is not
+
+The project has no reward-head checkpoint that can score a four-site landscape: every
+world-model and reward checkpoint on disk is fitted per assay, and all five landscapes are
+banned from training by `splits/heldout.yaml`. So the Phase 6 surrogate is the project's
+**best reward model as established by Phase 2**, refitted inside the campaign:
+
+    GP, Kermut eq. 4:  pi * k_struct + (1 - pi) * k_seq
+    mean:              m(x) = alpha * f0(x) + beta,  f0 = MSA Transformer ensemble
+    k_seq:             RBF on the frozen mean-pooled 1280-d ESM-2 embedding
+    k_struct:          ProteinMPNN site distributions + CA distances of the mutated sites
+    hyperparameters:   marginal likelihood, Adam, as in scripts/gp_reward.py
+
+Nothing in that specification is chosen here. `gp_composite_kernel` is the configuration
+that scored highest in Step 2.4, `f0` is the prior mean fixed by the 2026-11-28 amendment,
+and the implementation is the one already committed and tested. **No hyperparameter of the
+surrogate or of the planner may be tuned on a held-out landscape.** The planner is frozen
+at Phase 5's `c_puct = 0.25`, `rollout_depth = 0`.
+
+### The budget allocation, fixed by symmetry rather than tuned
+
+Step 6.3's blocking requirement was discharged with the decision that **B counts every
+distinct oracle read, with no exemptions**. A campaign surrogate must therefore buy its
+training labels out of B. The allocation is fixed as:
+
+> **The surrogate trains on the complete single-mutant scan, and nothing else.** At four
+> sites over twenty residues that is 76 reads plus the wild type, leaving `B - 77` reads
+> for verification.
+
+This is not a tuned choice and is deliberately not treated as one. The additive null is
+*defined* on the single-mutant scan, and `StackTopK` needs exactly the same scan; giving
+the surrogate a differently-shaped training set would confound training-set design with
+method. Every method in the comparison therefore pays the same 77 and verifies with the
+same remainder. At the registered decisive B = 100 that remainder is **23 reads**.
+
+A second configuration, **`n_train = 0`** — the zero-shot prior alone, no label from the
+landscape, all B spent on verification — is reported alongside as a declared secondary. It
+is the only configuration in which the surrogate is genuinely transferred rather than
+refitted, and it is the cheapest honest measurement of what the project's prior knows about
+a landscape it has never seen.
+
+### Seeds
+
+**20 seeds, not the registered minimum of 5.** An optimum hit rate over 5 landscapes moves
+in steps of 0.20 against a threshold of 0.10, so five seeds cannot resolve the bar they are
+tested against. This is the third time that defect has appeared in this project
+(`candidate_diversity_ratio` in Phase 4; the first Phase 5 ruggedness run at 6 seeds), and
+it is now fixed in advance rather than caught afterwards. The registered `n_seeds >= 5` is
+unchanged and is still what `plan.yaml` checks; 20 only makes it harder to pass by accident.
+
+### Landscape sources, and one join verified before use
+
+| landscape | fitness from | sequences / features from | status |
+|---|---|---|---|
+| GB1 | SSMuLA `GB1.csv`, wild type VDGV | ProteinGym `SPG1_STRSG_Wu_2016` cache | ready |
+| ParD3 | SSMuLA `ParD3.csv`, wild type DKE | ProteinGym `F7YBW8_MESOW_*` cache | ready |
+| TEV | SSMuLA `TEV.csv`, depth-filtered | `Complete Sequence` column — **not yet encoded** | blocked on an encode |
+| TrpB4 | SSMuLA `TrpB4.csv`, wild type VFVS | spliced at positions 183/184/227/228 — **not yet encoded** | blocked on an encode |
+| ParD2 | SSMuLA `ParD2.csv`, wild type ILK | **unavailable** — variable positions unknown | withdrawn, see below |
+
+The GB1 join was verified **before** any surrogate was fitted: the four variable positions
+of the 448-residue ProteinGym construct are 265/266/267/280, they spell VDGV in the wild
+type, all 149,360 assay genotypes are present in the SSMuLA landscape, and the two fitness
+columns agree at Spearman **1.000000** and Pearson **1.000000**. The firewall recorded this
+pair at identity 1.000 from a homology search; it is now confirmed from the measurements.
+Had the join been inexact, every GB1 number in Phase 6 would have been void, so it is
+checked here rather than assumed.
+
+**ParD2 is withdrawn as a negative control for the surrogate-based arms.** Its variable
+positions are unknown (`VARIABLE_POSITIONS` in `biodreamer/eval/landscape.py` records why:
+32 increasing triples of the parent spell ILK, and an alignment to ParD3 maps onto ParD2's
+*maximum* rather than its wild type), so its variants cannot be spliced into a protein and
+cannot be encoded. H4's `margin_on_negative_controls` is therefore read on **ParD3 and
+protein-level DHFR**, and ParD3 alone until DHFR is set up. This narrows a falsification
+condition, which is the wrong direction, and is recorded as such rather than quietly
+dropped.
+
+### Step 6.1 is re-ordered, and one third of its predicate cannot be built
+
+Phase 5 registered the recommendation that Step 6.1's effort belongs on the surrogate's
+calibration rather than on its trust region. That is taken: **calibration is measured
+first, and the trust region second.**
+
+The registered three-part admissibility predicate also cannot be built as written:
+
+| component | registered as | status |
+|---|---|---|
+| mutational budget | distance from the nearest training sequence | **as registered** |
+| model disagreement | a disagreement threshold | **GP posterior sd**, the Step 2.3 uncertainty — exact rather than ensembled, and already implemented |
+| latent plausibility | the SIGReg statistic of the world-model latent | **UNAVAILABLE** |
+
+No world model exists for any held-out landscape and none can be trained for one: every
+checkpoint is per-assay, and all five landscapes are banned from training. Fitting a world
+model on a landscape's own labels would make it part of the campaign surrogate rather than
+an independent plausibility check, which is the opposite of what the component is for. The
+substitute is the **zero-shot prior f0 as a plausibility score** — alignment-based, sees no
+label from the landscape, and the only landscape-independent admissibility signal the
+project has. This is a deviation, declared as one; the registered predicate is not claimed
+to have been tested.
+
+### Independence, and what reading these landscapes costs
+
+GB1 and ParD3 are read in Step 6.1 for calibration, and GB1 is also a registered H4
+landscape (secondary, explicitly not decisive). That reading costs independence and is
+declared here: **GB1's Step 6.3 numbers are reported as a landscape whose calibration was
+already inspected.** TEV, the primary, is **not read until the configuration above is
+frozen**, and the configuration above contains no quantity that a calibration measurement
+could change — the surrogate, the allocation, the planner and the seed count are all fixed
+by prior phases or by symmetry.
+
+### Predictions, recorded before the surrogate is fitted to any held-out landscape
+
+Phase 4 scored 2 of 6 and Phase 5 scored 3 of 6, with **every** wrong prediction in both
+phases favouring the thing I had built. Three of the seven below are deliberately against
+the project's interest, and the scoring will say which way the errors went this time.
+
+| # | prediction | falsified by |
+|---|---|---|
+| P1 | The campaign surrogate (76 singles) scores Spearman **< 0.69** on the full GB1 landscape — Phase 5's registered requirement, now on real data | >= 0.69 |
+| P2 | More precisely, it lands in **[0.40, 0.60]** | outside that interval |
+| P3 | The `n_train = 0` transfer surrogate — the MSA Transformer prior alone — scores **< 0.30** on GB1, because 92% of GB1 is dead and an alignment prior does not predict a floored distribution | >= 0.30 |
+| P4 | The surrogate's predicted fitness for its **own top 100** exceeds their true fitness by **more than one posterior sd** — the over-optimism Step 6.1 exists to measure | <= 1 sd |
+| P5 | The mutational trust region rejects **< 5%** of the landscape at any threshold that leaves the global optimum admissible, because the training set is the complete single-mutant scan and so every one of the 149,360 variants lies within Hamming 4 of a training point | >= 5% |
+| P6 | GP posterior sd correlates with absolute prediction error on the top 1,000 at Spearman **< 0.3** — the uncertainty does not find its own mistakes where the planner is looking | >= 0.3 |
+| P7 | The surrogate scores **higher** on ParD3 (non-additive fraction 0.148) than on GB1 (0.806): a near-additive landscape is what a singles-trained model can extrapolate | ParD3 <= GB1 |
+
+P1 and P2 are the ones with consequences: P1 is the Phase 5 prediction carried onto real
+data, and if it is wrong then Phase 5's headline is wrong and H4 is live.
+
+### Addendum, same day: Phase 6 is blocked on a feature pipeline the plan assumed existed
+
+Written after the join was built and before any surrogate was fitted. Four findings,
+none of which is a threshold change and all of which narrow what Phase 6 can claim.
+
+**1. The embedding cache is H1's split, not the landscapes.** `pooled_cache` holds
+<= 300 order<=2 variants per assay plus every order>=3, because that is what H1's
+protocol needed. A Phase 6 campaign surrogate trains on the complete single-mutant
+scan, so **63 of GB1's 76 single mutants had never been encoded** — the registered
+training set was precisely the part that was missing. Topped up on 2026-11-30 with a
+new `phase6-features` workload that merges by sequence hash into the same per-assay
+file, so it encodes the 1,867-variant gap and nothing else.
+
+**2. GB1 must be scored in the ProteinGym construct, not the SSMuLA parent.** The
+existing `landscapes` encode workload splices variants into the SSMuLA parent FASTA,
+which for GB1 is the 56-residue domain; ProteinGym's `SPG1_STRSG_Wu_2016` is a
+448-residue construct. Those are different proteins and their embeddings are not
+interchangeable. The construct is the right choice and is not a free one: the
+ProteinMPNN site matrix, the wild-type structure and the published prior are all keyed
+to it, and **none of them exists for the spliced parent.**
+
+**3. Both negative controls are unavailable, so an H4 falsification condition has no
+landscape.** ParD2's variable positions are unknown, so it cannot be encoded at all.
+ParD3 looked available — the firewall bans `F7YBW8_MESOW_*` at identity 1.000 — but
+**neither F7YBW8 assay is SSMuLA's three-site library**: `Ding_2023` varies 10
+positions and runs to order 10, `Aakre_2015` varies 4 and is sparse at every order,
+while SSMuLA's ParD3 is a near-complete 20^3 over three sites. Holding out the right
+protein is not the same as having encoded the right library. DHFR at protein level is
+in ProteinGym as `DYR_ECOLI_*` and is likewise not encoded.
+
+`margin_on_negative_controls <= 0.05` is a **falsification** condition — it is the
+clause designated on 2026-11-29 as the consequence check for letting Step 3.2's
+collapse gate fail without blocking. Losing it removes a way H4 could be shown wrong,
+which is the worst direction for a missing measurement, and it is recorded here rather
+than left to be noticed in the write-up. It is not waived: H4 may not be reported as
+passing until at least one negative control is measured, and one of ParD3 (encode the
+three-site library, positions still to be resolved) or protein-level DHFR (encode
+`DYR_ECOLI_*`) must be stood up first.
+
+**4. The registered prior mean does not exist for TEV or TrpB4, and cannot be
+computed here.** `f0` was fixed on 2026-11-28 as the **MSA Transformer ensemble**,
+read from ProteinGym's published score archive. That archive covers ProteinGym assays
+only, and **neither TEV nor TrpB4 is a ProteinGym assay** — the firewall itself records
+`TEV: []` and `TrpB4: []` under `evaluation_sources`. There is no MSA for either
+protein on disk, and GEMME, EVE and TranceptEVE are blocked for the same reason.
+
+So the surrogate that passed H1 at +0.574 **cannot be instantiated on the primary
+landscape.** The options are: build alignments for two new proteins and run an MSA
+Transformer ensemble (a large job, and the alignments would be ours rather than
+ProteinGym's, so the prior would no longer be the published one); or substitute the
+single-sequence masked-marginal prior this project can compute, which is the prior the
+2026-11-28 amendment **demoted** for scoring +0.249/+0.164 against +0.442/+0.328.
+
+**The decision, registered now: the single-sequence prior is substituted, and its cost
+is measured rather than assumed.** GB1 is the one landscape where both priors exist, so
+the surrogate is fitted twice there — once with the MSA Transformer prior, once with the
+masked-marginal prior — and the difference is the penalty that applies to every TEV and
+TrpB4 number. Reporting a TEV result without that measurement would attribute a
+degraded prior's failure to the method, which is the error this project has already made
+once (Step 2.2's withdrawn "the encoder is the ceiling" diagnosis).
+
+| # | prediction | falsified by |
+|---|---|---|
+| P8 | Substituting the single-sequence prior for the MSA Transformer prior costs the surrogate **more than 0.05** Spearman at n_train = 76, because at 76 labels on one protein the GP leans on its mean function far harder than it did on H1's 300 | <= 0.05 |
+| P9 | The two priors' own Spearman against GB1 fitness differ by **more than 0.10**, in the MSA Transformer's favour | <= 0.10, or the wrong sign |
+
+
+---
+
 ## Amendments
 
 Any change after Phase 1 begins is logged here with its date and reason. The original

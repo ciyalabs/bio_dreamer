@@ -51,16 +51,33 @@ KNOWN_WILD_TYPES = {
 VARIABLE_POSITIONS = {
     "GB1": (39, 40, 41, 54),        # Olson 2014 / Wu 2016; parent residues spell VDGV
     "TrpB4": (183, 184, 227, 228),  # Johnston 2024; parent residues spell VFVS
+    # RESOLVED 2026-11-30, and the earlier guess recorded below was WRONG. The note
+    # that used to sit here said the positions were unknown and floated 52/64/80 as
+    # the candidate "corroborated" by an alignment. 52/64/80 is not the library.
+    #
+    # The discriminating measurement: splice each candidate DKE triple and join the
+    # landscape's genotypes to ProteinGym's F7YBW8_MESOW variants, which are the SAME
+    # protein (both assays' wild type is the ParD3 parent at identity 1.000). Only two
+    # of the 35 DKE triples lie inside the positions ProteinGym actually mutates, and
+    # they separate cleanly:
+    #
+    #     (61, 64, 80)   127 joinable Aakre 2015 variants, Spearman +0.979   <-- this
+    #     (52, 64, 80)     9 joinable Aakre 2015 variants, Spearman -0.033
+    #
+    # 127 variants agreeing at +0.979 is the library; 9 agreeing at zero is a
+    # coincidence of three residues. Spelling the wild type was never sufficient and
+    # this is what sufficient looks like.
+    "ParD3": (61, 64, 80),
 }
-# ParD2 and ParD3 are deliberately absent. Spelling the wild type does not pin the
-# positions: 32 increasing triples of the ParD2 parent spell ILK and 35 of the ParD3
-# parent spell DKE, so "these positions spell the wild type" is necessary and nowhere
-# near sufficient. An alignment of the two parents (66.7% identity) maps ParD3's
-# 52/64/80 onto ParD2's 52/64/80, where the ParD2 parent spells ELK -- its *maximum*,
-# not its wild type -- so the two landscapes do not target homologous sites and the
-# mapping route fails as well. Needs the site list from Ding et al. 2023 or the
-# SSMuLA release. Blocks only full-sequence encoding of these two landscapes
-# (Phase 6); their wild types above are settled, so their Step 1.1 role is not.
+# ParD2 is still absent, and for a reason the ParD3 result does not touch. 32
+# increasing triples of the ParD2 parent spell ILK, and no ProteinGym assay contains
+# ParD2 -- both F7YBW8_MESOW assays are ParD3 at identity 1.000 and ParD2 at 0.681 --
+# so the join that resolved ParD3 has nothing to run against. An alignment of the two
+# parents (66.7% identity) maps ParD3's sites onto ParD2 positions where the parent
+# spells its *maximum* rather than its wild type, so the two libraries do not target
+# homologous sites and the mapping route fails as well. Needs the site list from the
+# SSMuLA release or Ding et al. 2023. Blocks full-sequence encoding of ParD2 only;
+# its wild type above is settled, so its Step 1.1 role is not.
 
 
 PARENT_FASTA = {
