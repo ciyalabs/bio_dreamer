@@ -1,0 +1,51 @@
+{
+  "note": "PREREGISTRATION.md standing rule: a figure quoted without its dead fraction is inadmissible. The alive-only column is the admissible one.",
+  "rows": [
+    {
+      "landscape": "GB1",
+      "prior": "MSA_Transformer_ensemble",
+      "n": 149360,
+      "dead_definition": "fitness < 10% of the wild type",
+      "wild_type_fitness": 1.0,
+      "modal_value": 0.0,
+      "modal_fraction": 0.19735538296732727,
+      "dead_fraction": 0.9228642206748795,
+      "alive_count": 11521,
+      "spearman_all": 0.2338487881704244,
+      "spearman_alive_only": 0.0974146482650236,
+      "spearman_vs_alive_indicator": 0.2307442567897484
+    },
+    {
+      "landscape": "ParD3",
+      "prior": "saprot",
+      "n": 7882,
+      "dead_definition": "fitness < 10% of the wild type",
+      "wild_type_fitness": 1.0,
+      "modal_value": -0.040832,
+      "modal_fraction": 0.0002537427048972342,
+      "dead_fraction": 0.22671910682567875,
+      "alive_count": 6095,
+      "spearman_all": 0.6006391702647924,
+      "spearman_alive_only": 0.386214710282925,
+      "spearman_vs_alive_indicator": 0.5245429657105516
+    },
+    {
+      "landscape": "TEV",
+      "prior": "saprot",
+      "n": 79630,
+      "dead_definition": "fitness < 10% of the wild type",
+      "wild_type_fitness": 0.414362,
+      "modal_value": -0.015157,
+      "modal_fraction": 0.00010046464900163255,
+      "dead_fraction": 0.9313952028130101,
+      "alive_count": 5463,
+      "spearman_all": 0.2135153902386252,
+      "spearman_alive_only": 0.47266761238981314,
+      "spearman_vs_alive_indicator": 0.20610496582829
+    },
+    {
+      "landscape": "TrpB4",
+      "skipped": "data/processed/pooled_cache/westlake-repl_SaProt_650M_AF2__TrpB4.npz missing -- for a ProteinGym-backed landscape run scripts/encode_corpus.py --workload phase6-features --pooled, otherwise scripts/phase6_landscape_features.py --step embed"
+    }
+  ]
+}

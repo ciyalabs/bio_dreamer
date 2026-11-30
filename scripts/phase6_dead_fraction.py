@@ -32,6 +32,8 @@ from phase6_h4 import fit_surrogate  # noqa: E402
 from biodreamer.eval.campaign import load_campaign  # noqa: E402
 
 OUT = Path("results/phase6_dead_fraction.json")
+# DATA_REGISTER.md's definition, the one behind "GB1 is 92% dead"
+DEAD_THRESHOLD = 0.10
 LANDSCAPES = ["GB1", "ParD3", "TEV", "TrpB4"]
 
 
@@ -46,12 +48,17 @@ def main() -> int:
             continue
         ls, idx = camp.landscape, camp.feat_rows
         y = ls.fitness[idx]
-        # the floor: the most repeated value, which is what a detection limit looks
-        # like in a fitness column
+        wt = ls.wild_type_fitness()
+        # "Dead" uses the project's OWN definition, not a convenient one. DATA_REGISTER
+        # records GB1 as 92% dead, and that figure is `fitness < 10% of the wild type`
+        # (measured here at 92.3%); the fraction sitting exactly on the modal value is
+        # 19.7%, a different and much narrower quantity. Quoting the narrow one beside
+        # the committed 92% would read as a contradiction when it is a definition
+        # mismatch, so both are reported and the registered one governs.
+        alive = y >= DEAD_THRESHOLD * wt
         vals, counts = np.unique(np.round(y, 6), return_counts=True)
         floor = float(vals[int(np.argmax(counts))])
         modal_frac = float(counts.max() / len(y))
-        alive = y > floor + 1e-9
 
         pred, sd, prior, tr = fit_surrogate(camp)
         rho_all = float(spearmanr(pred, y).statistic)
@@ -61,7 +68,9 @@ def main() -> int:
         rho_split = float(spearmanr(pred, alive.astype(float)).statistic)
         row = {
             "landscape": name, "prior": prior, "n": int(len(y)),
-            "floor_value": floor, "modal_fraction": modal_frac,
+            "dead_definition": f"fitness < {DEAD_THRESHOLD:.0%} of the wild type",
+            "wild_type_fitness": wt,
+            "modal_value": floor, "modal_fraction": modal_frac,
             "dead_fraction": float((~alive).mean()),
             "alive_count": int(alive.sum()),
             "spearman_all": rho_all,
@@ -69,9 +78,10 @@ def main() -> int:
             "spearman_vs_alive_indicator": rho_split,
         }
         rows.append(row)
-        print(f"{name:7s} floor {floor:+.4f} ({modal_frac:.1%} of variants)  "
-              f"dead {row['dead_fraction']:.1%}  |  rho all {rho_all:+.3f}  "
-              f"alive-only {rho_alive:+.3f}  vs alive/dead {rho_split:+.3f}")
+        print(f"{name:7s} dead {row['dead_fraction']:5.1%} (<{DEAD_THRESHOLD:.0%} of wt "
+              f"{wt:+.3f}); modal value {floor:+.4f} holds {modal_frac:4.1%}  |  "
+              f"rho all {rho_all:+.3f}  alive-only {rho_alive:+.3f}  "
+              f"vs alive/dead {rho_split:+.3f}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "note": "PREREGISTRATION.md standing rule: a figure quoted without its dead "
