@@ -42,6 +42,32 @@ def main() -> int:
     add(f"- **`min_seeds_on_headline` = {s['min_seeds_on_headline']}**, against a "
         "registered floor of 3")
 
+    nm = [c for c in s["census"] if c["n_seeds"] is None and not c["deterministic"]]
+    if not under and s["min_seeds_on_headline"] is not None:
+        add("\n### Two things to read with that number\n")
+        if nm:
+            add(f"**The minimum excludes {len(nm)} registered threshold"
+                f"{'' if len(nm) == 1 else 's'} that "
+                f"{'was' if len(nm) == 1 else 'were'} never measured** — "
+                + ", ".join(f"`{c['step']} {c['metric']}`" for c in nm)
+                + ". A number that was never produced has no seed count to take a "
+                "minimum over, so excluding it is the only coherent reading; but it is "
+                "excluded, not satisfied, and counting it as zero would fail this gate. "
+                "It is recorded as an unmeasured threshold in its own right, which is a "
+                "worse deficiency than a thin seed count and is not fixed by this "
+                "step.\n")
+        split = sorted({c["step"] for c in counted
+                        if c["source"].startswith("distinct seed")
+                        and c["step"].startswith("2.")})
+        if split:
+            add(f"**For step(s) {', '.join(split)} the seeds are *split* seeds, not "
+                "training seeds.** They re-draw H1's 300-point training split and "
+                "refit; they do not re-initialise a network. That is the variance the "
+                "H1 headline was most exposed to, and re-seeding it is what withdrew "
+                "`zeroshot_feature_margin`'s PASS below — but it is a narrower claim "
+                "than seed-robustness of a trained model, and the census's seed column "
+                "does not distinguish them.\n")
+
     if under:
         add("\n### The numbers that fall short\n")
         add("| step | condition | seeds | where the count comes from |")

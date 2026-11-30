@@ -6,20 +6,16 @@
 
 A definition chosen before the answer was known, and not by me: **a headline number is a metric with a threshold in `plan.yaml`**. There are 32 of them besides Step 7.2's own. They are exactly the numbers that decided a hypothesis or a gate, they were registered in Phase 0, and no selection among them was possible after the fact.
 
-- **26** carry a seed count that the gate reads
+- **29** carry a seed count that the gate reads
 - **2** are deterministic *and verified* by an identical re-run, so a seed count does not apply
-- **4** were never measured at all
-- **`min_seeds_on_headline` = 0**, against a registered floor of 3
+- **1** were never measured at all
+- **`min_seeds_on_headline` = 3**, against a registered floor of 3
 
-### The numbers that fall short
+### Two things to read with that number
 
-| step | condition | seeds | where the count comes from |
-|---|---|---:|---|
-| 4.1 | `few_step_fidelity >= 0.95` | 0 | runs carry no seed |
-| 2.2 | `spearman_mean >= 0.55` | 1 | distinct seed values across runs |
-| 2.2 | `margin_over_additive_null > 0.05` | 1 | distinct seed values across runs |
-| 2.2 | `frac_assays_beating_null >= 0.7` | 1 | distinct seed values across runs |
-| 2.2 | `spearman_mean_vs_frozen_regression > 0.0` | 1 | distinct seed values across runs |
+**The minimum excludes 1 registered threshold that was never measured** — `4.2 error_growth_slope_ratio`. A number that was never produced has no seed count to take a minimum over, so excluding it is the only coherent reading; but it is excluded, not satisfied, and counting it as zero would fail this gate. It is recorded as an unmeasured threshold in its own right, which is a worse deficiency than a thin seed count and is not fixed by this step.
+
+**For step(s) 2.2, 2.4 the seeds are *split* seeds, not training seeds.** They re-draw H1's 300-point training split and refit; they do not re-initialise a network. That is the variance the H1 headline was most exposed to, and re-seeding it is what withdrew `zeroshot_feature_margin`'s PASS below — but it is a narrower claim than seed-robustness of a trained model, and the census's seed column does not distinguish them.
 
 
 ## The full census
@@ -29,22 +25,22 @@ A definition chosen before the answer was known, and not by me: **a headline num
 | 0.3 | hard-gate | `firewall_tests_passing == 1` | det | deterministic: re-run identical in results/phase7_repro.json |
 | 1.1 | H4-precondition | `greedy_optimum_hit_rate <= 0.8 [min]` | 10 | n_seeds recorded on the run |
 | 1.1 | H4-precondition | `nonadditive_variance_fraction >= 0.15 [max]` | det | deterministic: re-run identical in results/phase7_repro.json |
-| 2.2 | H1 | `frac_assays_beating_null >= 0.7` | 1 | distinct seed values across runs |
-| 2.2 | H1 | `margin_over_additive_null > 0.05` | 1 | distinct seed values across runs |
-| 2.2 | H1 | `spearman_mean >= 0.55` | 1 | distinct seed values across runs |
-| 2.2 | H1 | `spearman_mean_vs_frozen_regression > 0.0` | 1 | distinct seed values across runs |
+| 2.2 | H1 | `frac_assays_beating_null >= 0.7` | 5 | distinct seed values across runs |
+| 2.2 | H1 | `margin_over_additive_null > 0.05` | 5 | distinct seed values across runs |
+| 2.2 | H1 | `spearman_mean >= 0.55` | 5 | distinct seed values across runs |
+| 2.2 | H1 | `spearman_mean_vs_frozen_regression > 0.0` | 5 | distinct seed values across runs |
 | 2.4 | H1 | `gp_margin_over_ridge > 0.05` | 5 | distinct seed values across runs |
 | 2.4 | H1 | `spearman_mean_gp >= 0.55` | 5 | distinct seed values across runs |
 | 2.4 | H1 | `zeroshot_feature_margin > 0.05` | 5 | distinct seed values across runs |
-| 2.5 | H1 | `msa_prior_margin_over_esm2 > 0.05` | -- | not measured |
-| 2.5 | H1 | `spearman_mean_gp_complete >= 0.55` | -- | not measured |
-| 2.5 | H1 | `structure_kernel_margin > 0.05` | -- | not measured |
+| 2.5 | H1 | `msa_prior_margin_over_esm2 > 0.05` | 5 | n_seeds recorded on the run |
+| 2.5 | H1 | `spearman_mean_gp_complete >= 0.55` | 5 | n_seeds recorded on the run |
+| 2.5 | H1 | `structure_kernel_margin > 0.05` | 5 | n_seeds recorded on the run |
 | 3.2 | no-collapse | `latent_effective_rank_ratio >= 0.5` | 3 | distinct seed values across runs |
 | 3.2 | no-collapse | `one_step_vs_identity <= 0.25 [mean]` | 3 | distinct seed values across runs |
 | 3.2 | no-collapse | `one_step_vs_identity <= 0.5 [max]` | 3 | distinct seed values across runs |
 | 3.2 | no-collapse | `rank_preserved_vs_input >= 0.7 [mean]` | 3 | distinct seed values across runs |
 | 3.2 | no-collapse | `rank_preserved_vs_input >= 0.5 [min]` | 3 | distinct seed values across runs |
-| 4.1 | H2-precondition | `few_step_fidelity >= 0.95` | 0 | runs carry no seed |
+| 4.1 | H2-precondition | `few_step_fidelity >= 0.95` | 3 | n_seeds recorded on the run |
 | 4.2 | H2 | `candidate_diversity_ratio >= 1.1` | 3 | n_seeds recorded on the run |
 | 4.2 | H2 | `error_growth_gap_over_seed_sd >= 2.0` | 3 | n_seeds recorded on the run |
 | 4.2 | H2 | `error_growth_slope_ratio <= 0.75` | -- | not measured |

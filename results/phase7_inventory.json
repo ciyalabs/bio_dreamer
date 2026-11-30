@@ -104,7 +104,7 @@
    "arms": {
     "few-step fidelity, DDPM, fixed-DDIM": {
      "value": 0.0385356272260348,
-     "source": "4.1/few_step_equivalence@d667fce8",
+     "source": "4.1/few_step_equivalence@c8ae131f",
      "kind": "ledger"
     },
     "cost ratio, DDPM over deterministic": {
