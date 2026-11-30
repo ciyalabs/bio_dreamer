@@ -45,7 +45,17 @@
     },
     {
       "landscape": "TrpB4",
-      "skipped": "data/processed/pooled_cache/westlake-repl_SaProt_650M_AF2__TrpB4.npz missing -- for a ProteinGym-backed landscape run scripts/encode_corpus.py --workload phase6-features --pooled, otherwise scripts/phase6_landscape_features.py --step embed"
+      "prior": "saprot",
+      "n": 159129,
+      "dead_definition": "fitness < 10% of the wild type",
+      "wild_type_fitness": 0.4080739252340478,
+      "modal_value": 0.017925,
+      "modal_fraction": 0.00010054735466194094,
+      "dead_fraction": 0.8929547725430311,
+      "alive_count": 17034,
+      "spearman_all": 0.20479722165161823,
+      "spearman_alive_only": 0.575411642958605,
+      "spearman_vs_alive_indicator": 0.24401083670503987
     }
   ]
 }
