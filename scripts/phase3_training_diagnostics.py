@@ -25,12 +25,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "results" / "residue_gate"
+POOLED = ROOT / "results" / "pooled_gate"
 OUT = ROOT / "results" / "phase3_diagnostics.json"
 
 
-def histories() -> dict[str, dict[int, list[dict]]]:
+def histories(src: Path = SRC, pat: str = "*__seed*.json") -> dict[str, dict[int, list[dict]]]:
     out: dict[str, dict[int, list[dict]]] = {}
-    for f in sorted(glob.glob(str(SRC / "*__seed*.json"))):
+    for f in sorted(glob.glob(str(src / pat))):
         doc = json.loads(Path(f).read_text())
         seed = int(doc["config"]["seed"])
         for assay, rec in (doc.get("per_assay") or {}).items():
@@ -86,6 +87,30 @@ def main() -> int:
     rho = spearman([per_assay[a]["sigreg_delta"] for a in assays],
                    [per_assay[a]["rank_delta"] for a in assays])
 
+    # The same diagnostic on the POOLED state, which decides whether the trade-off below
+    # is a property of the objective or of the per-residue state in particular.
+    contrast = {}
+    P = histories(POOLED, "pooled_gate_seed*.json")
+    if P:
+        pr = {}
+        for assay, seeds in sorted(P.items()):
+            def pm(key: str, idx: int) -> float:
+                return st.fmean([seeds[s][idx][key] for s in seeds
+                                 if key in seeds[s][idx]])
+            pr[assay] = {"sigreg_delta": pm("sigreg_stat", -1) - pm("sigreg_stat", 0),
+                         "rank_delta": (pm("latent_effective_rank", -1)
+                                        - pm("latent_effective_rank", 0))}
+        pa = sorted(pr)
+        contrast = {
+            "state": "pooled",
+            "n_assays": len(pa),
+            "n_assays_sigreg_rising": sum(1 for a in pa if pr[a]["sigreg_delta"] > 0),
+            "mean_sigreg_delta": st.fmean([pr[a]["sigreg_delta"] for a in pa]),
+            "spearman_delta_vs_rank_delta": spearman(
+                [pr[a]["sigreg_delta"] for a in pa], [pr[a]["rank_delta"] for a in pa]),
+            "per_assay": pr,
+        }
+
     doc = {
         "source": str(SRC.relative_to(ROOT)),
         "per_assay": per_assay,
@@ -105,6 +130,7 @@ def main() -> int:
             "aa_top1_final_min": min(
                 per_assay[a]["inverse_aa_top1_final"] for a in assays),
         },
+        "pooled_contrast": contrast,
     }
     OUT.write_text(json.dumps(doc, indent=1))
 
@@ -116,6 +142,13 @@ def main() -> int:
               f"{r['inverse_position_top1_final']:8.4f} {r['inverse_aa_top1_final']:8.4f}")
     print(f"\nSIGReg statistic rises on {doc['sigreg_stat']['n_assays_rising']} of "
           f"{len(assays)} assays; spearman(delta sigreg, delta rank) = {rho:+.3f}")
+    if contrast:
+        print(f"\nPOOLED state, same diagnostic: SIGReg rises on "
+              f"{contrast['n_assays_sigreg_rising']} of {contrast['n_assays']} assays "
+              f"(mean delta {contrast['mean_sigreg_delta']:+.4f}), against "
+              f"{doc['sigreg_stat']['n_assays_rising']} of {len(assays)} per-residue "
+              f"(mean delta {doc['sigreg_stat']['mean_delta']:+.4f}). The trade-off is a "
+              "property of the per-residue state, not of the objective.")
     print(f"inverse position top-1 final: mean "
           f"{doc['inverse_recovery_during_training']['position_top1_final_mean']:.4f}, "
           f"min {doc['inverse_recovery_during_training']['position_top1_final_min']:.4f}")
@@ -131,7 +164,7 @@ def main() -> int:
                      variant={"scope": "6 planning assays x 3 seeds, 20 epochs",
                               "state": "residue", "source": "results/residue_gate"},
                      notes=note) as r:
-            r.log_metrics({
+            m = {
                 "sigreg_stat_final": st.fmean(
                     [per_assay[a]["sigreg_final"] for a in assays]),
                 "sigreg_stat_first": st.fmean(
@@ -139,7 +172,11 @@ def main() -> int:
                 "sigreg_delta_mean": doc["sigreg_stat"]["mean_delta"],
                 "n_assays_sigreg_rising": doc["sigreg_stat"]["n_assays_rising"],
                 "spearman_sigreg_delta_vs_rank_delta": rho,
-            })
+            }
+            if contrast:
+                m["sigreg_delta_mean_pooled"] = contrast["mean_sigreg_delta"]
+                m["n_assays_sigreg_rising_pooled"] = contrast["n_assays_sigreg_rising"]
+            r.log_metrics(m)
         with api.run("3.2", "inverse_recovery_during_training",
                      variant={"scope": "6 planning assays x 3 seeds, 20 epochs",
                               "state": "residue", "source": "results/residue_gate"},

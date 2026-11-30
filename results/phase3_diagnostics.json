@@ -91,5 +91,38 @@
   "position_top1_final_min": 0.69140625,
   "aa_top1_final_mean": 0.7536892361111112,
   "aa_top1_final_min": 0.078125
+ },
+ "pooled_contrast": {
+  "state": "pooled",
+  "n_assays": 6,
+  "n_assays_sigreg_rising": 1,
+  "mean_sigreg_delta": -0.02335357500447167,
+  "spearman_delta_vs_rank_delta": -0.6,
+  "per_assay": {
+   "CAPSD_AAV2S_Sinai_2021": {
+    "sigreg_delta": -0.0022222896416982107,
+    "rank_delta": 1.2354151407877598
+   },
+   "D7PM05_CLYGR_Somermeyer_2022": {
+    "sigreg_delta": 0.0004353349407514029,
+    "rank_delta": -0.44516690572102924
+   },
+   "GFP_AEQVI_Sarkisyan_2016": {
+    "sigreg_delta": -0.041082918643951416,
+    "rank_delta": 1.6804641087849932
+   },
+   "PHOT_CHLRE_Chen_2023": {
+    "sigreg_delta": -0.08673397203286488,
+    "rank_delta": 4.055820067723592
+   },
+   "Q6WV12_9MAXI_Somermeyer_2022": {
+    "sigreg_delta": -0.006588431696097054,
+    "rank_delta": -0.9560248057047538
+   },
+   "Q8WTC7_9CNID_Somermeyer_2022": {
+    "sigreg_delta": -0.003929172952969864,
+    "rank_delta": -0.022070089975993135
+   }
+  }
  }
 }
