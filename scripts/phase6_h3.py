@@ -1,0 +1,214 @@
+"""Step 6.2 -- H3: do policy classes separate, and does calibration explain it?
+
+H3 as registered is deliberately weak: *no policy class will dominate when
+uncertainty is miscalibrated*. Its four conditions are a real-difference bar
+(`policy_gap_over_seed_sd >= 2.0`), a seed floor, a mechanism test
+(`spearman_calibration_vs_policy_rank >= 0.5`) and a mandatory `eta = 0` ablation.
+
+Three things are fixed here so the comparison is about policy and nothing else:
+every policy reads the SAME fitted surrogate, pays the SAME registered budget, and
+verifies with the same true oracle. The surrogate is the one Step 6.1 measures and
+the budget rule is the one that discharged Step 6.3's blocking requirement.
+
+**A registered deviation, declared before the run.** `spearman_calibration_vs_
+policy_rank` does not define what the correlation runs over. Read across
+landscapes it would have n = 4 at best, which cannot resolve a 0.5 bar -- the same
+underpowering defect this project has now hit three times. So the correlation is
+taken across a deliberate MISCALIBRATION SWEEP instead: the posterior sd is scaled
+by c in {0.25, 0.5, 1, 2, 4}, which moves interval coverage in a known direction
+without touching the mean, and the question becomes whether the advantage of the
+uncertainty-using policies over `eta = 0` tracks how well calibrated the
+uncertainty is. That is H3's stated mechanism, tested with enough points to see.
+
+Run:  .venv/bin/python -I scripts/phase6_h3.py
+Out:  results/phase6_h3.json
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import spearmanr
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from phase6_h4 import buy_the_scan, fit_surrogate  # noqa: E402
+
+from biodreamer.eval.baselines import BudgetExhausted, CountingOracle  # noqa: E402
+from biodreamer.eval.campaign import load_campaign  # noqa: E402
+from biodreamer.eval.landscape import Landscape  # noqa: E402
+from biodreamer.planning.mcts import MCTSPlanner  # noqa: E402
+from biodreamer.planning.policies import (  # noqa: E402
+    ExpectedFreeEnergy,
+    GFlowNet,
+    PPOEntropy,
+    SurrogateView,
+)
+
+OUT = Path("results/phase6_h3.json")
+LANDSCAPES = ["TEV", "TrpB4", "GB1"]
+BUDGET = 100                      # the registered decisive budget
+SEEDS = list(range(10))           # above the registered minimum of 5
+MISCALIBRATION = [0.25, 0.5, 1.0, 2.0, 4.0]
+ETAS = [0.0, 0.5, 1.0, 2.0, 4.0]  # 0 is the mandatory ablation
+TARGET_COVERAGE = 0.6827          # what a calibrated 1-sd interval should contain
+
+H3_GAP_OVER_SD = 2.0
+H3_MIN_SEEDS = 5
+H3_CALIBRATION_RHO = 0.5
+
+
+def policies():
+    out = [PPOEntropy(entropy_coef=0.01), GFlowNet(beta=4.0)]
+    out += [ExpectedFreeEnergy(e) for e in ETAS]
+    return out
+
+
+def verify(order: np.ndarray, camp, k: int) -> dict:
+    """Spend the remaining budget verifying the first k of a policy's ranking."""
+    ls, rows = camp.landscape, camp.feat_rows
+    oracle = CountingOracle(ls, budget=BUDGET)
+    try:
+        buy_the_scan(ls, oracle)
+        seqs = np.array(ls.sequences())
+        for i in order[: max(k, 0)]:
+            oracle(seqs[rows[i]])
+    except BudgetExhausted:
+        pass
+    wt = ls.wild_type_fitness()
+    _, opt = ls.global_optimum()
+    _, best = oracle.best()
+    return {
+        "gain_fraction": float((best - wt) / (opt - wt)),
+        "hit_optimum": float(abs(best - opt) < 1e-9),
+        "distinct_reads": int(oracle.distinct),
+    }
+
+
+def measure(name: str) -> dict:
+    camp = load_campaign(name)
+    ls, rows = camp.landscape, camp.feat_rows
+    pred, sd_post, prior, tr = fit_surrogate(camp)
+    y = ls.fitness[rows]
+    k = BUDGET - 1 - len(tr)
+    print(f"\n=== {name} ===  prior {prior}, {len(tr)} labels, "
+          f"{k} verification reads at B={BUDGET}")
+    if k <= 0:
+        print("  the scan alone exhausts the budget; no policy can propose anything")
+
+    out: dict = {"landscape": name, "prior": prior, "n_training_labels": int(len(tr)),
+                 "k_verified": int(k), "levels": {}}
+    for c in MISCALIBRATION:
+        sd = sd_post * c
+        z = (y - pred) / (sd + 1e-12)
+        coverage = float((np.abs(z) <= 1).mean())
+        quality = -abs(coverage - TARGET_COVERAGE)
+        view = SurrogateView(np.array(ls.sequences())[rows], pred, sd, ls.wild_type)
+        per = {}
+        for p in policies():
+            runs = [verify(p.rank(view, seed=s), camp, k) for s in SEEDS]
+            per[p.name] = {
+                "gain_mean": float(np.mean([r["gain_fraction"] for r in runs])),
+                "gain_sd": float(np.std([r["gain_fraction"] for r in runs])),
+                "hit_mean": float(np.mean([r["hit_optimum"] for r in runs])),
+            }
+        # the registered planner, on the same surrogate and the same budget
+        surr = Landscape(f"{ls.name}:surrogate", ls.variants[rows], pred, ls.wild_type)
+        runs = []
+        for s in SEEDS:
+            mo = CountingOracle(surr, budget=20_000)
+            ranked = MCTSPlanner(seed=s).propose(surr, 20_000, mo)
+            at = {q: i for i, q in enumerate(np.array(ls.sequences())[rows])}
+            order = np.array([at[q] for q in ranked if q in at])
+            runs.append(verify(order, camp, k))
+        per["mcts"] = {
+            "gain_mean": float(np.mean([r["gain_fraction"] for r in runs])),
+            "gain_sd": float(np.std([r["gain_fraction"] for r in runs])),
+            "hit_mean": float(np.mean([r["hit_optimum"] for r in runs])),
+        }
+
+        ranked = sorted(per.items(), key=lambda kv: kv[1]["gain_mean"], reverse=True)
+        pooled_sd = float(np.mean([v["gain_sd"] for _, v in ranked])) + 1e-12
+        gap = ranked[0][1]["gain_mean"] - ranked[1][1]["gain_mean"]
+        eta0 = per["active_inference_eta0"]["gain_mean"]
+        best_eps = max(per[f"active_inference_eta{e:g}"]["gain_mean"]
+                       for e in ETAS if e > 0)
+        out["levels"][c] = {
+            "sd_scale": c,
+            "coverage_1sd": coverage,
+            "calibration_quality": quality,
+            "policies": per,
+            "ranking": [n for n, _ in ranked],
+            "top_gap": gap,
+            "pooled_seed_sd": pooled_sd,
+            "gap_over_seed_sd": gap / pooled_sd,
+            "epistemic_advantage_over_eta0": best_eps - eta0,
+        }
+        print(f"  sd x{c:<5g} coverage {coverage:.3f}  best {ranked[0][0]} "
+              f"{ranked[0][1]['gain_mean']:.3f}  gap/sd {gap / pooled_sd:5.2f}  "
+              f"epistemic adv {best_eps - eta0:+.4f}")
+    return out
+
+
+def verdict(results: list[dict]) -> dict:
+    ok = [r for r in results if "skipped" not in r]
+    if not ok:
+        return {"readable": False, "why_not": "no landscape has features"}
+    rows = [lv for r in ok for lv in r["levels"].values()]
+    rho = float(spearmanr([lv["calibration_quality"] for lv in rows],
+                          [lv["epistemic_advantage_over_eta0"] for lv in rows]).statistic)
+    if not np.isfinite(rho):
+        rho = 0.0
+    best_gap = max(lv["gap_over_seed_sd"] for lv in rows)
+    cond = {
+        "policy_gap_over_seed_sd": (best_gap, ">=", H3_GAP_OVER_SD),
+        "n_seeds": (len(SEEDS), ">=", H3_MIN_SEEDS),
+        "spearman_calibration_vs_policy_rank": (rho, ">=", H3_CALIBRATION_RHO),
+        "eta_zero_reported": (1, "==", 1),
+    }
+    checks = {k: {"observed": v, "op": o, "threshold": t,
+                  "pass": bool(v >= t if o == ">=" else v == t)}
+              for k, (v, o, t) in cond.items()}
+    return {
+        "readable": True,
+        "conditions": checks,
+        "H3": "PASS" if all(c["pass"] for c in checks.values()) else "FAIL",
+        "landscapes_measured": [r["landscape"] for r in ok],
+    }
+
+
+def main() -> int:
+    results = []
+    for n in LANDSCAPES:
+        try:
+            results.append(measure(n))
+        except (FileNotFoundError, KeyError, ValueError) as e:
+            print(f"\n=== {n} === SKIPPED: {e}")
+            results.append({"landscape": n, "skipped": str(e)})
+    v = verdict(results)
+    print("\n==== H3 ====")
+    if v["readable"]:
+        for k, c in v["conditions"].items():
+            print(f"  {'PASS' if c['pass'] else 'FAIL'}  {k} {c['op']} "
+                  f"{c['threshold']}   observed {c['observed']}")
+        print(f"  verdict: {v['H3']}")
+    else:
+        print(f"  NOT READABLE: {v['why_not']}")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({
+        "config": {"budget": BUDGET, "seeds": SEEDS,
+                   "miscalibration_sd_scales": MISCALIBRATION, "etas": ETAS,
+                   "deviation": "the calibration correlation runs across the "
+                                "miscalibration sweep, not across landscapes; see "
+                                "the module docstring"},
+        "landscapes": results, "verdict": v,
+    }, indent=2))
+    print(f"\nwrote {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

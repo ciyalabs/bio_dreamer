@@ -59,9 +59,9 @@ PRIORS = Path("data/processed/phase6_priors.npz")
 # landscape where both can be read, so the substitution's cost is measured here and
 # the measured penalty is what applies to every TEV and TrpB4 number later.
 PRIOR_REGISTERED = "MSA_Transformer_ensemble"
-PRIOR_SUBSTITUTE = "esm2"
+PRIOR_SUBSTITUTE = "saprot"   # the backbone H1's passing configuration was read on
 
-LANDSCAPES = ["GB1"]
+LANDSCAPES = ["GB1", "ParD3", "TEV", "TrpB4"]
 # Declared sensitivity around the registered allocation. The decisive configuration
 # is the complete scan; the rest show how the answer moves with label count, which
 # is the quantity Phase 5 said Phase 6 should be spending its effort on.
@@ -96,26 +96,31 @@ def _hamming_to_set(variants: np.ndarray, train: np.ndarray) -> np.ndarray:
 
 def measure(name: str) -> dict:
     camp = load_campaign(name)
-    with np.load(PRIORS, allow_pickle=True) as z:
-        priors = {
-            p: z[f"{camp.assay}/{p}"][camp.assay_rows]
-            for p in (PRIOR_REGISTERED, PRIOR_SUBSTITUTE)
-            if f"{camp.assay}/{p}" in z.files
-        }
-    if PRIOR_REGISTERED not in priors:
+    priors = {
+        p: camp.priors[p]
+        for p in (PRIOR_REGISTERED, PRIOR_SUBSTITUTE)
+        if p in camp.priors
+    }
+    if not priors:
         raise KeyError(
-            f"{PRIORS} has no {camp.assay}/{PRIOR_REGISTERED} -- run "
-            "scripts/phase6_priors.py"
+            f"{name} has neither {PRIOR_REGISTERED} nor {PRIOR_SUBSTITUTE}; it has "
+            f"{sorted(camp.priors)} -- run scripts/phase6_priors.py"
         )
+    # Which prior is decisive depends on what exists. The registered one is used
+    # wherever it exists; on a landscape ProteinGym does not cover, the substitute is,
+    # and the Phase 6 addendum requires the penalty measured on GB1 to be quoted
+    # beside every such number.
+    decisive = PRIOR_REGISTERED if PRIOR_REGISTERED in priors else PRIOR_SUBSTITUTE
     ls = camp.landscape
     rows = camp.feat_rows
     y = ls.fitness[rows]
     wt_fit = ls.wild_type_fitness()
     opt_seq, opt_fit = ls.global_optimum()
     span = opt_fit - wt_fit
-    print(f"\n=== {name} ({camp.assay}) ===")
-    print(f"  {ls.n:,} variants, {len(rows):,} with features, join rho "
-          f"{camp.join_rho:.6f}, {camp.dropped} unencoded")
+    print(f"\n=== {name} ===")
+    jr = "n/a" if camp.join_rho is None else f"{camp.join_rho:.6f}"
+    print(f"  {ls.n:,} variants, {len(rows):,} with features, join rho {jr}, "
+          f"{camp.dropped} unencoded; priors {sorted(camp.priors)}")
     print(f"  wild type {ls.wild_type} at {wt_fit:.4f}; optimum {opt_seq} at {opt_fit:.4f}")
 
     scan = camp.training_rows()
@@ -125,16 +130,18 @@ def measure(name: str) -> dict:
     print(f"  single-mutant scan: {len(scan)} of the {19 * ls.n_sites} possible; "
           f"{len(low):,} variants at order<=2, {len(test3):,} at order>=3")
 
-    site = load_site_data(camp.assay)
+    site = load_site_data(camp.mpnn_key)
     with np.load(MPNN) as m:
-        mpnn = m[camp.assay]
+        mpnn = m[camp.mpnn_key]
     # the ProteinMPNN score as the second mean term, exactly as Step 2.4 supplies it
-    struct_score = score_from_matrix(camp.mutant, mpnn, camp.wt_sequence)
+    struct_score = score_from_matrix(camp.mutant, mpnn, camp.parent)
 
     emb = camp.emb.astype(np.float64)
     out: dict = {
         "landscape": name,
-        "assay": camp.assay,
+        "mpnn_key": camp.mpnn_key,
+        "priors_available": sorted(camp.priors),
+        "decisive_prior": decisive,
         "n_variants": ls.n,
         "n_featured": len(rows),
         "n_unencoded": camp.dropped,
@@ -269,7 +276,7 @@ def measure(name: str) -> dict:
                   "spearman_all": rho(sd_post, err),
                   "spearman_top1000": rho(sd_post[order_pred[:1000]], err[order_pred[:1000]]),
               }
-          if prior_name == PRIOR_REGISTERED and kind == "scan" and n_train >= len(scan):
+          if prior_name == decisive and kind == "scan" and n_train >= len(scan):
               keep.update(pred=pred, sd=sd_post, train=tr)
           out["configs"][label] = cfg
           print(f"  {label:34s} spearman {r:+.3f} "
@@ -289,7 +296,7 @@ def measure(name: str) -> dict:
     dmin = _hamming_to_set(ls.variants[rows], ls.variants[rows][tr])
     seqs_f = np.array(ls.sequences())[rows]
     opt_row = int(np.flatnonzero(seqs_f == opt_seq)[0])
-    f0_reg = priors[PRIOR_REGISTERED]
+    f0_reg = priors[decisive]
 
     tre: dict = {
         "note": "latent plausibility is UNAVAILABLE; f0 substitutes, see PREREGISTRATION.md",
@@ -368,7 +375,16 @@ def measure(name: str) -> dict:
 
 
 def main() -> int:
-    results = [measure(n) for n in LANDSCAPES]
+    results = []
+    for n in LANDSCAPES:
+        try:
+            results.append(measure(n))
+        except (FileNotFoundError, KeyError, ValueError) as e:
+            # A landscape whose features are not built yet is reported as such rather
+            # than silently absent, so a missing row cannot be mistaken for a measured
+            # one when the write-up is assembled.
+            print(f"\n=== {name_} === SKIPPED: {e}" if (name_ := n) else "")
+            results.append({"landscape": n, "skipped": str(e)})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "config": {

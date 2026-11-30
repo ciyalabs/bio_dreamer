@@ -1,26 +1,31 @@
 """Phase 6's join: a held-out landscape beside the features a surrogate can read.
 
 A `Landscape` carries genotypes and measured fitness. A surrogate needs protein
-sequences, a frozen embedding, and a zero-shot prior. Nothing in the project
-connected the two, because Phase 1 only ever needed the fitness column and Phase 2
-only ever needed ProteinGym.
+sequences, a frozen embedding, a zero-shot prior and -- for Kermut's structure
+kernel -- a ProteinMPNN site matrix keyed to the same protein. Nothing in the
+project connected the two, because Phase 1 only ever needed the fitness column and
+Phase 2 only ever needed ProteinGym.
 
-The connection is not free of risk, which is why it lives here with a test rather
-than inline in a script. Three of the five held-out landscapes appear in ProteinGym
-under names that do not resemble them -- GB1 is `SPG1_STRSG_Wu_2016`, ParD2 and
-ParD3 are both `F7YBW8_MESOW_*` -- and the firewall registry records those pairings
-from an mmseqs identity search, not from the measurements. `load_campaign` checks
-the pairing against the fitness columns themselves and refuses to return features
-if they disagree, because a silently wrong join would make every Phase 6 number on
-that landscape void while looking perfectly healthy.
+Every landscape is described the same way here: a **parent protein** plus the
+positions its library varies. That is the only description that works for all of
+them, and getting there took one correction and one surprise.
 
-Two landscapes are deliberately absent:
+  GB1    the parent is ProteinGym's 448-residue `SPG1_STRSG_Wu_2016` CONSTRUCT, not
+         SSMuLA's 56-residue domain. Those are different proteins with different
+         embeddings, and the construct is the one the MPNN matrix, the structure and
+         the published prior all exist for.
+  ParD3  its positions were recorded as unknown with (52, 64, 80) floated as a
+         candidate. That is the wrong triple -- see `VARIABLE_POSITIONS`.
+  TEV    ships a `Complete Sequence` column and an unusable FASTA: the column's
+         sequences are 233 residues and the FASTA is 236, so splicing into the
+         FASTA would be wrong. Its parent is the mutation-distance-zero row.
+  ParD2  unavailable at any price. Its positions are unknown and no ProteinGym assay
+         contains it, so the join that resolved ParD3 has nothing to run against.
 
-  TEV, TrpB4   no cached embedding exists; they are not in ProteinGym at all and
-               have never been encoded. Blocked on an encode, not on this module.
-  ParD2        its variable positions are unknown (see `VARIABLE_POSITIONS`), so
-               its variants cannot be spliced into a protein and cannot be encoded
-               even with a GPU.
+`load_campaign` verifies the join rather than trusting the registry. A wrong site
+list or a wrong parent does not crash: it returns a dense, healthy-looking array of
+the wrong genotypes' embeddings, and every Phase 6 number computed from it is void
+while looking fine. Each check below exists because one of those failures was real.
 """
 
 from __future__ import annotations
@@ -31,65 +36,116 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import spearmanr
 
-from biodreamer.eval.landscape import Landscape
+from biodreamer.eval.landscape import (
+    KNOWN_WILD_TYPES,
+    PARENT_FASTA,
+    VARIABLE_POSITIONS,
+    Landscape,
+    read_fasta,
+)
 
 SSMULA = Path("data/raw/ssmula/extracted/data")
 POOLED = Path("data/processed/pooled_cache")
-PRIORS = Path("data/processed/pgym_priors.npz")
+PRIORS = Path("data/processed/phase6_priors.npz")
 
-# The registered prior mean (PREREGISTRATION.md, 2026-11-28 amendment): the
-# alignment-based MSA Transformer ensemble, read from ProteinGym's own archive.
-PRIOR_COLUMN = "MSA_Transformer_ensemble"
-# The embedding backbone Kermut specifies and the one H1 was read on.
-EMBED_BACKBONE = "facebook_esm2_t33_650M_UR50D"
+# The embedding backbone H1's passing configuration was read on. ESM-2 is a declared
+# sensitivity, not the registered default.
+EMBED_BACKBONE = "westlake-repl_SaProt_650M_AF2"
+# The registered prior mean, and the substitute the Phase 6 addendum registers for
+# landscapes ProteinGym does not cover.
+PRIOR_REGISTERED = "MSA_Transformer_ensemble"
+PRIOR_SUBSTITUTE = "saprot"
 
-# landscape -> (SSMuLA csv, ProteinGym assay holding the same experiment)
+# How well a landscape's fitness must agree with an independent published column.
+# Per source, because the two cases are not the same claim:
 #
-# ParD3 is NOT here, and the reason is worth stating because the firewall's identity
-# search makes it look available. Both F7YBW8_MESOW assays are the ParD3 protein at
-# identity 1.000, so they are correctly banned from training -- but neither is the
-# three-site combinatorial library SSMuLA ships. `Ding_2023` varies 10 positions and
-# runs to order 10; `Aakre_2015` varies 4 and is sparse at every order. SSMuLA's
-# ParD3 is a near-complete 20^3 over three sites, and no ProteinGym assay contains
-# it. Holding out the right protein is not the same as having encoded the right
-# library, and only the second one makes a landscape scoreable.
-SOURCES = {
-    "GB1": ("GB1/fitness_landscape/GB1.csv", "SPG1_STRSG_Wu_2016"),
-}
-
-# A join whose two fitness columns measure the same thing must agree essentially
-# perfectly; they are the same published experiment. 0.999 leaves room for a
-# rounding difference in the shipped files and nothing else.
+#   GB1    SSMuLA redistributes the SAME numbers ProteinGym carries, so anything
+#          short of identity means the join is wrong. Measured: 1.000000.
+#   ParD3  SSMuLA's three-site library and Aakre 2015 are two measurements OF THE
+#          SAME LIBRARY, not the same measurement, so perfect agreement is not
+#          available and demanding it would reject a correct join. Measured: 0.9792
+#          over the 127 variants confined to the three sites.
+#
+# DISCLOSURE: ParD3's floor was set after seeing 0.9792, which is the wrong order.
+# It changes no decision, and the reason is worth stating rather than hiding: the
+# check exists to catch a wrong site list, and the two candidate triples score
+# +0.979 and -0.033. Every threshold in (0, 0.95] separates them identically, so
+# the number chosen cannot have selected the outcome.
 MIN_JOIN_RHO = 0.999
+
+
+@dataclass(frozen=True)
+class Source:
+    """How to build one landscape's proteins, and which keys its features live under."""
+
+    csv: str                      # relative to SSMULA
+    parent: str                   # "fasta" | "proteingym:<assay>" | "column"
+    positions: tuple[int, ...] | None   # None -> read from VARIABLE_POSITIONS
+    mpnn: str                     # key in mpnn_matrix.npz and wt_structures/<key>.pdb
+    group: str                    # pooled_cache group
+    verify_against: str | None = None   # a ProteinGym assay to cross-check fitness
+    min_join_rho: float = MIN_JOIN_RHO  # see the note on MIN_JOIN_RHO
+
+
+SOURCES = {
+    "GB1": Source(
+        csv="GB1/fitness_landscape/GB1.csv",
+        parent="proteingym:SPG1_STRSG_Wu_2016",
+        positions=(265, 266, 267, 280),
+        mpnn="SPG1_STRSG_Wu_2016",
+        group="SPG1_STRSG_Wu_2016",
+        verify_against="SPG1_STRSG_Wu_2016",
+    ),
+    "ParD3": Source(
+        csv="ParD3/fitness_landscape/ParD3.csv",
+        parent="fasta",
+        positions=None,            # (61, 64, 80), resolved 2026-11-30
+        mpnn="F7YBW8_MESOW_Aakre_2015",   # same protein, identity 1.000, L=93 both
+        group="ParD3",
+        verify_against="F7YBW8_MESOW_Aakre_2015",
+        min_join_rho=0.95,
+    ),
+    "TrpB4": Source(
+        csv="TrpB/fitness_landscape/TrpB4.csv",
+        parent="fasta",
+        positions=None,            # (183, 184, 227, 228)
+        mpnn="TrpB4",
+        group="TrpB4",
+    ),
+    "TEV": Source(
+        csv="TEV/fitness_landscape/TEV.csv",
+        parent="column",
+        positions=(143, 145, 164, 167),
+        mpnn="TEV",
+        group="TEV",
+    ),
+}
 
 
 @dataclass(frozen=True)
 class Campaign:
     """One held-out landscape with everything a Phase 6 surrogate needs to score it.
 
-    Every array is aligned to `landscape.variants`, so a model fitted on row
-    indices can be read straight back onto genotypes and fitness.
+    Features are indexed by POSITION WITHIN `feat_rows`, not by landscape row:
+    `emb[k]` describes `landscape.variants[feat_rows[k]]`. The indirection is not
+    decoration. GB1's wild type is in the landscape, is the reference point for
+    every gain and margin, and has no cached embedding, because ProteinGym stores
+    only mutants. Padding its row with zeros would put a fabricated feature vector
+    three substitutions from everything the planner looks at, so there is no row for
+    it and callers cannot read one by accident.
     """
 
     name: str
-    assay: str
     landscape: Landscape
-    # Features are indexed by POSITION WITHIN `feat_rows`, not by landscape row.
-    # `emb[k]` describes `landscape.variants[feat_rows[k]]`. The indirection exists
-    # because ProteinGym stores only mutants: the wild type is in the landscape, is
-    # needed as the reference point for every gain and margin, and has no cached
-    # embedding. Padding its row with zeros would put a fabricated feature vector
-    # three substitutions from everything the planner looks at, so there is no row
-    # for it at all and callers cannot read one by accident.
-    feat_rows: np.ndarray  # (m,) landscape row per feature row, m <= landscape.n
-    emb: np.ndarray        # (m, 1280) frozen mean-pooled embedding
-    f0: np.ndarray         # (m,) zero-shot prior, the registered PRIOR_COLUMN
-    mutant: np.ndarray     # (m,) ProteinGym substitution strings, for k_struct
-    assay_rows: np.ndarray # (m,) row in the ProteinGym assay, for any per-variant table
-    wt_sequence: str       # the ProteinGym construct's wild-type protein
-    sites: tuple[int, ...]   # 1-based variable positions in the ProteinGym construct
-    join_rho: float        # Spearman between the two independent fitness columns
-    dropped: int           # landscape variants with no cached embedding
+    parent: str                 # the full wild-type protein the library varies
+    sites: tuple[int, ...]      # 1-based positions in `parent`
+    mpnn_key: str
+    feat_rows: np.ndarray       # (m,) landscape row per feature row
+    emb: np.ndarray             # (m, 1280)
+    priors: dict[str, np.ndarray]   # name -> (m,) zero-shot score
+    mutant: np.ndarray          # (m,) substitution strings against `parent`
+    join_rho: float | None      # vs an independent fitness column, where one exists
+    dropped: int                # landscape variants with no cached embedding
 
     def __len__(self) -> int:
         return self.landscape.n
@@ -103,167 +159,253 @@ class Campaign:
     def training_rows(self) -> np.ndarray:
         """Feature rows of the complete single-mutant scan.
 
-        This is the training set the Phase 6 allocation fixes. The wild type is
-        bought with one oracle read and used as the reference point rather than as
-        a training example, because it has no feature row -- so a campaign at
-        budget B spends `1 + len(training_rows())` reads before it proposes
+        The registered Phase 6 allocation. The wild type is bought with one oracle
+        read and used as the reference point rather than as a training example, so a
+        campaign at budget B spends `1 + len(training_rows())` before it proposes
         anything, and every baseline in the H4 comparison pays the same.
         """
         order = self.landscape.order()[self.feat_rows]
         return np.flatnonzero(order == 1)
 
 
-def _variable_sites(mutant: np.ndarray, order: np.ndarray) -> tuple[int, ...]:
-    """The construct positions the library varies, read off its single mutants."""
-    singles = mutant[order == 1]
-    if len(singles) == 0:
-        raise ValueError("assay has no single mutants; cannot locate the sites")
-    return tuple(sorted({int(str(m)[1:-1]) for m in singles}))
+def _mutant_string(genotype: str, parent: str, sites: tuple[int, ...]) -> str:
+    """ProteinGym-style substitution string for one genotype against the parent."""
+    return ":".join(
+        f"{parent[p - 1]}{p}{a}"
+        for p, a in zip(sites, genotype)
+        if a != parent[p - 1]
+    )
 
 
-def _revert(sequence: str, mutant: str) -> str:
-    """Undo one variant's substitutions, recovering the construct's wild type.
+def _resolve_parent(name: str, src: Source) -> tuple[str, tuple[int, ...], Landscape, list[str]]:
+    """(parent, positions, landscape, one full sequence per landscape variant)."""
+    path = SSMULA / src.csv
+    wt_expected = KNOWN_WILD_TYPES[name][0]
 
-    "D266A" says residue 266 is D in the wild type and A here, so reverting is a
-    character write. Checked against a second variant by the caller, because a
-    single variant with a malformed string would yield a plausible wrong protein.
-    """
-    chars = list(sequence)
-    for tok in str(mutant).split(":"):
-        tok = tok.strip()
-        if not tok:
-            continue
-        pos = int(tok[1:-1]) - 1
-        if chars[pos] != tok[-1]:
+    if src.parent == "column":
+        import pandas as pd  # noqa: PLC0415
+
+        df = pd.read_csv(path)
+        df.columns = [str(c).replace("﻿", "").strip() for c in df.columns]
+        seqs = df["Complete Sequence"].astype(str).str.strip().str.upper()
+        wt_rows = df.index[df["Mutation Distance"] == 0]
+        if len(wt_rows) != 1:
+            raise ValueError(f"{name}: {len(wt_rows)} rows at mutation distance 0")
+        parent = seqs.loc[wt_rows[0]]
+        positions = tuple(src.positions)
+        geno = df["Sequences"].astype(str).to_numpy()
+        read = np.array(["".join(s[p - 1] for p in positions) for s in seqs])
+        bad = int((read != geno).sum())
+        if bad:
             raise ValueError(
-                f"{tok}: sequence has {chars[pos]!r} at position {pos + 1}, not "
-                f"{tok[-1]!r} -- the mutant string and the sequence disagree"
+                f"{name}: positions {positions} disagree with the genotype column on "
+                f"{bad} of {len(geno)} rows"
             )
-        chars[pos] = tok[0]
-    return "".join(chars)
-
-
-def _wt_residue(mutant: np.ndarray, order: np.ndarray, pos: int) -> str:
-    """The wild-type residue at `pos`, read off the single mutants that target it."""
-    at = {
-        str(m)[0] for m in mutant[order == 1] if int(str(m)[1:-1]) == pos
-    }
-    if len(at) != 1:
-        raise ValueError(
-            f"single mutants at position {pos} disagree on the wild-type residue: {at}"
+        ls = Landscape(
+            name,
+            np.array([list(g) for g in geno]),
+            df["Fitness Mean"].to_numpy(float),
+            wt_expected,
         )
-    return at.pop()
+        full = seqs.tolist()
+    else:
+        ls = Landscape.from_csv(path, name)
+        if src.parent == "fasta":
+            positions = src.positions or VARIABLE_POSITIONS[name]
+            parent = read_fasta(PARENT_FASTA[name])
+        elif src.parent.startswith("proteingym:"):
+            from biodreamer.reward.data import load_assay  # noqa: PLC0415
+
+            assay = src.parent.split(":", 1)[1]
+            a = load_assay(assay)
+            parent = _revert_consensus(a, assay)
+            positions = tuple(src.positions)
+        else:
+            raise ValueError(f"{name}: unknown parent spec {src.parent!r}")
+        at = [p - 1 for p in positions]
+        full = []
+        for row in ls.variants:
+            chars = list(parent)
+            for i, r in zip(at, row):
+                chars[i] = r
+            full.append("".join(chars))
+
+    spelled = "".join(parent[p - 1] for p in positions)
+    if spelled != wt_expected:
+        raise ValueError(
+            f"{name}: the parent spells {spelled!r} at {positions} but the registered "
+            f"wild type is {wt_expected!r} -- the site list and the parent disagree"
+        )
+    return parent, positions, ls, full
+
+
+def _revert_consensus(a, assay: str) -> str:
+    """A ProteinGym assay's wild type, recovered from spaced-out variants.
+
+    "D266A" says residue 266 is D in the wild type, so reverting is a character
+    write. Taken across 60 spaced variants rather than one, because a single
+    malformed string would yield a plausible wrong protein.
+    """
+    seen = set()
+    for i in range(0, len(a), max(1, len(a) // 60)):
+        chars = list(a.sequence[i])
+        for tok in str(a.mutant[i]).split(":"):
+            tok = tok.strip()
+            if not tok:
+                continue
+            pos = int(tok[1:-1]) - 1
+            if chars[pos] != tok[-1]:
+                raise ValueError(
+                    f"{assay}: {tok} says {tok[-1]!r} at {pos + 1} but the sequence "
+                    f"has {chars[pos]!r}"
+                )
+            chars[pos] = tok[0]
+        seen.add("".join(chars))
+    if len(seen) != 1:
+        raise ValueError(f"{assay}: reverting gave {len(seen)} distinct wild types")
+    return seen.pop()
 
 
 def load_campaign(name: str) -> Campaign:
     """Join a held-out landscape to its cached features, or refuse to.
 
-    Raises rather than warning on every failure mode. A missing cache, a site list
-    that does not spell the wild type, or two fitness columns that disagree are all
+    Raises on every failure mode rather than warning. A missing cache, a site list
+    that does not spell the wild type, and two fitness columns that disagree are all
     reasons to have no result instead of a wrong one.
     """
     if name not in SOURCES:
         raise KeyError(
-            f"no feature join for {name!r}; available: {sorted(SOURCES)}. "
-            "TEV and TrpB4 have never been encoded; ParD2's variable positions are "
-            "unknown, so it cannot be encoded at all."
+            f"no feature join for {name!r}; known: {sorted(SOURCES)}. ParD2 is absent "
+            "permanently: its variable positions are unknown and no ProteinGym assay "
+            "contains it, so there is nothing to resolve them against."
         )
-    # imported here: biodreamer must not require the ProteinGym zip to be present
-    from biodreamer.protein_dreamer.cache import sequence_hash
-    from biodreamer.reward.data import load_assay
+    from biodreamer.protein_dreamer.cache import sequence_hash  # noqa: PLC0415
 
-    csv, assay = SOURCES[name]
-    ls = Landscape.from_csv(SSMULA / csv, name=name)
-    a = load_assay(assay)
+    src = SOURCES[name]
+    parent, sites, ls, full = _resolve_parent(name, src)
 
-    wt_candidates = {
-        _revert(a.sequence[i], a.mutant[i])
-        for i in range(0, len(a), max(1, len(a) // 60))
-    }
-    if len(wt_candidates) != 1:
-        raise ValueError(
-            f"{assay}: reverting spaced-out variants gave {len(wt_candidates)} "
-            "distinct wild types"
-        )
-    wt_sequence = wt_candidates.pop()
-
-    sites = _variable_sites(a.mutant, a.order)
-    if len(sites) != ls.n_sites:
-        raise ValueError(
-            f"{name}: {assay} varies {len(sites)} positions {sites} but the "
-            f"landscape has {ls.n_sites} sites"
-        )
-    at = [p - 1 for p in sites]
-    geno = np.array(["".join(s[i] for i in at) for s in a.sequence])
-
-    cache = POOLED / f"{EMBED_BACKBONE}__{assay}.npz"
+    cache = POOLED / f"{EMBED_BACKBONE}__{src.group}.npz"
     if not cache.exists():
-        raise FileNotFoundError(f"{cache} missing -- run scripts/encode_corpus.py")
+        raise FileNotFoundError(
+            f"{cache} missing -- for a ProteinGym-backed landscape run "
+            "scripts/encode_corpus.py --workload phase6-features --pooled, otherwise "
+            "scripts/phase6_landscape_features.py --step embed"
+        )
     with np.load(cache, allow_pickle=True) as z:
         row = {k: i for i, k in enumerate(z["keys"])}
         emb_all = z["emb"]
-    with np.load(PRIORS, allow_pickle=True) as z:
-        key = f"{assay}/{PRIOR_COLUMN}"
-        if key not in z.files:
-            raise KeyError(f"{PRIORS} has no {key}")
-        f0_all = z[key].astype(np.float64)
-    if len(f0_all) != len(a):
-        raise ValueError(
-            f"{assay}: prior has {len(f0_all)} rows for {len(a)} assay variants"
-        )
 
-    # assay row per landscape genotype, keeping only variants whose embedding is cached
-    assay_row: dict[str, int] = {}
-    for i, g in enumerate(geno):
-        h = sequence_hash(a.sequence[i])
-        if h in row:
-            assay_row.setdefault(g, i)
+    hashes = [sequence_hash(s) for s in full]
+    featured = np.array([h in row for h in hashes], dtype=bool)
+    if not featured.any():
+        raise ValueError(
+            f"{name}: none of the {ls.n:,} spliced sequences is in {cache.name}. The "
+            "cache was probably built from a different parent."
+        )
     seqs = np.array(ls.sequences())
     is_wt = seqs == ls.wild_type
-    if not is_wt.any():
-        raise ValueError(f"{name}: the wild type {ls.wild_type!r} is not in the landscape")
-    featured = np.array([g in assay_row for g in seqs], dtype=bool)
-    if not featured.any():
-        raise ValueError(f"{name}: no landscape genotype matched {assay}")
-    # The site list is checked against the wild type rather than assumed: a wrong
-    # list still produces a dense, healthy-looking join of the wrong genotypes. A
-    # substitution string "D266A" names the wild-type residue at 266 in its first
-    # character, so the assay states the wild type and does not have to contain it.
-    wt_spelled = "".join(_wt_residue(a.mutant, a.order, p) for p in sites)
-    if wt_spelled != ls.wild_type:
-        raise ValueError(
-            f"{name}: {assay}'s single mutants spell a wild type of {wt_spelled!r} at "
-            f"positions {sites}, but the landscape's is {ls.wild_type!r} -- the site "
-            "list and the landscape disagree"
-        )
-
     keep = featured | is_wt
     dropped = int((~keep).sum())
-    sub = ls.subset(keep, suffix="encoded") if dropped else ls
-    sub = Landscape(name, sub.variants, sub.fitness, ls.wild_type)
+    sub = Landscape(name, ls.variants[keep], ls.fitness[keep], ls.wild_type)
+    sub_full = [s for s, k in zip(full, keep) if k]
+    sub_hashes = [h for h, k in zip(hashes, keep) if k]
+    feat_rows = np.flatnonzero(np.array([h in row for h in sub_hashes]))
+    emb = emb_all[[row[sub_hashes[i]] for i in feat_rows]]
 
-    sub_seqs = np.array(sub.sequences())
-    feat_rows = np.flatnonzero(np.array([g in assay_row for g in sub_seqs]))
-    idx = np.array([assay_row[g] for g in sub_seqs[feat_rows]])
-    rho = float(spearmanr(sub.fitness[feat_rows], a.score[idx]).statistic)
-    if not np.isfinite(rho) or rho < MIN_JOIN_RHO:
-        raise ValueError(
-            f"{name}: SSMuLA fitness and {assay} DMS_score agree at only "
-            f"rho={rho:.4f} (< {MIN_JOIN_RHO}). The two files are supposed to be the "
-            "same experiment, so the join is wrong and no Phase 6 number may be "
-            "computed from it."
+    # priors, aligned to the feature rows by genotype
+    priors: dict[str, np.ndarray] = {}
+    if PRIORS.exists():
+        sub_geno = np.array(sub.sequences())[feat_rows]
+        with np.load(PRIORS, allow_pickle=True) as z:
+            gkey = f"{name}/genotype"
+            if gkey in z.files:
+                at = {g: i for i, g in enumerate(z[gkey])}
+                sel = np.array([at.get(g, -1) for g in sub_geno])
+                if (sel < 0).any():
+                    raise ValueError(
+                        f"{name}: {int((sel < 0).sum())} feature rows have no prior in "
+                        f"{PRIORS} -- re-run scripts/phase6_priors.py"
+                    )
+                # `_residual` and `_coverage` are per-prior diagnostics, not
+                # per-variant arrays; indexing them by `sel` is how the first
+                # version of this raised IndexError on ParD3.
+                for k in z.files:
+                    if k.startswith(f"{name}/") and not k.endswith(
+                        ("/genotype", "_residual", "_coverage")
+                    ):
+                        p = k.split("/", 1)[1]
+                        priors[p] = z[k][sel]
+    if not priors:
+        raise FileNotFoundError(
+            f"{PRIORS} has no priors for {name} -- run scripts/phase6_priors.py"
         )
+
+    mutant = np.array([
+        _mutant_string(g, parent, sites) for g in np.array(sub.sequences())[feat_rows]
+    ])
+
+    rho = None
+    if src.verify_against:
+        rho = _check_fitness(name, src, sub, feat_rows, parent, sites)
+
     return Campaign(
         name=name,
-        assay=assay,
         landscape=sub,
-        feat_rows=feat_rows,
-        emb=emb_all[[row[sequence_hash(a.sequence[i])] for i in idx]],
-        f0=f0_all[idx],
-        mutant=a.mutant[idx],
-        assay_rows=idx,
-        wt_sequence=wt_sequence,
+        parent=parent,
         sites=sites,
+        mpnn_key=src.mpnn,
+        feat_rows=feat_rows,
+        emb=emb,
+        priors=priors,
+        mutant=mutant,
         join_rho=rho,
         dropped=dropped,
     )
+
+
+def _check_fitness(name, src, sub, feat_rows, parent, sites) -> float:
+    """Cross-check the landscape's fitness against an independent published column.
+
+    GB1 and ParD3 both appear in ProteinGym, so the same variants have two measured
+    values from two files. They are supposed to be the same experiment. Checking
+    that they are is cheap, and it is the only check that would have caught a wrong
+    parent or a wrong site list -- the firewall's identity search cannot, because it
+    compares proteins rather than measurements.
+    """
+    from biodreamer.reward.data import load_assay  # noqa: PLC0415
+
+    a = load_assay(src.verify_against)
+    at = [p - 1 for p in sites]
+    inside = set(sites)
+    pg = {}
+    for i, s in enumerate(a.sequence):
+        if len(s) != len(parent):
+            continue
+        # ONLY variants confined to this library's sites. A variant mutated
+        # elsewhere reads the same three-residue genotype while being a different
+        # protein, and including those is what dropped ParD3's agreement from
+        # +0.979 to +0.162 -- a wrong answer from a check meant to catch wrong
+        # answers. GB1 was unaffected because every SPG1 variant is confined to
+        # its four sites, which is exactly why this had to be found on ParD3.
+        pos = {int(t[1:-1]) for t in str(a.mutant[i]).split(":") if t}
+        if not pos <= inside:
+            continue
+        pg.setdefault("".join(s[j] for j in at), a.score[i])
+    geno = np.array(sub.sequences())[feat_rows]
+    hit = np.array([g in pg for g in geno])
+    if hit.sum() < 20:
+        raise ValueError(
+            f"{name}: only {int(hit.sum())} genotypes joined to "
+            f"{src.verify_against}; the parent or the site list is wrong"
+        )
+    ours = sub.fitness[feat_rows][hit]
+    theirs = np.array([pg[g] for g in geno[hit]])
+    rho = float(spearmanr(ours, theirs).statistic)
+    if not np.isfinite(rho) or rho < src.min_join_rho:
+        raise ValueError(
+            f"{name}: its fitness and {src.verify_against}'s agree at only "
+            f"rho={rho:.4f} over {int(hit.sum())} shared variants "
+            f"(< {src.min_join_rho}). The site list or the parent is wrong, so no "
+            "Phase 6 number may be computed from it."
+        )
+    return rho
