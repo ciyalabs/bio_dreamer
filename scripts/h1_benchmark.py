@@ -103,10 +103,24 @@ def additive_null(a, tr: np.ndarray, te: np.ndarray, seed: int = 0) -> np.ndarra
 
 
 def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--seed", type=int, default=0,
+        help="split AND init seed. 0 is the registered H1 reading and stays the "
+             "headline; Step 7.2 runs others to put a spread on four conditions that "
+             "had only ever been read once.",
+    )
+    ap.add_argument("--out", default=str(OUT),
+                    help="so a seed sweep does not overwrite the committed seed-0 file")
+    args = ap.parse_args()
+
     names = assays_for("benchmark")
     banned = banned_assays()
     limits = detection_limits()
-    seed = 0
+    seed = args.seed
+    out_path = Path(args.out)
     torch.manual_seed(seed)
     gen = torch.Generator().manual_seed(seed)
 
@@ -117,9 +131,13 @@ def main() -> int:
     Xtr, ytr, atr, ctr, otr, plan = [], [], [], [], [], []
     for k, n in enumerate(names):
         a = load_assay(n, limits)
-        tr, te = h1_split(a.order, seed=seed)
         z = np.load(CACHE / f"{BACKBONE}__{n}.npz")
         index = {kk: i for i, kk in enumerate(z["keys"].tolist())}
+        # the same eligibility fallback as gp_reward.py: the registered draw is taken
+        # first and the mask is consulted only if it reaches an unencoded variant, so
+        # seed 0 is bit-identical and other seeds run instead of raising KeyError
+        eligible = np.array([sequence_hash(str(sq)) in index for sq in a.sequence])
+        tr, te = h1_split(a.order, seed=seed, eligible=eligible)
         rows = lambda idx: np.array([index[sequence_hash(s)] for s in a.sequence[idx]])
         Xtr.append(z["emb"][rows(tr)].astype(np.float32))
         ytr.append(a.score[tr]); atr.append(np.full(len(tr), k))
@@ -215,15 +233,16 @@ def main() -> int:
     metrics["h1_pass"] = float(passed)
     print(f"\n  H1: {'PASS -- proceed to Phase 3' if passed else 'FAIL -- do not proceed to Phase 3'}")
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"metrics": metrics, "verdict": verdict,
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps({"seed": seed, "metrics": metrics, "verdict": verdict,
                                "per_assay": res, "literature_cited": LITERATURE,
                                "instance": "benchmark"}, indent=2) + "\n")
-    print(f"  wrote {OUT}")
+    print(f"  wrote {out_path}")
 
     with tracking.run(
         "2.2", "vs_additive_null",
-        variant={"instance": "benchmark", "baseline": "additive+frozen_ridge"},
+        variant={"instance": "benchmark", "baseline": "additive+frozen_ridge",
+                 "split_seed": seed},
         config={"epochs": 300, "lr": 1e-3, "depth_aware": True}, seed=seed,
         datasets=[str(CACHE)],
         notes=("H1 gate. Additive null is one coefficient per observed substitution, "
@@ -232,7 +251,7 @@ def main() -> int:
                "PREREGISTRATION.md on their own assay sets, not recomputed."),
     ) as r:
         r.log_metrics({k: v for k, v in metrics.items() if np.isfinite(v)})
-        r.log_artifact(str(OUT), kind="table")
+        r.log_artifact(str(out_path), kind="table")
     return 0
 
 

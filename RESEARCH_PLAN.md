@@ -1955,24 +1955,95 @@ against random's 0.834) — the clearest epistasis signal in the step. Full tabl
 **Why.** These are what make the architectural claims credible; each corresponds to a decision
 the revision made, and an unablated decision is an assertion.
 
-- [ ] Per-residue versus pooled latent
-- [ ] With / without inverse-dynamics head
-- [ ] With / without SIGReg; and the action-contrastive alternative
-- [ ] Flow matching vs DDPM vs deterministic
-- [ ] Few-step vs many-step sampling
-- [ ] η in the expected free energy, including 0
-- [ ] Static structural context present vs absent
-- [ ] Encoder backbone swap
-- [ ] EMA target reinstated (does it help after all?)
-- [ ] Trust region on / off (from 6.1)
+- [x] Per-residue versus pooled latent
+- [x] With / without inverse-dynamics head
+- [x] With / without SIGReg; and the action-contrastive alternative
+- [x] Flow matching vs DDPM vs deterministic
+- [x] Few-step vs many-step sampling
+- [x] η in the expected free energy, including 0
+- [x] Static structural context present vs absent
+- [x] Encoder backbone swap
+- [x] EMA target reinstated (does it help after all?)
+- [x] Trust region on / off (from 6.1)
+
+### ✅ Done 2026-11-30 — 10/10, and the largest effect was never on the ladder
+
+Six were already measured by the phase whose subject they were — the three dynamics arms
+**are** Phase 4, the η sweep **is** Step 6.2, the trust region **is** Step 6.1 — and are
+harvested with a pointer to the run that measured them. `scripts/phase7_inventory.py`
+**fails** if a harvested claim loses its evidence, so the table cannot rot into prose.
+Four had never been run and were run at 3 seeds on a rented A40.
+
+| ablation | Δ `rank_preserved_vs_input` | Δ / seed sd | real? |
+|---|---:|---:|---|
+| **pooled vs per-residue state** | **+0.4317** | **+9.8** | **yes** |
+| inverse-dynamics head off | +1.3946 | +42.3 | yes, but see below |
+| EMA target 0.996 | +0.0893 | +3.3 | yes |
+| SIGReg off | +0.0068 | +0.2 | **no — inside seed noise** |
+| action-contrastive instead | −0.0323 | −1.3 | no |
+
+**The registered per-residue state is the single biggest cause of Step 3.2's failure.**
+0.6671 ± 0.0273 pooled against 0.2354 ± 0.0348 per-residue, on bit-identical
+transitions. The best registered rung is worth +0.09 and the whole ladder never exceeded
+0.132 against a 0.70 threshold; pooling reaches 0.667. It is not winning by collapsing —
+one-step error is comparable and both arms recover the action at 1.000. The ladder added
+*terms* to a per-residue model; the state itself was the assertion nobody ablated.
+
+**SIGReg does nothing measurable**, against Step 3.1's description of it as "the
+anti-collapse mechanism, and with no EMA it is the ONLY one". The first seed run
+suggested it nearly doubled rank preservation; three seeds showed that was noise. The
+registered arm's own spread is ±0.0249 on a mean of 0.0523 — 48% relative — which is
+Phase 3's anecdotal instability with a number attached.
+
+**Removing the inverse head clears the rank gate while learning nothing**: rank 1.447,
+twice the 0.70 threshold, with the action recovered at 0.044 and one-step error at 0.474
+of the identity baseline. SIGReg inflates an unconstrained latent into isotropic noise,
+which maximises the gate's own metric. This is the first direct evidence that Step 3.2's
+one-step clauses, added 2026-11-29, were necessary.
+
+**Outputs.** `results/ablations.md`, `results/phase7_inventory.json`,
+`results/phase7_ablations.json`.
 
 ## Step 7.2 — Seeds and variance `S`
 
 **Why.** ProteinJEPA's gains replicated inconsistently across seeds. Single-seed results in
 this area are not evidence.
 
-- [ ] ≥3–5 seeds on every headline number; report variance, not just means.
-- [ ] Verify end-to-end reproducibility from a committed config + manifest hash.
+- [x] ≥3–5 seeds on every headline number; report variance, not just means.
+- [x] Verify end-to-end reproducibility from a committed config + manifest hash.
+
+### ⚠️ 2026-11-30 — a registered PASS did not survive re-seeding
+
+A headline number is defined as **a metric with a threshold in `plan.yaml`** — fixed
+before the answer was known. Of the 32, thirteen rested on a single seed, and **H1's
+could not be re-seeded at all**: `h1_split` samples 300 training points from the order≤2
+pool and only that one draw was ever encoded, so every other seed died on a `KeyError`.
+Encoding the pool (60,424 variants, 21.4M residues) made the split seed a free parameter
+for the first time.
+
+| condition | seed 0 | mean ± sd (n=5) | seeds clearing |
+|---|---:|---:|---:|
+| `zeroshot_feature_margin > 0.05` | 0.0546 **PASS** | **0.0463 ± 0.0051** | **1/5** |
+| `spearman_mean_gp >= 0.55` | 0.5247 FAIL | 0.5238 ± 0.0075 | 0/5 |
+| `gp_margin_over_ridge > 0.05` | 0.1347 PASS | 0.1338 ± 0.0075 | 5/5 |
+
+`zeroshot_feature_margin`'s PASS is **withdrawn as not reproducible**. Nothing was done
+wrong: the seed was locked in advance and 0.0546 is what seed 0 gives — but the
+quantity's seed noise (0.0051) is the size of its distance from its own threshold, so a
+one-seed reading could not resolve the comparison it was asked to decide. The other two
+re-seed cleanly in opposite directions, so this is not re-seeding washing everything out.
+
+**Reproducibility: the arithmetic reproduces, the provenance does not.** 709/709 values
+identical on the epistasis audit, 146/146 on H1 — including a GP fitted by 300 Adam steps
+on a GPU — and 4 of 5 recorded data hashes verified. Two defects were found in the
+process: `--max-transitions 0` meant *uncapped* to the encoder and *zero* to the trainer,
+silently producing fifteen empty runs; and the tracker's own `git_dirty` flag was
+**unfalsifiable**, reading True for every run ever recorded because a clean tree and a
+failed `git` both returned `None`. Phase 7's runs are the first in this project recorded
+from a verifiably clean tree.
+
+**Outputs.** `results/seeds_variance.md`, `results/phase7_seeds.json`,
+`results/phase7_repro.json`.
 
 ---
 

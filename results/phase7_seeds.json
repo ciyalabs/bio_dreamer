@@ -1,13 +1,13 @@
 {
  "definition": "a headline number is a metric with a threshold in plan.yaml",
  "n_headline_numbers": 32,
- "n_counted": 26,
+ "n_counted": 29,
  "n_deterministic": 2,
- "n_not_measured": 4,
- "min_seeds_on_headline": 0,
+ "n_not_measured": 1,
+ "min_seeds_on_headline": 1,
  "weakest": {
-  "step": "4.1",
-  "metric": "few_step_fidelity"
+  "step": "2.2",
+  "metric": "frac_assays_beating_null"
  },
  "h1_split_seed_sweep": {
   "spearman_mean_gp": {
@@ -307,10 +307,12 @@
    "condition": "msa_prior_margin_over_esm2 > 0.05",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": null,
-   "source": "not measured",
-   "n_runs": 0,
-   "values": []
+   "n_seeds": 5,
+   "source": "n_seeds recorded on the run",
+   "n_runs": 1,
+   "values": [
+    0.09506215782981874
+   ]
   },
   {
    "step": "2.5",
@@ -318,10 +320,12 @@
    "condition": "structure_kernel_margin > 0.05",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": null,
-   "source": "not measured",
-   "n_runs": 0,
-   "values": []
+   "n_seeds": 5,
+   "source": "n_seeds recorded on the run",
+   "n_runs": 1,
+   "values": [
+    0.02085854794358726
+   ]
   },
   {
    "step": "2.5",
@@ -329,10 +333,12 @@
    "condition": "spearman_mean_gp_complete >= 0.55",
    "hypothesis": "H1",
    "deterministic": false,
-   "n_seeds": null,
-   "source": "not measured",
-   "n_runs": 0,
-   "values": []
+   "n_seeds": 5,
+   "source": "n_seeds recorded on the run",
+   "n_runs": 1,
+   "values": [
+    0.580543614728729
+   ]
   },
   {
    "step": "3.2",
@@ -483,10 +489,11 @@
    "condition": "few_step_fidelity >= 0.95",
    "hypothesis": "H2-precondition",
    "deterministic": false,
-   "n_seeds": 0,
-   "source": "runs carry no seed",
-   "n_runs": 1,
+   "n_seeds": 3,
+   "source": "n_seeds recorded on the run",
+   "n_runs": 2,
    "values": [
+    0.0385356272260348,
     0.0385356272260348
    ]
   },
