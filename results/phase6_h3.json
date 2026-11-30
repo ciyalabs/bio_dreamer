@@ -95,7 +95,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "0.5": {
           "sd_scale": 0.5,
@@ -156,7 +157,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "1.0": {
           "sd_scale": 1.0,
@@ -217,7 +219,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "2.0": {
           "sd_scale": 2.0,
@@ -278,7 +281,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "4.0": {
           "sd_scale": 4.0,
@@ -339,7 +343,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 1e-12,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         }
       }
     },
@@ -408,7 +413,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 0.0031750883017578157,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.011179946989535727
+          "epistemic_advantage_over_eta0": 0.011179946989535727,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "0.5": {
           "sd_scale": 0.5,
@@ -469,7 +475,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757802,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.011179946989535727
+          "epistemic_advantage_over_eta0": 0.011179946989535727,
+          "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
         "1.0": {
           "sd_scale": 1.0,
@@ -530,7 +537,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.011179946989535727
+          "epistemic_advantage_over_eta0": 0.011179946989535727,
+          "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
         "2.0": {
           "sd_scale": 2.0,
@@ -591,7 +599,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.011179946989535727
+          "epistemic_advantage_over_eta0": 0.011179946989535727,
+          "epistemic_advantage_fixed_eta1": 0.011179946989535727
         },
         "4.0": {
           "sd_scale": 4.0,
@@ -652,7 +661,8 @@
           "top_gap": 0.0,
           "pooled_seed_sd": 0.003175088301757788,
           "gap_over_seed_sd": 0.0,
-          "epistemic_advantage_over_eta0": 0.011179946989535727
+          "epistemic_advantage_over_eta0": 0.011179946989535727,
+          "epistemic_advantage_fixed_eta1": 0.011179946989535727
         }
       }
     },
@@ -721,7 +731,8 @@
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
           "gap_over_seed_sd": 23.999999986401633,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "0.5": {
           "sd_scale": 0.5,
@@ -782,7 +793,8 @@
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
           "gap_over_seed_sd": 23.999999986401633,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "1.0": {
           "sd_scale": 1.0,
@@ -843,7 +855,8 @@
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834507,
           "gap_over_seed_sd": 23.999999986401633,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "2.0": {
           "sd_scale": 2.0,
@@ -904,7 +917,8 @@
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834646,
           "gap_over_seed_sd": 23.999999986401445,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         },
         "4.0": {
           "sd_scale": 4.0,
@@ -965,7 +979,8 @@
           "top_gap": 0.04235829319160267,
           "pooled_seed_sd": 0.0017649288839834646,
           "gap_over_seed_sd": 23.999999986401445,
-          "epistemic_advantage_over_eta0": 0.0
+          "epistemic_advantage_over_eta0": 0.0,
+          "epistemic_advantage_fixed_eta1": 0.0
         }
       }
     }
@@ -977,19 +992,21 @@
         "observed": 23.999999986401633,
         "op": ">=",
         "threshold": 2.0,
-        "pass": true
+        "pass": true,
+        "reading": "a real difference between policy classes"
+      },
+      "spearman_calibration_vs_policy_rank": {
+        "observed": 0.24425210522959862,
+        "op": ">=",
+        "threshold": 0.5,
+        "pass": false,
+        "reading": "calibration does NOT explain the (absent) ranking"
       },
       "n_seeds": {
         "observed": 10,
         "op": ">=",
         "threshold": 5,
         "pass": true
-      },
-      "spearman_calibration_vs_policy_rank": {
-        "observed": 0.06546536707079771,
-        "op": ">=",
-        "threshold": 0.5,
-        "pass": false
       },
       "eta_zero_reported": {
         "observed": 1,
@@ -998,11 +1015,14 @@
         "pass": true
       }
     },
-    "H3": "FAIL",
+    "H3": "DOMINANCE DETECTED -- H3's headline is contradicted",
+    "mechanism_supported": false,
+    "hygiene_ok": true,
     "landscapes_measured": [
       "TEV",
       "TrpB4",
       "GB1"
-    ]
+    ],
+    "mechanism_read_on": "epistemic_advantage_fixed_eta1"
   }
 }

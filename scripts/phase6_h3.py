@@ -156,8 +156,16 @@ def measure(name: str) -> dict:
             per["mcts"] = invariant["mcts"] = _agg(runs)
 
         ranked = sorted(per.items(), key=lambda kv: kv[1]["gain_mean"], reverse=True)
-        pooled_sd = float(np.mean([v["gain_sd"] for _, v in ranked])) + 1e-12
         gap = ranked[0][1]["gain_mean"] - ranked[1][1]["gain_mean"]
+        # Two denominators, because the choice changes the number by an order of
+        # magnitude and only one of them is defensible. Most policies here are exactly
+        # deterministic -- they rank by the posterior MEAN, and the top-k of a fixed
+        # ranking does not vary with the seed -- so a pooled sd averaged over all
+        # policies is dominated by zeros and inflates the ratio. On GB1 that gives 24.0
+        # from a gap of 0.042. The leading policy's OWN seed sd is the honest scale for
+        # "is this difference larger than run-to-run noise", and gives 3.0 there.
+        pooled_sd = float(np.mean([v["gain_sd"] for _, v in ranked])) + 1e-12
+        top_sd = float(ranked[0][1]["gain_sd"]) + 1e-12
         eta0 = per["active_inference_eta0"]["gain_mean"]
         best_eps = max(per[f"active_inference_eta{e:g}"]["gain_mean"]
                        for e in ETAS if e > 0)
@@ -180,7 +188,11 @@ def measure(name: str) -> dict:
             "ranking": [n for n, _ in ranked],
             "top_gap": gap,
             "pooled_seed_sd": pooled_sd,
-            "gap_over_seed_sd": gap / pooled_sd,
+            "top_policy_seed_sd": top_sd,
+            "gap_over_seed_sd": gap / top_sd,          # the defensible one
+            "gap_over_pooled_seed_sd": gap / pooled_sd,  # inflated by deterministic ties
+            "n_policies_with_zero_seed_sd": int(
+                sum(1 for _, v in ranked if v["gain_sd"] == 0.0)),
             "epistemic_advantage_over_eta0": best_eps - eta0,
             # the confound-free version: fixed eta, so c moves the acquisition
             "epistemic_advantage_fixed_eta1": fixed_eps - eta0,
@@ -228,13 +240,15 @@ def verdict(results: list[dict]) -> dict:
                 "reading": ("a real difference between policy classes"
                             if dominance else
                             "NO policy class dominates -- H3 as stated is supported"),
+                "note": "read on the LEADING policy's own seed sd; the pooled version "
+                        "is inflated because most policies are exactly deterministic",
             },
             "spearman_calibration_vs_policy_rank": {
                 "observed": rho, "op": ">=", "threshold": H3_CALIBRATION_RHO,
                 "pass": bool(rho >= H3_CALIBRATION_RHO),
                 "reading": ("calibration tracks the epistemic policies' advantage"
                             if rho >= H3_CALIBRATION_RHO else
-                            "calibration does NOT explain the (absent) ranking"),
+                            "calibration does NOT explain the policy ranking"),
             },
             **hygiene,
         },
