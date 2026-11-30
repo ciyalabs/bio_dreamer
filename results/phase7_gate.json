@@ -1,1 +1,74 @@
-{}
+{
+ "pooled": {
+  "per_seed": {
+   "0": {
+    "n_assays": 6,
+    "assays": [
+     "CAPSD_AAV2S_Sinai_2021",
+     "D7PM05_CLYGR_Somermeyer_2022",
+     "GFP_AEQVI_Sarkisyan_2016",
+     "PHOT_CHLRE_Chen_2023",
+     "Q6WV12_9MAXI_Somermeyer_2022",
+     "Q8WTC7_9CNID_Somermeyer_2022"
+    ],
+    "rank_preserved_mean": 0.4809351363919849,
+    "rank_preserved_min": 0.2589220781466508,
+    "one_step_mean": 0.08357476598272721,
+    "one_step_max": 0.12956617772579193
+   },
+   "1": {
+    "n_assays": 6,
+    "assays": [
+     "CAPSD_AAV2S_Sinai_2021",
+     "D7PM05_CLYGR_Somermeyer_2022",
+     "GFP_AEQVI_Sarkisyan_2016",
+     "PHOT_CHLRE_Chen_2023",
+     "Q6WV12_9MAXI_Somermeyer_2022",
+     "Q8WTC7_9CNID_Somermeyer_2022"
+    ],
+    "rank_preserved_mean": 0.470549748811352,
+    "rank_preserved_min": 0.25918031792040475,
+    "one_step_mean": 0.07363601153095563,
+    "one_step_max": 0.09083046764135361
+   }
+  },
+  "across_seeds": {
+   "rank_preserved_mean": {
+    "mean": 0.4757424426016684,
+    "sd": 0.0073435779835160754,
+    "n_seeds": 2,
+    "per_seed": {
+     "0": 0.4809351363919849,
+     "1": 0.470549748811352
+    }
+   },
+   "rank_preserved_min": {
+    "mean": 0.2590511980335278,
+    "sd": 0.00018260309519349308,
+    "n_seeds": 2,
+    "per_seed": {
+     "0": 0.2589220781466508,
+     "1": 0.25918031792040475
+    }
+   },
+   "one_step_mean": {
+    "mean": 0.07860538875684142,
+    "sd": 0.007027760669395676,
+    "n_seeds": 2,
+    "per_seed": {
+     "0": 0.08357476598272721,
+     "1": 0.07363601153095563
+    }
+   },
+   "one_step_max": {
+    "mean": 0.11019832268357277,
+    "sd": 0.027390283274782472,
+    "n_seeds": 2,
+    "per_seed": {
+     "0": 0.12956617772579193,
+     "1": 0.09083046764135361
+    }
+   }
+  }
+ }
+}

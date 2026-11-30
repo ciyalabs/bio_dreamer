@@ -28,7 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 POD = ROOT / "results" / "pod_phase7"
 OUT = ROOT / "results" / "phase7_ablations.json"
 
-METRICS = ["rank_preserved_vs_input", "latent_effective_rank_ratio",
+# `rank_preserved_vs_input` is a RATIO and must never be read without its denominator.
+# Mean-pooling destroys rank before the world model sees the input: measured on PHOT,
+# the pooled input's effective rank is 7.6 against the per-residue input's 90.1, so the
+# pooled arm preserves a larger fraction of a far smaller quantity. In absolute terms
+# the per-residue latent carries 24.5 effective dimensions and the pooled one 5.0.
+# `input_effective_rank` and `latent_effective_rank` are therefore collected alongside
+# it and printed in the same table.
+METRICS = ["rank_preserved_vs_input", "input_effective_rank",
+           "latent_effective_rank", "latent_effective_rank_ratio",
            "one_step_vs_identity", "inverse_position_top1", "inverse_aa_top1",
            "sigreg_stat"]
 
@@ -55,10 +63,16 @@ def load() -> dict[tuple[str, str], dict[int, dict]]:
     for f in sorted(POD.glob("*__*__seed*.json")):
         assay, arm, seedpart = f.stem.split("__")
         doc = json.loads(f.read_text())
-        summary = doc.get("summary") or {}
+        summary = dict(doc.get("summary") or {})
         if not summary:
             print(f"  {f.name}: no summary (every assay skipped?), ignored")
             continue
+        # the absolute latent rank lives in the per-assay block, not the summary
+        for rec in (doc.get("per_assay") or {}).values():
+            fin = rec.get("final") or {}
+            if "latent_effective_rank" in fin:
+                summary.setdefault("latent_effective_rank",
+                                   fin["latent_effective_rank"])
         out.setdefault((assay, arm), {})[int(seedpart.removeprefix("seed"))] = summary
     return out
 
@@ -130,9 +144,13 @@ def main() -> int:
             m = a["metrics"]
             inv = m["inverse_position_top1"]
             inv_s = f"{inv['mean']:.3f}" if inv.get("n") else "--"
+            ir = m.get("input_effective_rank", {})
+            lr = m.get("latent_effective_rank", {})
+            ranks = (f"{lr['mean']:.1f}/{ir['mean']:.1f}"
+                     if ir.get("n") and lr.get("n") else "--")
             print(f"{a['arm']:<20} {a['n_seeds']:>2} "
-                  f"{spread(m['rank_preserved_vs_input']):>22} "
-                  f"{spread(m['one_step_vs_identity']):>20} {inv_s:>10}")
+                  f"{spread(m['rank_preserved_vs_input']):>22} {ranks:>12} "
+                  f"{spread(m['one_step_vs_identity']):>20} {inv_s:>8}")
         for c in out["comparisons"]:
             if c["assay"] != assay or "rank_preserved_vs_input" not in c["deltas"]:
                 continue

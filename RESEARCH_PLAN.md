@@ -1976,18 +1976,27 @@ Four had never been run and were run at 3 seeds on a rented A40.
 
 | ablation | Δ `rank_preserved_vs_input` | Δ / seed sd | real? |
 |---|---:|---:|---|
-| **pooled vs per-residue state** | **+0.4317** | **+9.8** | **yes** |
+| pooled vs per-residue state | +0.4317 | +9.8 | **real but misleading — see below** |
 | inverse-dynamics head off | +1.3946 | +42.3 | yes, but see below |
 | EMA target 0.996 | +0.0893 | +3.3 | yes |
 | SIGReg off | +0.0068 | +0.2 | **no — inside seed noise** |
 | action-contrastive instead | −0.0323 | −1.3 | no |
 
-**The registered per-residue state is the single biggest cause of Step 3.2's failure.**
-0.6671 ± 0.0273 pooled against 0.2354 ± 0.0348 per-residue, on bit-identical
-transitions. The best registered rung is worth +0.09 and the whole ladder never exceeded
-0.132 against a 0.70 threshold; pooling reaches 0.667. It is not winning by collapsing —
-one-step error is comparable and both arms recover the action at 1.000. The ladder added
-*terms* to a per-residue model; the state itself was the assertion nobody ablated.
+**`abl_pooling`'s +0.4317 is an artifact of the denominator — corrected.**
+`rank_preserved_vs_input` is a *ratio*, and mean-pooling destroys rank before the world
+model sees the input. On PHOT the pooled input's effective rank is **7.5** against the
+per-residue input's **90.4**, so the pooled arm preserves a larger fraction of a far
+smaller quantity. In absolute terms the per-residue latent carries **21.3** effective
+dimensions and the pooled one **5.0** — 4.3× more — so read as the gate intends, the
+registered state is the *stronger* representation and the ratio says otherwise only
+because its denominator has already collapsed.
+
+I first reported this as the largest effect in Phase 7 and as the main cause of Step
+3.2's failure. It is neither. Phase 3 warned that this metric confounds starvation with
+collapse; it confounds a low-rank input too. Two further confounds, measured not argued:
+the metric grows with data volume (same assay and state: 0.667 at 20,000 transitions,
+1.213 at 60,000), and the six planning assays differ threefold in transition count, so
+the gate's mean-across-assays clause measures data volume alongside architecture.
 
 **SIGReg does nothing measurable**, against Step 3.1's description of it as "the
 anti-collapse mechanism, and with no EMA it is the ONLY one". The first seed run

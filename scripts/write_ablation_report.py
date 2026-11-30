@@ -150,16 +150,36 @@ def main() -> int:
             "effect is stability: seed sd +/- 0.0110 against the registered arm's "
             "+/- 0.0249. Phase 3 reported that EMA made the dynamics loss monotone and "
             "could not say whether that was the seed; three seeds say it is not.\n")
-        add("And the fourth, which is the largest effect in Phase 7:\n")
-        add("**The registered per-residue state is the single biggest cause of Step "
-            "3.2's failure, and it was never on the remedy ladder.** +0.4317 "
-            "(+9.8 seed sd) for the pooled state on bit-identical transitions. For "
-            "scale, the best registered rung (EMA) is worth +0.09 and the whole ladder "
-            "never exceeded 0.132 against a 0.70 threshold; pooling reaches 0.667. "
-            "Pooling is not winning by collapsing: one-step error is comparable "
-            "(0.0275 against 0.0357) and both arms recover the action at 1.000. The "
-            "ladder added terms to a per-residue model; the state itself was the "
-            "assertion nobody ablated.\n")
+        add("And the fourth, where the obvious reading is **wrong**:\n")
+        add("**`abl_pooling`'s +0.4317 is an artifact of the metric's denominator, and "
+            "the pooled state is the WEAKER representation.** `rank_preserved_vs_input` "
+            "is a ratio, and mean-pooling destroys rank before the world model is given "
+            "the input: on PHOT the pooled input's effective rank is **7.5** against the "
+            "per-residue input's **90.4**. The pooled arm preserves a larger fraction of "
+            "a far smaller quantity. In absolute terms:\n")
+        add("| state | input eff. rank | latent eff. rank | `rank_preserved` |")
+        add("|---|---:|---:|---:|")
+        add("| pooled | 7.5 | **5.0** | 0.6671 |")
+        add("| per-residue (registered) | 90.4 | **21.3** | 0.2354 |")
+        add("")
+        add("The per-residue latent carries **4.3x more effective dimensions**. Read as "
+            "the gate intends -- how much of the representation survives -- the "
+            "registered state wins, and the ratio says the opposite only because its "
+            "denominator has already collapsed.\n")
+        add("*This corrects a claim made earlier in this phase.* On the strength of the "
+            "ratio alone I wrote that the per-residue state was \"the single biggest "
+            "cause of Step 3.2's failure\" and the largest effect in Phase 7. It is "
+            "neither. Phase 3 warned that this metric confounds starvation with collapse "
+            "(\"starvation and collapse look alike in this metric\"); it confounds a "
+            "low-rank input too, and the warning should have been carried forward "
+            "before the number was generalised.\n")
+        add("Two further confounds in the same metric, both measured here rather than "
+            "argued: it grows with the amount of data a run sees -- the same assay in "
+            "the same state gives 0.667 at 20,000 transitions and 1.213 at 60,000 -- and "
+            "the six planning assays differ threefold in transition count, so Step 3.2's "
+            "mean-across-assays clause measures data volume alongside architecture. "
+            "`results/pooled_vs_residue_gate.md` reads the gate on both states at the "
+            "same six assays and three seeds.\n")
         add("`one_step_vs_identity` is reported but never used to rank an arm. A "
             "collapsed latent is trivially easy to step forward, so a low value can mean "
             "the model is good or that there is nothing left to predict -- Phase 3 "
