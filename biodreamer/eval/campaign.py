@@ -85,6 +85,7 @@ class Source:
     group: str                    # pooled_cache group
     verify_against: str | None = None   # a ProteinGym assay to cross-check fitness
     min_join_rho: float = MIN_JOIN_RHO  # see the note on MIN_JOIN_RHO
+    depth_filter: bool = False    # keep only reads >= the median; TEV's registered rule
 
 
 SOURCES = {
@@ -118,6 +119,7 @@ SOURCES = {
         positions=(143, 145, 164, 167),
         mpnn="TEV",
         group="TEV",
+        depth_filter=True,
     ),
 }
 
@@ -201,13 +203,26 @@ def _resolve_parent(name: str, src: Source) -> tuple[str, tuple[int, ...], Lands
                 f"{name}: positions {positions} disagree with the genotype column on "
                 f"{bad} of {len(geno)} rows"
             )
-        ls = Landscape(
-            name,
-            np.array([list(g) for g in geno]),
-            df["Fitness Mean"].to_numpy(float),
-            wt_expected,
-        )
+        variants = np.array([list(g) for g in geno])
+        fitness = df["Fitness Mean"].to_numpy(float)
         full = seqs.tolist()
+        if src.depth_filter:
+            # The registered TEV data rule (PREREGISTRATION.md amendment,
+            # 2026-11-26): reads >= the median. At full depth TEV's out-of-fold
+            # pairwise increment is +0.030 and its reliability ceiling is R^2 <=
+            # 0.668 -- the full-depth figure measures read noise, not epistasis.
+            # This also makes the landscape INCOMPLETE, which is why the planner's
+            # reachability had to stop being a combinatorial formula.
+            reads = df["Number of Reads"].to_numpy(float)
+            keep_depth = reads >= float(np.median(reads))
+            if not keep_depth[np.array(geno) == wt_expected].all():
+                raise ValueError(
+                    f"{name}: the wild type falls below the median read depth, so "
+                    "the registered filter would remove the reference point"
+                )
+            variants, fitness = variants[keep_depth], fitness[keep_depth]
+            full = [f for f, k in zip(full, keep_depth) if k]
+        ls = Landscape(name, variants, fitness, wt_expected)
     else:
         ls = Landscape.from_csv(path, name)
         if src.parent == "fasta":

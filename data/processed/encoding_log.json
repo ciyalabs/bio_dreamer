@@ -133,5 +133,18 @@
     "total_seconds": 6603.3,
     "backbone": "westlake-repl/SaProt_650M_AF2",
     "cache_dir": "models/cache"
+  },
+  "phase6-features": {
+    "groups": {
+      "SPG1_STRSG_Wu_2016": {
+        "n_sequences": 149360,
+        "residues": 66913280,
+        "seconds": 3332.4,
+        "residues_per_second": 20079.7
+      }
+    },
+    "total_seconds": 3332.4,
+    "backbone": "westlake-repl/SaProt_650M_AF2",
+    "cache_dir": "models/cache"
   }
 }

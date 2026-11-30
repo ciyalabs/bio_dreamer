@@ -1821,6 +1821,13 @@ awkward.
 **Work.** Confirm the firewall (Step 0.3) one more time before running. Use the `planning`
 instance only.
 
+**⚠ 2026-11-30: the registered surrogate cannot be built on the primary landscape.** `f0`
+was fixed as the MSA Transformer ensemble read from ProteinGym's archive, and neither TEV
+nor TrpB4 is a ProteinGym assay -- the firewall itself records `TEV: []` and `TrpB4: []`
+under `evaluation_sources`. There is no alignment for either protein on disk, and GEMME,
+EVE and TranceptEVE are blocked for the same reason. The masked-marginal prior is
+substituted and its cost measured on GB1, where both exist; see `PREREGISTRATION.md`.
+
 **⚠ BLOCKING REQUIREMENT, added by Step 1.1.** Reconcile the oracle budget with the baseline
 definitions **before** running anything here. H4 is registered as a margin at **B = 100** true
 evaluations; "greedy" is registered as **5 restarts × 20 steps**, which Step 1.1 measured at
@@ -1843,6 +1850,16 @@ out. PhoQ is withdrawn (Step 0.2: only 1,659 of 160,000 functional, binary selec
       always; a high correlation falsifies H4 regardless of absolute performance
 - [ ] Negative controls **ParD2, ParD3 and protein-level DHFR**: a win here indicates reward
       exploitation, not epistatic reasoning
+      - **2026-11-30: ParD2 is WITHDRAWN and ParD3 was nearly lost.** ParD2's variable
+        positions are unknown and no ProteinGym assay contains it, so its variants cannot
+        be spliced into a protein and cannot be encoded at any price. ParD3 looked equally
+        unavailable -- the firewall bans both `F7YBW8_MESOW` assays at identity 1.000, but
+        neither is SSMuLA's three-site library. Its sites were recovered as **(61, 64, 80)**
+        by joining genotypes to `Aakre_2015`: 127 shared variants at Spearman **+0.979**,
+        against **9 at -0.033** for the previously committed (52, 64, 80). DHFR at protein
+        level is in ProteinGym as `DYR_ECOLI_*` and is not encoded. So the falsification
+        condition rests on **ParD3 alone**, which narrows it -- the wrong direction for a
+        condition whose job is to catch reward exploitation, and recorded as such
 - [ ] Metrics: global-optimum hit rate; trap escape rate; path-accessibility versus ground truth.
       Report accessibility and greedy failure **separately** — Step 1.1 found 26% of dimension-3
       hypercubes admit no monotone shortest path while greedy still solves 99% of them

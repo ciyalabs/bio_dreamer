@@ -173,3 +173,52 @@ def test_every_cap_from_one_to_d_terminates():
         o = CountingOracle(ls, budget=5_000)
         MCTSPlanner(max_mutations=cap, rollout_depth=0, seed=0).propose(ls, budget=1, oracle=o)
         assert time.perf_counter() - t0 < 5.0, cap
+
+
+def test_a_NON_UNIFORM_alphabet_does_not_burn_the_budget_on_absent_sequences():
+    """The defect Step 6.4 exposed: the global alphabet is not the per-site one.
+
+    A landscape whose sites admit different residues has a union alphabet larger
+    than any single site's. Expanding over the union proposes sequences the assay
+    never measured, and a sequence outside the landscape still costs a distinct
+    oracle read, so the budget buys nothing. On a HIS3 hypercube at dimension 9 that
+    was 86% of every expansion, and the planner scored a 0.02 optimum hit rate where
+    random -- spending the identical budget -- scored 0.47.
+
+    The bar here is deliberately the one that failure violated: with half the space
+    in its budget, the planner must not lose to random.
+    """
+    import numpy as np
+
+    from biodreamer.eval.baselines import CountingOracle, RandomSearch
+    from biodreamer.eval.landscape import Landscape
+
+    # 8 sites, two residues each, drawn from a union of 16 distinct letters
+    letters = "ABCDEFGHIJKLMNOP"
+    pairs = [(letters[2 * i], letters[2 * i + 1]) for i in range(8)]
+    rng = np.random.default_rng(0)
+    w = rng.normal(size=8)
+    seqs, vals = [], []
+    for k in range(2 ** 8):
+        bits = [(k >> i) & 1 for i in range(8)]
+        seqs.append("".join(pairs[i][b] for i, b in enumerate(bits)))
+        vals.append(float(sum(w[i] * b for i, b in enumerate(bits))))
+    ls = Landscape("nonuniform", np.array([list(s) for s in seqs]),
+                   np.array(vals), seqs[0])
+    assert len(ls.alphabet) == 16, "the union must be wider than any site"
+
+    B = 2 ** 7
+    o = CountingOracle(ls, budget=B)
+    MCTSPlanner(seed=0, max_mutations=8).propose(ls, B, o)
+    _, mcts_best = o.best()
+
+    ro = CountingOracle(ls, budget=B)
+    for s in RandomSearch(seed=0).propose(ls, B):
+        ro(s)
+    _, rand_best = ro.best()
+
+    assert mcts_best >= rand_best, (
+        f"with {B} of {ls.n} reads the planner scored {mcts_best:.3f} against "
+        f"random's {rand_best:.3f} -- it is spending the budget on sequences that "
+        "are not in the landscape"
+    )

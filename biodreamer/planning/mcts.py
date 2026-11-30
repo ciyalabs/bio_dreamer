@@ -104,8 +104,19 @@ class MCTSPlanner:
 
         rng = np.random.default_rng(self.seed)
         wt = landscape.wild_type
-        alphabet = landscape.alphabet
         n_sites = landscape.n_sites
+        # PER-SITE residue sets, not the landscape's global alphabet. The global
+        # alphabet is the union over sites, which is the same thing only when every
+        # site admits every residue. On a HIS3 hypercube each site admits exactly two
+        # residues while the union runs to eight, so expanding over the union
+        # proposed 63 single mutants where 9 exist -- and because a sequence outside
+        # the landscape still costs a distinct oracle read, 86% of the budget bought
+        # nothing. Measured at dimension 9 with 256 of 512 reads: gain 0.358 against
+        # random's 0.834 and an optimum hit rate of 0.02 against 0.47. A planner
+        # losing to random while spending the same budget is the signature.
+        site_alphabet = [
+            sorted(set(landscape.variants[:, i].tolist())) for i in range(n_sites)
+        ]
 
         measured: dict[str, float] = {}
         lo = math.inf
@@ -129,11 +140,19 @@ class MCTSPlanner:
             return (v - lo) / (hi - lo)
 
         def mutations(seq: str) -> list[str]:
+            """Single substitutions that EXIST in this landscape.
+
+            Filtered against the index as well as the per-site sets: a site list can
+            admit a residue combination the assay never measured, and proposing one
+            spends a read to learn nothing.
+            """
             out = []
             for i in range(n_sites):
-                for a in alphabet:
+                for a in site_alphabet[i]:
                     if a != seq[i]:
-                        out.append(seq[:i] + a + seq[i + 1 :])
+                        cand = seq[:i] + a + seq[i + 1 :]
+                        if cand in idx:
+                            out.append(cand)
             return out
 
         def hamming(seq: str) -> int:
@@ -142,10 +161,12 @@ class MCTSPlanner:
         # How many distinct sequences exist inside the mutational cap. Once the
         # search has measured them all there is nothing left to buy, and because
         # repeat reads are free the budget would never stop it.
-        reachable = sum(
-            math.comb(n_sites, d) * (len(alphabet) - 1) ** d
-            for d in range(self.max_mutations + 1)
-        )
+        #
+        # Counted from the landscape rather than from a combinatorial formula. The
+        # formula `C(n,d) * (|A|-1)^d` is right only for a complete landscape over a
+        # uniform alphabet; on anything else it overcounts, and an overcounted
+        # `reachable` is a termination guard that never fires.
+        reachable = int((landscape.order() <= self.max_mutations).sum())
 
         root = _Node(wt, 0)
         root.untried = mutations(wt)

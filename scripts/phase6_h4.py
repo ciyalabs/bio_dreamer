@@ -85,6 +85,24 @@ BASELINES = ["random", "additive_null", "stack_topk", "greedy5"]
 PLANNERS = ["surrogate_exact", *(f"mcts_{q}" for q in MODEL_BUDGETS)]
 
 
+def _struct_scores(camp, mpnn: np.ndarray) -> np.ndarray:
+    """ProteinMPNN score per feature row, with the wild type handled explicitly.
+
+    A wild type's substitution string is empty, and the shared `parse_subs` indexes
+    into each token without checking -- so scoring it raises IndexError. Its score
+    is 0 by definition (the summed log-odds of no substitutions), so it is set
+    rather than parsed. This only shows up on ParD3, where the wild type has a
+    feature row; GB1's does not, because ProteinGym stores only mutants.
+    """
+    out = np.zeros(len(camp.mutant))
+    nonempty = np.array([bool(str(m)) for m in camp.mutant])
+    if nonempty.any():
+        out[nonempty] = score_from_matrix(
+            camp.mutant[nonempty], mpnn, camp.parent
+        )
+    return out
+
+
 def fit_surrogate(camp) -> tuple[np.ndarray, np.ndarray, str, np.ndarray]:
     """(prediction, posterior sd, which prior was used, train feature rows).
 
@@ -101,7 +119,7 @@ def fit_surrogate(camp) -> tuple[np.ndarray, np.ndarray, str, np.ndarray]:
 
     site = load_site_data(camp.mpnn_key)
     with np.load(MPNN) as m:
-        struct = score_from_matrix(camp.mutant, m[camp.mpnn_key], camp.parent)
+        struct = _struct_scores(camp, m[camp.mpnn_key])
 
     emb = camp.emb.astype(np.float64)
     mu, sd = emb[tr].mean(0), emb[tr].std(0) + 1e-8

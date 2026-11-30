@@ -1797,6 +1797,78 @@ once (Step 2.2's withdrawn "the encoder is the ceiling" diagnosis).
 | P9 | The two priors' own Spearman against GB1 fitness differ by **more than 0.10**, in the MSA Transformer's favour | <= 0.10, or the wrong sign |
 
 
+### Addendum 2, before H4 is run: the primary landscape's H4 conditions are degenerate
+
+Measured 2026-11-30 while wiring the H4 harness, **before any planner was run on any
+held-out landscape.** It is a property of the data and the registered rules, not a
+result, and it decides what H4 can mean.
+
+TEV's registered data rule (amendment 2026-11-26) keeps variants with **reads >= the
+median**, because at full depth its out-of-fold pairwise increment is +0.030 against
++0.257 filtered, and its reliability ceiling is R^2 <= 0.668. The filter is right and
+it is kept. It also does this:
+
+| landscape | n | wild type | optimum | fitness | optimum's order | does the mandatory scan find it? |
+|---|---:|---|---|---:|---:|---|
+| **TEV, depth-filtered (registered primary)** | 79,630 | TDHS 0.4144 | **MDHS** | 0.5373 | **1** | **YES** |
+| TEV, unfiltered | 159,132 | TDHS 0.4144 | EMVC | 1.4044 | 4 | no |
+| TrpB4 | 159,129 | VFVS 0.4081 | AIKG | 1.0000 | 4 | no |
+| GB1 | 149,361 | VDGV 1.0000 | FWAA | 8.7620 | 4 | no |
+| **ParD3 (negative control)** | 7,882 | DKE 1.0000 | **DWE** | 1.0175 | **1** | **YES** |
+
+**On depth-filtered TEV the global optimum is a single mutant, and the best single
+mutant IS the global optimum at 0.5373.** Every method in the H4 comparison buys the
+complete single-mutant scan -- that is the registered allocation and the symmetry the
+budget decision rests on -- so every method finds the optimum by construction, at any
+budget at or above the scan. Therefore, on the registered primary landscape:
+
+    optimum_hit_rate_margin_over_best_baseline  ==  0.00   for every method
+    best_fitness_margin_over_best_baseline      ==  0.00   for every method
+
+Both of H4's decisive conditions are **identically zero by construction**. They are
+not failed by the planner; they cannot be measured. This is the same defect class as
+Phase 5's finding that at B = 1000 the fitness margin is unachievable by anything --
+a registered threshold the data cannot express -- arriving this time on the primary
+landscape and from the other direction.
+
+**The negative control is degenerate in the same way, and that is worse.** ParD3's
+optimum DWE is also a single mutant, so `margin_on_negative_controls <= 0.05` is
+satisfied at exactly 0.00 whatever the planner does. A falsification condition that
+cannot fail is not a check. ParD3 was recovered on 2026-11-30 specifically to restore
+this condition, and it turns out to restore it only in form.
+
+**What is registered now, before the run.**
+
+1. H4 is reported on depth-filtered TEV **as registered**, with both margins stated as
+   0.00 and labelled **UNMEASURABLE, not FAILED**. The thresholds are not relaxed and
+   the filter is not dropped to manufacture a measurable condition.
+2. **Unfiltered TEV is reported as a declared sensitivity**, with the caveat that Step
+   1.1 already established its deep-end signal to be largely read noise -- a third of
+   its variance, with only 0.42% of variants above the wild type. A win there is not
+   evidence and will not be reported as one.
+3. **TrpB4 and GB1 carry the substantive comparison.** Both have order-4 optima that no
+   single-mutant scan reaches, so both margins are measurable on them. They remain
+   **secondary and explicitly non-decisive** per the registration; promoting them to
+   decisive after discovering the primary is degenerate would be choosing the landscape
+   after seeing the outcome, which is the thing this document exists to prevent.
+4. The overall H4 verdict is therefore reported as **NOT DECIDABLE AS REGISTERED**,
+   with the measurable evidence from TrpB4 and GB1 set out beside it. That is the
+   honest reading and it is fixed here rather than argued for afterwards.
+
+**Why this was not caught at registration.** H4's thresholds were set in October 2026
+from Step 0.5's measurements, and the TEV depth filter was added in November by a
+different amendment. Neither change was wrong; their interaction was never checked,
+because nothing in the project recomputed the optimum's mutational order after the
+filter was applied. The general lesson, registered: **a data-selection rule can void a
+threshold without either being wrong, and the check is cheap -- recompute the
+quantities a threshold depends on after every filter.**
+
+| # | prediction | falsified by |
+|---|---|---|
+| P10 | On TrpB4 and GB1, where the margins ARE measurable, the registered planner clears neither the 0.10 hit-rate margin nor the 0.05 fitness margin at B = 100 | clearing either |
+| P11 | `surrogate_exact` -- the exact top of the surrogate by enumeration, a ceiling no planner can beat inside this surrogate -- also clears neither, so the shortfall is the world model and not the search | the ceiling clearing a margin the planner misses |
+
+
 ---
 
 ## Amendments
