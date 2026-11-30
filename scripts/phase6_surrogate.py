@@ -133,8 +133,16 @@ def measure(name: str) -> dict:
     site = load_site_data(camp.mpnn_key)
     with np.load(MPNN) as m:
         mpnn = m[camp.mpnn_key]
-    # the ProteinMPNN score as the second mean term, exactly as Step 2.4 supplies it
-    struct_score = score_from_matrix(camp.mutant, mpnn, camp.parent)
+    # The ProteinMPNN score as the second mean term, exactly as Step 2.4 supplies it.
+    # The wild type's substitution string is EMPTY, and the shared `parse_subs` indexes
+    # into each token without checking, so scoring it raises IndexError. Its score is 0
+    # by definition -- the summed log-odds of no substitutions -- so it is set rather
+    # than parsed. Only landscapes whose wild type has a feature row hit this, which is
+    # ParD3 and TEV but not GB1, because ProteinGym stores only mutants.
+    struct_score = np.zeros(len(camp.mutant))
+    _has = np.array([bool(str(m)) for m in camp.mutant])
+    if _has.any():
+        struct_score[_has] = score_from_matrix(camp.mutant[_has], mpnn, camp.parent)
 
     emb = camp.emb.astype(np.float64)
     out: dict = {
@@ -374,21 +382,11 @@ def measure(name: str) -> dict:
     return out
 
 
-def main() -> int:
-    results = []
-    for n in LANDSCAPES:
-        try:
-            results.append(measure(n))
-        except (FileNotFoundError, KeyError, ValueError) as e:
-            # A landscape whose features are not built yet is reported as such rather
-            # than silently absent, so a missing row cannot be mistaken for a measured
-            # one when the write-up is assembled.
-            print(f"\n=== {name_} === SKIPPED: {e}" if (name_ := n) else "")
-            results.append({"landscape": n, "skipped": str(e)})
+def _write(results: list[dict]) -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
         "config": {
-            "surrogate": "gp_structure_kernel (Kermut eq.4 + MSA Transformer prior mean)",
+            "surrogate": "gp_structure_kernel (Kermut eq.4 + the registered prior mean)",
             "source": "scripts/gp_reward.py, imported not reimplemented",
             "n_train_sweep": N_TRAIN_SWEEP,
             "label_curve": LABEL_CURVE,
@@ -399,6 +397,23 @@ def main() -> int:
         "phase5_requirement_spearman": 0.690,
         "landscapes": results,
     }, indent=2))
+
+
+def main() -> int:
+    results: list[dict] = []
+    for n in LANDSCAPES:
+        try:
+            results.append(measure(n))
+        except (FileNotFoundError, KeyError, ValueError, IndexError) as e:
+            # A landscape whose features are not built is reported as such rather than
+            # silently absent, so a missing row cannot be mistaken for a measured one.
+            print(f"\n=== {n} === SKIPPED: {type(e).__name__}: {e}")
+            results.append({"landscape": n, "skipped": f"{type(e).__name__}: {e}"})
+        # Written after EVERY landscape. The first full run measured GB1 for 22 minutes
+        # and then died on ParD3 before writing anything, so all of it was lost. A long
+        # run that only persists at the end persists nothing.
+        _write(results)
+    _write(results)
     print(f"\nwrote {OUT}")
     return 0
 

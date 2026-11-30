@@ -167,7 +167,33 @@ def buy_the_scan(ls: Landscape, oracle) -> None:
                     oracle(cand)
 
 
-def run_method(method: str, camp, pred: np.ndarray, B: int, seed: int) -> dict:
+def planner_order(method: str, camp, pred: np.ndarray, seed: int,
+                  cache: dict) -> list[str]:
+    """A planner's ranked candidate list, which does NOT depend on the true budget.
+
+    In the surrogate economy the planner searches inside the model and the true
+    oracle is spent only on verifying the front of its ranking, so the same ranking
+    serves every B. Recomputing it per budget was four times the work for an
+    identical answer -- and with a 20,000-iteration MCTS at 20 seeds on four
+    landscapes, four times the work is hours.
+    """
+    key = (method, seed)
+    if key in cache:
+        return cache[key]
+    ls, rows = camp.landscape, camp.feat_rows
+    seqs = ls.sequences()
+    if method == "surrogate_exact":
+        order = [seqs[rows[i]] for i in np.argsort(pred)[::-1]]
+    else:
+        q = int(method.split("_")[1])
+        surr = Landscape(f"{ls.name}:surrogate", ls.variants[rows], pred, ls.wild_type)
+        order = MCTSPlanner(seed=seed).propose(surr, q, CountingOracle(surr, budget=q))
+    cache[key] = order
+    return order
+
+
+def run_method(method: str, camp, pred: np.ndarray, B: int, seed: int,
+               cache: dict | None = None) -> dict:
     """One method at one budget and seed, every true read counted by one oracle."""
     ls, rows = camp.landscape, camp.feat_rows
     oracle = CountingOracle(ls, budget=B)
@@ -187,15 +213,8 @@ def run_method(method: str, camp, pred: np.ndarray, B: int, seed: int) -> dict:
             GreedyWalk(max_steps=20, restarts=5, seed=seed).propose(ls, 10**9, oracle)
         elif method in PLANNERS:
             buy_the_scan(ls, oracle)
-            if method == "surrogate_exact":
-                ranked = np.argsort(pred)[::-1]
-                order = [ls.sequences()[rows[i]] for i in ranked]
-            else:
-                q = int(method.split("_")[1])
-                surr = Landscape(f"{ls.name}:surrogate", ls.variants[rows], pred,
-                                 ls.wild_type)
-                model_oracle = CountingOracle(surr, budget=q)
-                order = MCTSPlanner(seed=seed).propose(surr, q, model_oracle)
+            order = planner_order(method, camp, pred, seed,
+                                  cache if cache is not None else {})
             for s in order:
                 oracle(s)       # raises BudgetExhausted once B is spent
         else:
@@ -249,10 +268,11 @@ def measure(name: str) -> dict:
               "-- UNMEASURABLE, not failed.")
 
     rowsout = {}
+    cache: dict = {}        # planner rankings, shared across budgets
     for B in BUDGETS:
         per = {}
         for m in ["wild_type", *BASELINES, *PLANNERS]:
-            runs = [run_method(m, camp, pred, B, s) for s in SEEDS]
+            runs = [run_method(m, camp, pred, B, s, cache) for s in SEEDS]
             per[m] = {
                 k: float(np.mean([r[k] for r in runs]))
                 for k in ("gain_fraction", "hit_optimum", "distinct_reads")
