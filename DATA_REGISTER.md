@@ -91,6 +91,37 @@ assays**, multi-mutants included, and our independently computed ESM-2 masked ma
 reproduce their `ESM2_650M` column at **rho = 1.0000**, which is what establishes that the
 mutant keys line up.
 
+> **The archive itself was not retained, and the derived artifact is registered in its
+> place (2026-12-01).** Step 7.2's manifest check reported
+> the zero-shot archive **not on disk**: it was deleted after
+> `extract_pgym_priors.py` sliced the five columns out of it, so the sha256 recorded for
+> it above can no longer be recomputed. The entry above was therefore
+> unverifiable rather than wrong, and a hash nobody can recompute is not a reproducibility
+> guarantee. What the project actually consumes is registered instead:
+>
+> `NOT RETAINED: zero_shot_substitutions_scores.zip` — declared here so
+> `scripts/phase7_repro.py` reports it as a deliberate, documented deletion rather than
+> as an unexplained gap. It is still reported; it is not excused.
+>
+> | Retained | `data/processed/pgym_priors.npz` 26.8 MiB (13 assays, 5 columns, 1,117,320 variants) · `sha256:984d7a61219b55d6a8782688e1e9c3b47ceca0fe80d7d4dd87be4c6eb251f63d` |
+> |---|---|
+>
+> The archive's *contents* remain checkable without the archive, because the join claim
+> above has two independent sides that are both on disk.
+> `scripts/verify_pgym_priors.py` re-runs it: ProteinGym's published `ESM2_650M` column
+> against our own ESM-2 masked marginals (`sha256:1d13dde98a45…`, computed here from
+> weights), on the registered H1 split, reconstructed exactly as `scripts/gp_reward.py`
+> does it. **22 of 22 splits across 11 assays agree over 946,165 variant scores**, with
+> Spearman from **0.999838 to 0.999999** (`results/pgym_priors_verification.json`).
+>
+> Two independent computations of the same quantity agreeing to 4–6 decimal places means
+> the ingest was faithful whatever became of the zip. It also qualifies the claim above:
+> **rho = 1.0000 is a 4-dp rounding, not an identity.** Masked-marginal scoring is not
+> bit-reproducible across implementations, so near-tied scores swap rank and the largest
+> split (GFP, 37,853 variants) lands at 0.9998. Nothing downstream depends on the
+> difference — the columns are used as a GP mean function, which is rank-based — but
+> "exact" overstated it.
+
 **Mutation-order histograms** (the number Step 0.2 exists to produce), top assays:
 
 | Assay | variants | order 1 | 2 | 3 | 4 | 5 | 6+ |

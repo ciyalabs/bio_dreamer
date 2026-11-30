@@ -1,5 +1,5 @@
 {
- "git_sha": "8756104e7d929a2e7d4fad0bf847032a0e9229f1",
+ "git_sha": "43f19e59e14e96f712b7be335654eb118dc70f23",
  "tree_dirty": true,
  "targets": [
   {
@@ -72,7 +72,13 @@
     {
      "file": "zero_shot_substitutions_scores.zip",
      "expected": "3fd7cdb5e78f",
-     "outcome": "not on disk"
+     "outcome": "not retained (declared)"
+    },
+    {
+     "file": "data/processed/pgym_priors.npz",
+     "expected": "984d7a61219b55d6a8782688e1e9c3b47ceca0fe80d7d4dd87be4c6eb251f63d",
+     "observed": "984d7a61219b55d6a8782688e1e9c3b47ceca0fe80d7d4dd87be4c6eb251f63d",
+     "outcome": "match"
     },
     {
      "file": "data/raw/ssmula/data.zip",
@@ -81,10 +87,11 @@
      "outcome": "match"
     }
    ],
-   "n_match": 4,
+   "n_match": 5,
    "n_mismatch": 0,
-   "n_missing": 1,
-   "outcome": "0 mismatch(es), 1 missing"
+   "n_missing": 0,
+   "n_not_retained": 1,
+   "outcome": "1 not retained (declared)"
   }
  ],
  "all_identical": false

@@ -126,16 +126,27 @@ def check_manifest() -> dict:
         rec["outcome"] = "DATA_REGISTER.md missing"
         return rec
 
-    pairs = re.findall(r"`([^`]+?\.(?:zip|csv|gz|tar))`[^|]*?`sha256:([0-9a-f]{6,})`",
-                       reg.read_text())
-    raw = ROOT / "data" / "raw"
-    ok = bad = missing = 0
+    text = reg.read_text()
+    pairs = re.findall(
+        r"`([^`]+?\.(?:zip|csv|gz|tar|npz))`[^|]*?`sha256:([0-9a-f]{6,})`", text)
+    # the same file may be cited more than once in prose; hash it once
+    seen: set[tuple[str, str]] = set()
+    pairs = [x for x in pairs if not (x in seen or seen.add(x))]
+    # A file the register DECLARES as deleted is still reported, but in its own bucket:
+    # a documented deletion is a different fact from a file that is unaccountably absent,
+    # and collapsing the two either hides the first or cries wolf about the second.
+    declared_gone = set(re.findall(r"NOT RETAINED: *([^\s`]+)", text))
+    ok = bad = missing = gone = 0
     for fname, want in pairs:
-        hits = list(raw.rglob(fname))
+        hits = [h for d in ("raw", "processed")
+                for h in (ROOT / "data" / d).rglob(Path(fname).name)]
         if not hits:
-            rec["files"].append({"file": fname, "expected": want,
-                                 "outcome": "not on disk"})
-            missing += 1
+            declared = Path(fname).name in declared_gone
+            rec["files"].append({
+                "file": fname, "expected": want,
+                "outcome": "not retained (declared)" if declared else "not on disk"})
+            gone += declared
+            missing += not declared
             continue
         h = hashlib.sha256()
         with open(hits[0], "rb") as fh:
@@ -149,8 +160,15 @@ def check_manifest() -> dict:
         ok += same
         bad += not same
     rec["n_match"], rec["n_mismatch"], rec["n_missing"] = ok, bad, missing
-    rec["outcome"] = ("identical" if bad == 0 and missing == 0
-                      else f"{bad} mismatch(es), {missing} missing")
+    rec["n_not_retained"] = gone
+    parts = []
+    if bad:
+        parts.append(f"{bad} mismatch(es)")
+    if missing:
+        parts.append(f"{missing} missing")
+    if gone:
+        parts.append(f"{gone} not retained (declared)")
+    rec["outcome"] = "identical" if not parts else ", ".join(parts)
     return rec
 
 

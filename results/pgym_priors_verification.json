@@ -1,0 +1,176 @@
+{
+ "what": "ProteinGym's published ESM2_650M column against our own ESM-2 masked marginals, on the registered H1 split (seed 0)",
+ "why": "zero_shot_substitutions_scores.zip was not retained, so its recorded sha256 cannot be recomputed; this verifies its ingested contents instead",
+ "published_source": {
+  "file": "data/processed/pgym_priors.npz",
+  "sha256": "984d7a61219b55d6a8782688e1e9c3b47ceca0fe80d7d4dd87be4c6eb251f63d",
+  "bytes": 28083302
+ },
+ "our_source": {
+  "file": "data/processed/zeroshot_esm2_masked_marginals.npz",
+  "sha256": "1d13dde98a453f965ef53ed4dc3dd3147c84d63d8bbcc1a6cd8698846f8d7898",
+  "bytes": 7575622
+ },
+ "n_comparisons": 22,
+ "n_disagreeing": 0,
+ "min_spearman": 0.999838438726476,
+ "max_spearman": 0.9999993983176023,
+ "n_variant_scores_compared": 946165,
+ "skipped_assays": [],
+ "per_split": [
+  {
+   "assay": "CAPSD_AAV2S_Sinai_2021",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999874443035479,
+   "outcome": "match"
+  },
+  {
+   "assay": "CAPSD_AAV2S_Sinai_2021",
+   "split": "test",
+   "n": 30963,
+   "spearman": 0.9999986128264343,
+   "outcome": "match"
+  },
+  {
+   "assay": "D7PM05_CLYGR_Somermeyer_2022",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999754441688796,
+   "outcome": "match"
+  },
+  {
+   "assay": "D7PM05_CLYGR_Somermeyer_2022",
+   "split": "test",
+   "n": 13198,
+   "spearman": 0.999990477441036,
+   "outcome": "match"
+  },
+  {
+   "assay": "F7YBW8_MESOW_Aakre_2015",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999795553283924,
+   "outcome": "match"
+  },
+  {
+   "assay": "F7YBW8_MESOW_Aakre_2015",
+   "split": "test",
+   "n": 8656,
+   "spearman": 0.9999975528135603,
+   "outcome": "match"
+  },
+  {
+   "assay": "F7YBW8_MESOW_Ding_2023",
+   "split": "train",
+   "n": 166,
+   "spearman": 0.9999763889526534,
+   "outcome": "match"
+  },
+  {
+   "assay": "F7YBW8_MESOW_Ding_2023",
+   "split": "test",
+   "n": 7756,
+   "spearman": 0.9999990625384374,
+   "outcome": "match"
+  },
+  {
+   "assay": "GCN4_YEAST_Staller_2018",
+   "split": "train",
+   "n": 88,
+   "spearman": 0.999964777570357,
+   "outcome": "match"
+  },
+  {
+   "assay": "GCN4_YEAST_Staller_2018",
+   "split": "test",
+   "n": 2550,
+   "spearman": 0.9999974011801416,
+   "outcome": "match"
+  },
+  {
+   "assay": "GFP_AEQVI_Sarkisyan_2016",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999697774419715,
+   "outcome": "match"
+  },
+  {
+   "assay": "GFP_AEQVI_Sarkisyan_2016",
+   "split": "test",
+   "n": 37853,
+   "spearman": 0.999838438726476,
+   "outcome": "match"
+  },
+  {
+   "assay": "HIS7_YEAST_Pokusaeva_2019",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999603328794208,
+   "outcome": "match"
+  },
+  {
+   "assay": "HIS7_YEAST_Pokusaeva_2019",
+   "split": "test",
+   "n": 494494,
+   "spearman": 0.9999915138095301,
+   "outcome": "match"
+  },
+  {
+   "assay": "PHOT_CHLRE_Chen_2023",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999837775939485,
+   "outcome": "match"
+  },
+  {
+   "assay": "PHOT_CHLRE_Chen_2023",
+   "split": "test",
+   "n": 165231,
+   "spearman": 0.9999980808457908,
+   "outcome": "match"
+  },
+  {
+   "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999057767308525,
+   "outcome": "match"
+  },
+  {
+   "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+   "split": "test",
+   "n": 14268,
+   "spearman": 0.9999636867838873,
+   "outcome": "match"
+  },
+  {
+   "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999838887080905,
+   "outcome": "match"
+  },
+  {
+   "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+   "split": "test",
+   "n": 21049,
+   "spearman": 0.9999933737569773,
+   "outcome": "match"
+  },
+  {
+   "assay": "SPG1_STRSG_Wu_2016",
+   "split": "train",
+   "n": 300,
+   "spearman": 0.9999919999093569,
+   "outcome": "match"
+  },
+  {
+   "assay": "SPG1_STRSG_Wu_2016",
+   "split": "test",
+   "n": 147193,
+   "spearman": 0.9999993983176023,
+   "outcome": "match"
+  }
+ ]
+}

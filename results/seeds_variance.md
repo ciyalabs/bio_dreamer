@@ -84,14 +84,14 @@ The other two conditions re-seed cleanly in opposite directions, so this is not 
 
 ## Reproducibility
 
-Re-run at `8756104e`, working tree DIRTY.
+Re-run at `43f19e59`, working tree DIRTY.
 
 | target | what | outcome | values compared | max abs | max rel |
 |---|---|---|---:|---:|---:|
 | `firewall` | Step 0.3's hard gate: the leakage firewall's own test suite | reproduced | -- | -- | -- |
 | `epistasis` | Step 1.1's gate metrics over every landscape | identical | 709 | 0 | 0 |
 | `h1` | the H1 headline at its registered split seed 0 | identical on every shared value; 33 field(s) added | 146 | 0 | 0 |
-| `manifest` | every sha256 recorded in DATA_REGISTER.md, recomputed from disk | 0 mismatch(es), 1 missing | -- | -- | -- |
+| `manifest` | every sha256 recorded in DATA_REGISTER.md, recomputed from disk | 1 not retained (declared) | -- | -- | -- |
 
 Wall-clock fields are excluded from the comparison. They are stored inside `epistasis_audit.json` and reported a 182-second "disagreement" on a run whose every number was identical.
 

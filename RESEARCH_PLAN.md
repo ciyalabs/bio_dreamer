@@ -2160,7 +2160,19 @@ re-seed cleanly in opposite directions, so this is not re-seeding washing everyt
 
 **Reproducibility: the arithmetic reproduces, the provenance does not.** 709/709 values
 identical on the epistasis audit, 146/146 on H1 — including a GP fitted by 300 Adam steps
-on a GPU — and 4 of 5 recorded data hashes verified. Two defects were found in the
+on a GPU — and **5 of 6 recorded data hashes verified, with the sixth declared deleted**.
+That sixth is the 1.78 GiB zero-shot archive, which was not retained after
+`extract_pgym_priors.py` sliced out the five columns the project uses, so its recorded
+hash can no longer be recomputed. Rather than leave an unverifiable entry, the *derived*
+artifact is now registered with its own hash (`data/processed/pgym_priors.npz`,
+`sha256:984d7a61219b…`), the deletion is declared in `DATA_REGISTER.md` so the manifest
+check reports it as documented rather than as an unexplained gap, and the archive's
+contents are verified from the other end: `scripts/verify_pgym_priors.py` reproduces
+ProteinGym's published `ESM2_650M` column from our own ESM-2 masked marginals across
+**22 of 22 splits and 946,165 variant scores** at Spearman **0.999838–0.999999**. Two
+independent computations agreeing to 4–6 decimals establish a faithful ingest without the
+zip — and incidentally qualify the register's "rho = 1.0000" as a 4-dp rounding rather
+than an identity. Two defects were found in the
 process: `--max-transitions 0` meant *uncapped* to the encoder and *zero* to the trainer,
 silently producing fifteen empty runs; and the tracker's own `git_dirty` flag was
 **unfalsifiable**, reading True for every run ever recorded because a clean tree and a
