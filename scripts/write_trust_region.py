@@ -173,6 +173,29 @@ Scored on order ≥ 3 only, so a training point is never also a test point.
 |---|{"---:|" * len(curve_n)}
 {chr(10).join(curve_rows)}
 
+**This is the clearest result in Step 6.1.** The surrogate *can* learn a landscape to
+high accuracy — it reaches +0.86 on ParD3 — so neither its capacity nor the fitting
+procedure is the limit. On the three landscapes H4 is about it plateaus at roughly a
+quarter of that, and more labels do not move it: 28× the registered allocation buys
+GB1 +0.042, TEV +0.039 and TrpB4 +0.036. **The one landscape it learns is the
+near-additive negative control.** A model that excels precisely where there is no
+epistasis to represent, and plateaus wherever there is, is behaving like an additive
+model — which is what H4's `correlation_with_additive` clause exists to detect.
+
+**A confound, stated rather than left for a reader to find.** ParD3 is 7,882 variants
+and the others are 80,000–150,000, so the same `n` is a much larger *fraction* of
+ParD3. That cannot be the whole story: at the registered allocation ParD3 gets 57
+labels against GB1's 76 and still scores +0.601 against +0.234, and at n = 76 it scores
++0.769 against GB1's +0.211 — three times the accuracy on a comparable label count. But
+the comparison is not clean, and the honest claim is that additivity explains most of
+the gap rather than all of it.
+
+**The non-monotonicity is real, not noise in the reporting.** GB1 peaks at n = 1,200
+(+0.319) and falls to +0.253 at n = 2,167. The GP's hyperparameters are fitted by
+marginal likelihood on a training set that becomes increasingly order-2-dominated while
+the test set is order ≥ 3, so more labels can move the fit further from the regime it
+is scored on.
+
 ## What substituting the prior costs
 
 `f0` was registered as the MSA Transformer ensemble, which exists only for ProteinGym
