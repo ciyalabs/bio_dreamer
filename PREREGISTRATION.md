@@ -1972,6 +1972,28 @@ not "can a planner exploit a learned world model", but "on this landscape class 
 learned world model is an additive model, so there is no epistatic structure for a
 planner to exploit in the first place."
 
+### Scoring P10 and P11, from H4's own run
+
+| # | prediction | measured at B = 100 | verdict |
+|---|---|---|---|
+| P10 | on TrpB4 and GB1, where the margins ARE measurable, the registered planner clears **neither** bar | TrpB4 fitness −0.083 / hit +0.000; GB1 fitness +0.000 / hit +0.000 | **right** |
+| P11 | `surrogate_exact` — the enumeration ceiling — **also** clears neither, so the shortfall is the world model rather than the search | TrpB4 −0.018 / +0.000; GB1 +0.000 / +0.000, and the ceiling matches or beats MCTS at every budget | **right** |
+
+That puts Phase 6 at **7½ of 11**, against Phase 4's 2 of 6 and Phase 5's 3 of 6. The
+two predictions with consequences were both right, and both were unflattering.
+
+P11 is the one that settles the attribution. The ceiling is what *any* planner inside
+this surrogate could achieve, since a four-site landscape is enumerable and the model is
+free to query. It clears neither margin either. **So the search is not the constraint and
+no better planner can rescue H4 here** — which, with the additive-null equivalence above,
+is the whole result: there is nothing for a planner to find because the model it searches
+is additive.
+
+One detail worth keeping: on TrpB4 at B = 300 the tuned MCTS does beat greedy, +0.026.
+It is the only positive margin anywhere in Phase 6 and it is half the registered bar, so
+it decides nothing — but reporting it is the difference between a measurement and an
+argument.
+
 ---
 
 ## Amendments
