@@ -89,5 +89,104 @@
     }
    }
   }
+ },
+ "residue": {
+  "per_seed": {
+   "0": {
+    "n_assays": 6,
+    "assays": [
+     "CAPSD_AAV2S_Sinai_2021",
+     "D7PM05_CLYGR_Somermeyer_2022",
+     "GFP_AEQVI_Sarkisyan_2016",
+     "PHOT_CHLRE_Chen_2023",
+     "Q6WV12_9MAXI_Somermeyer_2022",
+     "Q8WTC7_9CNID_Somermeyer_2022"
+    ],
+    "rank_preserved_mean": 0.06453725118430022,
+    "rank_preserved_min": 0.01505828690051058,
+    "one_step_mean": 0.2138501446073254,
+    "one_step_max": 1.0000007152557373
+   },
+   "1": {
+    "n_assays": 6,
+    "assays": [
+     "CAPSD_AAV2S_Sinai_2021",
+     "D7PM05_CLYGR_Somermeyer_2022",
+     "GFP_AEQVI_Sarkisyan_2016",
+     "PHOT_CHLRE_Chen_2023",
+     "Q6WV12_9MAXI_Somermeyer_2022",
+     "Q8WTC7_9CNID_Somermeyer_2022"
+    ],
+    "rank_preserved_mean": 0.08579510495598412,
+    "rank_preserved_min": 0.015280302802382816,
+    "one_step_mean": 0.18862118075291315,
+    "one_step_max": 0.9999992847442627
+   },
+   "2": {
+    "n_assays": 6,
+    "assays": [
+     "CAPSD_AAV2S_Sinai_2021",
+     "D7PM05_CLYGR_Somermeyer_2022",
+     "GFP_AEQVI_Sarkisyan_2016",
+     "PHOT_CHLRE_Chen_2023",
+     "Q6WV12_9MAXI_Somermeyer_2022",
+     "Q8WTC7_9CNID_Somermeyer_2022"
+    ],
+    "rank_preserved_mean": 0.05486389085833474,
+    "rank_preserved_min": 0.01516628473494044,
+    "one_step_mean": 0.24932783267771205,
+    "one_step_max": 1.0
+   }
+  },
+  "across_seeds": {
+   "rank_preserved_mean": {
+    "mean": 0.0683987489995397,
+    "sd": 0.015823033066434525,
+    "n_seeds": 3,
+    "per_seed": {
+     "0": 0.06453725118430022,
+     "1": 0.08579510495598412,
+     "2": 0.05486389085833474
+    }
+   },
+   "rank_preserved_min": {
+    "mean": 0.015168291479277946,
+    "sd": 0.00011102155393509236,
+    "n_seeds": 3,
+    "per_seed": {
+     "0": 0.01505828690051058,
+     "1": 0.015280302802382816,
+     "2": 0.01516628473494044
+    }
+   },
+   "one_step_mean": {
+    "mean": 0.21726638601265022,
+    "sd": 0.030497170786554353,
+    "n_seeds": 3,
+    "per_seed": {
+     "0": 0.2138501446073254,
+     "1": 0.18862118075291315,
+     "2": 0.24932783267771205
+    }
+   },
+   "one_step_max": {
+    "mean": 1.0,
+    "sd": 7.152557373046875e-07,
+    "n_seeds": 3,
+    "per_seed": {
+     "0": 1.0000007152557373,
+     "1": 0.9999992847442627,
+     "2": 1.0
+    }
+   }
+  }
+ },
+ "pooling_margin_at_gate_scale": {
+  "delta": 0.410448458183681,
+  "pooled": 0.47884720718322066,
+  "residue": 0.0683987489995397,
+  "pooled_sd": 0.007475477116584265,
+  "residue_sd": 0.015823033066434525,
+  "delta_over_seed_sd": 23.454154204380853
  }
 }

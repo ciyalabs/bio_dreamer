@@ -2,8 +2,11 @@
 
 The gate is `rank_preserved_vs_input` **mean >= 0.70 and min >= 0.50** across assays,
 plus `one_step_vs_identity` **mean <= 0.25 and max <= 0.50**, all registered in
-plan.yaml. Phase 3 read it once, on the per-residue state, over six assays at one seed:
-0.354 mean / 0.279 min, FAIL.
+plan.yaml. Phase 3 read it once over six assays at one seed and FAILED, on both the
+registered per-residue baseline (0.077 mean / 0.015 min / 0.219 one-step) and the
+`--latent-norm` deviation (0.354 / 0.279 / 0.089). The registered baseline is the row
+this script's `residue` arm replicates; an earlier version of this docstring quoted the
+deviation's 0.354 as if it were the registered number.
 
 This reads the same four clauses from per-assay JSONs, once per seed, so the gate gets a
 spread rather than a point -- and reads it the same way for both states so the pooling
