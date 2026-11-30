@@ -1792,6 +1792,29 @@ later work dropped them. These are reinstated.
 
 **Outputs.** `results/trust_region.md`.
 
+### ✅ Done 2026-11-30 — and the decisive quantity is not the trust region
+
+Calibration first, per Phase 5's registered recommendation. **The surrogate reaches
++0.234 (GB1), +0.214 (TEV), +0.205 (TrpB4) against Phase 5's registered requirement of
+0.690**, and +0.601 on the near-additive negative control ParD3. 28× the registered
+label allocation buys +0.04. On TrpB4 the GP is *worse* than the prior it was built on.
+
+**The additive null matches it on every landscape** — +0.246 / +0.205 / +0.196 / +0.605
+against the surrogate's +0.234 / +0.214 / +0.205 / +0.601, both fitted on the same scan.
+That explains the flat label curve (an additive model saturates once every substitution
+is observed once) and ParD3's +0.86 (a near-additive landscape is one it fits nearly
+exactly). H1's +0.250 margin over the null on ProteinGym assays stands; the claim is that
+it does not **transfer** to complete four-site landscapes.
+
+**The trust region is a net harm where it matters.** On GB1 and TrpB4 every component
+rejects the global optimum at every threshold short of the no-op. It does cut
+over-optimism (GB1 inflation −0.790 → −0.208) but never improves the gain and on TrpB4
+lowers it 0.553 → 0.397. The latent-plausibility component could not be built at all —
+no world model exists for a held-out landscape — and `f0` substitutes, declared.
+
+**The posterior is wildly overconfident**: 1-sd coverage 0.060 / 0.046 / 0.281 / 0.191
+against a calibrated 0.683, with standardised-residual sd reaching ~5 × 10⁵.
+
 ---
 
 ## Step 6.2 — H3: Policy comparison `M`
@@ -1870,6 +1893,20 @@ Step 8.1's decision table — a well-executed negative result here is publishabl
 
 **Outputs.** `results/h4_planning.md`; H4 verdict.
 
+### ⚠️ Verdict 2026-11-30 — **NOT DECIDABLE AS REGISTERED**
+
+Depth-filtered TEV's optimum `MDHS` is a **single mutant**, so the mandatory scan every
+method pays for finds it and both decisive margins are identically 0.00 for everything.
+Unmeasurable, not failed. ParD3 is degenerate the same way, so
+`margin_on_negative_controls` cannot fail either.
+
+Where the margins are measurable the planner clears neither bar at B = 100: TrpB4
+−0.018/−0.083 fitness and +0.000 hit, GB1 +0.000/+0.000. **`surrogate_exact`, the
+enumeration ceiling that bounds any planner inside this surrogate, clears neither
+either** — so the search is not the constraint. `correlation_with_additive` maxes at
++0.787 and does not trip, while the accuracy comparison says the surrogate *is* the null.
+Greedy with 5 restarts is the strongest method on TrpB4 at every budget.
+
 ---
 
 ## Step 6.4 — Longer horizon `M`
@@ -1877,6 +1914,15 @@ Step 8.1's decision table — a well-executed negative result here is publishabl
 **Experiments.** HIS3 hypercubes at dimension 5–9: does the planner's advantage persist past
 the four-site regime? Caveat it properly — one protein, segment-local hypercubes, heavily
 overlapping, measurement floor.
+
+### ✅ Done 2026-11-30 — no advantage appears at any horizon
+
+**0 of 24 (dimension, budget) cells clear either H4 bar.** Margins stay inside
+−0.036..+0.028 on fitness and −0.080..+0.042 on hit rate across dimensions 4–9. Measured
+in the **oracle-cost** economy, labelled as such, because HIS3 hypercube corners are not
+encoded. `stack_topk` is the one baseline that degrades with dimension (0.256 at d = 9
+against random's 0.834) — the clearest epistasis signal in the step. Full table in
+`results/longer_horizon.md`.
 
 ---
 
