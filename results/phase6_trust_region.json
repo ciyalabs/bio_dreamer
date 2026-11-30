@@ -1,0 +1,865 @@
+{
+  "config": {
+    "mutational_thresholds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "registered_t": 2,
+    "sd_quantiles": [
+      50,
+      75,
+      90,
+      100
+    ],
+    "registered_sd_q": 100,
+    "f0_quantiles": [
+      0,
+      10,
+      25,
+      50
+    ],
+    "registered_f0_q": 0,
+    "budgets": [
+      100,
+      300,
+      1000
+    ],
+    "note": "every threshold is set from the TRAINING points only; the first version used the optimum's own distance, which is leakage and collapsed to 'admit only the scan'"
+  },
+  "landscapes": [
+    {
+      "landscape": "GB1",
+      "prior": "MSA_Transformer_ensemble",
+      "n_train": 76,
+      "optimum": "FWAA",
+      "optimum_distance_to_training_set": 3,
+      "components": {
+        "mutational": {
+          "0": {
+            "reject_fraction": 0.9994911622924478,
+            "optimum_admissible": false
+          },
+          "1": {
+            "reject_fraction": 0.9854914301017675,
+            "optimum_admissible": false
+          },
+          "2": {
+            "reject_fraction": 0.8112881628280664,
+            "optimum_admissible": false
+          },
+          "3": {
+            "reject_fraction": 0.0,
+            "optimum_admissible": true
+          }
+        },
+        "posterior_sd": {
+          "50": {
+            "threshold": 0.43445495578864407,
+            "reject_fraction": 0.9959359935725763,
+            "optimum_admissible": false
+          },
+          "75": {
+            "threshold": 0.44680517915156137,
+            "reject_fraction": 0.9933114622388859,
+            "optimum_admissible": false
+          },
+          "90": {
+            "threshold": 0.45402603236280537,
+            "reject_fraction": 0.991276111408677,
+            "optimum_admissible": false
+          },
+          "100": {
+            "threshold": 0.47673956063263234,
+            "reject_fraction": 0.9826861274772362,
+            "optimum_admissible": false
+          }
+        },
+        "f0_plausibility": {
+          "0": {
+            "threshold": -12.353330421447756,
+            "reject_fraction": 0.9940479378682379,
+            "optimum_admissible": false
+          },
+          "10": {
+            "threshold": -10.912558174133322,
+            "reject_fraction": 0.9968063738618104,
+            "optimum_admissible": false
+          },
+          "25": {
+            "threshold": -9.615292382240298,
+            "reject_fraction": 0.998265934654526,
+            "optimum_admissible": false
+          },
+          "50": {
+            "threshold": -7.69464626312257,
+            "reject_fraction": 0.999323781467595,
+            "optimum_admissible": false
+          }
+        }
+      },
+      "ablation": {
+        "off": {
+          "reject_fraction": 0.0,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": -0.7904123234873235
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 5.772032209,
+              "gain_fraction": 0.6147968724019307,
+              "hit_optimum": false,
+              "inflation": -0.11218698669764704
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 6.123804795,
+              "gain_fraction": 0.6601169113701629,
+              "hit_optimum": false,
+              "inflation": 0.033517303154753986
+            }
+          }
+        },
+        "mutational_only": {
+          "reject_fraction": 0.8112881628280664,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": -0.7904123234873235
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 5.772032209,
+              "gain_fraction": 0.6147968724019307,
+              "hit_optimum": false,
+              "inflation": -0.11218698669764704
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 6.123804795,
+              "gain_fraction": 0.6601169113701629,
+              "hit_optimum": false,
+              "inflation": 0.033517303154753986
+            }
+          }
+        },
+        "posterior_sd_only": {
+          "reject_fraction": 0.9826861274772362,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": -0.31472939420559953
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": -0.07444774336933269
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 5.399749655,
+              "gain_fraction": 0.566834465648401,
+              "hit_optimum": false,
+              "inflation": -0.11035890634854628
+            }
+          }
+        },
+        "f0_only": {
+          "reject_fraction": 0.9940479378682379,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": 0.24628503963876747
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": 0.13577688466775462
+            },
+            "1000": {
+              "k_verified": 889,
+              "best_true_fitness": 6.20113545,
+              "gain_fraction": 0.6700796783324495,
+              "hit_optimum": false,
+              "inflation": -0.5905282589929381
+            }
+          }
+        },
+        "all_three": {
+          "reject_fraction": 0.9952865559721479,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": -0.2081193296001831
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 5.075299437,
+              "gain_fraction": 0.5250344587456135,
+              "hit_optimum": false,
+              "inflation": 0.017498061052813485
+            },
+            "1000": {
+              "k_verified": 704,
+              "best_true_fitness": 5.399749655,
+              "gain_fraction": 0.566834465648401,
+              "hit_optimum": false,
+              "inflation": -0.49476172252234263
+            }
+          }
+        }
+      }
+    },
+    {
+      "landscape": "ParD3",
+      "prior": "saprot",
+      "n_train": 57,
+      "optimum": "DWE",
+      "optimum_distance_to_training_set": 0,
+      "components": {
+        "mutational": {
+          "0": {
+            "reject_fraction": 0.9927683329104289,
+            "optimum_admissible": true
+          },
+          "1": {
+            "reject_fraction": 0.8570159857904085,
+            "optimum_admissible": true
+          },
+          "2": {
+            "reject_fraction": 0.0,
+            "optimum_admissible": true
+          },
+          "3": {
+            "reject_fraction": 0.0,
+            "optimum_admissible": true
+          }
+        },
+        "posterior_sd": {
+          "50": {
+            "threshold": 0.00624444547911609,
+            "reject_fraction": 0.9342806394316163,
+            "optimum_admissible": false
+          },
+          "75": {
+            "threshold": 0.006253261498769693,
+            "reject_fraction": 0.9325044404973357,
+            "optimum_admissible": false
+          },
+          "90": {
+            "threshold": 0.006264632390986137,
+            "reject_fraction": 0.9314894696777468,
+            "optimum_admissible": true
+          },
+          "100": {
+            "threshold": 0.006271188815170517,
+            "reject_fraction": 0.9307282415630551,
+            "optimum_admissible": true
+          }
+        },
+        "f0_plausibility": {
+          "0": {
+            "threshold": -7.047851085662842,
+            "reject_fraction": 0.36830753615833545,
+            "optimum_admissible": true
+          },
+          "10": {
+            "threshold": -4.87109375,
+            "reject_fraction": 0.6371479319969551,
+            "optimum_admissible": true
+          },
+          "25": {
+            "threshold": -3.5625,
+            "reject_fraction": 0.7844455721897995,
+            "optimum_admissible": true
+          },
+          "50": {
+            "threshold": -2.201171875,
+            "reject_fraction": 0.897614818573966,
+            "optimum_admissible": true
+          }
+        }
+      },
+      "ablation": {
+        "off": {
+          "reject_fraction": 0.0,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 42,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.5538421345976158
+            },
+            "300": {
+              "k_verified": 242,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.4265988949519297
+            },
+            "1000": {
+              "k_verified": 942,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.4205132725308659
+            }
+          }
+        },
+        "mutational_only": {
+          "reject_fraction": 0.0,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 42,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.5538421345976158
+            },
+            "300": {
+              "k_verified": 242,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.4265988949519297
+            },
+            "1000": {
+              "k_verified": 942,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.4205132725308659
+            }
+          }
+        },
+        "posterior_sd_only": {
+          "reject_fraction": 0.9307282415630551,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 42,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18477377899081948
+            },
+            "300": {
+              "k_verified": 242,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.1831799839106567
+            },
+            "1000": {
+              "k_verified": 546,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.26147159094320227
+            }
+          }
+        },
+        "f0_only": {
+          "reject_fraction": 0.36830753615833545,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 42,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.5538421345976158
+            },
+            "300": {
+              "k_verified": 242,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.4169438285750292
+            },
+            "1000": {
+              "k_verified": 942,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.40571246380491277
+            }
+          }
+        },
+        "all_three": {
+          "reject_fraction": 0.9309819842679523,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 42,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18322259102210015
+            },
+            "300": {
+              "k_verified": 242,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18614365087458107
+            },
+            "1000": {
+              "k_verified": 544,
+              "best_true_fitness": 1.017502225,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.2622197508541956
+            }
+          }
+        }
+      }
+    },
+    {
+      "landscape": "TEV",
+      "prior": "saprot",
+      "n_train": 68,
+      "optimum": "MDHS",
+      "optimum_distance_to_training_set": 0,
+      "components": {
+        "mutational": {
+          "0": {
+            "reject_fraction": 0.9991460504834861,
+            "optimum_admissible": true
+          },
+          "1": {
+            "reject_fraction": 0.9794549792791661,
+            "optimum_admissible": true
+          },
+          "2": {
+            "reject_fraction": 0.7853447193268869,
+            "optimum_admissible": true
+          },
+          "3": {
+            "reject_fraction": 0.0,
+            "optimum_admissible": true
+          }
+        },
+        "posterior_sd": {
+          "50": {
+            "threshold": 0.10759748858757112,
+            "reject_fraction": 0.0051613713424588726,
+            "optimum_admissible": true
+          },
+          "75": {
+            "threshold": 0.10976728306839577,
+            "reject_fraction": 0.0033530076604294866,
+            "optimum_admissible": true
+          },
+          "90": {
+            "threshold": 0.11261877696797916,
+            "reject_fraction": 0.001808363682029386,
+            "optimum_admissible": true
+          },
+          "100": {
+            "threshold": 0.1181215339602114,
+            "reject_fraction": 0.0005274394072585709,
+            "optimum_admissible": true
+          }
+        },
+        "f0_plausibility": {
+          "0": {
+            "threshold": -6.993896484375,
+            "reject_fraction": 0.7578299635815647,
+            "optimum_admissible": true
+          },
+          "10": {
+            "threshold": -5.157177734375,
+            "reject_fraction": 0.9102976265226673,
+            "optimum_admissible": true
+          },
+          "25": {
+            "threshold": -3.958984136581421,
+            "reject_fraction": 0.9602536732387291,
+            "optimum_admissible": true
+          },
+          "50": {
+            "threshold": -2.253173828125,
+            "reject_fraction": 0.9906819038050986,
+            "optimum_admissible": false
+          }
+        }
+      },
+      "ablation": {
+        "off": {
+          "reject_fraction": 0.0,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 31,
+              "best_true_fitness": 0.4678923,
+              "gain_fraction": 0.43531292668031224,
+              "hit_optimum": false,
+              "inflation": 0.239625835473252
+            },
+            "300": {
+              "k_verified": 231,
+              "best_true_fitness": 0.53020513,
+              "gain_fraction": 0.9420461300629347,
+              "hit_optimum": false,
+              "inflation": 0.21503933622112698
+            },
+            "1000": {
+              "k_verified": 931,
+              "best_true_fitness": 0.5373317,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18264992644626205
+            }
+          }
+        },
+        "mutational_only": {
+          "reject_fraction": 0.7853447193268869,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 31,
+              "best_true_fitness": 0.4678923,
+              "gain_fraction": 0.43531292668031224,
+              "hit_optimum": false,
+              "inflation": 0.239625835473252
+            },
+            "300": {
+              "k_verified": 231,
+              "best_true_fitness": 0.53020513,
+              "gain_fraction": 0.9420461300629347,
+              "hit_optimum": false,
+              "inflation": 0.20857901222372155
+            },
+            "1000": {
+              "k_verified": 931,
+              "best_true_fitness": 0.5373317,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.17136488235694142
+            }
+          }
+        },
+        "posterior_sd_only": {
+          "reject_fraction": 0.0005274394072585709,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 31,
+              "best_true_fitness": 0.4678923,
+              "gain_fraction": 0.43531292668031224,
+              "hit_optimum": false,
+              "inflation": 0.239625835473252
+            },
+            "300": {
+              "k_verified": 231,
+              "best_true_fitness": 0.53020513,
+              "gain_fraction": 0.9420461300629347,
+              "hit_optimum": false,
+              "inflation": 0.21503933622112698
+            },
+            "1000": {
+              "k_verified": 931,
+              "best_true_fitness": 0.5373317,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18302240530993968
+            }
+          }
+        },
+        "f0_only": {
+          "reject_fraction": 0.7578299635815647,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 31,
+              "best_true_fitness": 0.4678923,
+              "gain_fraction": 0.43531292668031224,
+              "hit_optimum": false,
+              "inflation": 0.239625835473252
+            },
+            "300": {
+              "k_verified": 231,
+              "best_true_fitness": 0.53020513,
+              "gain_fraction": 0.9420461300629347,
+              "hit_optimum": false,
+              "inflation": 0.21503933622112698
+            },
+            "1000": {
+              "k_verified": 931,
+              "best_true_fitness": 0.5373317,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.18264992644626205
+            }
+          }
+        },
+        "all_three": {
+          "reject_fraction": 0.8813889237724476,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 31,
+              "best_true_fitness": 0.4678923,
+              "gain_fraction": 0.43531292668031224,
+              "hit_optimum": false,
+              "inflation": 0.239625835473252
+            },
+            "300": {
+              "k_verified": 231,
+              "best_true_fitness": 0.53020513,
+              "gain_fraction": 0.9420461300629347,
+              "hit_optimum": false,
+              "inflation": 0.20857901222372155
+            },
+            "1000": {
+              "k_verified": 931,
+              "best_true_fitness": 0.5373317,
+              "gain_fraction": 1.0,
+              "hit_optimum": true,
+              "inflation": 0.17173288784882104
+            }
+          }
+        }
+      }
+    },
+    {
+      "landscape": "TrpB4",
+      "prior": "saprot",
+      "n_train": 76,
+      "optimum": "AIKG",
+      "optimum_distance_to_training_set": 3,
+      "components": {
+        "mutational": {
+          "0": {
+            "reject_fraction": 0.9995224000653558,
+            "optimum_admissible": false
+          },
+          "1": {
+            "reject_fraction": 0.9859045177183292,
+            "optimum_admissible": false
+          },
+          "2": {
+            "reject_fraction": 0.8139182675690791,
+            "optimum_admissible": false
+          },
+          "3": {
+            "reject_fraction": 0.0,
+            "optimum_admissible": true
+          }
+        },
+        "posterior_sd": {
+          "50": {
+            "threshold": 0.04840811492687734,
+            "reject_fraction": 0.9997612000326779,
+            "optimum_admissible": false
+          },
+          "75": {
+            "threshold": 0.048481005744384485,
+            "reject_fraction": 0.9996418000490168,
+            "optimum_admissible": false
+          },
+          "90": {
+            "threshold": 0.04849507998480247,
+            "reject_fraction": 0.9995726737426868,
+            "optimum_admissible": false
+          },
+          "100": {
+            "threshold": 0.04849814387826052,
+            "reject_fraction": 0.9995224000653558,
+            "optimum_admissible": false
+          }
+        },
+        "f0_plausibility": {
+          "0": {
+            "threshold": -4.4697265625,
+            "reject_fraction": 0.6437041645457459,
+            "optimum_admissible": true
+          },
+          "10": {
+            "threshold": -3.633789300918579,
+            "reject_fraction": 0.7682069264558943,
+            "optimum_admissible": true
+          },
+          "25": {
+            "threshold": -2.690918207168579,
+            "reject_fraction": 0.8675539970715583,
+            "optimum_admissible": true
+          },
+          "50": {
+            "threshold": -1.146484375,
+            "reject_fraction": 0.9454279232572316,
+            "optimum_admissible": true
+          }
+        }
+      },
+      "ablation": {
+        "off": {
+          "reject_fraction": 0.0,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 0.7355625912416567,
+              "gain_fraction": 0.5532594017540079,
+              "hit_optimum": false,
+              "inflation": -0.0437286997775051
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 0.7528947910635221,
+              "gain_fraction": 0.5825404227475813,
+              "hit_optimum": false,
+              "inflation": -0.07494388515280803
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 0.8325702334548488,
+              "gain_fraction": 0.7171441271423074,
+              "hit_optimum": false,
+              "inflation": -0.07528365028931364
+            }
+          }
+        },
+        "mutational_only": {
+          "reject_fraction": 0.8139182675690791,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 0.7355625912416567,
+              "gain_fraction": 0.5532594017540079,
+              "hit_optimum": false,
+              "inflation": -0.0437286997775051
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 0.7528947910635221,
+              "gain_fraction": 0.5825404227475813,
+              "hit_optimum": false,
+              "inflation": -0.05420025664942291
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 0.8325702334548488,
+              "gain_fraction": 0.7171441271423074,
+              "hit_optimum": false,
+              "inflation": -0.0408624792809697
+            }
+          }
+        },
+        "posterior_sd_only": {
+          "reject_fraction": 0.9995224000653558,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": -0.010201658469018104
+            },
+            "300": {
+              "k_verified": 76,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": 1.5303460720872408e-09
+            },
+            "1000": {
+              "k_verified": 76,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": 1.5303460720872408e-09
+            }
+          }
+        },
+        "f0_only": {
+          "reject_fraction": 0.6437041645457459,
+          "optimum_admissible": true,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 0.7355625912416567,
+              "gain_fraction": 0.5532594017540079,
+              "hit_optimum": false,
+              "inflation": -0.0437286997775051
+            },
+            "300": {
+              "k_verified": 223,
+              "best_true_fitness": 0.7528947910635221,
+              "gain_fraction": 0.5825404227475813,
+              "hit_optimum": false,
+              "inflation": -0.07494388515280803
+            },
+            "1000": {
+              "k_verified": 923,
+              "best_true_fitness": 0.8325702334548488,
+              "gain_fraction": 0.7171441271423074,
+              "hit_optimum": false,
+              "inflation": -0.07528365028931364
+            }
+          }
+        },
+        "all_three": {
+          "reject_fraction": 0.9995224000653558,
+          "optimum_admissible": false,
+          "budgets": {
+            "100": {
+              "k_verified": 23,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": -0.010201658469018104
+            },
+            "300": {
+              "k_verified": 76,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": 1.5303460720872408e-09
+            },
+            "1000": {
+              "k_verified": 76,
+              "best_true_fitness": 0.6430787208757671,
+              "gain_fraction": 0.3970171372069397,
+              "hit_optimum": false,
+              "inflation": 1.5303460720872408e-09
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -15,6 +15,8 @@ import json
 from pathlib import Path
 
 SRC = Path("results/phase6_surrogate.json")
+TR = Path("results/phase6_trust_region.json")
+DEAD = Path("results/phase6_dead_fraction.json")
 OUT = Path("results/trust_region.md")
 REQ = 0.690   # Phase 5's registered requirement
 
@@ -97,23 +99,42 @@ def main() -> int:
             f"{fmt(ufe.get('spearman_all'))} | {fmt(ufe.get('spearman_top1000'))} |"
         )
 
-    # trust region
+    # trust region, from the corrected analysis
     tr_rows, abl_rows = [], []
-    for r in done:
-        tr = r.get("trust_region")
-        if not tr:
+    trdoc = json.loads(TR.read_text()) if TR.exists() else {"landscapes": []}
+    for r in trdoc["landscapes"]:
+        if "skipped" in r:
             continue
-        m = tr["mutational"]
+        c = r["components"]
+        def cell(d):
+            return ", ".join(
+                f"{k}:{vv['reject_fraction']:.0%}"
+                f"{'' if vv['optimum_admissible'] else '*'}"
+                for k, vv in d.items())
         tr_rows.append(
-            f"| {r['landscape']} | {m['max_distance']} | {m['optimum_distance']} | "
-            f"{m['reject_fraction_at_threshold'].get(str(m['optimum_distance']), 0.0):.1%} | "
-            f"{tr['admissible_fraction']:.1%} |"
+            f"| {r['landscape']} | {r['optimum_distance_to_training_set']} | "
+            f"{cell(c['mutational'])} | {cell(c['posterior_sd'])} | "
+            f"{cell(c['f0_plausibility'])} |"
         )
-        for B, row in sorted(tr.get("ablation", {}).items(), key=lambda kv: int(kv[0])):
+        for tag, a in r["ablation"].items():
+            b = a["budgets"].get("100", {})
             abl_rows.append(
-                f"| {r['landscape']} | {B} | {row['off']['k_verified']} | "
-                f"{row['off']['gain_fraction']:.3f} | {row['on']['gain_fraction']:.3f} | "
-                f"{row['off']['inflation']:+.3f} | {row['on']['inflation']:+.3f} |"
+                f"| {r['landscape']} | {tag} | {a['reject_fraction']:.1%} | "
+                f"{'kept' if a['optimum_admissible'] else '**REJECTED**'} | "
+                f"{b.get('gain_fraction', float('nan')):+.3f} | "
+                f"{b.get('inflation', float('nan')):+.3f} |"
+            )
+
+    # dead fraction, which the standing rule makes mandatory
+    dead_rows = []
+    if DEAD.exists():
+        for r in json.loads(DEAD.read_text())["rows"]:
+            if "skipped" in r:
+                continue
+            dead_rows.append(
+                f"| {r['landscape']} | {r['dead_fraction']:.1%} | "
+                f"{r['spearman_all']:+.3f} | {r['spearman_alive_only']:+.3f} | "
+                f"{r['spearman_vs_alive_indicator']:+.3f} |"
             )
 
     md = f"""# Step 6.1 — what the reward model knows about a held-out landscape
@@ -186,24 +207,62 @@ on a landscape's own labels would make it part of the campaign surrogate rather 
 independent check, which is the opposite of what the component is for. `f0` substitutes,
 declared as a deviation; the registered predicate is not claimed to have been tested.
 
-| landscape | max distance to the scan | optimum's distance | rejected at that threshold | admissible overall |
-|---|---:|---:|---:|---:|
+Rejection rate at each threshold, with `*` marking a setting that **rejects the global
+optimum**. Mutational thresholds are distances; the others are percentiles of the
+training points' own values.
+
+| landscape | optimum's distance | mutational (t) | posterior sd (q) | f0 plausibility (q) |
+|---|---:|---|---|---|
 {chr(10).join(tr_rows)}
 
 Phase 5 registered the expectation that a mutational trust region is close to vacuous
 at this shape, because the training set is the complete single-mutant scan and so every
-variant in a four-site landscape sits within Hamming 3 of a training point. The table
-above is that prediction meeting the data.
+variant sits within Hamming 3 of a training point. That is confirmed — but the data says
+something sharper and worse. **On GB1 and TrpB4, the two landscapes where H4's margins
+are measurable at all, every component rejects the global optimum at every threshold
+short of the one that rejects nothing.** On TEV and ParD3 the optimum survives only
+because it *is* a training point: their optima are single mutants sitting at distance 0.
 
 ## The ablation
 
-"off" takes the surrogate's top-k outright; "on" admits only candidates inside every
-component of the predicate. `inflation` is predicted minus true fitness over the picks —
-the over-optimism the safeguard exists to prevent.
+Each predicate against taking the surrogate's top-k outright. `inflation` is predicted
+minus true fitness over the picks — the over-optimism the safeguard exists to prevent.
 
-| landscape | B | k verified | gain off | gain on | inflation off | inflation on |
-|---|---:|---:|---:|---:|---:|---:|
+| landscape | predicate | rejected | optimum | gain at B=100 | inflation at B=100 |
+|---|---|---:|---|---:|---:|
 {chr(10).join(abl_rows)}
+
+**The safeguard does reduce over-optimism, and it costs more than it buys.** On GB1 it
+pulls inflation from −0.790 to −0.208 and leaves the gain unchanged at 0.525; on ParD3
+from +0.554 to +0.183 with the gain unchanged at 1.000. But on TrpB4 it *lowers* the
+gain, 0.553 to 0.397, and on both GB1 and TrpB4 it throws the optimum out of the
+candidate set entirely. A trust region that excludes the thing you are searching for is
+not a conservative version of the search; it is a different and worse search.
+
+### A leakage bug in the first version of this analysis, and what it faked
+
+The first run set the mutational threshold to **the optimum's own distance from the
+training set**. That uses knowledge of where the optimum is, and on a landscape whose
+optimum is a single mutant it collapses to "admit only sequences already measured" —
+which made the safeguard appear to rescue TEV from a gain of 0.435 to 1.000. It did not;
+it was re-reporting the scan. Every threshold above is now fixed from the training points
+alone, and the full sweep is reported instead of one point.
+
+## The dead fraction, which the standing rule makes mandatory
+
+A Spearman over a landscape where most values sit on a floor mostly measures the
+dead/alive split, not the ranking a planner needs. `PREREGISTRATION.md`: *any
+non-additive figure quoted without its dead fraction is inadmissible*. Dead means
+fitness below 10% of the wild type, which is the definition behind DATA_REGISTER's
+committed "GB1 is 92% dead".
+
+| landscape | dead | ρ overall | ρ among live variants | ρ vs the dead/alive split |
+|---|---:|---:|---:|---:|
+{chr(10).join(dead_rows)}
+
+GB1 is the landscape where this matters most: its headline +0.234 is almost exactly its
+dead/alive separation, and among the 7.7% that are alive it ranks at +0.097. On TEV and
+TrpB4 the opposite holds — the live-variant ranking is the stronger number.
 """
     if skipped:
         md += "\n## Not measured\n\n"
