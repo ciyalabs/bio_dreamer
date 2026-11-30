@@ -41,3 +41,9 @@ It does **not** rescue Step 3.2. Both states fail both rank clauses at three see
 
 The honest summary of the metric: a model that has learned nothing can score 1.447 on it (Step 7.1's `abl_inverse_head`), and a fixed model can score anywhere from 0.47 to 1.22 depending on how much data it was shown.
 
+## A note on the clause this one replaced
+
+Step 3.2 superseded `latent_effective_rank_ratio >= 0.5` on 2026-11-28 in favour of `rank_preserved_vs_input`. The superseded clause divides by `d_model`, which is a design choice, and that is a real objection. But it does **not** divide by the input, so it is immune to confounds (2) and (3) above, and it ranks the two states in the direction the absolute numbers do: per-residue 21.3/256 = 0.083 against pooled 5.0/256 = 0.020.
+
+This is an observation, not a proposal to change a registered threshold after seeing the data. Both clauses fail on both states by a wide margin, so nothing turns on which is used here. It is recorded because the replacement was made on the grounds that a ratio to `d_model` is arbitrary, and the ratio that replaced it turns out to be arbitrary in a way that was not noticed -- it varies with the state, the assay and the amount of data, none of which is the model.
+
