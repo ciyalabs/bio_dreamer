@@ -1516,6 +1516,58 @@ does not collapse" is **not** available to the project, and H4's negative-contro
 condition is the designated tripwire. Full reasoning, including the objection that this
 is how gates are made meaningless, is in `PREREGISTRATION.md`.
 
+### 🔁 Replicated at three seeds, and the state is not the cause (2026-12-01)
+
+Step 7.2 re-read this gate on the **registered** configuration over the same six planning
+assays at seeds 0/1/2, and in parallel on the **pooled** state, giving a paired
+2 × 6 × 3 design (`results/pooled_vs_residue_gate.md`).
+
+| clause | bar | registered (3 seeds) | pooled (3 seeds) |
+|---|---|---:|---:|
+| `rank_preserved_vs_input` mean | ≥ 0.70 | 0.0684 ± 0.0158 **FAIL 0/3** | 0.4788 ± 0.0075 **FAIL 0/3** |
+| `rank_preserved_vs_input` min | ≥ 0.50 | 0.0152 ± 0.0001 **FAIL 0/3** | 0.2593 ± 0.0005 **FAIL 0/3** |
+| `one_step_vs_identity` mean | ≤ 0.25 | 0.2173 ± 0.0305 PASS 3/3 | 0.0787 ± 0.0050 PASS 3/3 |
+| `one_step_vs_identity` max | ≤ 0.50 | 1.0000 ± 0.0000 **FAIL 0/3** | 0.1137 ± 0.0203 PASS 3/3 |
+
+The registered arm reproduces the single-seed reading almost exactly (0.077 / 0.015 /
+0.219 in the 2026-11-29 multi-assay row above), so **the verdict is confirmed, not
+revised** — now on three seeds.
+
+**Changing the state does not rescue the gate.** Both states fail both rank clauses by
+tens of seed-sd. There is no configuration here to promote.
+
+**The pooling effect is real but the metric overstates it threefold.** Step 7.1 read
++0.4317 on one assay and I called it the largest effect in Phase 7; I then corrected that
+to a pure denominator artifact on the strength of PHOT alone. Both readings were
+single-assay. Decomposed over all six:
+
+| term | pooled | per-residue | effect on the ratio |
+|---|---:|---:|---|
+| latent eff. rank (numerator) | 7.82 | 4.80 | 1.63× — genuinely higher pooled |
+| input eff. rank (denominator) | 21.64 | 64.31 | 2.97× — pooling collapses the reference |
+| `rank_preserved` (the ratio) | 0.4788 | 0.0684 | 7.00× |
+
+On absolute latent rank, pooling wins **5 of 6** assays; the single exception is PHOT, the
+assay the correction was based on. The denominator confound is visible directly: pooled
+`rank_preserved` on PHOT is **1.2166**, crediting the latent with more effective rank than
+its own input has (6.43). A quantity that can exceed 1 by shrinking its reference is not
+measuring preservation — see `results/gate_metric.md` for the three confounds measured.
+
+**A fourth clause fails that the one-seed table did not surface.**
+`one_step_vs_identity` **max** is 1.0000 on the registered state. It is CAPSD alone, which
+diverges: latent σ grows 3.35 → 6.7e5 between epochs 3 and 20, effective rank falls to
+exactly 1.00, one-step MSE reaches 1.8e13, and the ratio pins at 1.0 because both it and
+the identity baseline are dominated by the same exploded norm. The 2026-11-29 row above
+already recorded this collapse at one seed; three seeds add that it is **deterministic**
+(rank sd 0.00) — the architecture at this scale, not luck. It also flatters the clause
+that passes: `one_step` mean is 0.2173 under a 0.25 bar, but 77% of that value is CAPSD's
+single 1.0000 and the other five assays average 0.0607.
+
+**Caveat.** The two arms differ in batch size (512 pooled, 24–128 per-residue) because a
+per-residue row is ~L× larger and the same batch does not fit. Everything else is
+identical. The difference is forced by memory, not chosen, but a rank comparison across it
+carries it.
+
 
 ---
 
@@ -1966,7 +2018,7 @@ the revision made, and an unablated decision is an assertion.
 - [x] EMA target reinstated (does it help after all?)
 - [x] Trust region on / off (from 6.1)
 
-### ✅ Done 2026-11-30 — 10/10, and the largest effect was never on the ladder
+### ✅ Done 2026-11-30 — 10/10, and the largest real effect was never on the ladder
 
 Six were already measured by the phase whose subject they were — the three dynamics arms
 **are** Phase 4, the η sweep **is** Step 6.2, the trust region **is** Step 6.1 — and are
@@ -1982,21 +2034,31 @@ Four had never been run and were run at 3 seeds on a rented A40.
 | SIGReg off | +0.0068 | +0.2 | **no — inside seed noise** |
 | action-contrastive instead | −0.0323 | −1.3 | no |
 
-**`abl_pooling`'s +0.4317 is an artifact of the denominator — corrected.**
+**`abl_pooling`'s +0.4317 was read twice on one assay and got two wrong answers.**
 `rank_preserved_vs_input` is a *ratio*, and mean-pooling destroys rank before the world
-model sees the input. On PHOT the pooled input's effective rank is **7.5** against the
-per-residue input's **90.4**, so the pooled arm preserves a larger fraction of a far
-smaller quantity. In absolute terms the per-residue latent carries **21.3** effective
-dimensions and the pooled one **5.0** — 4.3× more — so read as the gate intends, the
-registered state is the *stronger* representation and the ratio says otherwise only
-because its denominator has already collapsed.
+model sees the input: on PHOT the pooled input's effective rank is **7.5** against the
+per-residue input's **90.4**. I first reported the +0.4317 as the largest effect in Phase
+7 and the main cause of Step 3.2's failure; I then corrected it to a *pure* denominator
+artifact, concluding from PHOT's absolute latent ranks (per-residue 21.3, pooled 5.0) that
+the registered state was the stronger representation. **Both readings were single-assay,
+and the second was the same error as the first in the other direction.**
 
-I first reported this as the largest effect in Phase 7 and as the main cause of Step
-3.2's failure. It is neither. Phase 3 warned that this metric confounds starvation with
-collapse; it confounds a low-rank input too. Two further confounds, measured not argued:
-the metric grows with data volume (same assay and state: 0.667 at 20,000 transitions,
-1.213 at 60,000), and the six planning assays differ threefold in transition count, so
-the gate's mean-across-assays clause measures data volume alongside architecture.
+The paired six-assay reading (Step 7.2, `results/pooled_vs_residue_gate.md`) settles it.
+Over all six assays at three seeds each: the numerator favours pooling **1.63×** (latent
+eff. rank 7.82 vs 4.80) and the denominator favours it **2.97×** (input eff. rank 21.64 vs
+64.31), together most of the 7.00× ratio gap. **On absolute latent rank pooling wins 5 of
+6 assays** — PHOT, the assay the correction rested on, is the one exception. So the effect
+is real, the metric overstates it about threefold, and the registered state is *not* the
+stronger representation outside PHOT. What stands from the correction is the confound, not
+the conclusion.
+
+Phase 3 warned that this metric confounds starvation with collapse; it confounds a
+low-rank input too. Two further confounds, measured not argued: the metric grows with data
+volume (same assay and state: 0.667 at 20,000 transitions, 1.213 at 60,000), and the six
+planning assays differ threefold in transition count, so the gate's mean-across-assays
+clause measures data volume alongside architecture. Pooled `rank_preserved` on PHOT
+reaches **1.2166** — above 1, crediting the latent with more effective rank than its input
+has.
 
 **SIGReg does nothing measurable**, against Step 3.1's description of it as "the
 anti-collapse mechanism, and with no EMA it is the ONLY one". The first seed run
@@ -2053,6 +2115,32 @@ from a verifiably clean tree.
 
 **Outputs.** `results/seeds_variance.md`, `results/phase7_seeds.json`,
 `results/phase7_repro.json`.
+
+### ✅ Verdict 2026-12-01 — GATE PASSES, `min_seeds_on_headline` = 3
+
+The last five single-seed headline numbers were Step 3.2's. Closing them took the
+registered per-residue gate over the six planning assays at three seeds on a rented A40
+(18 runs, 6 h, all with a verifiable clean-tree sha). `min_seeds_on_headline` 1 → **3**,
+against a registered floor of 3.
+
+Two qualifications belong with that number rather than after it:
+
+- **The minimum excludes one registered threshold that was never measured**
+  (`4.2 error_growth_slope_ratio`, a ratio against a flow arm that never trained). A
+  number never produced has no seed count to minimise over, so excluding it is the only
+  coherent reading — but it is *excluded, not satisfied*, and counting it as zero would
+  fail this gate. It stays recorded as an unmeasured threshold, which is the worse
+  deficiency and is not fixed here.
+- **For Steps 2.2 and 2.4 the seeds are *split* seeds, not training seeds.** They re-draw
+  H1's 300-point split and refit; they do not re-initialise a network. That is the
+  variance H1 was most exposed to — it is what withdrew `zeroshot_feature_margin` — but it
+  is a narrower claim than seed-robustness of a trained model, and the census's seed
+  column cannot tell the two apart.
+
+Step 2.5's three thresholds were also measured for the first time in this step (they had
+never been read at all): `msa_prior_margin_over_esm2` +0.0951 ± 0.0116 **PASS 5/5**,
+`spearman_mean_gp_complete` 0.5805 ± 0.0106 **PASS 5/5**, `structure_kernel_margin`
++0.0209 ± 0.0046 **FAIL 0/5**.
 
 ---
 

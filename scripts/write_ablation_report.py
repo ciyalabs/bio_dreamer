@@ -151,28 +151,37 @@ def main() -> int:
             "+/- 0.0249. Phase 3 reported that EMA made the dynamics loss monotone and "
             "could not say whether that was the seed; three seeds say it is not.\n")
         add("And the fourth, where the obvious reading is **wrong**:\n")
-        add("**`abl_pooling`'s +0.4317 is an artifact of the metric's denominator, and "
-            "the pooled state is the WEAKER representation.** `rank_preserved_vs_input` "
-            "is a ratio, and mean-pooling destroys rank before the world model is given "
-            "the input: on PHOT the pooled input's effective rank is **7.5** against the "
-            "per-residue input's **90.4**. The pooled arm preserves a larger fraction of "
-            "a far smaller quantity. In absolute terms:\n")
+        add("**`abl_pooling`'s +0.4317 was read twice on this one assay and got two "
+            "wrong answers.** `rank_preserved_vs_input` is a ratio, and mean-pooling "
+            "destroys rank before the world model is given the input: on PHOT the pooled "
+            "input's effective rank is **7.5** against the per-residue input's **90.4**, "
+            "so the pooled arm preserves a larger fraction of a far smaller quantity. "
+            "On PHOT in absolute terms:\n")
         add("| state | input eff. rank | latent eff. rank | `rank_preserved` |")
         add("|---|---:|---:|---:|")
         add("| pooled | 7.5 | **5.0** | 0.6671 |")
         add("| per-residue (registered) | 90.4 | **21.3** | 0.2354 |")
         add("")
-        add("The per-residue latent carries **4.3x more effective dimensions**. Read as "
-            "the gate intends -- how much of the representation survives -- the "
-            "registered state wins, and the ratio says the opposite only because its "
-            "denominator has already collapsed.\n")
-        add("*This corrects a claim made earlier in this phase.* On the strength of the "
-            "ratio alone I wrote that the per-residue state was \"the single biggest "
-            "cause of Step 3.2's failure\" and the largest effect in Phase 7. It is "
-            "neither. Phase 3 warned that this metric confounds starvation with collapse "
+        add("*This corrects two claims made earlier in this phase, mine both times.* On "
+            "the strength of the ratio alone I first wrote that the per-residue state "
+            "was \"the single biggest cause of Step 3.2's failure\" and the largest "
+            "effect in Phase 7. I then corrected that to a pure denominator artifact and "
+            "concluded from the table above that the registered state was the stronger "
+            "representation. **Both readings were this one assay, and the second was the "
+            "first error in the other direction.**\n")
+        add("The paired six-assay reading settles it. Over six planning assays at three "
+            "seeds each, the numerator favours pooling **1.63x** (latent eff. rank 7.82 "
+            "against 4.80) and the denominator favours it **2.97x** (input eff. rank "
+            "21.64 against 64.31). **On absolute latent rank pooling wins 5 of 6 "
+            "assays** -- PHOT, the assay this table is drawn from, is the sole "
+            "exception. So the effect is real, the metric overstates it about "
+            "threefold, and the registered state is not the stronger representation "
+            "outside PHOT. What survives from the correction is the confound, not the "
+            "conclusion. Full decomposition: `results/pooled_vs_residue_gate.md`.\n")
+        add("Phase 3 warned that this metric confounds starvation with collapse "
             "(\"starvation and collapse look alike in this metric\"); it confounds a "
             "low-rank input too, and the warning should have been carried forward "
-            "before the number was generalised.\n")
+            "before the number was generalised -- in either direction.\n")
         add("Two further confounds in the same metric, both measured here rather than "
             "argued: it grows with the amount of data a run sees -- the same assay in "
             "the same state gives 0.667 at 20,000 transitions and 1.213 at 60,000 -- and "
