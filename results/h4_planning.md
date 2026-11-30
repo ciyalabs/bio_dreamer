@@ -16,6 +16,19 @@ Where the margins **are** measurable:
 | GB1 | mcts_2000 | +0.000 | +0.000 |
 | GB1 | mcts_20000 | +0.000 | +0.000 |
 
+## The best the planner managed, anywhere
+
+Across every (landscape, budget, planner) cell measured:
+
+- largest **best-fitness** margin: **+0.0264** at TrpB4 B = 300,
+  mcts_2000 — against a bar of **> 0.05**, so a little over half of it
+- largest **optimum-hit-rate** margin: **+0.0000** — against a bar of **> 0.10**
+
+The hit-rate margin is **exactly zero everywhere**, on every landscape at every budget
+with every planner. That is the condition Phase 5 identified as the binding one, and it
+is not merely unmet: no configuration moved it off zero at all.
+
+
 ## Why the primary landscape cannot express its own conditions
 
 | landscape | role | n | optimum | fitness | order | best single | scan finds it? | margins measurable? |

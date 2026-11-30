@@ -94,9 +94,34 @@ def main() -> int:
             ) + "\n"
         )
 
+    # the best the planner managed anywhere, stated rather than left in a table
+    best_f = best_h = (-9.0, None)
+    for r in done:
+        for B, per in r["budgets"].items():
+            for m, x in per.items():
+                if "fitness_margin" in x and x["fitness_margin"] > best_f[0]:
+                    best_f = (x["fitness_margin"], (r["landscape"], B, m))
+                if "hit_margin" in x and x["hit_margin"] > best_h[0]:
+                    best_h = (x["hit_margin"], (r["landscape"], B, m))
+    ncells = sum(len(per) - 1 - len(BASELINES) - 1
+                 for r in done for per in r["budgets"].values())
+
     md = f"""# Step 6.3 — H4: multi-step planning versus the strongest baseline
 
 {verdict_block}
+## The best the planner managed, anywhere
+
+Across every (landscape, budget, planner) cell measured:
+
+- largest **best-fitness** margin: **{best_f[0]:+.4f}** at {best_f[1][0]} B = {best_f[1][1]},
+  {best_f[1][2]} — against a bar of **> 0.05**, so a little over half of it
+- largest **optimum-hit-rate** margin: **{best_h[0]:+.4f}** — against a bar of **> 0.10**
+
+The hit-rate margin is **exactly zero everywhere**, on every landscape at every budget
+with every planner. That is the condition Phase 5 identified as the binding one, and it
+is not merely unmet: no configuration moved it off zero at all.
+
+
 ## Why the primary landscape cannot express its own conditions
 
 | landscape | role | n | optimum | fitness | order | best single | scan finds it? | margins measurable? |
