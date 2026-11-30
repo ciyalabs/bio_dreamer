@@ -1568,6 +1568,45 @@ per-residue row is ~L× larger and the same batch does not fit. Everything else 
 identical. The difference is forced by memory, not chosen, but a rank comparison across it
 carries it.
 
+### 🔬 The two declared diagnostics, finally run — what fails while rank falls (2026-12-01)
+
+`plan.yaml` declares three experiments under this step. Only `latent_rank` had ever been
+run; `sigreg_stat` and `inverse_recovery_during_training` — both *"over training"* — had
+no runs against them. Neither needed new training: the seed replication above records a
+per-epoch history for every (assay, seed), so both come out of `results/residue_gate/`
+(`scripts/phase3_training_diagnostics.py`). Neither carries a threshold, so neither can
+move a verdict. What they answer is the mechanism question one seed could not ask.
+
+| assay | SIGReg stat | latent eff. rank | inverse pos@1 | inverse aa@1 |
+|---|---|---|---:|---:|
+| CAPSD | 0.104 → **0.478** | 7.78 → **1.00** | 0.691 | 0.078 |
+| D7PM05 | 0.141 → 0.299 | 6.81 → 4.22 | 1.000 | 0.966 |
+| GFP | 0.125 → 0.261 | 7.02 → 4.12 | 1.000 | 0.977 |
+| PHOT | 0.082 → **0.081** | 9.89 → **13.96** | 1.000 | 0.988 |
+| Q6WV12 | 0.108 → 0.313 | 8.41 → 3.97 | 1.000 | 0.975 |
+| Q8WTC7 | 0.124 → 0.425 | 7.95 → 1.50 | 0.999 | 0.538 |
+
+**The anti-collapse term's own statistic gets worse as the latent collapses.** SIGReg's
+statistic *rises* on 5 of 6 assays, and the one assay where it stays flat (PHOT, 0.082 →
+0.081) is the one assay where effective rank *grows*. Spearman between Δstatistic and
+Δrank across the six is **−0.943**. Step 3.1 describes SIGReg as "the anti-collapse
+mechanism, and with no EMA it is the ONLY one"; what these runs show is that it is being
+**traded away** — the optimiser pays its penalty to buy the dynamics, inverse and reward
+terms. That is a different failure from "the regulariser does not work", and it is the one
+consistent with Step 7.1's finding that switching SIGReg off changes rank preservation by
++0.0068 (+0.2 seed sd, inside noise): a term that is already being ignored costs nothing
+to remove. Six points is six points, so this is a direction, not a law.
+
+**The inverse head keeps solving its task throughout the collapse.** Position top-1 ends
+at 1.000 on four assays and 0.999 on a fifth, while effective rank on those same assays
+falls by 40–80%. You can recover *which position changed* from a rank-4 latent. Read with
+Step 7.1's inverse ablation — removing the head clears the rank gate at 1.447 while
+recovering the action at 0.044 — the pair says the inverse objective and the rank gate are
+close to **independent**: neither implies the other, in either direction. Only CAPSD,
+which diverges outright, loses the task (aa@1 0.078, barely above the 1/20 chance line).
+
+**Outputs.** `results/phase3_diagnostics.json`.
+
 
 ---
 
