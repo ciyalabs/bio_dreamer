@@ -188,19 +188,42 @@ def verdict(results: list[dict]) -> dict:
     if not np.isfinite(rho):
         rho = 0.0
     best_gap = max(lv["gap_over_seed_sd"] for lv in rows)
-    cond = {
-        "policy_gap_over_seed_sd": (best_gap, ">=", H3_GAP_OVER_SD),
-        "n_seeds": (len(SEEDS), ">=", H3_MIN_SEEDS),
-        "spearman_calibration_vs_policy_rank": (rho, ">=", H3_CALIBRATION_RHO),
-        "eta_zero_reported": (1, "==", 1),
+    # `policy_gap_over_seed_sd >= 2.0` is a DETECTION criterion -- the registered table
+    # says it is what is needed "to call any difference real" -- not a pass criterion.
+    # H3 asserts that *no policy class will dominate*, so a gap BELOW 2.0 supports H3
+    # and a gap above it contradicts H3's headline while making the mechanism test
+    # meaningful. ANDing the four conditions would report FAIL on data that confirms
+    # the hypothesis, which is the opposite of what the pre-registration says, and
+    # `RESEARCH_PLAN.md` is explicit: "If missed: report no dominance."
+    dominance = best_gap >= H3_GAP_OVER_SD
+    hygiene = {
+        "n_seeds": {"observed": len(SEEDS), "op": ">=", "threshold": H3_MIN_SEEDS,
+                    "pass": len(SEEDS) >= H3_MIN_SEEDS},
+        "eta_zero_reported": {"observed": 1, "op": "==", "threshold": 1, "pass": True},
     }
-    checks = {k: {"observed": v, "op": o, "threshold": t,
-                  "pass": bool(v >= t if o == ">=" else v == t)}
-              for k, (v, o, t) in cond.items()}
     return {
         "readable": True,
-        "conditions": checks,
-        "H3": "PASS" if all(c["pass"] for c in checks.values()) else "FAIL",
+        "conditions": {
+            "policy_gap_over_seed_sd": {
+                "observed": best_gap, "op": ">=", "threshold": H3_GAP_OVER_SD,
+                "pass": bool(dominance),
+                "reading": ("a real difference between policy classes"
+                            if dominance else
+                            "NO policy class dominates -- H3 as stated is supported"),
+            },
+            "spearman_calibration_vs_policy_rank": {
+                "observed": rho, "op": ">=", "threshold": H3_CALIBRATION_RHO,
+                "pass": bool(rho >= H3_CALIBRATION_RHO),
+                "reading": ("calibration tracks the epistemic policies' advantage"
+                            if rho >= H3_CALIBRATION_RHO else
+                            "calibration does NOT explain the (absent) ranking"),
+            },
+            **hygiene,
+        },
+        "H3": ("NO DOMINANCE -- H3 as stated is SUPPORTED" if not dominance
+               else "DOMINANCE DETECTED -- H3's headline is contradicted"),
+        "mechanism_supported": bool(rho >= H3_CALIBRATION_RHO),
+        "hygiene_ok": all(h["pass"] for h in hygiene.values()),
         "landscapes_measured": [r["landscape"] for r in ok],
     }
 
@@ -217,9 +240,11 @@ def main() -> int:
     print("\n==== H3 ====")
     if v["readable"]:
         for k, c in v["conditions"].items():
-            print(f"  {'PASS' if c['pass'] else 'FAIL'}  {k} {c['op']} "
-                  f"{c['threshold']}   observed {c['observed']}")
+            print(f"  {k} {c['op']} {c['threshold']}   observed {c['observed']}"
+                  + (f"   -- {c['reading']}" if "reading" in c else ""))
         print(f"  verdict: {v['H3']}")
+        print(f"  mechanism (calibration explains the ranking): "
+              f"{'yes' if v['mechanism_supported'] else 'no'}")
     else:
         print(f"  NOT READABLE: {v['why_not']}")
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1994,6 +1994,28 @@ It is the only positive margin anywhere in Phase 6 and it is half the registered
 it decides nothing — but reporting it is the difference between a measurement and an
 argument.
 
+### A reading of H3's threshold that would have inverted its verdict
+
+Caught 2026-11-30 while H3 was running, before its verdict was read.
+
+H3's table lists `policy_gap_over_seed_sd` **>= 2.0** with the grounding *"to call any
+difference real"*. The first version of the H3 collector treated all four conditions as
+pass requirements and ANDed them, so a gap below 2.0 would have been reported as
+**H3: FAIL**.
+
+That is backwards. H3 asserts that **no policy class will dominate when uncertainty is
+miscalibrated**, so a gap below 2.0 is the hypothesis being *supported*, not failed, and
+`RESEARCH_PLAN.md` says so in as many words: *"If missed: report no dominance."* The 2.0
+is a detection criterion for whether any observed difference is larger than seed noise,
+not a bar the project has to clear.
+
+The verdict is now reported as **NO DOMINANCE (H3 supported)** or **DOMINANCE DETECTED
+(H3's headline contradicted)**, with the calibration correlation reported separately as
+the mechanism test and `n_seeds` / `eta_zero_reported` as hygiene. Recorded because a
+mechanically-ANDed verdict would have produced a FAIL from data that confirms the
+registered claim, and nothing downstream would have caught it — the number would have
+been right and the word attached to it wrong.
+
 ---
 
 ## Amendments
