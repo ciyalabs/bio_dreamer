@@ -161,6 +161,17 @@ def measure(name: str) -> dict:
         eta0 = per["active_inference_eta0"]["gain_mean"]
         best_eps = max(per[f"active_inference_eta{e:g}"]["gain_mean"]
                        for e in ETAS if e > 0)
+        # A CONFOUND in the sweep, found on 2026-11-30 from TrpB4's output and fixed
+        # here. Expected free energy ranks by `mean + eta*sd`, so scaling the posterior
+        # sd by c is algebraically identical to scaling eta by c. "Best over the eta
+        # grid" is therefore nearly invariant to c by construction -- TrpB4 returned
+        # exactly +0.0112 at every one of the five levels, which is the signature.
+        #
+        # The mechanism test needs a FIXED eta, so that changing c changes the
+        # acquisition rather than sliding along the same family. eta = 1 is the
+        # natural choice: it is the registered mid-point and the only value at which
+        # "one posterior sd" means what it says.
+        fixed_eps = per["active_inference_eta1"]["gain_mean"]
         out["levels"][c] = {
             "sd_scale": c,
             "coverage_1sd": coverage,
@@ -171,6 +182,8 @@ def measure(name: str) -> dict:
             "pooled_seed_sd": pooled_sd,
             "gap_over_seed_sd": gap / pooled_sd,
             "epistemic_advantage_over_eta0": best_eps - eta0,
+            # the confound-free version: fixed eta, so c moves the acquisition
+            "epistemic_advantage_fixed_eta1": fixed_eps - eta0,
         }
         print(f"  sd x{c:<5g} coverage {coverage:.3f}  best {ranked[0][0]} "
               f"{ranked[0][1]['gain_mean']:.3f}  gap/sd {gap / pooled_sd:5.2f}  "
@@ -183,8 +196,13 @@ def verdict(results: list[dict]) -> dict:
     if not ok:
         return {"readable": False, "why_not": "no landscape has features"}
     rows = [lv for r in ok for lv in r["levels"].values()]
+    # Read on the FIXED-eta advantage. The max-over-eta version is confounded: scaling
+    # sd by c is the same operation as scaling eta by c, so it cannot move with c.
+    key = ("epistemic_advantage_fixed_eta1"
+           if all("epistemic_advantage_fixed_eta1" in lv for lv in rows)
+           else "epistemic_advantage_over_eta0")
     rho = float(spearmanr([lv["calibration_quality"] for lv in rows],
-                          [lv["epistemic_advantage_over_eta0"] for lv in rows]).statistic)
+                          [lv[key] for lv in rows]).statistic)
     if not np.isfinite(rho):
         rho = 0.0
     best_gap = max(lv["gap_over_seed_sd"] for lv in rows)
@@ -225,6 +243,7 @@ def verdict(results: list[dict]) -> dict:
         "mechanism_supported": bool(rho >= H3_CALIBRATION_RHO),
         "hygiene_ok": all(h["pass"] for h in hygiene.values()),
         "landscapes_measured": [r["landscape"] for r in ok],
+        "mechanism_read_on": key,
     }
 
 

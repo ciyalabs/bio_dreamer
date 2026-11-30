@@ -2016,6 +2016,34 @@ mechanically-ANDed verdict would have produced a FAIL from data that confirms th
 registered claim, and nothing downstream would have caught it — the number would have
 been right and the word attached to it wrong.
 
+### A confound in my own H3 deviation, found from the data and fixed
+
+The Phase 6 addendum registered a deviation: `spearman_calibration_vs_policy_rank`
+would be read across a **miscalibration sweep** (posterior sd scaled by
+c ∈ {0.25, 0.5, 1, 2, 4}) rather than across four landscapes, because four points cannot
+resolve a 0.5 bar. The sweep is still the right instrument. The *statistic* read on it
+was not.
+
+With a Gaussian posterior, expected free energy ranks candidates by `mean + η·sd`. So
+**scaling sd by c is algebraically the same operation as scaling η by c**, and the
+quantity the addendum named — the best gain over the η > 0 grid, minus η = 0 — slides
+along the same family as c changes instead of measuring anything about calibration. It is
+therefore close to invariant in c by construction.
+
+The data showed it before the verdict was read: TrpB4 returned an epistemic advantage of
+**exactly +0.0112 at all five levels**. A quantity that does not move when the thing it
+is supposed to depend on is varied fivefold is not measuring that thing.
+
+**Fixed:** the mechanism test is read on `active_inference_eta1` against `eta0` — a fixed
+η, so varying c genuinely varies the acquisition rather than re-indexing the same grid.
+η = 1 is the registered mid-point and the only value at which "one posterior sd" means
+what it says. The max-over-η figure is still reported, labelled as confounded.
+
+This is the second H3 defect found before its verdict was read, after the
+ANDed-threshold reading above. Both were in machinery I wrote for this step rather than
+in the registered design, and both would have produced a publishable-looking number with
+the wrong meaning attached.
+
 ---
 
 ## Amendments
