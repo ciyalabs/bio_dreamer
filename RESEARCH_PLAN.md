@@ -2025,6 +2025,80 @@ weight**, and that is a property of the model, not of this knob.
 surrogate and `surrogate_exact` bounds search inside it; nothing here routes through World
 Model B's latent. Registered as a Phase 3 result, as planned.
 
+### 🔬 Reward-model investigation, 2026-12-01 — what accuracy planning needs, and where it lives
+
+**Why this was run.** Step 8.1 concluded that the planning advantage is bounded by
+surrogate accuracy rather than by search. That is a direction, not a target: "make the
+reward model better" is not actionable until it has a number and an axis. Seven
+experiments, all on cached data and a laptop — **no GPU was rented for any of this.**
+
+**1. The axis is not global Spearman.** `results/surrogate_fidelity.md`. Replacing the
+learned surrogate with synthetic ones at dialled fidelity, and charging every method in
+H4's currency of distinct oracle reads, a surrogate whose **top-100 contains 5–10 of the
+true top-100** beats both greedy and the additive null on GB1, TrpB4 and TEV. Global
+Spearman **saturates**: at ρ = 0.99 the optimum is still found only 0–20% of the time.
+The planner's own GP sits at mean **precision@100 = 0.047**, two assays at 0.000.
+
+Also recorded there, and it changes which baseline matters: **the additive null beats
+greedy** under a fixed budget on every landscape (GB1 at B=100, 5.075 against 4.046),
+because greedy pays 76 oracle reads per step.
+
+**2. The bar is reachable, and the null was too weak.** `results/reward_precision.md`.
+A **pairwise one-hot ridge** on ~2,076 measurements reaches precision@100 **0.227** on
+GB1 and **0.177** on TrpB4 — no language model, no latent, no world model — and clears
+the 0.10 bar at ~576. So the honest baseline for anything built next is the pairwise
+interaction model, roughly 5× stronger than the additive null Phase 6 compared against.
+
+**3. Global Spearman selects the wrong model class.** Same file. On GB1 at N=2000 the
+additive model wins on global ρ by 0.196 (0.495 against 0.299) and loses on precision@100
+by **3×** (0.077 against 0.227). Across all 36 configurations the two metrics correlate
++0.135, so this is *not* a general anti-correlation and within a class more accuracy does
+help — the failure is specifically in model **selection**, which is what Step 2.2's gate
+did. That is how H1 passes at 0.574 while `surrogate_exact` finds nothing.
+
+**4. The representation adds nothing where a planner reads.**
+`results/representation_precision.md`. Six feature sets through the same split, ridge and
+metric — which this project had not done. Adding the 1280-d pooled SaProt embedding to
+pairwise one-hot moves precision@100 by **zero** (GB1 0.227 → 0.227, TrpB4 0.177 → 0.177).
+The embedding alone is worse than one-hot pairwise. The registered MSA-Transformer prior,
+worth +0.096 on H1 and the strongest single component Phase 2 found, scores **0.000** at
+the top of both landscapes.
+
+**5. It does not transfer across proteins.** `results/cross_protein_precision.md`,
+`results/proteingym_transfer.md`. Leave-one-protein-out over the four complete landscapes
+and then over the seven planning assays: mean precision@100 **0.002** against 0.038 local,
+six of seven assays at exactly 0.000, and **negative** global ρ on three (PHOT −0.415
+transferred against +0.893 locally, on the same rows).
+
+**6. Epistasis does not transfer either, and a trained adapter does not rescue it.**
+`results/epistasis_transfer.md`, `results/epistasis_adapter.md`. The registered prediction
+was that ε = F(ij) − F(i) − F(j) + F(WT) *would* transfer, being invariant to the affine
+rescaling that makes assays incomparable. **It was wrong**: transferred ρ(ε) **+0.028**
+against a within-protein ceiling of **+0.414**, with GB1 at +0.731 within and −0.180
+across. A learned adapter over the per-residue latent — the mechanism the proposal
+actually specifies — reaches **+0.052** against **+0.040** for residue identities alone.
+On the five folds large enough to be stable it wins 5/5, by **+0.017**: a real
+contribution, about **4% of the within-protein ceiling**.
+
+#### What this changes, and what it leaves standing
+
+**The scoping, not the architecture.** World Model B is already per-protein by
+specification, and the GP surrogate is already fitted per assay (`gp_reward.py` splits per
+assay). What the proposal does *not* scope per protein is the **reward head**, which trains
+one fitness head across assays — and that is the piece this contradicts. The change is the
+model **class** at a scoping the project already uses.
+
+**Two jobs for the encoder survive**, both in the proposal and neither refuted here:
+*cold start*, before any measurement of the target exists, where the zero-shot prior
+currently scores 0.000 at the top; and *multi-step rollout*, which has never been tested
+at all — `biodreamer/planning/` imports no world model, and MCTS pays true-oracle reads
+during tree search rather than imagining for free.
+
+**What these results do not establish.** Every negative finding here is a *frozen* pooled
+or per-residue SaProt state with a small head, one architecture, no hyperparameter search.
+None of it rules out that a differently trained representation transfers. What is solid is
+the apples-to-apples comparisons: identical folds, identical splits, one thing changed.
+
 ---
 
 # Phase 4 — World model A (flow matching)
