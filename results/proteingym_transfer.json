@@ -1,0 +1,380 @@
+[
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.17827682702352174
+  },
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.5037078205343807
+  },
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.1480651345638723
+  },
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.483367850518329
+  },
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.15379788102679215
+  },
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 40328,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.4767222083932617
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.10229144834245955
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.4573323373319703
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.09525343443565763
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.02,
+    "spearman": 0.4720330592508458
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.10851823387534355
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 22515,
+    "n_train_local": 2000,
+    "precision_at_k": 0.02,
+    "spearman": 0.4753637177577788
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.01,
+    "spearman": -0.1785130246476242
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.18,
+    "spearman": 0.537279341964511
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.01,
+    "spearman": -0.1806072395471308
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.15,
+    "spearman": 0.541333345088896
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.02,
+    "spearman": -0.12361572096593154
+  },
+  {
+    "held_out": "GCN4_YEAST_Staller_2018",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 1319,
+    "n_train_local": 1319,
+    "precision_at_k": 0.22,
+    "spearman": 0.49071167208111244
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.15896648275594802
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.01,
+    "spearman": 0.5607155529540666
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.15662900230773558
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.5673776084378868
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.14856768851169308
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 49714,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.5561720723771447
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.40556381257529606
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.05,
+    "spearman": 0.8932797056106778
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.4193456868897017
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.05,
+    "spearman": 0.8940075865180126
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": -0.42138743344281554
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 165529,
+    "n_train_local": 2000,
+    "precision_at_k": 0.04,
+    "spearman": 0.8920477417237499
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.1026017388851677
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.01,
+    "spearman": 0.3891521718662262
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.10283772205860278
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.04,
+    "spearman": 0.41646147931468147
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.1026160402732327
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 29401,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.39379454461204627
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 0,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.14032141436570833
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 0,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.27710126839899235
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 1,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.14533783372006864
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 1,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.2578638446112288
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-transfer",
+    "seed": 2,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.14475034892387875
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "arm": "emb-local",
+    "seed": 2,
+    "n_test": 31510,
+    "n_train_local": 2000,
+    "precision_at_k": 0.0,
+    "spearman": 0.2606871264516906
+  }
+]
