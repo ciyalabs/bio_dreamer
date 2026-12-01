@@ -12,16 +12,16 @@
     "seed": 0,
     "arm": "greedy-path",
     "best": 5.772032209,
-    "oracle_used": 742,
-    "steps": 3
+    "oracle_used": 1000,
+    "steps": 9
   },
   {
     "landscape": "GB1",
     "seed": 0,
     "arm": "lookahead-path",
-    "best": 5.974718782,
-    "oracle_used": 624,
-    "steps": 24
+    "best": 7.28233277,
+    "oracle_used": 1000,
+    "steps": 158
   },
   {
     "landscape": "GB1",
@@ -36,16 +36,16 @@
     "seed": 1,
     "arm": "greedy-path",
     "best": 5.772032209,
-    "oracle_used": 743,
-    "steps": 3
+    "oracle_used": 1000,
+    "steps": 9
   },
   {
     "landscape": "GB1",
     "seed": 1,
     "arm": "lookahead-path",
-    "best": 4.55120256,
-    "oracle_used": 740,
-    "steps": 24
+    "best": 6.981333371,
+    "oracle_used": 1000,
+    "steps": 104
   },
   {
     "landscape": "GB1",
@@ -60,16 +60,16 @@
     "seed": 2,
     "arm": "greedy-path",
     "best": 5.772032209,
-    "oracle_used": 743,
-    "steps": 3
+    "oracle_used": 1000,
+    "steps": 9
   },
   {
     "landscape": "GB1",
     "seed": 2,
     "arm": "lookahead-path",
-    "best": 5.974718782,
-    "oracle_used": 626,
-    "steps": 24
+    "best": 7.28233277,
+    "oracle_used": 1000,
+    "steps": 161
   },
   {
     "landscape": "GB1",
@@ -84,16 +84,16 @@
     "seed": 3,
     "arm": "greedy-path",
     "best": 5.772032209,
-    "oracle_used": 742,
-    "steps": 3
+    "oracle_used": 1000,
+    "steps": 9
   },
   {
     "landscape": "GB1",
     "seed": 3,
     "arm": "lookahead-path",
-    "best": 5.067047714,
-    "oracle_used": 619,
-    "steps": 24
+    "best": 7.28233277,
+    "oracle_used": 1000,
+    "steps": 171
   },
   {
     "landscape": "GB1",
@@ -108,16 +108,16 @@
     "seed": 4,
     "arm": "greedy-path",
     "best": 5.772032209,
-    "oracle_used": 743,
-    "steps": 3
+    "oracle_used": 1000,
+    "steps": 9
   },
   {
     "landscape": "GB1",
     "seed": 4,
     "arm": "lookahead-path",
     "best": 5.264844372,
-    "oracle_used": 621,
-    "steps": 24
+    "oracle_used": 1000,
+    "steps": 227
   },
   {
     "landscape": "TrpB4",
@@ -131,17 +131,17 @@
     "landscape": "TrpB4",
     "seed": 0,
     "arm": "greedy-path",
-    "best": 0.7528947910635221,
-    "oracle_used": 689,
-    "steps": 2
+    "best": 0.9320335258848317,
+    "oracle_used": 1000,
+    "steps": 10
   },
   {
     "landscape": "TrpB4",
     "seed": 0,
     "arm": "lookahead-path",
-    "best": 0.7346307266227144,
-    "oracle_used": 674,
-    "steps": 24
+    "best": 0.9225592269551355,
+    "oracle_used": 1000,
+    "steps": 139
   },
   {
     "landscape": "TrpB4",
@@ -155,17 +155,17 @@
     "landscape": "TrpB4",
     "seed": 1,
     "arm": "greedy-path",
-    "best": 0.7528947910635221,
-    "oracle_used": 690,
-    "steps": 2
+    "best": 0.9320335258848317,
+    "oracle_used": 1000,
+    "steps": 10
   },
   {
     "landscape": "TrpB4",
     "seed": 1,
     "arm": "lookahead-path",
-    "best": 0.7346307266227144,
-    "oracle_used": 659,
-    "steps": 24
+    "best": 0.9225592269551355,
+    "oracle_used": 1000,
+    "steps": 192
   },
   {
     "landscape": "TrpB4",
@@ -179,17 +179,17 @@
     "landscape": "TrpB4",
     "seed": 2,
     "arm": "greedy-path",
-    "best": 0.7528947910635221,
-    "oracle_used": 689,
-    "steps": 2
+    "best": 0.9320335258848317,
+    "oracle_used": 1000,
+    "steps": 10
   },
   {
     "landscape": "TrpB4",
     "seed": 2,
     "arm": "lookahead-path",
-    "best": 0.7981376030304933,
-    "oracle_used": 628,
-    "steps": 24
+    "best": 0.9225592269551355,
+    "oracle_used": 1000,
+    "steps": 317
   },
   {
     "landscape": "TrpB4",
@@ -203,17 +203,17 @@
     "landscape": "TrpB4",
     "seed": 3,
     "arm": "greedy-path",
-    "best": 0.7528947910635221,
-    "oracle_used": 690,
-    "steps": 2
+    "best": 0.9320335258848317,
+    "oracle_used": 1000,
+    "steps": 10
   },
   {
     "landscape": "TrpB4",
     "seed": 3,
     "arm": "lookahead-path",
-    "best": 0.6430787208757671,
-    "oracle_used": 675,
-    "steps": 24
+    "best": 0.9225592269551355,
+    "oracle_used": 1000,
+    "steps": 159
   },
   {
     "landscape": "TrpB4",
@@ -227,16 +227,16 @@
     "landscape": "TrpB4",
     "seed": 4,
     "arm": "greedy-path",
-    "best": 0.7528947910635221,
-    "oracle_used": 690,
-    "steps": 2
+    "best": 0.9320335258848317,
+    "oracle_used": 1000,
+    "steps": 10
   },
   {
     "landscape": "TrpB4",
     "seed": 4,
     "arm": "lookahead-path",
-    "best": 0.6430787208757671,
-    "oracle_used": 633,
-    "steps": 24
+    "best": 0.9225592269551355,
+    "oracle_used": 1000,
+    "steps": 203
   }
 ]

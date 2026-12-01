@@ -50,7 +50,8 @@ NAMES = ("GB1", "TrpB4")
 N_FIT_EXTRA = 500      # higher-order variants bought to fit the surrogate
 BUDGET = 1000          # total distinct oracle reads, fitting included
 LOOKAHEAD = 3
-MAX_STEPS = 24        # a 4-site landscape cannot need more; see the note in run()
+MAX_STEPS = 400       # high enough that the BUDGET terminates a walk, not this
+REFIT_EVERY = 50      # refit the surrogate from everything measured so far
 SEEDS = range(5)
 VIABLE_FRAC = 0.10     # an intermediate must retain >= 10% of wild-type fitness
 
@@ -73,6 +74,16 @@ def onehot_pair(variants: np.ndarray, alphabet: list[str]) -> np.ndarray:
     return np.concatenate(blocks, axis=1)
 
 
+def score_all(X: np.ndarray, beta: np.ndarray) -> np.ndarray:
+    """X @ w + b without building the float64 augmented copy.
+
+    `np.c_[X, ones].astype(np.float64) @ beta` allocates a 3 GB array for a 1.5 GB
+    float32 matrix, and the refit loop did it every 25 steps. This is the same
+    arithmetic at float32 and no copy.
+    """
+    return (X @ beta[:-1].astype(np.float32)).astype(np.float64) + float(beta[-1])
+
+
 def fit_surrogate(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
     A = np.c_[X, np.ones(len(X), dtype=np.float32)].astype(np.float64)
     reg = lam * np.eye(A.shape[1])
@@ -85,14 +96,29 @@ def prepare(name: str) -> dict:
     matrix per seed cost 1.5 GB and most of the runtime."""
     camp = load_campaign(name)
     ls = camp.landscape
-    return {"camp": camp, "ls": ls, "X": onehot_pair(ls.variants, ls.alphabet)}
+    seqs = np.array(ls.sequences())
+    idx = {s: i for i, s in enumerate(seqs)}
+    per_site = [sorted(set(ls.variants[:, i].tolist())) for i in range(ls.n_sites)]
+    width = sum(len(a) - 1 for a in per_site)
+    nbr = np.full((ls.n, width), -1, dtype=np.int32)
+    for i, s in enumerate(seqs):
+        k = 0
+        for pos in range(len(s)):
+            for a in per_site[pos]:
+                if a == s[pos]:
+                    continue
+                j = idx.get(s[:pos] + a + s[pos + 1:])
+                if j is not None:
+                    nbr[i, k] = j
+                    k += 1
+    return {"camp": camp, "ls": ls, "X": onehot_pair(ls.variants, ls.alphabet),
+            "seqs": seqs, "idx": idx, "nbr": nbr}
 
 
 def run(prep: dict, name: str, seed: int) -> list[dict]:
     ls = prep["ls"]
-    seqs = np.array(ls.sequences())
+    seqs, idx, nbr = prep["seqs"], prep["idx"], prep["nbr"]
     f = ls.fitness
-    idx = {s: i for i, s in enumerate(seqs)}
     order = ls.order()
     wt = ls.wild_type
     wt_f = ls.wild_type_fitness()
@@ -107,7 +133,7 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
 
     Xall = prep["X"]
     beta = fit_surrogate(Xall[fit_rows], f[fit_rows])
-    pred = np.c_[Xall, np.ones(len(Xall), dtype=np.float32)].astype(np.float64) @ beta
+    pred = score_all(Xall, beta)
 
     measured = {int(i) for i in fit_rows}
     best_fit_phase = float(np.max(f[fit_rows]))
@@ -120,20 +146,16 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
                 "oracle_used": spent_fit + len(ranked), "steps": 0})
 
     def neighbours(s: str) -> list[int]:
-        res = []
-        for p in range(len(s)):
-            for a in sorted(set(ls.variants[:, p].tolist())):
-                if a == s[p]:
-                    continue
-                j = idx.get(s[:p] + a + s[p + 1:])
-                if j is not None:
-                    res.append(j)
-        return res
+        row = nbr[idx[s]]
+        return row[row >= 0].tolist()
 
     # --- greedy-path: pays for every neighbour it inspects ---
     cur, spent, best = wt, 0, wt_f
     steps = 0
     seen_g = {wt}
+    # Restart from the wild type when stuck rather than stopping: a campaign with budget
+    # left tries another route. `seen_g` persists, so a restart cannot retrace the first
+    # one. Without this greedy stopped after 3 steps having spent 228 of 424 reads.
     while spent < left and steps < MAX_STEPS:
         nb = neighbours(cur)
         # A campaign REMEMBERS what it has measured: re-reading a known variant costs
@@ -152,7 +174,10 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
         bestj = max(known, key=lambda j: f[j])
         best = max(best, float(f[bestj]))
         if f[bestj] <= (f[idx[cur]] if cur in idx else wt_f):
-            break                      # local optimum: greedy will not enter a dip
+            if cur == wt:
+                break                  # stuck at the wild type with no route left
+            cur = wt                   # local optimum: greedy will not enter a dip
+            continue
         cur = seqs[bestj]
         seen_g.add(cur)
         steps += 1
@@ -164,6 +189,7 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
     cur, spent, best = wt, 0, wt_f
     steps = 0
     seen_path = {wt}
+    pred_live = pred.copy()            # refitted in place as the walk buys measurements
     # MAX_STEPS is load-bearing, not decoration. Moving to an already-measured
     # neighbour costs no budget, so `spent < left` alone does not terminate this walk:
     # the first version wandered the landscape and spun for 16 minutes of CPU.
@@ -176,18 +202,18 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
             s = seqs[j]
             if s in seen_path:
                 continue
-            reach = pred[j]
+            reach = pred_live[j]
             frontier = [j]
             for _ in range(LOOKAHEAD - 1):
                 nxt = []
                 for g in frontier:
                     nn = neighbours(seqs[g])
                     if nn:
-                        nxt.append(max(nn, key=lambda q: pred[q]))
+                        nxt.append(max(nn, key=lambda q: pred_live[q]))
                 if not nxt:
                     break
                 frontier = nxt
-                reach = max(reach, float(np.max(pred[frontier])))
+                reach = max(reach, float(np.max(pred_live[frontier])))
             scored.append((reach, j))
         if not scored:
             break
@@ -206,7 +232,14 @@ def run(prep: dict, name: str, seed: int) -> list[dict]:
                 steps += 1
                 break
         if not moved:
-            break
+            if cur == wt:
+                break
+            cur = wt                   # no admissible move: restart the route
+            continue
+        if steps % REFIT_EVERY == 0:   # the train-propose-test-retrain loop
+            rows_m = np.fromiter(measured, dtype=int)
+            b2 = fit_surrogate(Xall[rows_m], f[rows_m])
+            pred_live = score_all(Xall, b2)
     out.append({"landscape": name, "seed": seed, "arm": "lookahead-path",
                 "best": float(max(best, best_fit_phase)), "oracle_used": spent_fit + spent,
                 "steps": steps})
