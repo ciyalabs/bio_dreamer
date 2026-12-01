@@ -161,9 +161,42 @@ records as having cost it two of its four original contributions):
 - **StructEvo** — arXiv `2609.39048`, structure-aware RL for directed evolution, evaluated
   on GB1, PhoQ, GFP and AAV. **Preprint; no peer-reviewed venue found as of 2026-12-01.**
   Benchmark overlap with this project is substantial and should be cited as concurrent.
-- **Cerebra** — **could not be verified.** No source ties that name to protein engineering.
-  `RESEARCH_PLAN.md` Step 8.2 lists it among the competitors to check; it is recorded here
-  as unverified rather than repeated.
+- **Cerebra-Epistasis** — *"From single-sequence structure prediction to protein fitness
+  landscape through a composable, epistasis-aware mutation atlas"*, bioRxiv
+  `2026.09.24.753701`. **Verified against the preprint's own Results text, not from
+  memory** (read 2026-12-01). Two things follow, and they pull in opposite directions.
+
+  **First, it confirms this project's pre-registration.** `PREREGISTRATION.md` grounds H1's
+  0.55 bar on a published band of *"ProteinNPT 0.56, MULTI-evolve 0.61, Kermut 0.62,
+  Cerebra 0.65"*. The preprint reports exactly that band — 0.65 for itself against 0.62
+  Kermut, 0.61 MULTI-evolve, 0.56 ProteinNPT — on its **Low-N 1M/2M → 3M+ benchmark**,
+  which it describes as following the low-data higher-order extrapolation setting of
+  MULTI-evolve: fewer than 300 single and double mutants for training, unseen higher-order
+  combinations for test. That is `PREREGISTRATION.md`'s protocol verbatim. **So the bar
+  this project failed was grounded in a band that is traceable to primary sources** — one
+  of which, Kermut, this project also reproduced independently at **+0.631** against its
+  published **+0.614**. A pre-registered threshold whose grounding and whose nearest
+  baseline both check out is the strongest form the negative result can take.
+
+  **Second, the field moved again while this project ran.** Cerebra-Epistasis is a
+  published epistasis-aware atlas that does higher-order extrapolation well, and on a
+  held-out-2M epistasis benchmark the preprint reports 0.55 against 0.35 for Kermut and
+  0.19 for MULTI-evolve. Contribution 1, *"first latent world model for protein
+  engineering"*, was already gone; this closes the gap on the positive-result version of
+  the claim as well, and is a further reason the benchmark-plus-negative-result paper is
+  the right one rather than a consolation prize.
+
+  Two caveats to carry into the write-up. The comparison is across **different assay
+  lists** — ours is 11 assays, the Low-N benchmark's is reportedly 10 ProteinGym assays —
+  and this project has already measured that matched-list offset at **0.12–0.27** (it was
+  quantified and then deliberately not applied, because 0.55 clears unadjusted). And the
+  preprint's competing-interests section mentions a **patent application** on the Epistasis
+  work, with no licence statement located; that is not a dependency of this release, but it
+  matters to anyone who would build on it. Code is listed at
+  `xulab-research/Cerebra-Epistasis` with weights at `GongLab-THU/Cerebra-Seq`.
+
+  *Not verified:* the per-assay counts and the held-out-2M figures sit in supplementary
+  sections that were not read in full. They are marked here rather than asserted.
 
 ---
 
