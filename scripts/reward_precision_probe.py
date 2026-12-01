@@ -34,20 +34,26 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import spearmanr
 
-from biodreamer.eval.landscape import Landscape
+from biodreamer.eval.campaign import load_campaign
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "raw" / "ssmula" / "extracted" / "data"
 OUT_JSON = ROOT / "results" / "reward_precision.json"
 OUT_MD = ROOT / "results" / "reward_precision.md"
 
-# primaries carry high structured non-additive variance (epistasis_audit.json);
-# TEV and ParD3 are the two kinds of control -- unlearnable, and near-additive.
+# Landscapes come from `load_campaign`, NOT from the raw CSV, so that the registered
+# data rules apply. This matters for exactly one of them and it changed a conclusion:
+# TEV carries a depth filter (reads >= median, PREREGISTRATION.md amendment 2026-11-26)
+# because at full depth its reliability ceiling is R^2 <= 0.668 and its pairwise
+# increment +0.030 -- the full-depth figures measure READ NOISE, not epistasis. A first
+# version of this probe read the raw CSV, scored full-depth TEV at precision 0.000 in
+# every cell, and concluded TEV was unlearnable. That conclusion was about read noise.
+# Depth-filtered, TEV reaches 0.230. `epistasis_audit.json`'s TEV row is the full-depth
+# figure and is subject to the same caveat.
 LANDSCAPES = {
-    "GB1": ("GB1/fitness_landscape/GB1.csv", "primary"),
-    "TrpB4": ("TrpB/fitness_landscape/TrpB4.csv", "primary"),
-    "TEV": ("TEV/fitness_landscape/TEV.csv", "control: unlearnable (pairwise r2 0.077)"),
-    "ParD3": ("ParD3/fitness_landscape/ParD3.csv", "control: near-additive (additive r2 0.852)"),
+    "GB1": "primary",
+    "TrpB4": "primary",
+    "TEV": "depth-filtered per the registered rule",
+    "ParD3": "control: near-additive (additive r2 0.852)",
 }
 N_EXTRA = (0, 500, 2000)
 GAMMAS = (0.0, 2.0, 5.0)
@@ -120,8 +126,8 @@ def run_one(ls: Landscape, n_extra: int, pairwise: bool, gamma: float, seed: int
 
 def main() -> None:
     rows = []
-    for name, (rel, role) in LANDSCAPES.items():
-        ls = Landscape.from_csv(DATA / rel, name=name)
+    for name, role in LANDSCAPES.items():
+        ls = load_campaign(name).landscape
         for n_extra in N_EXTRA:
             for pairwise in (False, True):
                 for gamma in GAMMAS:
@@ -149,7 +155,7 @@ def main() -> None:
          "`gamma` is the top-weighting exponent on the training loss: `w = exp(gamma * "
          "fitness_rank)`, so `gamma = 0` is ordinary ridge.", "",
          f"**The bar is precision@{TOPK} >= 0.10**, from `results/surrogate_fidelity.md`.", ""]
-    for name, (_, role) in LANDSCAPES.items():
+    for name, role in LANDSCAPES.items():
         L += [f"### {name} — {role}", "",
               "| N extra | model | γ=0 | γ=2 | γ=5 | global ρ (γ=0) |",
               "|---:|---|---:|---:|---:|---:|"]
@@ -196,11 +202,10 @@ def main() -> None:
           "`gamma = 5` lifts GB1's additive model from 0.077 to 0.183, but moves the "
           "pairwise model from 0.227 to 0.207. Reweighting buys tail precision when the "
           "model class cannot represent the structure; once it can, it costs a little.", "",
-          "**Both controls behave.** TEV, whose cross-validated pairwise r2 is 0.077, "
-          "returns precision 0.000 in every cell -- an unlearnable landscape is confirmed "
-          "unlearnable rather than quietly producing a number. ParD3, genuinely "
-          "near-additive, is the one landscape where the additive model WINS on precision "
-          "(0.587 against 0.550), which is what a near-additive control should do.", ""]
+          "**The near-additive control behaves.** ParD3 is the one landscape where the "
+          "additive model WINS on precision, which is what a genuinely near-additive "
+          "control should do, and it is the reason to trust the inversion on the other "
+          "two rather than read it as an artefact of the metric.", ""]
     OUT_MD.write_text("\n".join(L) + "\n")
     print(f"wrote {OUT_MD.relative_to(ROOT)}")
 

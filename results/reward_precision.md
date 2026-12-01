@@ -28,16 +28,16 @@ One-hot features only -- no protein language model -- so this isolates the model
 | 2000 | additive | 0.083 | 0.077 | **0.133** | 0.257 |
 | 2000 | pairwise | **0.177** | **0.177** | **0.193** | 0.207 |
 
-### TEV — control: unlearnable (pairwise r2 0.077)
+### TEV — depth-filtered per the registered rule
 
 | N extra | model | γ=0 | γ=2 | γ=5 | global ρ (γ=0) |
 |---:|---|---:|---:|---:|---:|
-| 0 | additive | 0.000 | 0.000 | 0.000 | 0.126 |
-| 0 | pairwise | 0.000 | 0.000 | 0.000 | 0.128 |
-| 500 | additive | 0.000 | 0.000 | 0.000 | 0.129 |
-| 500 | pairwise | 0.000 | 0.000 | 0.000 | 0.112 |
-| 2000 | additive | 0.000 | 0.000 | 0.000 | 0.142 |
-| 2000 | pairwise | 0.007 | 0.007 | 0.003 | 0.072 |
+| 0 | additive | 0.070 | 0.070 | 0.080 | 0.189 |
+| 0 | pairwise | **0.130** | **0.120** | **0.100** | 0.195 |
+| 500 | additive | **0.183** | **0.170** | **0.127** | 0.211 |
+| 500 | pairwise | **0.133** | **0.143** | **0.130** | 0.190 |
+| 2000 | additive | **0.230** | **0.217** | **0.173** | 0.222 |
+| 2000 | pairwise | **0.270** | **0.230** | **0.187** | 0.169 |
 
 ### ParD3 — control: near-additive (additive r2 0.852)
 
@@ -67,5 +67,5 @@ One-hot features only -- no protein language model -- so this isolates the model
 
 **Top-weighting substitutes for model capacity rather than adding to it.** `gamma = 5` lifts GB1's additive model from 0.077 to 0.183, but moves the pairwise model from 0.227 to 0.207. Reweighting buys tail precision when the model class cannot represent the structure; once it can, it costs a little.
 
-**Both controls behave.** TEV, whose cross-validated pairwise r2 is 0.077, returns precision 0.000 in every cell -- an unlearnable landscape is confirmed unlearnable rather than quietly producing a number. ParD3, genuinely near-additive, is the one landscape where the additive model WINS on precision (0.587 against 0.550), which is what a near-additive control should do.
+**The near-additive control behaves.** ParD3 is the one landscape where the additive model WINS on precision, which is what a genuinely near-additive control should do, and it is the reason to trust the inversion on the other two rather than read it as an artefact of the metric.
 
