@@ -2348,6 +2348,92 @@ never been read at all): `msa_prior_margin_over_esm2` +0.0951 ± 0.0116 **PASS 5
 
 # Phase 8 — Paper
 
+## 📋 Execution plan for Phase 8, written 2026-12-01 **before the SIGReg sweep landed**
+
+Registered here rather than in a scratch file for the same reason the sweep's prediction was:
+the order matters. At the time of writing, 75 of the sweep's 90 cells are on disk and none
+have been read. Phase 8's job is to decide what the paper says, and a plan written after
+seeing the last result is not a plan, it is a rationalisation.
+
+**Scope.** One open gate remains (3.2) and four Phase 8 steps are untouched. No GPU is needed
+for any of it once the sweep's pod is terminated — every step below is CPU, documents, and
+the literature.
+
+### S0 — Land the sweep and destroy the pod
+
+| | |
+|---|---|
+| Do | Wait for `SIGREG_SWEEP_DONE`; tar `results/sigreg_sweep/`; pull it; **md5-verify against the pod** *before* stopping, because the container disk is wiped on stop. Then Stop → Terminate. |
+| Verify | 90 JSONs local, md5 identical, `console.runpod.io/user/billing` shows **$0.000/hr**. |
+| Risk | CAPSD is the last assay and ~half the total runtime. If it trips, the other five assays are already banked and the sweep is still readable at 75 cells — say so rather than re-renting. |
+
+### S1 — Read the sweep and close Step 3.2, the last open gate
+
+| | |
+|---|---|
+| Do | `scripts/write_sigreg_sweep_report.py`. **Check the control before the curve:** λ = 1 at three seeds must land near the 2026-11-29 single-seed 0.354 / 0.279 / 0.089. If it does not, something other than λ moved and the dose-response is not about SIGReg — report *that* and stop. |
+| Then | Classify the mechanism: rank rises with λ beyond 2 seed sd → **outvoted**; rank flat across a 30× weight range → **inert**, which is the stronger negative. |
+| Verdict | Read against the prediction registered in `scripts/phase3_sigreg_sweep.sh`. `no-go` if the frontier never passes (rank ≥ 0.70 **and** one-step ≤ 0.25 together); `rescope` only if some λ clears all four clauses, which would mean the gate was answerable and the registered weight was wrong. |
+| Verify | `bdtrack status` reports **open gates: none**. |
+
+### S2 — Step 8.1, the claim
+
+The registered decision table has five rows. The observed outcome set matches **none** of
+them:
+
+| | registered | observed |
+|---|---|---|
+| H1 (2.2) | ✓ or ✗ | **re-scoped** — pass for the completed pipeline, fail for the hypothesis under test |
+| H2 (4.2) | ✓ or ✗ | **✗** `candidate_diversity_ratio` 1.031 vs 1.1; A's few-step fidelity 0.039 vs 0.95 |
+| H3 (6.2) | not in the table | **✗** headline contradicted, mechanism unsupported |
+| H4 (6.3) | ✓ or ✗ | **not decidable as registered**, and ✗ where measurable |
+
+| | |
+|---|---|
+| Do | Write `results/claim.md`: the table reconciliation, the chosen claim, and a section-by-section outline in which **every number names the `results/` file it comes from**. Add the missing row to the registered table rather than rounding the outcome to the nearest row that exists. |
+| Constraint | Contribution 2, the trajectory benchmark, stands in every registered branch and is what this project actually produced. The outline leads with it. |
+| Verify | Every figure and number in the outline resolves to a committed `results/*.json` or `*.md`; no claim rests on a run flagged dirty-tree without that being stated. |
+
+### S3 — Step 8.3, the rescope decision
+
+Done before S4 because the claim determines the venue, not the reverse.
+
+| | |
+|---|---|
+| Do | Record **(a) benchmark + pre-registered negative result** as triggered, with the evidence, and record explicitly why not (b) the library/distribution formulation and (c) MolDreamer / CellDreamer — both are new projects, not rescopes of this one's results. |
+| Verify | Verdict recorded with the trigger condition quoted from the registered text. |
+
+### S4 — Step 8.2, venue
+
+| | |
+|---|---|
+| Do | Satisfy cross-cutting item 16 (re-check the literature) in the same pass: get **real, sourced dates** for MLCB/MLSB and the next NeurIPS/ICML/ICLR cycle, and re-check the Cerebra / StructEvo / MULTI-evolve timeline that cost this project two of its four original contributions. |
+| Verify | A dated deadline from a primary source, not from memory. If no date is published yet, record that fact with the date checked. |
+
+### S5 — Step 8.4, reproducibility package
+
+Two registered experiments, both currently unrecorded.
+
+| | |
+|---|---|
+| `licence_clearance` | Enumerate what the **release** actually depends on — pip deps, model weights, datasets, and any vendored third-party code — and clear each. `DATA_REGISTER.md` already clears the data and the encoders; what is not yet cleared is the set of components that carry H1's pass (ProteinMPNN, Kermut, the MSA zero-shot prior), and ESM3/Cambrian and Rocklin need closing out explicitly even if the answer is "not in the dependency path". |
+| `repro_package` | Manifest hashes, seeds, `PREREGISTRATION.md`, model card, `DATA_REGISTER.md`. **And the two credibility flags**: 334 runs recorded from a dirty tree and 223 against an older `plan.yaml`. These must be disclosed with what they do and do not invalidate — a repro package that hides them is worth less than one that states them. |
+| Verify | Both experiments recorded; `pytest` green; `bdtrack status` flags either cleared or disclosed in the release notes. |
+
+### S6 — Close out
+
+`bdtrack export` to regenerate `results/RESULTS.md`; check `proposal.tex` against this plan
+(cross-cutting item 14); commit and push.
+
+### Decisions this plan makes on the user's behalf, and how to reverse them
+
+The user is asleep and asked for the study to be completed rather than stalled. Steps 8.1,
+8.2 and 8.3 are judgement calls, not measurements. Each is therefore recorded **with its
+alternative stated and the evidence that chose between them**, so reversing one means
+changing a document, not re-running anything.
+
+---
+
 ## Step 8.1 — Decide the claim from the outcomes `S`
 
 The paper is written **after** the results decide what it says. Decision table:
