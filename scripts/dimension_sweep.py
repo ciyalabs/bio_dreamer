@@ -186,7 +186,38 @@ def main() -> None:
             cells = [f"**{m[a]:+.3f}**" if a == win else f"{m[a]:+.3f}" for a in m]
             L.append(f"| {n_sites} | {n_sites * (N_RES - 1)} | {rho:.2f} | "
                      + " | ".join(cells) + f" | {win} |")
-    L.append("")
+    L += ["", "## What this says", "",
+          "**Greedy decays with dimension; the planner does not.** A greedy step costs "
+          f"`n_sites x {N_RES - 1}` reads, so a {BUDGET}-read budget buys 26 steps at four "
+          "sites and one at sixty-four. Its score falls +5.599 -> +7.302 -> +6.950 -> "
+          "+3.133 -> +0.867 across the sweep. The planner pays one read per committed "
+          "step whatever the dimension, and at ρ = 0.95 it IMPROVES with size -- +5.813 "
+          "-> +8.399 -> +11.442 -> +13.038 -> +13.466 -- because more sites mean more "
+          "room to optimise and its cost per step does not move.", "",
+          "**Where the crossover sits depends on how good the surrogate is.**", "",
+          "| surrogate ρ | planning wins from |", "|---:|---|",
+          "| 0.50 | 32 sites (and loses to random sampling at 64) |",
+          "| 0.80 | 8 sites |",
+          "| 0.95 | 4 sites |", "",
+          "> **This is the regime the project was built for, and the regime its "
+          "benchmarks do not contain.** GB1, TrpB4, TEV and ParD3 vary three or four "
+          "sites, which is the top row: brute force is affordable there and planning has "
+          "nothing to sell. Worse, the surrogate the planner actually had scores a "
+          "within-order Spearman of about 0.4 on the planning assays -- BELOW the ρ = 0.50 "
+          "row -- so it would lose at any size. Both conditions fail at once, and either "
+          "alone is sufficient to produce H4's result.", "",
+          "**So Step 8.1's claim is correct and under-scoped.** 'The planning advantage "
+          "is bounded by surrogate accuracy, not by search' holds. What this adds is that "
+          "the bound has a second term: planning is also bounded by the SIZE of the "
+          "variable region, and the benchmarks hold it at four. A negative result "
+          "measured only there cannot distinguish 'planning does not help' from 'planning "
+          "was not given anything to do'.", "",
+          "**What a positive demonstration would need**, stated so it can be checked "
+          "rather than argued: a design target with at least 8-16 variable positions, and "
+          "a surrogate at ρ >= 0.8 on held-out variants of that target. `results/"
+          "reward_precision.md` shows the second is reachable -- a pairwise interaction "
+          "model on ~2,000 measurements -- and nothing in this project has yet tried the "
+          "first.", ""]
     OUT_MD.write_text("\n".join(L) + "\n")
     print(f"wrote {OUT_MD.relative_to(ROOT)}")
 

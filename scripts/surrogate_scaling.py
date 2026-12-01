@@ -1,0 +1,180 @@
+"""Can a surrogate actually REACH rho >= 0.8 as the variable region grows?
+
+`results/dimension_sweep.md` says planning beats measuring from about 8 variable sites
+upward, provided the surrogate reaches rho >= 0.8. That proviso was assumed there, not
+earned: the surrogate was synthetic and held at a target. This asks whether a real one
+can be fitted to that standard at a realistic measurement budget.
+
+It matters because the winning model from `results/reward_precision.md` does not scale.
+One-hot pairwise carries `n_sites*20 + C(n_sites,2)*400` parameters:
+
+    4 sites    2,480      8 sites   10,560      16 sites   48,320      32 sites  198,400
+
+At four sites that is borderline-fittable from ~2,000 measurements, which is why it won.
+At sixteen it is twenty-four parameters per measurement, and it cannot be.
+
+So the comparison is against a FACTORISED interaction model: every (site, residue) pair
+gets an embedding, and the interaction between two substitutions is the inner product of
+theirs. That carries `n_sites*20*rank` parameters -- 2,560 at sixteen sites and rank 8,
+nineteen times fewer than one-hot pairwise -- and it is exactly the structure a learned
+per-residue representation supplies. If it wins at scale, the encoder's job in this
+architecture is **parameter efficiency**, which is a different claim from the fitness
+prediction and transfer this project has been testing, and one that has not been refuted.
+
+Writes `results/surrogate_scaling.json` and `.md`.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+from scipy.stats import spearmanr
+
+from biodreamer.eval.potts import PottsLandscape
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_JSON = ROOT / "results" / "surrogate_scaling.json"
+OUT_MD = ROOT / "results" / "surrogate_scaling.md"
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+
+SITES = (4, 8, 16, 32)
+N_RES = 20
+BUDGETS = (500, 2000)
+RANK = 8
+SEEDS = range(3)
+N_TEST = 4000
+EPOCHS = 400
+TARGET = 0.80          # the bar dimension_sweep.md says planning needs
+
+
+def encode(seqs: list[str], alphabet: list[str]) -> np.ndarray:
+    idx = {a: i for i, a in enumerate(alphabet)}
+    return np.array([[idx[c] for c in s] for s in seqs], dtype=np.int64)
+
+
+def onehot(S: np.ndarray, n_res: int, pairwise: bool) -> np.ndarray:
+    n, L = S.shape
+    rows = np.arange(n)
+    oh = np.zeros((n, L * n_res), dtype=np.float32)
+    for s in range(L):
+        oh[rows, s * n_res + S[:, s]] = 1.0
+    if not pairwise:
+        return oh
+    blocks = [oh]
+    for i in range(L):
+        for j in range(i + 1, L):
+            blk = np.zeros((n, n_res * n_res), dtype=np.float32)
+            blk[rows, S[:, i] * n_res + S[:, j]] = 1.0
+            blocks.append(blk)
+    return np.concatenate(blocks, axis=1)
+
+
+def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
+    A = np.c_[X, np.ones(len(X), dtype=np.float32)].astype(np.float64)
+    reg = lam * np.eye(A.shape[1])
+    reg[-1, -1] = 0.0
+    return np.linalg.solve(A.T @ A + reg, A.T @ y)
+
+
+class Factorised(nn.Module):
+    """Additive field plus a rank-r factorised interaction over (site, residue)."""
+
+    def __init__(self, n_sites: int, n_res: int, rank: int) -> None:
+        super().__init__()
+        self.h = nn.Parameter(torch.zeros(n_sites, n_res))
+        self.u = nn.Parameter(torch.randn(n_sites, n_res, rank) * 0.1)
+        self.b = nn.Parameter(torch.zeros(()))
+
+    def forward(self, S: torch.Tensor) -> torch.Tensor:
+        n, L = S.shape
+        ar = torch.arange(L, device=S.device)
+        out = self.h[ar, S].sum(dim=1) + self.b
+        U = self.u[ar, S]                                  # (n, L, r)
+        tot = U.sum(dim=1)
+        # sum over i<j of <U_i, U_j> = (|sum|^2 - sum|U_i|^2) / 2
+        return out + 0.5 * ((tot * tot).sum(-1) - (U * U).sum(-1).sum(-1))
+
+
+def fit_factorised(S: np.ndarray, y: np.ndarray, n_sites: int, rank: int, seed: int) -> Factorised:
+    torch.manual_seed(seed)
+    m = Factorised(n_sites, N_RES, rank).to(DEV)
+    St = torch.tensor(S, device=DEV)
+    yt = torch.tensor((y - y.mean()) / (y.std() or 1.0), dtype=torch.float32, device=DEV)
+    opt = torch.optim.Adam(m.parameters(), lr=0.05, weight_decay=1e-4)
+    for _ in range(EPOCHS):
+        opt.zero_grad()
+        nn.functional.mse_loss(m(St), yt).backward()
+        opt.step()
+    return m.eval()
+
+
+def main() -> None:
+    rows = []
+    for n_sites in SITES:
+        for seed in SEEDS:
+            pl = PottsLandscape.random(n_sites=n_sites, n_residues=N_RES,
+                                       coupling_strength=1.0, seed=seed)
+            alpha = list(pl.alphabet)
+            rng = np.random.default_rng(seed)
+            test = ["".join(rng.choice(alpha, size=n_sites)) for _ in range(N_TEST)]
+            yte = pl.fitness_many(test)
+            Ste = encode(test, alpha)
+            for budget in BUDGETS:
+                tr = ["".join(rng.choice(alpha, size=n_sites)) for _ in range(budget)]
+                ytr = pl.fitness_many(tr)
+                Str = encode(tr, alpha)
+                npar = {
+                    "additive": n_sites * N_RES,
+                    "pairwise": n_sites * N_RES + (n_sites * (n_sites - 1) // 2) * N_RES ** 2,
+                    f"factorised-r{RANK}": n_sites * N_RES * (RANK + 1),
+                }
+                res = {}
+                for kind in ("additive", "pairwise"):
+                    pw = kind == "pairwise"
+                    beta = ridge_fit(onehot(Str, N_RES, pw), ytr)
+                    pred = np.c_[onehot(Ste, N_RES, pw),
+                                 np.ones(len(Ste), dtype=np.float32)].astype(np.float64) @ beta
+                    res[kind] = float(spearmanr(pred, yte).statistic)
+                m = fit_factorised(Str, ytr, n_sites, RANK, seed)
+                with torch.no_grad():
+                    pf = m(torch.tensor(Ste, device=DEV)).cpu().numpy()
+                res[f"factorised-r{RANK}"] = float(spearmanr(pf, yte).statistic)
+                for k, v in res.items():
+                    rows.append({"n_sites": n_sites, "budget": budget, "model": k,
+                                 "seed": seed, "rho": v, "n_params": npar[k]})
+            print(f"  sites={n_sites:3d} seed={seed} " + "  ".join(
+                f"{k}={v:+.3f}" for k, v in res.items()))
+    OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
+
+    def m_(n, b, k):
+        return float(np.mean([r["rho"] for r in rows if r["n_sites"] == n
+                              and r["budget"] == b and r["model"] == k]))
+    kinds = ("additive", "pairwise", f"factorised-r{RANK}")
+    L = ["# Can a fitted surrogate reach the accuracy planning needs, as the region grows?", "",
+         f"Potts landscapes, {N_RES} residues per site. Trained on `budget` random "
+         f"measurements, scored by Spearman against exact fitness on {N_TEST} held-out "
+         f"random sequences. Mean of {len(list(SEEDS))} seeds. "
+         f"**The bar is ρ ≥ {TARGET}**, from `results/dimension_sweep.md`.", "",
+         "| sites | budget | " + " | ".join(kinds) + " | params (add / pair / fact) |",
+         "|---:|---:|" + "---:|" * (len(kinds) + 1)]
+    for n in SITES:
+        for b in BUDGETS:
+            cells = []
+            for k in kinds:
+                v = m_(n, b, k)
+                cells.append(f"**{v:+.3f}**" if v >= TARGET else f"{v:+.3f}")
+            pr = next(r for r in rows if r["n_sites"] == n and r["budget"] == b)
+            pa = {k: next(r["n_params"] for r in rows if r["n_sites"] == n
+                          and r["model"] == k) for k in kinds}
+            L.append(f"| {n} | {b} | " + " | ".join(cells)
+                     + f" | {pa['additive']:,} / {pa['pairwise']:,} / {pa[kinds[2]]:,} |")
+    L += ["", "**Bold** clears the bar planning needs.", ""]
+    OUT_MD.write_text("\n".join(L) + "\n")
+    print(f"wrote {OUT_MD.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
