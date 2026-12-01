@@ -1,0 +1,66 @@
+[
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "n_doubles": 10833,
+    "onehot-only": -0.015181894426445602,
+    "onehot-only_sd": 0.016343745572364836,
+    "learned": -0.00668357795973577,
+    "learned_sd": 0.022650130193269887
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "n_doubles": 9517,
+    "onehot-only": 0.017612843261320416,
+    "onehot-only_sd": 0.00941280875404213,
+    "learned": 0.045823735620469756,
+    "learned_sd": 0.020301622554717194
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "n_doubles": 11954,
+    "onehot-only": -0.004748619326699693,
+    "onehot-only_sd": 0.008668510677162795,
+    "learned": 0.00010267018761698334,
+    "learned_sd": 0.0024350683318211047
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "n_doubles": 176,
+    "onehot-only": 0.11755749866744801,
+    "onehot-only_sd": 0.07813275494978064,
+    "learned": -0.05090688972044905,
+    "learned_sd": 0.21178080151904002
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "n_doubles": 15717,
+    "onehot-only": -0.002701596825715987,
+    "onehot-only_sd": 0.00806315767098759,
+    "learned": 0.029331118514924936,
+    "learned_sd": 0.007619100492557685
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "n_doubles": 10822,
+    "onehot-only": 0.008956702769319843,
+    "onehot-only_sd": 0.006052876465193263,
+    "learned": 0.01936573894881847,
+    "learned_sd": 0.006707002679828465
+  },
+  {
+    "held_out": "SPG1_STRSG_Wu_2016",
+    "n_doubles": 2091,
+    "onehot-only": 0.02675702517599177,
+    "onehot-only_sd": 0.032722407228664534,
+    "learned": 0.24966271817480337,
+    "learned_sd": 0.3005612547294799
+  },
+  {
+    "held_out": "F7YBW8_MESOW_Aakre_2015",
+    "n_doubles": 499,
+    "onehot-only": 0.17150477662151611,
+    "onehot-only_sd": 0.03105271360609403,
+    "learned": 0.1293869023186936,
+    "learned_sd": 0.12402103876905438
+  }
+]
