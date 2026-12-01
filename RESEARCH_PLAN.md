@@ -897,6 +897,43 @@ not, **do not proceed to Phase 3** — fix the reward model. A planner cannot re
 
 **Outputs.** `results/reward_benchmark.md`; H1 verdict against `PREREGISTRATION.md`.
 
+### ⚖️ Verdict 2026-12-01 — H1 **RE-SCOPED**, and the re-scope is the result
+
+Recorded as `rescope` rather than `go` or `no-go`, because the two readings of H1 on the
+record are both correct and are **of different models**:
+
+| reads | model | `spearman_mean` | `frac_beating_null` | |
+|---|---|---:|---:|---|
+| this step's own runs | 266k depth-aware head on the frozen mean-pooled SaProt vector | 0.44 | 0.545 | **FAIL** |
+| the Phase 2 gate | GP + MSA-based zero-shot prior + ProteinMPNN structure kernel | **+0.574** | **0.909** | **PASS** |
+
+No threshold was edited at any point, and the measured assay-difficulty offset was **not**
+applied — 0.55 clears unadjusted. The step's 0.44 is a later split seed of the same
+benchmark that first read 0.409; the spread is split-seed, not training-seed.
+
+**Why `go` would overclaim and `no-go` would underclaim.** The number that decides the
+claim is what this project's own representation contributes, and it is small: the whole
+266k head buys **+0.019** over `RidgeCV(pooled_embedding ++ mutation_count)` and **loses to
+it on median**, and 61% of its +0.409 was a mutation counter (within-order ρ +0.161
+against the composite GP's +0.417). What closed the gap to 0.574 was a **published
+alignment-based prior worth +0.096**, against +0.049 for the structure kernel and −0.002
+for the structure mean term. So:
+
+> H1 is a **pass for the completed pipeline** and a **fail for the hypothesis that a
+> world-model-trained frozen mean-pooled representation is competitive**. The pipeline
+> that passes is one whose decisive component is third-party and was never this project's
+> contribution.
+
+That is the claim the rest of the record supports, and it is the only reading of H1 that
+survives the question *"what did the world model add?"* — because it answers it.
+
+**Nothing was blocking this verdict.** `vs_literature` is closed (see below),
+and `higher_order_extrapolation`, `vs_additive_null_run`, `vs_frozen_regression`,
+`vs_zeroshot` and `zeroshot_as_prior` are all measured and recorded under other
+experiment ids. The tracker's "declared but not yet run" flags on this step are labelling
+artifacts, left rather than papered over with runs that would only relabel measurements
+already in the ledger.
+
 **❌ H1 FAILED (2026-11-27). PHASE 3 IS BLOCKED.** See `results/reward_benchmark.md`.
 `benchmark` instance, 11 assays, 943,411 unseen order ≥ 3 variants, CPU only. No threshold
 was edited; the script wrote the verdict whichever way it fell.
@@ -1023,9 +1060,28 @@ because a substitution's score is read from the wild type's logits at one site.
 precondition.** Every published figure is a mean over *its own* assay list; +0.409 is a
 mean over *our* eleven. Those are not the same quantity, and the registered 0.55 came from
 published means — so an unknown part of the 0.141 shortfall is assay difficulty rather than
-method quality. Until that is closed, **neither a pass nor a fail of H1 is attributable**.
-Kermut is the practical instrument: public code, and ~10 minutes against ProteinNPT's 400
-hours for the same work.
+method quality.
+
+**↑ CLOSED 2026-11-28, and this paragraph no longer states a live precondition
+(annotated 2026-12-01).** It read *"until that is closed, neither a pass nor a fail of H1
+is attributable"*, and that sentence stood after the thing it asked for had been done.
+Both halves are now measured, under Step 2.4/2.5 rather than under this step's
+`vs_literature` id:
+
+- **The instrument was validated.** Kermut-sequence, reimplemented here, scores **+0.631
+  at n = 128 against its published +0.614** on the literature's own five datasets and
+  protocol, and matches or leads at every training size. So a shortfall on our eleven is
+  not a broken reproduction.
+- **The offset was quantified and then not needed.** Six published methods score
+  **0.12 … 0.27 lower** on these eleven assays than on the other 206, and the three assays
+  the literature also benchmarks score +0.522 against +0.463 for the eight it never uses —
+  worth about 0.06. The completed model clears 0.55 **unadjusted**, so the offset
+  contributed nothing to the verdict and is recorded against our own interest.
+
+What is still not run here is our own rerun of ProteinNPT (400 hours), MULTI-evolve,
+Cerebra and ProSST / VenusREM. The offset measurement is precisely what makes their
+*published* numbers readable without rerunning them, which is why the precondition is
+closed rather than waived.
 
 ---
 

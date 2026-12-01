@@ -7,16 +7,16 @@
     "steps_running": 0,
     "steps_partial": 2,
     "steps_not_started": 7,
-    "steps_thresholds_failed": 4,
-    "steps_blocked": 4,
+    "steps_thresholds_failed": 3,
+    "steps_blocked": 5,
     "runs_total": 382,
     "runs_failed": 4,
     "runs_dirty": 334,
     "runs_stale_plan": 223,
-    "gates_open": 2,
+    "gates_open": 1,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-11-30T23:31:11+00:00",
+  "generated_at": "2026-12-01T03:32:20+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -6199,8 +6199,13 @@
       "name": "H1: Benchmark against the literature and the null",
       "phase": "2",
       "gate": true,
-      "state": "thresholds-failed",
-      "verdict": null,
+      "state": "blocked",
+      "verdict": {
+        "decision": "rescope",
+        "rationale": "H1 re-scoped, not passed or failed outright. Step 2.2's own runs benchmark the 266k reward head on the frozen mean-pooled SaProt vector and FAIL: spearman_mean 0.44 against a registered 0.55, frac_assays_beating_null 0.545 against 0.70 (first run read 0.409/0.636; the spread is split-seed, not training-seed). The Phase 2 gate reads the same four conditions on the COMPLETED reward model -- GP + MSA-based zero-shot prior + ProteinMPNN structure kernel -- and PASSES: 0.574 / 0.909 / +0.250 / +0.273, no threshold edited at any point and the measured assay-difficulty offset NOT applied (0.55 clears unadjusted). Both readings stand; they are different models.\n\nWhat this project's own representation contributes is the number that decides the claim: the whole 266k depth-aware head buys +0.019 over RidgeCV(pooled_embedding ++ mutation_count) and LOSES to it on median, and 61% of its +0.409 was a mutation counter (within-order rho +0.161). What closed the gap was a published alignment-based prior worth +0.096, against +0.049 for the structure kernel and -0.002 for the structure mean term. So H1 is a pass for the completed pipeline and a fail for the hypothesis that a world-model-trained frozen pooled representation is competitive.\n\nvs_literature is closed, not outstanding: Kermut-sequence reproduced at +0.631 against its published +0.614 on the literature's own five datasets and protocol, and the matched-list offset quantified (six published methods score 0.12-0.27 lower on these eleven than on the other 206). higher_order_extrapolation, vs_additive_null_run, vs_frozen_regression, vs_zeroshot and zeroshot_as_prior are all measured and recorded under other experiment ids; the tracker's 'declared but not yet run' flags on this step are labelling artifacts. Genuinely not run here: our own reruns of ProteinNPT (400 h), MULTI-evolve, Cerebra and ProSST/VenusREM -- the offset measurement is what makes their published numbers readable without them.",
+        "decided_at": "2026-12-01T03:31:39+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [
         {
           "condition": "spearman_mean >= 0.55",
