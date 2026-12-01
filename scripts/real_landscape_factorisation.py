@@ -47,16 +47,24 @@ from biodreamer.eval.landscape import Landscape  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "raw" / "ssmula" / "extracted" / "data"
-OUT_JSON = ROOT / "results" / "real_landscape_factorisation.json"
-OUT_MD = ROOT / "results" / "real_landscape_factorisation.md"
+TAG = os.environ.get("BD_TAG", "")
+OUT_JSON = ROOT / "results" / f"real_landscape_factorisation{TAG}.json"
+OUT_MD = ROOT / "results" / f"real_landscape_factorisation{TAG}.md"
 DEV = os.environ.get("BD_DEVICE", "cpu")
 
-LANDSCAPES = {
+_ALL = {
     "GB1": "GB1/fitness_landscape/GB1.csv",
     "TrpB4": "TrpB/fitness_landscape/TrpB4.csv",
-    "DHFR": "DHFR/fitness_landscape/DHFR.csv",
+    # DHFR's nine sites are NUCLEOTIDES, not residues -- DATA_REGISTER.md line 199,
+    # "never quote its nucleotide figures as protein figures". 13.5% of its variants
+    # carry a stop codon. It is kept here only as a contrast case and its numbers must
+    # not be read as a nine-position protein landscape; the TRANSLATED landscape is
+    # 8,000 variants, 78% additive, and a registered negative control.
+    "DHFR-nucleotide": "DHFR/fitness_landscape/DHFR.csv",
 }
-BUDGETS = (500, 2000, 8000)
+_want = os.environ.get("BD_LANDSCAPES")
+LANDSCAPES = {k: v for k, v in _ALL.items() if k in _want.split(",")} if _want else _ALL
+BUDGETS = tuple(int(x) for x in os.environ.get('BD_BUDGETS', '500,2000,8000').split(','))
 RANKS = (8, 32)
 SEEDS = range(3)
 N_TEST = 20000
