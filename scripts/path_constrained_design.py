@@ -50,6 +50,7 @@ NAMES = ("GB1", "TrpB4")
 N_FIT_EXTRA = 500      # higher-order variants bought to fit the surrogate
 BUDGET = 1000          # total distinct oracle reads, fitting included
 LOOKAHEAD = 3
+MAX_STEPS = 24        # a 4-site landscape cannot need more; see the note in run()
 SEEDS = range(5)
 VIABLE_FRAC = 0.10     # an intermediate must retain >= 10% of wild-type fitness
 
@@ -79,9 +80,16 @@ def fit_surrogate(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
     return np.linalg.solve(A.T @ A + reg, A.T @ y)
 
 
-def run(name: str, seed: int) -> list[dict]:
+def prepare(name: str) -> dict:
+    """Everything that does not depend on the seed. Rebuilding the pairwise feature
+    matrix per seed cost 1.5 GB and most of the runtime."""
     camp = load_campaign(name)
     ls = camp.landscape
+    return {"camp": camp, "ls": ls, "X": onehot_pair(ls.variants, ls.alphabet)}
+
+
+def run(prep: dict, name: str, seed: int) -> list[dict]:
+    ls = prep["ls"]
     seqs = np.array(ls.sequences())
     f = ls.fitness
     idx = {s: i for i, s in enumerate(seqs)}
@@ -97,7 +105,7 @@ def run(name: str, seed: int) -> list[dict]:
     spent_fit = len(fit_rows)
     left = BUDGET - spent_fit
 
-    Xall = onehot_pair(ls.variants, ls.alphabet)
+    Xall = prep["X"]
     beta = fit_surrogate(Xall[fit_rows], f[fit_rows])
     pred = np.c_[Xall, np.ones(len(Xall), dtype=np.float32)].astype(np.float64) @ beta
 
@@ -125,22 +133,28 @@ def run(name: str, seed: int) -> list[dict]:
     # --- greedy-path: pays for every neighbour it inspects ---
     cur, spent, best = wt, 0, wt_f
     steps = 0
-    while spent < left:
-        nb = [j for j in neighbours(cur) if j not in measured]
-        if not nb:
-            break
-        take = nb[: max(0, left - spent)]
-        for j in take:
+    seen_g = {wt}
+    while spent < left and steps < MAX_STEPS:
+        nb = neighbours(cur)
+        # A campaign REMEMBERS what it has measured: re-reading a known variant costs
+        # nothing, exactly as CountingOracle prices it. The first version excluded
+        # already-measured variants from the neighbour list instead, and since the
+        # fitting draw buys every single mutant, greedy started at the wild type with
+        # an empty neighbourhood and took 0 steps on both landscapes.
+        fresh = [j for j in nb if int(j) not in measured][: max(0, left - spent)]
+        for j in fresh:
             measured.add(int(j))
-        spent += len(take)
-        alive = [j for j in take if f[j] >= viable_cut]
-        if not alive:
+        spent += len(fresh)
+        known = [j for j in nb if int(j) in measured and f[j] >= viable_cut
+                 and seqs[j] not in seen_g]
+        if not known:
             break
-        bestj = max(alive, key=lambda j: f[j])
+        bestj = max(known, key=lambda j: f[j])
         best = max(best, float(f[bestj]))
         if f[bestj] <= (f[idx[cur]] if cur in idx else wt_f):
-            break
+            break                      # local optimum: greedy will not enter a dip
         cur = seqs[bestj]
+        seen_g.add(cur)
         steps += 1
     out.append({"landscape": name, "seed": seed, "arm": "greedy-path",
                 "best": float(max(best, best_fit_phase)), "oracle_used": spent_fit + spent,
@@ -150,7 +164,10 @@ def run(name: str, seed: int) -> list[dict]:
     cur, spent, best = wt, 0, wt_f
     steps = 0
     seen_path = {wt}
-    while spent < left:
+    # MAX_STEPS is load-bearing, not decoration. Moving to an already-measured
+    # neighbour costs no budget, so `spent < left` alone does not terminate this walk:
+    # the first version wandered the landscape and spun for 16 minutes of CPU.
+    while spent < left and steps < MAX_STEPS:
         nb = neighbours(cur)
         if not nb:
             break
@@ -199,8 +216,9 @@ def run(name: str, seed: int) -> list[dict]:
 def main() -> None:
     rows = []
     for name in NAMES:
+        prep = prepare(name)
         for seed in SEEDS:
-            rows.extend(run(name, seed))
+            rows.extend(run(prep, name, seed))
             print(f"  {name} seed={seed} " + "  ".join(
                 f"{r['arm']}={r['best']:.3f}(steps {r['steps']})" for r in rows[-3:]))
     OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
@@ -216,9 +234,9 @@ def main() -> None:
          "|---|---:|---:|---:|---:|---:|"]
     summary = {}
     for name in NAMES:
-        camp = load_campaign(name)
-        opt = float(np.max(camp.landscape.fitness))
-        wtf = camp.landscape.wild_type_fitness()
+        ls = load_campaign(name).landscape
+        opt = float(np.max(ls.fitness))
+        wtf = ls.wild_type_fitness()
         cells, summary[name] = [], {}
         for arm in ("unconstrained", "greedy-path", "lookahead-path"):
             v = float(np.mean([r["best"] for r in rows if r["landscape"] == name
