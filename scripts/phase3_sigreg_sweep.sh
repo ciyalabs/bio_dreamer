@@ -134,7 +134,24 @@ ASSAYS=(
 
 say "0  environment"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-CORES=$(nproc)
+# `nproc` reports the HOST's cpus inside a quota-limited container -- 128 on a pod whose
+# cgroup quota is 27.2 -- and sizing the thread pools from it oversubscribes them ~5x and
+# makes every cell slower. Read the real budget from cgroup v2, then v1, then fall back.
+quota_cores() {                       # prints nothing when there is no quota
+  local q p
+  if [[ -r /sys/fs/cgroup/cpu.max ]]; then           # cgroup v2
+    read -r q p < /sys/fs/cgroup/cpu.max
+  elif [[ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]]; then   # cgroup v1
+    read -r q < /sys/fs/cgroup/cpu/cpu.cfs_quota_us
+    read -r p < /sys/fs/cgroup/cpu/cpu.cfs_period_us
+  else
+    return 0
+  fi
+  [[ "$q" == "max" || "${q:-0}" -le 0 || "${p:-0}" -le 0 ]] && return 0
+  echo $(( q / p > 1 ? q / p : 1 ))
+}
+CORES=$(quota_cores)
+[[ -n "$CORES" ]] || CORES=$(nproc)
 RAM_GB=$(awk '/MemTotal/ {printf "%.0f", $2/1048576}' /proc/meminfo)
 NGPU=$(nvidia-smi -L | grep -c '^GPU ')
 CELLS=$(( ${#LAMBDAS[@]} * ${#SEEDS[@]} + ${#SEEDS[@]} ))   # lambdas + the EMA arm
