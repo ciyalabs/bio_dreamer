@@ -59,6 +59,34 @@ the claim lives in the gap between them.
 
 ---
 
+## Tier 2b — the 2026-12-01 reward-model investigation
+
+Seven experiments run in one day on cached data, no GPU. They are the sharpest
+self-contained argument in the repository and the best entry point to what the project
+actually learned, so read them before Tier 3.
+
+| file | lines | the finding |
+|---|---:|---|
+| ⭐ `results/surrogate_fidelity.md` | 124 | **The axis is precision@k, not Spearman.** A surrogate whose top-100 holds 5–10 of the true top-100 beats greedy and the additive null; global ρ saturates. The project's GP sits at 0.047. |
+| ⭐ `results/reward_precision.md` | 71 | **The bar is reachable with no neural network.** Pairwise one-hot ridge hits 0.227 on GB1. And global ρ *selects the wrong model class* — the additive model wins on ρ by 0.196 and loses on precision by 3×. |
+| `results/representation_precision.md` | 34 | **The 650M encoder adds exactly zero** to pairwise one-hot (0.227 → 0.227), and the MSA prior scores 0.000 at the top. |
+| `results/cross_protein_precision.md` · `results/proteingym_transfer.md` | 22 · 19 | **Transfer fails**: mean precision 0.002 across seven assays, negative ρ on three. |
+| `results/epistasis_transfer.md` · `results/epistasis_adapter.md` | 20 · 43 | A registered prediction — that epistasis *would* transfer, being affine-invariant — **tested and found wrong**. +0.052 against a +0.414 within-protein ceiling; a trained adapter adds +0.017. |
+| ⭐ `results/path_constrained.md` | 52 | **The benchmarks are too small to answer the question.** A greedy step costs 76 reads at four sites, so brute force wins; TEV's and ParD3's optima are single mutants, so every method ties. |
+| ⭐ `results/dimension_sweep.md` | — | **Where the crossover is.** Potts landscapes scaled past the point enumeration dies: greedy's steps collapse as sites grow while a planner's do not. |
+
+> Read `surrogate_fidelity.md` then `path_constrained.md` then `dimension_sweep.md` in that
+> order. The first says what accuracy is for, the second says why the benchmarks cannot
+> measure it, and the third says where the regime the project was built for actually starts.
+
+The scripts that produced them are `scripts/surrogate_fidelity_sweep.py`,
+`reward_precision_probe.py`, `representation_precision.py`, `cross_protein_precision.py`,
+`proteingym_transfer.py`, `epistasis_transfer.py`, `epistasis_adapter.py`,
+`path_constrained_design.py` and `dimension_sweep.py`. Each docstring states what it
+refuses to infer, and several record a wrong first version rather than deleting it.
+
+---
+
 ## Tier 3 — the code
 
 13,372 lines of Python. Read in this order; the first four are the ones that matter.
