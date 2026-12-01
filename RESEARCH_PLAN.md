@@ -1683,15 +1683,66 @@ second, independent reason the pooled arm preserves more rank — one that has n
 with the denominator confound above — and it is the mechanism behind the ordering, not
 just a restatement of it.
 
-> **The experiment this motivates, and why it is not run here.** If SIGReg is being
-> outvoted rather than failing, raising its weight should move rank; Step 7.1 only tested
-> on/off at the registered weight of 1.0. That test is only meaningful **in the
-> per-residue state**, because the pooled arm has no trade-off to fix — and the
-> per-residue caches are 7–52 GB per assay and need a real GPU, so it is not runnable on
-> the 4 GB local box. Recorded as the next experiment for Step 3.2 rather than guessed
-> at. Note the likely outcome is a frontier, not a pass: the Phase 3 ladder already shows
-> rank and one-step error rising together (`orth` 0.539/0.227, `frozen` 0.748/0.435), and
-> the gate's required point sits above that frontier.
+> **The experiment this motivates.** If SIGReg is being outvoted rather than failing,
+> raising its weight should move rank; Step 7.1 only tested on/off at the registered
+> weight of 1.0. That test is only meaningful **in the per-residue state**, because the
+> pooled arm has no trade-off to fix — and the per-residue caches are 7–52 GB per assay
+> and need a real GPU, so it is not runnable on the 4 GB local box. Note the likely
+> outcome is a frontier, not a pass: the Phase 3 ladder already shows rank and one-step
+> error rising together (`orth` 0.539/0.227, `frozen` 0.748/0.435), and the gate's
+> required point sits above that frontier.
+
+### 🔬 The weight sweep, registered before it was read (2026-12-01)
+
+`scripts/phase3_sigreg_sweep.sh`, 90 cells: λ ∈ {1, 3, 10, 30} plus one `--ema-decay
+0.996` arm, six planning assays, three seeds, 20 epochs, 60,000 cap. Results in
+`results/sigreg_sweep.md` via `scripts/write_sigreg_sweep_report.py`.
+
+**What it can settle, and what it cannot.** Two mechanisms fit the diagnostics above
+equally well, and they make different predictions here:
+
+| | rank vs λ | SIGReg's own statistic vs λ | what it would mean |
+|---|---|---|---|
+| **outvoted** | rises | falls | the term works and was being traded away; Step 3.1's description is right and the weight was wrong |
+| **inert** | flat | flat | the term does not control rank at any weight, and "the anti-collapse mechanism, and with no EMA it is the ONLY one" is intent, not measurement |
+
+Step 7.1's on/off result (+0.0068, +0.2 seed sd) is compatible with **both**, which is why
+on/off could not decide it and a weight sweep can.
+
+**Three design choices, each forced by something already measured.**
+
+1. **The base arm is `--latent-norm`, not the registered baseline.** Two of the four
+   clauses are out of SIGReg's reach on the registered arm: CAPSD alone *is* the
+   `rank min` failure (0.0152) and *is* the `one_step max` failure (1.0000), and its
+   failure mode is a norm explosion (latent sd 3.35 → 6.7e5), which SIGReg cannot
+   penalise because it is **scale-invariant**. The LayerNorm is what removes that
+   direction. It also leaves a budget to spend: one-step headroom under the 0.25 ceiling
+   is **0.161** on the latent-norm arm against **0.031** on the registered one.
+2. **λ = 1 is re-run here rather than cited.** The 0.354 / 0.279 / 0.089 figures are one
+   seed. The registered arm's own spread is ±0.0249 on a mean of 0.0523 — 48% relative —
+   so a curve whose baseline is one seed and whose other points are three is not a curve.
+   λ = 1 is the control: if it does not land near the 2026-11-29 numbers, something other
+   than λ moved and the curve is not about SIGReg.
+3. **Batch size is pinned per assay to `scripts/phase7_residue_gate.sh`** (24 CAPSD,
+   128 PHOT, 64 otherwise). This plan already carries a batch-size caveat on the
+   pooled-vs-residue comparison; spending a larger card's VRAM on a larger batch here
+   would add a second confound to the exact arm the sweep is measured against. The extra
+   hardware bought concurrency instead.
+
+**The prediction, recorded before the run.** It will not clear the gate.
+`scripts/where_rank_dies.py` already measured the limiting case: an **untrained** adapter
+scores 0.711–0.790, above the 0.70 bar, and training destroys it inside the two `Linear`
+layers. λ → ∞ pins the adapter near initialisation, so the far end of the sweep preserves
+rank by learning nothing, and the nearest measured point to the gate's corner — the
+`frozen` rung at 0.748 rank / 0.435 one-step — is already over the one-step ceiling. The
+expected shape is a frontier; the open question is only whether it passes through
+(rank ≥ 0.70, one-step ≤ 0.25).
+
+**Why it is worth running anyway.** The claim that SIGReg is traded away currently rests
+on a correlation over six points. Whichever branch the sweep picks, the negative result
+stops being correlational: either the term is outvoted and the failure has a mechanism, or
+it is inert at any weight, which is a considerably stronger statement about the
+architecture than "removing it changes nothing".
 
 **The inverse head keeps solving its task throughout the collapse.** Position top-1 ends
 at 1.000 on four assays and 0.999 on a fifth, while effective rank on those same assays
