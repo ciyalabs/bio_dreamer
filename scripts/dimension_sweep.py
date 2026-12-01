@@ -30,7 +30,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sys
+from multiprocessing import Pool
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _parallel import workers  # noqa: E402
 
 import numpy as np
 from scipy.stats import spearmanr
@@ -155,17 +161,26 @@ def run(n_sites: int, rho: float, seed: int) -> list[dict]:
     return out
 
 
+def _cell(args) -> list[dict]:
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    return run(*args)
+
+
 def main() -> None:
-    rows = []
+    tasks = [(n, r, s) for n in SITES for r in RHOS for s in SEEDS]
+    nw = workers(cap=len(tasks))
+    print(f"  {len(tasks)} cells on {nw} workers")
+    with Pool(nw) as pool:
+        out = pool.map(_cell, tasks)
+    rows = [r for chunk in out for r in chunk]
     for n_sites in SITES:
         for rho in RHOS:
-            for seed in SEEDS:
-                rows.extend(run(n_sites, rho, seed))
-            m = {a: float(np.mean([r["best"] for r in rows if r["n_sites"] == n_sites
-                                   and r["rho"] == rho and r["arm"] == a]))
-                 for a in ("greedy", "lookahead", "sample-topB")}
-            print(f"  sites={n_sites:3d} rho={rho:.2f}  " +
-                  "  ".join(f"{k}={v:+.3f}" for k, v in m.items()))
+            if True:
+                m = {a: float(np.mean([r["best"] for r in rows if r["n_sites"] == n_sites
+                                       and r["rho"] == rho and r["arm"] == a]))
+                     for a in ("greedy", "lookahead", "sample-topB")}
+                print(f"  sites={n_sites:3d} rho={rho:.2f}  " +
+                      "  ".join(f"{k}={v:+.3f}" for k, v in m.items()))
     OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
 
     L = ["# At how many variable sites does planning beat measuring?", "",

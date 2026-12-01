@@ -26,7 +26,13 @@ Writes `results/surrogate_scaling.json` and `.md`.
 from __future__ import annotations
 
 import json
+import os
+import sys
+from multiprocessing import Pool
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _parallel import workers  # noqa: E402
 
 import numpy as np
 import torch
@@ -72,11 +78,27 @@ def onehot(S: np.ndarray, n_res: int, pairwise: bool) -> np.ndarray:
     return np.concatenate(blocks, axis=1)
 
 
-def ridge_fit(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
-    A = np.c_[X, np.ones(len(X), dtype=np.float32)].astype(np.float64)
-    reg = lam * np.eye(A.shape[1])
-    reg[-1, -1] = 0.0
-    return np.linalg.solve(A.T @ A + reg, A.T @ y)
+def ridge_predict(Xtr: np.ndarray, ytr: np.ndarray, Xte: np.ndarray,
+                  lam: float = 1.0) -> np.ndarray:
+    """Ridge in whichever space is smaller, returning test predictions directly.
+
+    The primal form builds a feature-by-feature matrix. One-hot pairwise at 32 sites has
+    198,400 features, so that matrix is 198,401^2 doubles -- 315 GB, and 18.7 GB already
+    at 16 sites. The dual form solves in SAMPLE space instead, which is 2,000 x 2,000
+    here whatever the feature count, and gives identical predictions. Centring replaces
+    the intercept so neither form needs an unpenalised column.
+    """
+    ym = float(ytr.mean())
+    yc = ytr - ym
+    n, d = Xtr.shape
+    if d <= n:
+        A = Xtr.astype(np.float64)
+        w = np.linalg.solve(A.T @ A + lam * np.eye(d), A.T @ yc)
+        return Xte.astype(np.float64) @ w + ym
+    A = Xtr.astype(np.float64)
+    K = A @ A.T
+    alpha = np.linalg.solve(K + lam * np.eye(n), yc)
+    return (Xte.astype(np.float64) @ (A.T @ alpha)) + ym
 
 
 class Factorised(nn.Module):
@@ -111,10 +133,14 @@ def fit_factorised(S: np.ndarray, y: np.ndarray, n_sites: int, rank: int, seed: 
     return m.eval()
 
 
-def main() -> None:
+def _cell(args) -> list[dict]:
+    """One (n_sites, seed) landscape, both budgets. Self-contained so it can be pooled."""
+    n_sites, seed = args
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    torch.set_num_threads(1)
     rows = []
-    for n_sites in SITES:
-        for seed in SEEDS:
+    if True:
+        if True:
             pl = PottsLandscape.random(n_sites=n_sites, n_residues=N_RES,
                                        coupling_strength=1.0, seed=seed)
             alpha = list(pl.alphabet)
@@ -134,9 +160,8 @@ def main() -> None:
                 res = {}
                 for kind in ("additive", "pairwise"):
                     pw = kind == "pairwise"
-                    beta = ridge_fit(onehot(Str, N_RES, pw), ytr)
-                    pred = np.c_[onehot(Ste, N_RES, pw),
-                                 np.ones(len(Ste), dtype=np.float32)].astype(np.float64) @ beta
+                    pred = ridge_predict(onehot(Str, N_RES, pw), ytr,
+                                         onehot(Ste, N_RES, pw))
                     res[kind] = float(spearmanr(pred, yte).statistic)
                 m = fit_factorised(Str, ytr, n_sites, RANK, seed)
                 with torch.no_grad():
@@ -146,7 +171,16 @@ def main() -> None:
                     rows.append({"n_sites": n_sites, "budget": budget, "model": k,
                                  "seed": seed, "rho": v, "n_params": npar[k]})
             print(f"  sites={n_sites:3d} seed={seed} " + "  ".join(
-                f"{k}={v:+.3f}" for k, v in res.items()))
+                f"{k}={v:+.3f}" for k, v in res.items()), flush=True)
+    return rows
+
+
+def main() -> None:
+    tasks = [(n, s) for n in SITES for s in SEEDS]
+    nw = workers(cap=len(tasks))
+    print(f"  {len(tasks)} landscapes on {nw} workers")
+    with Pool(nw) as pool:
+        rows = [r for chunk in pool.map(_cell, tasks) for r in chunk]
     OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
 
     def m_(n, b, k):
