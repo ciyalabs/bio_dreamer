@@ -103,10 +103,12 @@ and **failed**. The registered primary, `gp_zeroshot_mean`, reaches 0.5247 and m
    0.00 for everything). Reporting an unreadable threshold as unreadable rather than as a
    pass is itself a finding about how these benchmarks are built.
 4. **Negative results with mechanisms, not just failures.**
-   - *Latent collapse.* The registered deterministic world model's latent falls to
-     effective rank **1.00–13.96** from inputs of **53.9–90.2**, and the collapse is
-     **deterministic across seeds** (rank sd 0.0001 on CAPSD) — a property of the
-     architecture at this scale, not bad luck. `results/pooled_vs_residue_gate.md`.
+   - *Latent collapse, and its cause.* At the registered SIGReg weight the latent falls to
+     effective rank **1.00–13.96** from inputs of **53.9–90.2**, deterministically across
+     seeds (rank sd 0.0001 on CAPSD). **A 30× weight sweep recovers it monotonically**
+     — spearman(λ, rank) **+1.000**, 244 seed sd of movement — so the collapse is a
+     hyperparameter failure, not an architectural one. See the addendum.
+     `results/pooled_vs_residue_gate.md`, `results/sigreg_sweep.md`.
    - *The metric's own confound.* `rank_preserved_vs_input` is a ratio, and mean-pooling
      collapses its denominator 2.97× while raising its numerator only 1.63×. Pooled PHOT
      scores **1.2166** — above 1.0, crediting a latent with more effective rank than its own
@@ -269,7 +271,85 @@ taking the ICLR workshop slot does not spend the MLCB PMLR option.
 
 ---
 
-# Addendum — did the SIGReg sweep change any of this?
+# Addendum — the SIGReg sweep, read 2026-12-01 07:20 UTC
 
-*To be filled in when the sweep's last 15 cells land. Left empty on purpose: the claim
-above was written first so that the sweep cannot be read into it.*
+The 90 cells landed, md5-verified against the pod before it was stopped. **The claim in
+§1.2 is unchanged. One of its supporting bullets is not, and it changes in the direction
+that makes it stronger.**
+
+## What the sweep found
+
+The control was checked before the curve, as registered. λ = 1 at three seeds reads
+**0.3375 / 0.2419 / 0.0929** against the 2026-11-29 single-seed **0.354 / 0.279 / 0.089**,
+so the dose-response is about λ and nothing else moved.
+
+| λ | `rank` mean | `rank` min | `one_step` mean | `one_step` max | latent eff. rank | SIGReg stat |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 0.3375 | 0.2419 | 0.0929 | 0.2423 | 22.28 | 0.0569 |
+| 3 | 0.4383 | 0.3504 | 0.1228 | 0.2505 | 28.38 | 0.0400 |
+| 10 | 0.6852 | 0.5860 | 0.1624 | 0.2736 | 43.54 | 0.0239 |
+| **30** | **1.2121** | **0.7931** | **0.1801** | **0.2551** | **78.15** | 0.0135 |
+| 1 + EMA | 0.4653 | 0.3283 | 0.1242 | 0.1937 | 29.96 | 0.0346 |
+
+**SIGReg was outvoted, not inert.** Spearman(λ, rank) = **+1.000**, rank moves **0.8746**
+across the sweep — **244 seed sd** — and SIGReg's own statistic falls monotonically
+(spearman −1.000). The registered weight of 1.0 was roughly **30× too small**.
+
+**The prediction registered in `scripts/phase3_sigreg_sweep.sh` was wrong.** It said the
+frontier would not pass through the corner where both clauses hold. At λ = 30 all four
+registered clauses pass at 3/3 seeds. It is recorded as wrong rather than reinterpreted.
+
+**And the pass does not mean what the gate meant.** `rank_preserved_vs_input` is latent
+effective rank over input effective rank, so 1.0 is "carries exactly what it was given". At
+λ = 30 the mean is **1.2121**, and two assays exceed 1.0 — **CAPSD at 2.5668** and Q6WV12 at
+1.1006. A latent cannot preserve 2.57× what it was given. Above 1.0 the clause is satisfied
+by overshoot, not by preservation. This project already recorded the same pathology from the
+other direction, where pooling inflated the ratio by collapsing its denominator; the metric
+fails whichever term moves.
+
+Step 3.2 is therefore recorded **`rescope`**: the gate is answerable and the registered
+weight was wrong, and the metric that answers it stops meaning what it was written to mean
+exactly where it starts passing.
+
+## What this changes in the claim, and what it does not
+
+**Unchanged — §1.2, and the whole of §1.3.** H2, H3 and H4 were measured on the **GP
+surrogate**, not on World Model B's latent. `surrogate_exact` bounds search inside that GP
+and is untouched by anything in this sweep. The bracket in §1.3 still closes.
+
+**Changed — §1.4's fourth contribution, the "latent collapse" bullet.** It said the collapse
+is "a property of the architecture at this scale, not bad luck". That is now **wrong**, and
+the replacement is a better result:
+
+> The registered deterministic world model's latent collapses at the registered SIGReg
+> weight, and the collapse is a **hyperparameter failure, not an architectural one**. A
+> 30-fold weight sweep recovers rank monotonically, 244 seed sd of movement, with the
+> regulariser's own statistic falling in step. What the sweep also shows is that the gate
+> written to detect collapse is satisfied by overshoot at the weight that fixes it — so the
+> finding is about both the model and the measurement.
+
+That is a stronger contribution than a failure: a diagnosed error with an intervention curve
+behind it, plus a metric defect demonstrated rather than asserted.
+
+**Also changed — it resolves a conflict the plan left open.** Step 3.4 recorded `GO` on its
+own criterion and then noted: *"this does not override the Step 3.2 FAIL; the two measure
+different things and the conflict is the owner's to resolve."* The sweep resolves it. Step
+3.3 found one-step dynamics add no error — reward correlation through the *predicted* latent
+versus the *true* one agrees to within **0.015 on all six assays** — and Step 3.4 found error
+does not compound, PHOT reaching **0.977 after nine composed steps** on chains whose edges
+are **96% unseen in training**. Meanwhile 3.2's gate failed. Both readings were correct, and
+the sweep says why they can be: **at λ = 1 the latent is low-rank and still supports accurate
+one-step dynamics.** Rank preservation and predictive accuracy are not the same property, and
+this project measured them separately and got different answers — which is an argument for
+measuring both, not for trusting whichever one passed.
+
+**Not changed — the venue and the rescope.** §§2–3 stand. A world model whose latent needed
+a 30× weight correction does not convert this into a positive-result paper, and the reason is
+§1.3 rather than Phase 3: H4 fails with an *exact* optimiser inside the GP surrogate, so a
+better latent in World Model B does not reach the result that would need to change.
+
+## The honest note about order
+
+This addendum was written after the sweep; everything above it was written before, and
+committed before, the last 15 cells existed. The claim did not move. The bullet that moved
+is named, and the prediction that failed is recorded as failed.

@@ -3,20 +3,20 @@
     "project": "ProteinDreamer",
     "plan_hash": "0c95b5b7dae2",
     "steps_total": 34,
-    "steps_complete": 17,
+    "steps_complete": 18,
     "steps_running": 0,
     "steps_partial": 2,
-    "steps_not_started": 7,
-    "steps_thresholds_failed": 3,
-    "steps_blocked": 5,
-    "runs_total": 382,
+    "steps_not_started": 5,
+    "steps_thresholds_failed": 2,
+    "steps_blocked": 7,
+    "runs_total": 466,
     "runs_failed": 4,
-    "runs_dirty": 334,
+    "runs_dirty": 412,
     "runs_stale_plan": 223,
-    "gates_open": 1,
+    "gates_open": 0,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-12-01T03:32:20+00:00",
+  "generated_at": "2026-12-01T07:25:00+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -1273,6 +1273,70 @@
             {
               "value": 0.7431699789815279,
               "variant": "landscape=TrpB4, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.1483210525977119,
+              "variant": "landscape=ParD3, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.15805046849815008,
+              "variant": "landscape=ParD2, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.46513654987920994,
+              "variant": "landscape=TrpB3I, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.9723387525840007,
+              "variant": "landscape=TrpB3H, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.8547428323969947,
+              "variant": "landscape=TrpB3G, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.8773043673068533,
+              "variant": "landscape=TrpB3F, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.94702045849772,
+              "variant": "landscape=TrpB3E, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.749271883493183,
+              "variant": "landscape=TrpB3D, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.8337292818695013,
+              "variant": "landscape=TrpB3C, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.8998228286343917,
+              "variant": "landscape=TrpB3B, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.7798463555953838,
+              "variant": "landscape=TrpB3A, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.7229047562574321,
+              "variant": "landscape=DHFR, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.9593922966311712,
+              "variant": "landscape=T7, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.8056024459292993,
+              "variant": "landscape=GB1, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.9520392283029993,
+              "variant": "landscape=TEV, measurement=additive_fit, seed=0"
+            },
+            {
+              "value": 0.7431699789815279,
+              "variant": "landscape=TrpB4, measurement=additive_fit, seed=0"
             }
           ]
         },
@@ -1344,6 +1408,70 @@
               "variant": "landscape=TEV, measurement=greedy_reachability, seed=0"
             },
             {
+              "value": 0.4,
+              "variant": "landscape=TrpB4, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=ParD3, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=ParD2, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB3I, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB3H, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.8,
+              "variant": "landscape=TrpB3G, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 1.0,
+              "variant": "landscape=TrpB3F, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.4,
+              "variant": "landscape=TrpB3E, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.7,
+              "variant": "landscape=TrpB3D, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.2,
+              "variant": "landscape=TrpB3C, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.4,
+              "variant": "landscape=TrpB3B, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.4,
+              "variant": "landscape=TrpB3A, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=DHFR, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=T7, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.7,
+              "variant": "landscape=GB1, measurement=greedy_reachability, seed=0"
+            },
+            {
+              "value": 0.0,
+              "variant": "landscape=TEV, measurement=greedy_reachability, seed=0"
+            },
+            {
               "value": 1.0,
               "variant": "landscape=TrpB4, measurement=greedy_reachability, seed=0"
             }
@@ -1352,6 +1480,2475 @@
       ],
       "missing_experiments": [],
       "runs": [
+        {
+          "id": "3a81bce18edc405aa86495a78b5cf1b1",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD3",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:49.258547+00:00",
+          "duration_s": 0.010401,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3b9b0f6cc21e",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.0,
+            "rse_pairs": 0.0,
+            "rse_pairs_examined": 1069.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "4dbd956b7ff24d27939a8e5c83a04f09",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD3",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:49.097781+00:00",
+          "duration_s": 0.027109,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3b9b0f6cc21e",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 1.0,
+            "additive_null_hit_rate_b100": 1.0,
+            "global_optimum_fitness": 1.017502225,
+            "stack_topk_gain_fraction": 1.0,
+            "stack_topk_hit_rate": 1.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c3f870e3d1f3481eb7469651c9732064",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD3",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:48.800031+00:00",
+          "duration_s": 0.044339,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3b9b0f6cc21e",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 1.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 1.0,
+            "greedy_optimum_hit_rate": 1.0,
+            "greedy_oracle_calls": 526.5,
+            "greedy_oracle_calls_restarts_1": 95.0,
+            "greedy_oracle_calls_restarts_100": 4623.7,
+            "greedy_oracle_calls_restarts_20": 1662.3,
+            "greedy_oracle_calls_restarts_5": 526.5,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "f312b5e79a88462083ba2dd26a2792c5",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD3",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:47.757217+00:00",
+          "duration_s": 0.026546,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3b9b0f6cc21e",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.8492013123384605,
+            "cv_r2_best": 0.9368897745373965,
+            "cv_r2_order_1": 0.8492013123384605,
+            "cv_r2_order_2": 0.9368897745373965,
+            "cv_r2_order_3": 0.9367042733763019,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.087688462198936,
+            "structured_nonadditive_fraction": 0.087688462198936
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "56536feb56bd4b55ae00dac884bfa653",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD3",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:47.102691+00:00",
+          "duration_s": 0.036612,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3b9b0f6cc21e",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.8516789474022881,
+            "additive_spearman_higher_order": 0.5998428817491035,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.0007612281146917026,
+            "frac_dead": 0.0001268713524486171,
+            "frac_order_ge2": 0.9926414615579802,
+            "n_alive": 7881.0,
+            "n_genotypes": 7882.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.1483210525977119,
+            "nonadditive_variance_fraction_alive": 0.1483863508676595
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "19c2550391a94e4bab32dcb9f82c25ae",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD2",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:46.794182+00:00",
+          "duration_s": 0.009797,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5ef22089890f",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.0,
+            "rse_pairs": 0.0,
+            "rse_pairs_examined": 1076.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "9106e4c9ba47468a80ed3b3ffdc894c0",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD2",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:46.685602+00:00",
+          "duration_s": 0.02627,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5ef22089890f",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 1.0,
+            "additive_null_hit_rate_b100": 1.0,
+            "global_optimum_fitness": 1.026803807,
+            "stack_topk_gain_fraction": 1.0,
+            "stack_topk_hit_rate": 1.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "cdf398b535144a62a609b5f8a2ad4b38",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD2",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:46.426217+00:00",
+          "duration_s": 0.042173,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5ef22089890f",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 1.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 1.0,
+            "greedy_optimum_hit_rate": 1.0,
+            "greedy_oracle_calls": 529.5,
+            "greedy_oracle_calls_restarts_1": 96.0,
+            "greedy_oracle_calls_restarts_100": 4605.9,
+            "greedy_oracle_calls_restarts_20": 1642.0,
+            "greedy_oracle_calls_restarts_5": 529.5,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b1228e624d9648a5b5ae017ae41c7643",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD2",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:45.665408+00:00",
+          "duration_s": 0.025991,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5ef22089890f",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.8391130917226887,
+            "cv_r2_best": 0.9492775373412486,
+            "cv_r2_order_1": 0.8391130917226887,
+            "cv_r2_order_2": 0.9492775373412486,
+            "cv_r2_order_3": 0.9492669899228746,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.11016444561855998,
+            "structured_nonadditive_fraction": 0.11016444561855998
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d49d19683cf842d78e803dd4e0a1928d",
+          "experiment": "negative_control",
+          "variant": {
+            "landscape": "ParD2",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:45.168441+00:00",
+          "duration_s": 0.035984,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5ef22089890f",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.8419495315018499,
+            "additive_spearman_higher_order": 0.8589222995767675,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.001395584876934788,
+            "frac_dead": 0.0002537427048972342,
+            "frac_order_ge2": 0.9926414615579802,
+            "n_alive": 7880.0,
+            "n_genotypes": 7882.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.15805046849815008,
+            "nonadditive_variance_fraction_alive": 0.15812753669474877
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "50fcbc409631435b956d013471475836",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3I",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:44.882143+00:00",
+          "duration_s": 0.009637,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "11517dcf5671",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.0046210720887245845,
+            "rse_pairs": 5.0,
+            "rse_pairs_examined": 1082.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "875e61b4c96742eead98113a2a9029e7",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3I",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:44.773188+00:00",
+          "duration_s": 0.026775,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "11517dcf5671",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 1.0,
+            "additive_null_hit_rate_b100": 1.0,
+            "global_optimum_fitness": 0.999729865230869,
+            "stack_topk_gain_fraction": 0.9179489964692608,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": 0.5834148966911614
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "e3871934f85a4207a42fa7c2da6edc51",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3I",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:44.530970+00:00",
+          "duration_s": 0.06296,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "11517dcf5671",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 1.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 1.0,
+            "greedy_optimum_hit_rate": 1.0,
+            "greedy_oracle_calls": 635.7,
+            "greedy_oracle_calls_restarts_1": 133.0,
+            "greedy_oracle_calls_restarts_100": 5211.5,
+            "greedy_oracle_calls_restarts_20": 1947.9,
+            "greedy_oracle_calls_restarts_5": 635.7,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "2679e988dbb24d919b29e1454ed6f8cc",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3I",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:43.772642+00:00",
+          "duration_s": 0.026096,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "11517dcf5671",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.5265167058751752,
+            "cv_r2_best": 0.7825450034453995,
+            "cv_r2_order_1": 0.5265167058751752,
+            "cv_r2_order_2": 0.782024070597088,
+            "cv_r2_order_3": 0.7825450034453995,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.2555073647219128,
+            "structured_nonadditive_fraction": 0.2560282975702243
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "56d59dbd8a2841c399bd03bd11a48ee7",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3I",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:43.324008+00:00",
+          "duration_s": 0.035386,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "11517dcf5671",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.5348634501207901,
+            "additive_spearman_higher_order": 0.644107086238604,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.008350462487153135,
+            "frac_dead": 0.00012846865364850977,
+            "frac_order_ge2": 0.9925488180883865,
+            "n_alive": 7783.0,
+            "n_genotypes": 7784.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.46513654987920994,
+            "nonadditive_variance_fraction_alive": 0.46512248693736447
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b4ae7b7d52df467bb390f3f025563d06",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3H",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:43.006135+00:00",
+          "duration_s": 0.010391,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "d3d680778308",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.13333333333333333,
+            "rse_pairs": 144.0,
+            "rse_pairs_examined": 1080.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "f57718ee486d4afd9b90c185712dad02",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3H",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:42.865567+00:00",
+          "duration_s": 0.027305,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "d3d680778308",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.08504741953273823,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.08504028886170953,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.019388014138356866
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "ed95d80a14e24fd38125892330196d4c",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3H",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:42.606129+00:00",
+          "duration_s": 0.04401,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "d3d680778308",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 1.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 1.0,
+            "greedy_optimum_hit_rate": 1.0,
+            "greedy_oracle_calls": 563.9,
+            "greedy_oracle_calls_restarts_1": 170.0,
+            "greedy_oracle_calls_restarts_100": 5586.0,
+            "greedy_oracle_calls_restarts_20": 1967.2,
+            "greedy_oracle_calls_restarts_5": 563.9,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.16666666666666666
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "53121cd87a614b9a9d0066d0ac0f0303",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3H",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:41.572652+00:00",
+          "duration_s": 0.033162,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "d3d680778308",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.016096800315165805,
+            "cv_r2_best": 0.061781063298105954,
+            "cv_r2_order_1": 0.016096800315165805,
+            "cv_r2_order_2": 0.05915212903094591,
+            "cv_r2_order_3": 0.061781063298105954,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.043055328715780106,
+            "structured_nonadditive_fraction": 0.04568426298294015
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "6fb8df2f50234bc39926b45cb64b3580",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3H",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:40.836457+00:00",
+          "duration_s": 0.037188,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "d3d680778308",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.02766124741599929,
+            "additive_spearman_higher_order": 0.002149592315672652,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.6109383100051841,
+            "frac_dead": 0.00012960082944530845,
+            "frac_order_ge2": 0.9924831518921721,
+            "n_alive": 7715.0,
+            "n_genotypes": 7716.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.9723387525840007,
+            "nonadditive_variance_fraction_alive": 0.9725403138353267
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a50a87b2a2404dc3b67f0dee55d59936",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3G",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:40.451986+00:00",
+          "duration_s": 0.013707,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "034dd5b7b8d4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.010156971375807941,
+            "rse_pairs": 11.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "521ad1874c7c4f39b55f0d695e3c637d",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3G",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:40.326072+00:00",
+          "duration_s": 0.02592,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "034dd5b7b8d4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.5955159067188452,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.06580136653248564,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.014321698155379774
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "94b4778153cc4200811dfd1ef942ba86",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3G",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:40.107242+00:00",
+          "duration_s": 0.04639,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "034dd5b7b8d4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 0.8,
+            "greedy_optimum_hit_rate": 0.8,
+            "greedy_oracle_calls": 652.6,
+            "greedy_oracle_calls_restarts_1": 133.0,
+            "greedy_oracle_calls_restarts_100": 5529.9,
+            "greedy_oracle_calls_restarts_20": 2060.3,
+            "greedy_oracle_calls_restarts_5": 652.6,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.6666666666666666
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "44f881a9eb444b9284e19828dbd6c56b",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3G",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:39.403290+00:00",
+          "duration_s": 0.02692,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "034dd5b7b8d4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.13023380317034783,
+            "cv_r2_best": 0.24678681859180873,
+            "cv_r2_order_1": 0.13023380317034783,
+            "cv_r2_order_2": 0.24678681859180873,
+            "cv_r2_order_3": 0.24132513325431804,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.1165530154214609,
+            "structured_nonadditive_fraction": 0.1165530154214609
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "af35a033e509466bbb02621c074e4fe1",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3G",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:38.880684+00:00",
+          "duration_s": 0.036776,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "034dd5b7b8d4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.14525716760300533,
+            "additive_spearman_higher_order": 0.11800941573577366,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.7262704346724116,
+            "frac_dead": 0.0002534533012292485,
+            "frac_order_ge2": 0.9926498542643518,
+            "n_alive": 7889.0,
+            "n_genotypes": 7891.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.8547428323969947,
+            "nonadditive_variance_fraction_alive": 0.8538567962023876
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "5d6cea6ae06b465d9bbf66149d8b13d8",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3F",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:38.613916+00:00",
+          "duration_s": 0.010457,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "e0f39426d306",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.057248384118190214,
+            "rse_pairs": 62.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "998f97e02044471bbbad638adc4d1b42",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3F",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:38.477921+00:00",
+          "duration_s": 0.031366,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "e0f39426d306",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 1.0,
+            "additive_null_hit_rate_b100": 1.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 1.0,
+            "stack_topk_hit_rate": 1.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.030240421444403497
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "8153c9abeda74c8ebedc3adee828c8cc",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3F",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:38.250989+00:00",
+          "duration_s": 0.043019,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "e0f39426d306",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 1.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 1.0,
+            "greedy_optimum_hit_rate": 1.0,
+            "greedy_oracle_calls": 552.2,
+            "greedy_oracle_calls_restarts_1": 133.0,
+            "greedy_oracle_calls_restarts_100": 5414.7,
+            "greedy_oracle_calls_restarts_20": 1942.4,
+            "greedy_oracle_calls_restarts_5": 552.2,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "5e9ebc89a85e44f9b152576f9cb17648",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3F",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:37.620040+00:00",
+          "duration_s": 0.026418,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "e0f39426d306",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.10886729853664445,
+            "cv_r2_best": 0.1303024328011958,
+            "cv_r2_order_1": 0.10886729853664445,
+            "cv_r2_order_2": 0.1278102647070154,
+            "cv_r2_order_3": 0.1303024328011958,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.018942966170370945,
+            "structured_nonadditive_fraction": 0.021435134264551348
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b03b76e58782465fa701c58ab142e544",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3F",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:37.194871+00:00",
+          "duration_s": 0.036085,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "e0f39426d306",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.12269563269314665,
+            "additive_spearman_higher_order": 0.17941878575725603,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.5960966782990823,
+            "frac_dead": 0.00012924906294429367,
+            "frac_order_ge2": 0.992503554349231,
+            "n_alive": 7736.0,
+            "n_genotypes": 7737.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.8773043673068533,
+            "nonadditive_variance_fraction_alive": 0.8767289971113885
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "8a67b2b530f54cf2885526deea715518",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3E",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:36.917297+00:00",
+          "duration_s": 0.010032,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "a758d04e5407",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.10433979686057249,
+            "rse_pairs": 113.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "62e6da6add2341ff9758b57b8a7156ca",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3E",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:36.799945+00:00",
+          "duration_s": 0.026345,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "a758d04e5407",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.041341287389842364,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.07701598991021544,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": 0.0037162483020545603
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "518d7c0859644ce992f78c83d1463b6b",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3E",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:36.585560+00:00",
+          "duration_s": 0.041746,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "a758d04e5407",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 0.9,
+            "greedy_hit_rate_restarts_5": 0.4,
+            "greedy_optimum_hit_rate": 0.4,
+            "greedy_oracle_calls": 605.0,
+            "greedy_oracle_calls_restarts_1": 96.0,
+            "greedy_oracle_calls_restarts_100": 5811.5,
+            "greedy_oracle_calls_restarts_20": 2098.5,
+            "greedy_oracle_calls_restarts_5": 605.0,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.3333333333333333
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "074596d686b84f7d9439126fb9b611dd",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3E",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:35.700881+00:00",
+          "duration_s": 0.026627,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "a758d04e5407",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.04110803093681781,
+            "cv_r2_best": 0.23744082725680338,
+            "cv_r2_order_1": 0.04110803093681781,
+            "cv_r2_order_2": 0.23744082725680338,
+            "cv_r2_order_3": 0.23583811873563387,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.19633279631998557,
+            "structured_nonadditive_fraction": 0.19633279631998557
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "e17132dd2e0a45e09214791c3e8f3038",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3E",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:35.072866+00:00",
+          "duration_s": 0.036596,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "a758d04e5407",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.052979541502280014,
+            "additive_spearman_higher_order": 0.028174627498092242,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.4281767955801105,
+            "frac_dead": 0.00012556504269211453,
+            "frac_order_ge2": 0.9927172275238574,
+            "n_alive": 7963.0,
+            "n_genotypes": 7964.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.94702045849772,
+            "nonadditive_variance_fraction_alive": 0.9461259506460122
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "1690527ad50d4f379c8b82a7f35eb154",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3D",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:34.705222+00:00",
+          "duration_s": 0.010939,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3571d0583f93",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.0,
+            "rse_pairs": 0.0,
+            "rse_pairs_examined": 1077.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "134ea76a28094432ac905899eb722106",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3D",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:34.563883+00:00",
+          "duration_s": 0.027401,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3571d0583f93",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.7485532607264853,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 0.99822988131436,
+            "stack_topk_gain_fraction": 0.21900416820383492,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.07272253187661504
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "985e048d4ee94253bca7ff867065e6cd",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3D",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:34.303045+00:00",
+          "duration_s": 0.043477,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3571d0583f93",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 0.7,
+            "greedy_optimum_hit_rate": 0.7,
+            "greedy_oracle_calls": 693.0,
+            "greedy_oracle_calls_restarts_1": 169.0,
+            "greedy_oracle_calls_restarts_100": 5382.1,
+            "greedy_oracle_calls_restarts_20": 1962.3,
+            "greedy_oracle_calls_restarts_5": 693.0,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a40e290db8244e4db0a55eb3ffa401e8",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3D",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:33.453148+00:00",
+          "duration_s": 0.026306,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3571d0583f93",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.23451750576538954,
+            "cv_r2_best": 0.472272773053923,
+            "cv_r2_order_1": 0.23451750576538954,
+            "cv_r2_order_2": 0.45590827795200195,
+            "cv_r2_order_3": 0.472272773053923,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.2213907721866124,
+            "structured_nonadditive_fraction": 0.23775526728853347
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d9478ae66ff34f168bff9a4f059c85bb",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3D",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:33.006066+00:00",
+          "duration_s": 0.035876,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "3571d0583f93",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.25072811650681703,
+            "additive_spearman_higher_order": 0.23880873969127892,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.9728197861651423,
+            "frac_dead": 0.0002576323586242432,
+            "frac_order_ge2": 0.9925286615998969,
+            "n_alive": 7761.0,
+            "n_genotypes": 7763.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.749271883493183,
+            "nonadditive_variance_fraction_alive": 0.7483279179505737
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "11830cb4d4bf43c88ae4611be63cdf57",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3C",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:32.729820+00:00",
+          "duration_s": 0.009574,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "55e1f3819791",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.02123730378578024,
+            "rse_pairs": 23.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "5adca6107ddd4fb49799bb4c9453ea97",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3C",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:32.621822+00:00",
+          "duration_s": 0.025827,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "55e1f3819791",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 1.0,
+            "additive_null_hit_rate_b100": 1.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.10103764120766588,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": 0.12932857315873178
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "4c334bfddb37404ca7afba3622609d36",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3C",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:32.405227+00:00",
+          "duration_s": 0.04292,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "55e1f3819791",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 0.8,
+            "greedy_hit_rate_restarts_5": 0.2,
+            "greedy_optimum_hit_rate": 0.2,
+            "greedy_oracle_calls": 632.1,
+            "greedy_oracle_calls_restarts_1": 96.0,
+            "greedy_oracle_calls_restarts_100": 5720.0,
+            "greedy_oracle_calls_restarts_20": 2114.4,
+            "greedy_oracle_calls_restarts_5": 632.1,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "56ed684f3565449891e304bab3d06e86",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3C",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:31.740357+00:00",
+          "duration_s": 0.025697,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "55e1f3819791",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.14954874239860938,
+            "cv_r2_best": 0.15182631088459597,
+            "cv_r2_order_1": 0.14954874239860938,
+            "cv_r2_order_2": 0.15182631088459597,
+            "cv_r2_order_3": 0.15169818703133697,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.002277568485986592,
+            "structured_nonadditive_fraction": 0.002277568485986592
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "54ab70c3d7d24d4399524a835f38ba68",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3C",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:31.317592+00:00",
+          "duration_s": 0.034884,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "55e1f3819791",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.16627071813049865,
+            "additive_spearman_higher_order": 0.19059980837117724,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.013510132599449587,
+            "frac_dead": 0.00012509382036527395,
+            "frac_order_ge2": 0.9927445584188141,
+            "n_alive": 7993.0,
+            "n_genotypes": 7994.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.8337292818695013,
+            "nonadditive_variance_fraction_alive": 0.8313830972976789
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "512ae12a03864d2cb44b2168ea5eeeff",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3B",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:30.990727+00:00",
+          "duration_s": 0.009458,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "298f4542b995",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.07202216066481995,
+            "rse_pairs": 78.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "6046d78d53954f12b1a40b1ac2072473",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3B",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:30.882506+00:00",
+          "duration_s": 0.025956,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "298f4542b995",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.09237831834086101,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.09237831834086101,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.01726189507123209
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "ee9d683d255b471c9de83b5f7b6e28e6",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3B",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:30.667449+00:00",
+          "duration_s": 0.042281,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "298f4542b995",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 0.6,
+            "greedy_hit_rate_restarts_5": 0.4,
+            "greedy_optimum_hit_rate": 0.4,
+            "greedy_oracle_calls": 628.7,
+            "greedy_oracle_calls_restarts_1": 96.0,
+            "greedy_oracle_calls_restarts_100": 5837.6,
+            "greedy_oracle_calls_restarts_20": 2143.3,
+            "greedy_oracle_calls_restarts_5": 628.7,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b807343f57ec4b21a95ae680e86df0ea",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3B",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:29.943213+00:00",
+          "duration_s": 0.025913,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "298f4542b995",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.08644337721306816,
+            "cv_r2_best": 0.09154210917867844,
+            "cv_r2_order_1": 0.08644337721306816,
+            "cv_r2_order_2": 0.09154210917867844,
+            "cv_r2_order_3": 0.09144861806059257,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.005098731965610281,
+            "structured_nonadditive_fraction": 0.005098731965610281
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "57e9c5843503445cb057ecb8108d2b3c",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3B",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:29.330392+00:00",
+          "duration_s": 0.036722,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "298f4542b995",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.10017717136560833,
+            "additive_spearman_higher_order": 0.09689246601621944,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.10955477738869435,
+            "frac_dead": 0.0001250625312656328,
+            "frac_order_ge2": 0.9927463731865933,
+            "n_alive": 7995.0,
+            "n_genotypes": 7996.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.8998228286343917,
+            "nonadditive_variance_fraction_alive": 0.8970219102957433
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c2f3dfceb4d54c40a0226d1c88217043",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB3A",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:28.941217+00:00",
+          "duration_s": 0.009965,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "18fa99f1d309",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.1634349030470914,
+            "rse_pairs": 177.0,
+            "rse_pairs_examined": 1083.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "eadb55eeda374249900bdcf54f8a3fb1",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB3A",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:28.781385+00:00",
+          "duration_s": 0.026799,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "18fa99f1d309",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.1516062431097994,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.046568096618769,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.06989449040805665
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a8a410d84e51438cb0cb5ec353c811b9",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB3A",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:28.360872+00:00",
+          "duration_s": 0.049867,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "18fa99f1d309",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 0.4,
+            "greedy_optimum_hit_rate": 0.4,
+            "greedy_oracle_calls": 740.3,
+            "greedy_oracle_calls_restarts_1": 207.0,
+            "greedy_oracle_calls_restarts_100": 5781.2,
+            "greedy_oracle_calls_restarts_20": 2211.5,
+            "greedy_oracle_calls_restarts_5": 740.3,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.16666666666666666
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "4b946268d3f04b12a1efdc8650dca8cd",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB3A",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:27.308060+00:00",
+          "duration_s": 0.027368,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "18fa99f1d309",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.2054555481523067,
+            "cv_r2_best": 0.22265753659684906,
+            "cv_r2_order_1": 0.2054555481523067,
+            "cv_r2_order_2": 0.21132814496010688,
+            "cv_r2_order_3": 0.22265753659684906,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.005872596807800168,
+            "structured_nonadditive_fraction": 0.01720198844454235
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b324913357104d5f9c0ea6db84713722",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB3A",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:26.903728+00:00",
+          "duration_s": 0.036828,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "18fa99f1d309",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.22015364440461616,
+            "additive_spearman_higher_order": 0.12651300857662126,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.7769414126207502,
+            "frac_dead": 0.00012545477355413375,
+            "frac_order_ge2": 0.9927236231338602,
+            "n_alive": 7970.0,
+            "n_genotypes": 7971.0,
+            "n_sites": 3.0,
+            "nonadditive_variance_fraction": 0.7798463555953838,
+            "nonadditive_variance_fraction_alive": 0.7734028478892343
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "0811c2479f444db2abe729b923bd3ef4",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "DHFR",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:26.471023+00:00",
+          "duration_s": 0.009681,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5eb78e4d60f6",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.15432098765432098,
+            "rse_pairs": 50.0,
+            "rse_pairs_examined": 324.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "92a6aef781504f64ae955537574e72da",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "DHFR",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:26.318726+00:00",
+          "duration_s": 0.026712,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5eb78e4d60f6",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 28.0,
+            "additive_null_gain_fraction_b100": 0.1573330125554109,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.395791684395264,
+            "stack_topk_gain_fraction": 0.08647879723133207,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 27.0,
+            "wild_type_fitness": -0.725598325274967
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "2965baae49ea4d3d9856f5cae06be4a5",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "DHFR",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:41:23.913332+00:00",
+          "duration_s": 0.046672,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5eb78e4d60f6",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 0.7,
+            "greedy_hit_rate_restarts_20": 0.2,
+            "greedy_hit_rate_restarts_5": 0.0,
+            "greedy_optimum_hit_rate": 0.0,
+            "greedy_oracle_calls": 624.6,
+            "greedy_oracle_calls_restarts_1": 213.0,
+            "greedy_oracle_calls_restarts_100": 9163.1,
+            "greedy_oracle_calls_restarts_20": 2178.7,
+            "greedy_oracle_calls_restarts_5": 624.6,
+            "n_seeds": 10.0,
+            "n_singles_available": 27.0,
+            "path_accessibility": 0.034722222222222224
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c334e327aac24bcda464565bdf74a580",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "DHFR",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:40:55.578721+00:00",
+          "duration_s": 0.026821,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5eb78e4d60f6",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.27692389664560824,
+            "cv_r2_best": 0.8247611686322639,
+            "cv_r2_order_1": 0.27692389664560824,
+            "cv_r2_order_2": 0.7289880211399133,
+            "cv_r2_order_3": 0.8247611686322639,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.4520641244943051,
+            "structured_nonadditive_fraction": 0.5478372719866557
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "ee35ee72464b4dfcb80f40fd0c68fbe9",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "DHFR",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:51.092460+00:00",
+          "duration_s": 0.036795,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "5eb78e4d60f6",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.2770952437425679,
+            "additive_spearman_higher_order": 0.02715757605680617,
+            "alphabet_size": 4.0,
+            "frac_above_wild_type": 0.5698591452285016,
+            "frac_dead": 3.826535493029966e-06,
+            "frac_order_ge2": 0.9998928570061951,
+            "n_alive": 261332.0,
+            "n_genotypes": 261333.0,
+            "n_sites": 9.0,
+            "nonadditive_variance_fraction": 0.7229047562574321,
+            "nonadditive_variance_fraction_alive": 0.7228963110344286
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "f4e126da9adf453d8b1fe75b54b08642",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "T7",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:43.415888+00:00",
+          "duration_s": 0.00962,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "75b8a0753ed4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.09437559580552908,
+            "rse_pairs": 99.0,
+            "rse_pairs_examined": 1049.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "6b604a6e1f6344449be82166a2731e0d",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "T7",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:43.295271+00:00",
+          "duration_s": 0.025513,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "75b8a0753ed4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 58.0,
+            "additive_null_gain_fraction_b100": 0.66321391566329,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 0.8512114,
+            "stack_topk_gain_fraction": 0.491558141819107,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 57.0,
+            "wild_type_fitness": -0.45277876
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "272f631fc2cb49b3aa7bfd4fde4f555e",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "T7",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:43.132760+00:00",
+          "duration_s": 0.061574,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "75b8a0753ed4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 0.7,
+            "greedy_hit_rate_restarts_20": 0.3,
+            "greedy_hit_rate_restarts_5": 0.0,
+            "greedy_optimum_hit_rate": 0.0,
+            "greedy_oracle_calls": 471.4,
+            "greedy_oracle_calls_restarts_1": 95.0,
+            "greedy_oracle_calls_restarts_100": 4882.0,
+            "greedy_oracle_calls_restarts_20": 1688.2,
+            "greedy_oracle_calls_restarts_5": 471.4,
+            "n_seeds": 10.0,
+            "n_singles_available": 57.0,
+            "path_accessibility": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "f3a902d615194c2885fd75a2d8b55470",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "T7",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:42.555996+00:00",
+          "duration_s": 0.042821,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "75b8a0753ed4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.023434766161229748,
+            "cv_r2_best": 0.026881562874341514,
+            "cv_r2_order_1": 0.023434766161229748,
+            "cv_r2_order_2": 0.026881562874341514,
+            "cv_r2_order_3": 0.026854374108615797,
+            "hiconf_cv_r2_additive": 0.03900194297761461,
+            "hiconf_cv_r2_pairwise": 0.048350922708313315,
+            "hiconf_pairwise_increment": 0.009348979730698703,
+            "hiconf_read_threshold": 11.0,
+            "max_order_fitted": 3.0,
+            "n_hiconf": 3499.0,
+            "pairwise_increment": 0.003446796713111766,
+            "structured_nonadditive_fraction": 0.003446796713111766
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "ad70501878184fc39fa5f6bbd4c1bb8a",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "T7",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:41.854584+00:00",
+          "duration_s": 0.046096,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "75b8a0753ed4",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.040607703368828796,
+            "additive_spearman_higher_order": -0.0374102594946817,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.3405204460966543,
+            "frac_dead": 0.1699628252788104,
+            "frac_order_ge2": 0.9913754646840148,
+            "n_alive": 5582.0,
+            "n_genotypes": 6725.0,
+            "n_sites": 3.0,
+            "noise_fraction": 0.2656148376731162,
+            "noise_fraction_median": 0.09471224616578074,
+            "nonadditive_variance_fraction": 0.9593922966311712,
+            "nonadditive_variance_fraction_alive": 0.9513151789770735,
+            "reliability_ceiling": 0.7343851623268838
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d315fd7ce95e4b3da2402be1c3997528",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "GB1",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:41.671881+00:00",
+          "duration_s": 0.009953,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "17dc20775def",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.006695361071257772,
+            "rse_pairs": 14.0,
+            "rse_pairs_examined": 2091.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "17721228c21a4c9394b4b4b81b19b0cf",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "GB1",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:41.552172+00:00",
+          "duration_s": 0.026394,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "17dc20775def",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 77.0,
+            "additive_null_gain_fraction_b100": 0.8024591101076627,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 8.761965656,
+            "stack_topk_gain_fraction": 0.39242128308638835,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 76.0,
+            "wild_type_fitness": 1.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d2012cc805fe4bdf85f4426005c157ac",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "GB1",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:40.627690+00:00",
+          "duration_s": 0.064637,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "17dc20775def",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 0.7,
+            "greedy_optimum_hit_rate": 0.7,
+            "greedy_oracle_calls": 1265.5,
+            "greedy_oracle_calls_restarts_1": 243.0,
+            "greedy_oracle_calls_restarts_100": 16509.1,
+            "greedy_oracle_calls_restarts_20": 4284.0,
+            "greedy_oracle_calls_restarts_5": 1265.5,
+            "n_seeds": 10.0,
+            "n_singles_available": 76.0,
+            "path_accessibility": 0.20833333333333334
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "5bcc270356374337a129bfb2bfcdb814",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "GB1",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:38:28.608974+00:00",
+          "duration_s": 0.046204,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "17dc20775def",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.19326484543576428,
+            "cv_r2_best": 0.885106216081702,
+            "cv_r2_order_1": 0.19326484543576428,
+            "cv_r2_order_2": 0.610261613365509,
+            "cv_r2_order_3": 0.885106216081702,
+            "hiconf_cv_r2_additive": 0.2258573260595288,
+            "hiconf_cv_r2_pairwise": 0.6464742898658196,
+            "hiconf_pairwise_increment": 0.42061696380629077,
+            "hiconf_read_threshold": 249.0,
+            "max_order_fitted": 3.0,
+            "n_hiconf": 74779.0,
+            "pairwise_increment": 0.4169967679297447,
+            "structured_nonadditive_fraction": 0.6918413706459378
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "683f320bec184176a5ec21c324b573e3",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "GB1",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:36:38.259350+00:00",
+          "duration_s": 0.036141,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "17dc20775def",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.1943975540707007,
+            "additive_spearman_higher_order": 0.24510262116502454,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.02439057049698382,
+            "frac_dead": 0.9195171430293049,
+            "frac_order_ge2": 0.9994844705110437,
+            "n_alive": 12021.0,
+            "n_genotypes": 149361.0,
+            "n_sites": 4.0,
+            "nonadditive_variance_fraction": 0.8056024459292993,
+            "nonadditive_variance_fraction_alive": 0.6340538370154217
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "891f9c5009344ca782cf918bb9570fe6",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TEV",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:36:35.950721+00:00",
+          "duration_s": 0.009177,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "59cc4fbafd74",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.008771929824561403,
+            "rse_pairs": 19.0,
+            "rse_pairs_examined": 2166.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "0ea0ecb0aeff4630baaf53f9673ba24e",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TEV",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:36:35.725926+00:00",
+          "duration_s": 0.025838,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "59cc4fbafd74",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 77.0,
+            "additive_null_gain_fraction_b100": 0.03645376638445516,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.4044468,
+            "stack_topk_gain_fraction": 0.12420117953532864,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 76.0,
+            "wild_type_fitness": 0.414362
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a6c84257708b42e28f6b9ce48c4be6ba",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TEV",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:36:34.479066+00:00",
+          "duration_s": 0.044158,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "59cc4fbafd74",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 0.6,
+            "greedy_hit_rate_restarts_20": 0.0,
+            "greedy_hit_rate_restarts_5": 0.0,
+            "greedy_optimum_hit_rate": 0.0,
+            "greedy_oracle_calls": 895.0,
+            "greedy_oracle_calls_restarts_1": 134.0,
+            "greedy_oracle_calls_restarts_100": 17501.9,
+            "greedy_oracle_calls_restarts_20": 3955.1,
+            "greedy_oracle_calls_restarts_5": 895.0,
+            "n_seeds": 10.0,
+            "n_singles_available": 76.0,
+            "path_accessibility": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a9b8077a41544be1a5deaa2d0407c1dd",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TEV",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:36:20.172984+00:00",
+          "duration_s": 0.04428,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "59cc4fbafd74",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.046984554787462884,
+            "cv_r2_best": 0.07747101326524852,
+            "cv_r2_order_1": 0.046984554787462884,
+            "cv_r2_order_2": 0.07668993141652403,
+            "cv_r2_order_3": 0.07747101326524852,
+            "hiconf_cv_r2_additive": 0.23491414123099685,
+            "hiconf_cv_r2_pairwise": 0.49197075087492237,
+            "hiconf_pairwise_increment": 0.2570566096439255,
+            "hiconf_read_threshold": 209.0,
+            "max_order_fitted": 3.0,
+            "n_hiconf": 79630.0,
+            "pairwise_increment": 0.029705376629061142,
+            "structured_nonadditive_fraction": 0.03048645847778564
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "201cbb33d8c5414690ff418d410fe4cc",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TEV",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:35:38.936984+00:00",
+          "duration_s": 0.046006,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": null,
+          "dataset_hash": "59cc4fbafd74",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.04796077169700075,
+            "additive_spearman_higher_order": 0.13400809835303948,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.004172636553301662,
+            "frac_dead": 0.00257019329864515,
+            "frac_order_ge2": 0.9995161249780057,
+            "n_alive": 158723.0,
+            "n_genotypes": 159132.0,
+            "n_sites": 4.0,
+            "noise_fraction": 0.33164627217445136,
+            "noise_fraction_median": 0.03467433978393708,
+            "nonadditive_variance_fraction": 0.9520392283029993,
+            "nonadditive_variance_fraction_alive": 0.9546253079480514,
+            "reliability_ceiling": 0.6683537278255487
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a97c021cdb294173b491e74dd9285f90",
+          "experiment": "rse_count",
+          "variant": {
+            "landscape": "TrpB4",
+            "measurement": "rse_count",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:35:35.415599+00:00",
+          "duration_s": 0.010134,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": "2011af81f409",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "rse_fraction": 0.013850415512465374,
+            "rse_pairs": 30.0,
+            "rse_pairs_examined": 2166.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "bb778fdbe44140c7bbec3d09e334cc8c",
+          "experiment": "stack_topk_headroom",
+          "variant": {
+            "landscape": "TrpB4",
+            "measurement": "stack_topk_headroom",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:35:35.238023+00:00",
+          "duration_s": 0.02707,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": "2011af81f409",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_null_fitting_cost": 77.0,
+            "additive_null_gain_fraction_b100": 0.5825404227475813,
+            "additive_null_hit_rate_b100": 0.0,
+            "global_optimum_fitness": 1.0,
+            "stack_topk_gain_fraction": 0.3970171372069397,
+            "stack_topk_hit_rate": 0.0,
+            "stack_topk_oracle_calls": 76.0,
+            "wild_type_fitness": 0.4080739252340478
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "d3f94a7582f1477bb88577f72c6677ea",
+          "experiment": "greedy_reachability",
+          "variant": {
+            "landscape": "TrpB4",
+            "measurement": "greedy_reachability",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:35:34.229619+00:00",
+          "duration_s": 0.042207,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": "2011af81f409",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "greedy_hit_rate_restarts_1": 0.0,
+            "greedy_hit_rate_restarts_100": 1.0,
+            "greedy_hit_rate_restarts_20": 1.0,
+            "greedy_hit_rate_restarts_5": 0.4,
+            "greedy_optimum_hit_rate": 0.4,
+            "greedy_oracle_calls": 1095.9,
+            "greedy_oracle_calls_restarts_1": 190.0,
+            "greedy_oracle_calls_restarts_100": 17181.8,
+            "greedy_oracle_calls_restarts_20": 4250.9,
+            "greedy_oracle_calls_restarts_5": 1095.9,
+            "n_seeds": 10.0,
+            "n_singles_available": 76.0,
+            "path_accessibility": 0.0
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c9b284a21ed1401790d7be370f717ded",
+          "experiment": "pairwise_fit",
+          "variant": {
+            "landscape": "TrpB4",
+            "measurement": "pairwise_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:35:24.264280+00:00",
+          "duration_s": 0.02594,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": "2011af81f409",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "cv_r2_additive": 0.25623096818327085,
+            "cv_r2_best": 0.7594317080091979,
+            "cv_r2_order_1": 0.25623096818327085,
+            "cv_r2_order_2": 0.6001855953660795,
+            "cv_r2_order_3": 0.7594317080091979,
+            "max_order_fitted": 3.0,
+            "pairwise_increment": 0.34395462718280867,
+            "structured_nonadditive_fraction": 0.5032007398259271
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "0f92f96305644993b226e57d1d8a21e0",
+          "experiment": "additive_fit",
+          "variant": {
+            "landscape": "TrpB4",
+            "measurement": "additive_fit",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:34:55.742897+00:00",
+          "duration_s": 0.037834,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": "2011af81f409",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "additive_r2_full": 0.2568300210184721,
+            "additive_spearman_higher_order": 0.19584088379019562,
+            "alphabet_size": 20.0,
+            "frac_above_wild_type": 0.0068623569556774695,
+            "frac_dead": 2.5136838665485235e-05,
+            "frac_order_ge2": 0.9995161158556894,
+            "n_alive": 159125.0,
+            "n_genotypes": 159129.0,
+            "n_sites": 4.0,
+            "nonadditive_variance_fraction": 0.7431699789815279,
+            "nonadditive_variance_fraction_alive": 0.74318030210199
+          },
+          "artifacts": [],
+          "error": null
+        },
         {
           "id": "7728910fe59344ef85ffa701dbce670e",
           "experiment": "greedy_reachability",
@@ -9469,8 +12066,13 @@
       "name": "Collapse monitoring",
       "phase": "3",
       "gate": true,
-      "state": "thresholds-failed",
-      "verdict": null,
+      "state": "blocked",
+      "verdict": {
+        "decision": "rescope",
+        "rationale": "The SIGReg weight sweep (90 cells, 6 assays, 5 arms, 3 seeds, all on --latent-norm) answers Step 3.2, and the answer is neither of the two the project expected. CONTROL FIRST, as the plan required: lambda=1 at three seeds reads 0.3375 / 0.2419 / 0.0929 against the 2026-11-29 single-seed 0.354 / 0.279 / 0.089, so the curve is about lambda and nothing else moved. MECHANISM: SIGReg was OUTVOTED, not inert -- spearman(lambda, rank) = +1.000, rank moves 0.8746 across the sweep which is 244 seed sd, and SIGReg's own statistic falls monotonically (spearman -1.000). The registered weight of 1.0 was roughly 30x too small, so Phase 3's collapse was a HYPERPARAMETER failure, not an architectural one. MY PRE-REGISTERED PREDICTION WAS WRONG: the driver predicted the frontier would not pass through the corner where both clauses hold, and at lambda=30 all four registered clauses PASS 3/3 (rank mean 1.2121, rank min 0.7931, one_step mean 0.1801, one_step max 0.2551). WHY THIS IS NOT 'go' ANYWAY: rank_preserved_vs_input is latent effective rank over input effective rank, so 1.0 means the latent carries exactly what it was given. At lambda=30 the mean is 1.2121 and two assays exceed 1.0 -- CAPSD at 2.5668 and Q6WV12 at 1.1006. A latent cannot preserve 2.57x what it was given. Above 1.0 the clause is satisfied by overshoot rather than by preservation, so the pass does not certify what the gate was written to certify. RESEARCH_PLAN.md already records the same pathology from the other direction, where pooling inflated the ratio by collapsing its denominator. The honest reading is therefore: the gate is ANSWERABLE and the registered weight was wrong, and the metric that answers it stops meaning what it was written to mean exactly where it starts passing. Not no-go, because the frontier does pass through; not go, because a clause satisfied at 2.57x certifies nothing. SCOPE: this does not touch H2/H3/H4, which were measured on the GP surrogate and not on World Model B's latent, so results/claim.md's claim is unchanged. It does un-block Steps 3.3 and 3.4, which were never run because this gate failed -- new GPU work and a cost decision for the user. Detail: results/sigreg_sweep.md.",
+        "decided_at": "2026-12-01T07:21:27+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [
         {
           "condition": "latent_effective_rank_ratio >= 0.5",
@@ -15233,6 +17835,83 @@
       "missing_experiments": [],
       "runs": [
         {
+          "id": "15043e8a96c646f19b7df4bac959e4bd",
+          "experiment": "reproducibility_check",
+          "variant": {
+            "from_commit": "83042ee",
+            "scope": "all CPU producers behind the claim",
+            "steps": "1.1,5.1,5.2,6.1-6.4"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:53:18.318284+00:00",
+          "duration_s": 0.036239,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": true,
+          "config_hash": "07807e73591e",
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "correlation_with_additive_max": 0.7868,
+            "files_byte_identical": 4.0,
+            "greedy_optimum_hit_rate_min": 0.0,
+            "keys_compared": 4322.0,
+            "max_abs_diff_phase5_synthetic": 3.331e-16,
+            "max_rel_diff_phase5_synthetic": 1.129e-15,
+            "nonadditive_variance_fraction_max": 0.9723,
+            "steps_reproduced": 7.0,
+            "substantive_differences": 0.0,
+            "surrogate_exact_trpb4_fitness_margin": -0.018
+          },
+          "artifacts": [
+            {
+              "path": "RELEASE.md",
+              "kind": "report",
+              "description": ""
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "e0e8b2267c7449ba8e39bb399d68ff7b",
+          "experiment": "reproducibility_check",
+          "variant": {
+            "from_commit": "c9b2a15",
+            "scope": "phase 6 end-to-end",
+            "steps": "6.1-6.4"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:34:23.355465+00:00",
+          "duration_s": 0.04221,
+          "git_sha": "83042eefd34d171b8acaef9e9ff06a3eaffabf23",
+          "git_dirty": false,
+          "config_hash": "1d4991708369",
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "correlation_with_additive_max": 0.7868,
+            "files_byte_identical": 4.0,
+            "keys_6_1_trust_region": 507.0,
+            "keys_6_2_h3": 706.0,
+            "keys_6_3_h4": 887.0,
+            "keys_6_4_horizon": 695.0,
+            "keys_compared": 2795.0,
+            "keys_differing": 0.0,
+            "steps_reproduced": 4.0,
+            "surrogate_exact_trpb4_fitness_margin": -0.018,
+            "surrogate_exact_trpb4_hit_margin": 0.0
+          },
+          "artifacts": [
+            {
+              "path": "RELEASE.md",
+              "kind": "report",
+              "description": ""
+            }
+          ],
+          "error": null
+        },
+        {
           "id": "dbc46132206345ca972cce16b394fc0a",
           "experiment": "seed_replication",
           "variant": {
@@ -15393,7 +18072,12 @@
       "phase": "8",
       "gate": false,
       "state": "not-started",
-      "verdict": null,
+      "verdict": {
+        "decision": "go",
+        "rationale": "Claim chosen and outline written: results/claim.md. The registered five-row decision table has NO row for the observed outcome set (H1 re-scoped, H2 fail, H3 fail, H4 not-decidable/fail, no-collapse re-scoped, headroom confirmed), and the nearest row -- 'H1 fails, do not write the paper' -- is wrong because the completed pipeline clears all four H1 clauses. So the table gains a sixth row rather than being bent; an amendment for an outcome it failed to anticipate, not a bar moved after a result missed it. THE CLAIM: on real combinatorial protein landscapes the planning advantage is bounded by SURROGATE FITNESS ACCURACY, not by search, and the standard planner-versus-baseline comparison cannot tell the two apart. It is bracketed from both sides and both halves reproduce byte-identically from committed code: the planner is not broken (Phase 5 crosses reciprocal sign epistasis on synthetic Potts landscapes) and the search is not the limit (6.3's surrogate_exact enumeration ceiling, which bounds ANY planner inside the learned surrogate, clears neither decisive H4 bar either). That moves the finding from 'our planner did not win' to 'nothing that searches this surrogate can win'. Contributions in order: the decomposition; the trajectory benchmark and its firewall (7 leaks, 3 unanticipated, 0 residual over 210 assays); 33 pre-registered thresholds reported in full including the one that proved unreadable; negative results with mechanisms; the open framework. The claim survived the SIGReg sweep unchanged -- the sweep moved one supporting bullet, from 'the latent collapse is architectural' to 'it was a hyperparameter 30x too small, here is the dose-response' -- because H2/H3/H4 were measured on the GP surrogate, not on World Model B's latent. Written and committed BEFORE the sweep's last 15 cells existed, with the addendum dated separately.",
+        "decided_at": "2026-12-01T07:24:59+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [],
       "missing_experiments": [],
       "runs": []
@@ -15404,7 +18088,12 @@
       "phase": "8",
       "gate": false,
       "state": "not-started",
-      "verdict": null,
+      "verdict": {
+        "decision": "go",
+        "rationale": "ICLR 2027 workshop track, suggested contribution deadline 1 Feb 2027, mandatory accepted-paper notification 26 Feb 2027 AoE, workshops 29-30 Apr 2027 (iclr.cc/Conferences/2027/CallForWorkshops, read 2026-12-01). Nine weeks out; matches the registered 'workshop first, fast feedback, low cost for a negative result'. MLCB 2027 queued as the archival home for the benchmark -- 8-page full-paper track with an opt-in PMLR section (MLCB2025 = PMLR v311); 2027 dates unpublished, 2026 closed 3/5 July for a 16-17 Nov meeting, so expect approx July 2027. REJECTED: ICML 2027 (abstract 14 Jan, paper 22 Jan 2027) -- 7 weeks and the wrong first venue for a pre-registered negative result; ICLR 2027 main track -- closed 25 Sep 2026; Nature-family -- out of reach as registered, now confirmed from outside, MULTI-evolve reached Science WITH wet-lab validation and this project has none. ONE OPEN ACTION WITH A DATE: ICLR 2027's accepted-workshop list publishes 7 Dec 2026; read it then and pick the workshop. If no biomolecular-design workshop is accepted, MLCB 2027 becomes primary. QUARTERLY LITERATURE RE-CHECK DISCHARGED, and it verified the pre-registration rather than undermining it: MULTI-evolve is now Science, 19 Feb 2026, DOI 10.1126/science.aea1820, and it succeeds by MEASURING pairwise epistasis rather than predicting it -- the same conclusion as this project's, from the opposite direction. Cerebra IS real and IS verified: Cerebra-Epistasis, bioRxiv 2026.09.24.753701, whose Results text reports the exact band PREREGISTRATION.md grounds H1's 0.55 bar on (0.65 itself vs Kermut 0.62, MULTI-evolve 0.61, ProteinNPT 0.56) on a Low-N higher-order extrapolation benchmark matching this project's registered protocol verbatim. So the bar H1 failed was grounded in a traceable band, and this project independently reproduced its nearest baseline (Kermut-sequence +0.631 vs published +0.614). The field also moved again: Cerebra-Epistasis reports 0.55 vs Kermut 0.35 and MULTI-evolve 0.19 on a held-out-2M epistasis benchmark. StructEvo remains a preprint only, arXiv 2609.39048. Detail: results/claim.md Part 3.",
+        "decided_at": "2026-12-01T06:03:28+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [],
       "missing_experiments": [],
       "runs": []
@@ -15414,8 +18103,13 @@
       "name": "Rescope options",
       "phase": "8",
       "gate": false,
-      "state": "not-started",
-      "verdict": null,
+      "state": "blocked",
+      "verdict": {
+        "decision": "rescope",
+        "rationale": "Option (a), benchmark + pre-registered negative result, is TAKEN -- but for a different reason than registered, and the difference is the result. (a) was registered as the honest paper 'if epistasis headroom is small'. Headroom is NOT small: nonadditive variance fraction reaches 0.9723 and greedy optimum hit rate falls to 0.00 (Step 1.1, go). The headroom is real and the surrogate cannot reach it. (b) the library/distribution formulation is NOT taken: it changes the objective while keeping the same learned surrogate, and Step 6.3's surrogate_exact enumeration ceiling already clears neither H4 bar inside that surrogate, so a distribution-valued objective hits the same wall after another full phase. (c) MolDreamer/CellDreamer is NOT taken as a rescope -- it shares no data, encoder, firewall or results, needs its own pre-registration, and taking it now would abandon a completed reportable result; recorded instead as the recommended next project. Full reasoning and evidence: results/claim.md Part 2.",
+        "decided_at": "2026-12-01T06:00:04+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [],
       "missing_experiments": [],
       "runs": []
@@ -15425,14 +18119,94 @@
       "name": "Reproducibility package",
       "phase": "8",
       "gate": false,
-      "state": "not-started",
+      "state": "complete",
       "verdict": null,
       "thresholds": [],
-      "missing_experiments": [
-        "licence_clearance",
-        "repro_package"
-      ],
-      "runs": []
+      "missing_experiments": [],
+      "runs": [
+        {
+          "id": "70bde81651a04f8faea92b81ff85041c",
+          "experiment": "repro_package",
+          "variant": {
+            "commit": "68dd708",
+            "plan_sha": "0c95b5b7dae2"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:06:38.124611+00:00",
+          "duration_s": 0.062454,
+          "git_sha": "68dd7086d069162801f94630546f2f1ad0068312",
+          "git_dirty": true,
+          "config_hash": "f7e457d6b517",
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "claim_citations_resolved": 17.0,
+            "data_register_published": 1.0,
+            "disclosures_recorded": 6.0,
+            "gates_registered": 9.0,
+            "model_card_rewritten": 1.0,
+            "plan_steps": 34.0,
+            "prereg_published": 1.0,
+            "runs_against_older_plan": 223.0,
+            "runs_from_dirty_tree": 334.0,
+            "runs_in_ledger": 382.0,
+            "scripts": 93.0,
+            "test_files": 26.0,
+            "tests_passing": 461.0,
+            "tests_skipped": 4.0,
+            "thresholds_registered": 33.0
+          },
+          "artifacts": [
+            {
+              "path": "RELEASE.md",
+              "kind": "report",
+              "description": ""
+            },
+            {
+              "path": "docs/model_cards/protein_dreamer_world_model.md",
+              "kind": "report",
+              "description": ""
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "3a2717d09a2a471889dbbf4f946476df",
+          "experiment": "licence_clearance",
+          "variant": {
+            "compiled": "2026-12-01",
+            "scope": "release dependency path"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T06:06:38.009132+00:00",
+          "duration_s": 0.03135,
+          "git_sha": "68dd7086d069162801f94630546f2f1ad0068312",
+          "git_dirty": true,
+          "config_hash": "2dec31f42f00",
+          "dataset_hash": null,
+          "seed": null,
+          "wandb_url": null,
+          "metrics": {
+            "blocks_contribution_4": 0.0,
+            "components_cleared": 7.0,
+            "components_excluded_on_licence": 3.0,
+            "gpl3_dependencies": 2.0,
+            "license_file_present": 1.0,
+            "open_items": 1.0,
+            "registered_risks_closed": 2.0,
+            "third_party_files_redistributed": 0.0
+          },
+          "artifacts": [
+            {
+              "path": "RELEASE.md",
+              "kind": "report",
+              "description": ""
+            }
+          ],
+          "error": null
+        }
+      ]
     }
   ]
 }

@@ -140,6 +140,16 @@ def clause(name: str, vals: list[float]) -> tuple[float, float, int, str]:
     return m, _sd(vals), n_pass, ("PASS" if ok else "FAIL")
 
 
+def per_assay_at(arm, src=None):
+    """Mean `rank_preserved_vs_input` per assay for one arm -- used to flag ratios > 1."""
+    out = {}
+    for r in cells(src):
+        if r["arm"] != arm or r["rank"] is None:
+            continue
+        out.setdefault(r["assay"], []).append(r["rank"])
+    return {a: (sum(v) / len(v) if v else None) for a, v in out.items()}
+
+
 def main() -> int:
     rows = cells()
     if not rows:
@@ -296,6 +306,28 @@ def _finish(L, J, rows, curve, arms) -> int:
         L += ["", ("**Step 3.2's gate is cleared by this configuration.**" if passed else
                    "**Step 3.2's gate is not cleared at any weight.** The verdict recorded "
                    "on 2026-11-29 and replicated at three seeds in Step 7.2 stands."), ""]
+
+        # A "preservation" ratio above 1.0 says the latent carries MORE effective rank
+        # than the input it is preserving, which is not a thing preservation can do. The
+        # clause is then satisfied by overshoot rather than by preservation, so a pass
+        # that depends on it does not certify what the gate was written to certify.
+        over = sorted(((a, v) for a, v in per_assay_at(best).items() if v is not None and v > 1.0),
+                      key=lambda kv: -kv[1])
+        if c["rank_mean"]["mean"] > 1.0 or over:
+            L += ["> **⚠ This pass is not a clean one, and the arithmetic says so.** "
+                  f"`rank_preserved_vs_input` is latent effective rank divided by input "
+                  f"effective rank, so 1.0 means the latent carries exactly what its input "
+                  f"had. At {best.replace('sig', 'lambda = ')} the mean is "
+                  f"**{c['rank_mean']['mean']:.4f}**"
+                  + (f", and {len(over)} of {J['n_assays']} assays exceed 1.0: "
+                     + ", ".join(f"**{a.split('_')[0]} {v:.4f}**" for a, v in over) if over else "")
+                  + ". A latent cannot preserve more than it was given, so above 1.0 the "
+                    "clause is being satisfied by overshoot rather than by preservation, and "
+                    "a gate pass resting on it does not certify absence of collapse. "
+                    "`RESEARCH_PLAN.md` already records the same pathology from the other "
+                    "direction, where pooling inflated the ratio by collapsing its "
+                    "denominator: a quantity that can exceed 1 by moving either term is not "
+                    "measuring preservation.", ""]
 
     # ---- what this is measured against ----
     L += ["## Against the readings this replaces", "",

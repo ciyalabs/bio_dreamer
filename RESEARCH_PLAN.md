@@ -1755,6 +1755,66 @@ which diverges outright, loses the task (aa@1 0.078, barely above the 1/20 chanc
 **Outputs.** `results/phase3_diagnostics.json`.
 
 
+
+### ⚖️ Verdict 2026-12-01 — Step 3.2 **RE-SCOPED**: the weight was wrong *and* the metric is
+
+The sweep ran: **90 cells**, 6 assays x 5 arms x 3 seeds, all on `--latent-norm`, 20 epochs,
+60,000 cap, batch pinned per assay. Pulled and **md5-verified against the pod before it was
+stopped**. Full report: `results/sigreg_sweep.md`.
+
+**The control was read before the curve, as registered.** λ = 1 at three seeds lands at
+**0.3375 / 0.2419 / 0.0929** against the 2026-11-29 single-seed **0.354 / 0.279 / 0.089**.
+Nothing but λ moved.
+
+| λ | `rank` mean | `rank` min | `one_step` mean | `one_step` max | latent eff. rank | SIGReg stat |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 0.3375 | 0.2419 | 0.0929 | 0.2423 | 22.28 | 0.0569 |
+| 3 | 0.4383 | 0.3504 | 0.1228 | 0.2505 | 28.38 | 0.0400 |
+| 10 | 0.6852 | 0.5860 | 0.1624 | 0.2736 | 43.54 | 0.0239 |
+| **30** | **1.2121** | **0.7931** | **0.1801** | **0.2551** | **78.15** | 0.0135 |
+| 1 + EMA | 0.4653 | 0.3283 | 0.1242 | 0.1937 | 29.96 | 0.0346 |
+
+**SIGReg was outvoted, not inert.** Spearman(λ, rank) **+1.000**; rank moves **0.8746**,
+which is **244 seed sd**; SIGReg's own statistic falls in step (spearman **−1.000**). The
+registered weight of 1.0 was about **30× too small**, so Phase 3's collapse is a
+**hyperparameter failure, not an architectural one**.
+
+**The prediction registered in `scripts/phase3_sigreg_sweep.sh` was wrong, and is recorded
+as wrong.** It said the frontier would not pass through the corner where both clauses hold.
+At λ = 30 all four registered clauses pass at **3/3 seeds**. It was also wrong about *why*:
+the limiting case said λ → ∞ preserves rank by learning nothing, and the untrained adapter
+scores 0.711–0.790 — but λ = 30 scores **1.2121**, above that band, with inverse-dynamics
+amino-acid top-1 flat at ~0.998 across every arm. The high-λ latent is not pinned at
+initialisation.
+
+**And the pass does not certify what the gate was written to certify.**
+`rank_preserved_vs_input` is latent effective rank over input effective rank, so 1.0 means
+"carries exactly what it was given". At λ = 30 the mean is **1.2121** and two assays exceed
+1.0 — **CAPSD 2.5668**, Q6WV12 1.1006. A latent cannot preserve 2.57× what it was given.
+Above 1.0 the clause is satisfied by **overshoot**, not preservation. This plan already
+records the same pathology from the opposite direction, where mean-pooling inflated the
+ratio by collapsing its *denominator* and PHOT read 1.2166. **The metric fails whichever
+term moves**, and it has now produced a misleading reading four times.
+
+So: **not `no-go`**, because the frontier does pass through. **Not `go`**, because a clause
+satisfied at 2.57× certifies nothing. **`rescope`.**
+
+**It also resolves the conflict Step 3.4 left open.** 3.4 recorded `GO` and noted that *"this
+does not override the Step 3.2 FAIL; the two measure different things and the conflict is the
+owner's to resolve."* Both readings were right: at λ = 1 the latent is **low-rank and still
+supports accurate one-step dynamics** — 3.3's predicted-versus-true reward correlation agrees
+to within 0.015 on all six assays, and 3.4's error does not compound over nine steps. Rank
+preservation and predictive accuracy are **not the same property**. Step 7.1's inverse
+ablation said the same thing from a third direction, and the diagnostics above say it from a
+fourth. The lesson is to measure both, not to trust whichever one passed.
+
+**What it does not touch.** H2, H3 and H4 were measured on the **GP surrogate**, not on
+World Model B's latent, so `surrogate_exact` and the Phase 8 claim are unaffected. See
+`results/claim.md`.
+
+**Outputs.** `results/sigreg_sweep.md`, `results/phase3_sigreg_sweep.json`,
+`results/sigreg_sweep/` (90 cells + logs).
+
 ---
 
 ## Step 3.3 — One-step accuracy `S` ✅
