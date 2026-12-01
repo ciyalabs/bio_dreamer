@@ -163,13 +163,23 @@ This is the table that matters, because it is per-claim rather than per-run.
 | **7.1** | the ten required ablations | 11 | **0** | **clean** |
 | **7.2** | 3 seeds on every headline | 6 | 1 | clean on 5 of 6 |
 | **3.2** | the collapse gate, re-read at 3 seeds | 35 | 13 | **22 clean**, and the three-seed re-read is among them |
-| **6.1 – 6.4** | **H3, H4, and the longer-horizon result — including `surrogate_exact`** | 76 | 76 | **all pre-fix: unreadable.** Recorded 2026-11-30 08:12–08:29 UTC, eight hours before `9f5757b` |
+| **6.1 – 6.4** | **H3, H4, and the longer-horizon result — including `surrogate_exact`** | 76 | 76 | pre-fix, so the flag is unreadable — **but all four were re-run on the committed tree on 2026-12-01 and reproduce byte-identically.** See §2.3 |
 | 0.x, 1.x, 2.1–2.4, 4.x, 5.x | groundwork, diagnostics, reward head, world models A/B, synthetic planner | 234 | 234 | pre-fix: unreadable |
 
-**The honest consequence, stated rather than buried: the claim's central diagnostic — Step
-6.3's `surrogate_exact` ceiling — sits on runs whose tree state cannot be read.** That is
-the single largest reproducibility defect in this package, it is named here rather than in a
-footnote, and §2.3 records what was done about it.
+**This was the single largest reproducibility defect in the package: the claim's central
+diagnostic — Step 6.3's `surrogate_exact` ceiling — sat on runs whose tree state could not
+be read.** It is now closed by measurement rather than by argument. All four Phase 6
+scripts were re-run on the committed tree and every one produced a **byte-identical** file:
+2,795 flattened keys across the four, zero differences, and `git status` reports no
+modification at all. §2.3 has the table.
+
+What that does and does not establish, stated precisely. It establishes that **the
+committed code reproduces the committed numbers** — the step that matters for a reader who
+wants to check the claim. It does **not** re-derive the chain back to raw data: the scripts
+read committed intermediate artifacts (`data/processed/mpnn_matrix.npz`,
+`data/processed/phase6_priors.npz`) that were themselves produced earlier under an
+unreadable flag. Those artifacts are tracked and therefore hashed by git, so they are fixed
+and checkable, but they are inputs to this reproduction rather than outputs of it.
 
 One further wrinkle, left in deliberately because it illustrates the flag better than any
 description: the two runs that record **this very step** were written before `RELEASE.md`
@@ -228,6 +238,28 @@ of a gate doing its job, and they are the reason Phase 3 has no rollout-accuracy
 | ESM-3/ESM-C/Cambrian in the dependency path | no — one docstring mention only |
 | upstream licences re-read today | ProteinMPNN (MIT), foldseek (GPL-3.0), HypercubeME (GPL-3.0) |
 | Kermut repository URL | **not located** — open item, citation only |
+
+### End-to-end reproduction of Phase 6 on the committed tree (2026-12-01)
+
+The four steps whose provenance flag is unreadable, re-run from committed code at commit
+`c9b2a15` and compared key by key against the files in the repository:
+
+| step | script | result JSON | keys compared | differences |
+|---|---|---|---:|---:|
+| 6.1 trust region | `scripts/phase6_trust_region.py` | `results/phase6_trust_region.json` | 507 | **0** |
+| 6.2 H3 | `scripts/phase6_h3.py` | `results/phase6_h3.json` | 706 | **0** |
+| **6.3 H4** | `scripts/phase6_h4.py` | `results/phase6_h4.json` | **887** | **0** |
+| 6.4 longer horizon | `scripts/phase6_horizon.py` | `results/phase6_horizon.json` | 695 | **0** |
+| | | **total** | **2,795** | **0** |
+
+Every file came back byte-identical, so `git status` shows no modification — the strongest
+form this check can take. The H4 re-run reprinted its own headline unchanged: `surrogate_exact`
+on TrpB4 at fitness **−0.018** and hit **+0.000**, on GB1 **+0.000** and **+0.000**, with
+`correlation_with_additive` **+0.7868**. Two notes on what the check is worth: these scripts
+do not themselves write tracker runs (`record_phase6_tracking.py` does), so re-running them
+added no ledger entries; and NaN values compare unequal to themselves, which is why a naive
+diff reports five spurious differences in `phase6_horizon.json` and a NaN-aware one reports
+none.
 
 ## 2.4 Reproducing it
 
