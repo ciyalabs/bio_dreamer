@@ -2,8 +2,8 @@
 
 _Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate with `bdtrack export`._
 
-- Steps complete: **19/34**
-- Runs recorded: **538** (4 failed, 412 from a dirty tree)
+- Steps complete: **20/34**
+- Runs recorded: **556** (4 failed, 412 from a dirty tree)
 - Gates open: **0** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -440,8 +440,28 @@ vs_literature is closed, not outstanding: Kermut-sequence reproduced at +0.631 a
 
 ## Phase 3 — World model B (deterministic)
 
-### 3.1 — Implement World Model B · `not-started`
-- Pending: `wm_b_training`
+### 3.1 — Implement World Model B · `complete`
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `6c99c0c6` | wm_b_training | assay=Q8WTC7_9CNID_Somermeyer_2022, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=0.9961, inverse_position_top1=1, latent_effective_rank_ratio=0.2192, one_step_vs_identity=0.2118, rank_preserved_vs_input=0.9877, sigreg_stat=0.01574 | 7996831 |
+| `c2aef8bc` | wm_b_training | assay=Q8WTC7_9CNID_Somermeyer_2022, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=0.9922, inverse_position_top1=0.9961, latent_effective_rank_ratio=0.1428, one_step_vs_identity=0.1687, rank_preserved_vs_input=0.6435, sigreg_stat=0.03531 | 7996831 |
+| `b83190b5` | wm_b_training | assay=Q8WTC7_9CNID_Somermeyer_2022, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.0625, one_step_vs_identity=0.06892, rank_preserved_vs_input=0.2816, sigreg_stat=0.08064 | 7996831 |
+| `9efd7d88` | wm_b_training | assay=Q6WV12_9MAXI_Somermeyer_2022, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=0.9961, inverse_position_top1=0.9961, latent_effective_rank_ratio=0.2319, one_step_vs_identity=0.1909, rank_preserved_vs_input=1.103, sigreg_stat=0.01275 | 7996831 |
+| `675525d4` | wm_b_training | assay=Q6WV12_9MAXI_Somermeyer_2022, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.1656, one_step_vs_identity=0.1677, rank_preserved_vs_input=0.7877, sigreg_stat=0.02313 | 7996831 |
+| `e04a9795` | wm_b_training | assay=Q6WV12_9MAXI_Somermeyer_2022, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.07031, one_step_vs_identity=0.0575, rank_preserved_vs_input=0.3344, sigreg_stat=0.0618 | 7996831 |
+| `b57f7a3f` | wm_b_training | assay=PHOT_CHLRE_Chen_2023, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.3259, one_step_vs_identity=0.03317, rank_preserved_vs_input=0.9254, sigreg_stat=0.01294 | 7996831 |
+| `23a25d52` | wm_b_training | assay=PHOT_CHLRE_Chen_2023, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.2026, one_step_vs_identity=0.03436, rank_preserved_vs_input=0.5753, sigreg_stat=0.02591 | 7996831 |
+| `2bdae4f6` | wm_b_training | assay=PHOT_CHLRE_Chen_2023, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.1538, one_step_vs_identity=0.03406, rank_preserved_vs_input=0.4368, sigreg_stat=0.03422 | 7996831 |
+| `59665587` | wm_b_training | assay=GFP_AEQVI_Sarkisyan_2016, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=0.9844, inverse_position_top1=1, latent_effective_rank_ratio=0.2093, one_step_vs_identity=0.1968, rank_preserved_vs_input=0.9139, sigreg_stat=0.02042 | 7996831 |
+| `a212f991` | wm_b_training | assay=GFP_AEQVI_Sarkisyan_2016, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=0.9883, inverse_position_top1=1, latent_effective_rank_ratio=0.1486, one_step_vs_identity=0.1477, rank_preserved_vs_input=0.6491, sigreg_stat=0.01984 | 7996831 |
+| `fbae8056` | wm_b_training | assay=GFP_AEQVI_Sarkisyan_2016, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=0.9961, inverse_position_top1=1, latent_effective_rank_ratio=0.06238, one_step_vs_identity=0.07164, rank_preserved_vs_input=0.2724, sigreg_stat=0.07475 | 7996831 |
+| `20787054` | wm_b_training | assay=D7PM05_CLYGR_Somermeyer_2022, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=0.9922, inverse_position_top1=1, latent_effective_rank_ratio=0.1899, one_step_vs_identity=0.2144, rank_preserved_vs_input=0.807, sigreg_stat=0.0134 | 7996831 |
+| `1be77748` | wm_b_training | assay=D7PM05_CLYGR_Somermeyer_2022, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.1585, one_step_vs_identity=0.1749, rank_preserved_vs_input=0.6734, sigreg_stat=0.021 | 7996831 |
+| `51b768f4` | wm_b_training | assay=D7PM05_CLYGR_Somermeyer_2022, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=1, latent_effective_rank_ratio=0.05811, one_step_vs_identity=0.06857, rank_preserved_vs_input=0.2469, sigreg_stat=0.06191 | 7996831 |
+| `68bea8a5` | wm_b_training | assay=CAPSD_AAV2S_Sinai_2021, seed=0, sigreg=30, state=residue | epochs=20, inverse_aa_top1=1, inverse_position_top1=0.9961, latent_effective_rank_ratio=0.6155, one_step_vs_identity=0.2291, rank_preserved_vs_input=2.373, sigreg_stat=0.003242 | 7996831 |
+| `26f516d0` | wm_b_training | assay=CAPSD_AAV2S_Sinai_2021, seed=0, sigreg=10, state=residue | epochs=20, inverse_aa_top1=0.9961, inverse_position_top1=1, latent_effective_rank_ratio=0.2257, one_step_vs_identity=0.2342, rank_preserved_vs_input=0.87, sigreg_stat=0.01305 | 7996831 |
+| `73b10882` | wm_b_training | assay=CAPSD_AAV2S_Sinai_2021, seed=0, sigreg=1, state=residue | epochs=20, inverse_aa_top1=0.9883, inverse_position_top1=1, latent_effective_rank_ratio=0.1173, one_step_vs_identity=0.2686, rank_preserved_vs_input=0.4521, sigreg_stat=0.04193 | 7996831 |
 
 ### 3.2 — Collapse monitoring **[GATE]** · `blocked`
 - Verdict: **rescope** (2026-12-01T07:21:27+00:00) The SIGReg weight sweep (90 cells, 6 assays, 5 arms, 3 seeds, all on --latent-norm) answers Step 3.2, and the answer is neither of the two the project expected. CONTROL FIRST, as the plan required: lambda=1 at three seeds reads 0.3375 / 0.2419 / 0.0929 against the 2026-11-29 single-seed 0.354 / 0.279 / 0.089, so the curve is about lambda and nothing else moved. MECHANISM: SIGReg was OUTVOTED, not inert -- spearman(lambda, rank) = +1.000, rank moves 0.8746 across the sweep which is 244 seed sd, and SIGReg's own statistic falls monotonically (spearman -1.000). The registered weight of 1.0 was roughly 30x too small, so Phase 3's collapse was a HYPERPARAMETER failure, not an architectural one. MY PRE-REGISTERED PREDICTION WAS WRONG: the driver predicted the frontier would not pass through the corner where both clauses hold, and at lambda=30 all four registered clauses PASS 3/3 (rank mean 1.2121, rank min 0.7931, one_step mean 0.1801, one_step max 0.2551). WHY THIS IS NOT 'go' ANYWAY: rank_preserved_vs_input is latent effective rank over input effective rank, so 1.0 means the latent carries exactly what it was given. At lambda=30 the mean is 1.2121 and two assays exceed 1.0 -- CAPSD at 2.5668 and Q6WV12 at 1.1006. A latent cannot preserve 2.57x what it was given. Above 1.0 the clause is satisfied by overshoot rather than by preservation, so the pass does not certify what the gate was written to certify. RESEARCH_PLAN.md already records the same pathology from the other direction, where pooling inflated the ratio by collapsing its denominator. The honest reading is therefore: the gate is ANSWERABLE and the registered weight was wrong, and the metric that answers it stops meaning what it was written to mean exactly where it starts passing. Not no-go, because the frontier does pass through; not go, because a clause satisfied at 2.57x certifies nothing. SCOPE: this does not touch H2/H3/H4, which were measured on the GP surrogate and not on World Model B's latent, so results/claim.md's claim is unchanged. It does un-block Steps 3.3 and 3.4, which were never run because this gate failed -- new GPU work and a cost decision for the user. Detail: results/sigreg_sweep.md.

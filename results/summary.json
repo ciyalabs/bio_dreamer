@@ -3,20 +3,20 @@
     "project": "ProteinDreamer",
     "plan_hash": "0c95b5b7dae2",
     "steps_total": 34,
-    "steps_complete": 19,
+    "steps_complete": 20,
     "steps_running": 0,
     "steps_partial": 2,
-    "steps_not_started": 3,
+    "steps_not_started": 2,
     "steps_thresholds_failed": 2,
     "steps_blocked": 8,
-    "runs_total": 538,
+    "runs_total": 556,
     "runs_failed": 4,
     "runs_dirty": 412,
     "runs_stale_plan": 223,
     "gates_open": 0,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-12-01T14:50:38+00:00",
+  "generated_at": "2026-12-01T18:48:55+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -12053,13 +12053,552 @@
       "name": "Implement World Model B",
       "phase": "3",
       "gate": false,
-      "state": "not-started",
+      "state": "complete",
       "verdict": null,
       "thresholds": [],
-      "missing_experiments": [
-        "wm_b_training"
-      ],
-      "runs": []
+      "missing_experiments": [],
+      "runs": [
+        {
+          "id": "6c99c0c6f25d42c68afdf36fc141c2e8",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.628240+00:00",
+          "duration_s": 0.022694,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "eb701fc96722",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.99609375,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.21919770538806915,
+            "one_step_vs_identity": 0.21176916360855103,
+            "rank_preserved_vs_input": 0.9876891602085748,
+            "sigreg_stat": 0.01574322208762169
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "c2aef8bcf5004465b0770d621c5e3903",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.533703+00:00",
+          "duration_s": 0.023192,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "f4187e0ba918",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.9921875,
+            "inverse_position_top1": 0.99609375,
+            "latent_effective_rank_ratio": 0.14281180500984192,
+            "one_step_vs_identity": 0.1687202900648117,
+            "rank_preserved_vs_input": 0.6434997643260868,
+            "sigreg_stat": 0.035306014120578766
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b83190b561bc4745ad28b8172fc7e850",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.436487+00:00",
+          "duration_s": 0.023889,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "2e78567fee86",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.06249602511525154,
+            "one_step_vs_identity": 0.06891956925392151,
+            "rank_preserved_vs_input": 0.2816026128246895,
+            "sigreg_stat": 0.08063958585262299
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "9efd7d88f1a841ac881b1e2ebfcd450c",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.341742+00:00",
+          "duration_s": 0.022344,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "65cf26e70514",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.99609375,
+            "inverse_position_top1": 0.99609375,
+            "latent_effective_rank_ratio": 0.23189102113246918,
+            "one_step_vs_identity": 0.1909264326095581,
+            "rank_preserved_vs_input": 1.1029018572504405,
+            "sigreg_stat": 0.012753321789205074
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "675525d40c3e402ba1b71e9e13dc4f75",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.244418+00:00",
+          "duration_s": 0.022576,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "3a1ef862020c",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.1656275987625122,
+            "one_step_vs_identity": 0.16765503585338593,
+            "rank_preserved_vs_input": 0.7877449734578276,
+            "sigreg_stat": 0.023127343505620956
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "e04a97953e1142918405925be89cb67a",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.146423+00:00",
+          "duration_s": 0.025815,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "c85829f554d2",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.07030808180570602,
+            "one_step_vs_identity": 0.057504188269376755,
+            "rank_preserved_vs_input": 0.3343937752507123,
+            "sigreg_stat": 0.06180402263998985
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "b57f7a3ff1ff48efb8e87e5032b6cb78",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "PHOT_CHLRE_Chen_2023",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:46.051469+00:00",
+          "duration_s": 0.023319,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "ab2335f4bc3b",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.32587292790412903,
+            "one_step_vs_identity": 0.03317408636212349,
+            "rank_preserved_vs_input": 0.925375560784319,
+            "sigreg_stat": 0.012942289933562279
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "23a25d521490433cbcab3086931548e2",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "PHOT_CHLRE_Chen_2023",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.942262+00:00",
+          "duration_s": 0.025839,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "b346ba5ebb81",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.2025814801454544,
+            "one_step_vs_identity": 0.034359972923994064,
+            "rank_preserved_vs_input": 0.5752670281627956,
+            "sigreg_stat": 0.02590814232826233
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "2bdae4f615f24acd85f8b30f43858788",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "PHOT_CHLRE_Chen_2023",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.835206+00:00",
+          "duration_s": 0.022996,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "8e2c7844b0bb",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.15380802750587463,
+            "one_step_vs_identity": 0.034061819314956665,
+            "rank_preserved_vs_input": 0.4367659216792991,
+            "sigreg_stat": 0.034219883382320404
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "5966558771d6421db2a88735e3736089",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "GFP_AEQVI_Sarkisyan_2016",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.742516+00:00",
+          "duration_s": 0.022774,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "c51d99f3d51e",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.984375,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.20926998555660248,
+            "one_step_vs_identity": 0.19684121012687683,
+            "rank_preserved_vs_input": 0.9139129558242931,
+            "sigreg_stat": 0.020421620458364487
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "a212f991a545433f81dcee8bf1c71786",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "GFP_AEQVI_Sarkisyan_2016",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.645029+00:00",
+          "duration_s": 0.026879,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "11f00c72dc89",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.98828125,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.14863117039203644,
+            "one_step_vs_identity": 0.1476605385541916,
+            "rank_preserved_vs_input": 0.649094287932991,
+            "sigreg_stat": 0.019838102161884308
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "fbae8056e2534f40a73d947260bd53d9",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "GFP_AEQVI_Sarkisyan_2016",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.551863+00:00",
+          "duration_s": 0.023136,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "b5910e87ba0e",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.99609375,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.062376681715250015,
+            "one_step_vs_identity": 0.07164473086595535,
+            "rank_preserved_vs_input": 0.27240818796480637,
+            "sigreg_stat": 0.07474638521671295
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "20787054652b424aa4619d5a1c291928",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "D7PM05_CLYGR_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.444144+00:00",
+          "duration_s": 0.023062,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "908ee349e8bd",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.9921875,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.1899189054965973,
+            "one_step_vs_identity": 0.2144044041633606,
+            "rank_preserved_vs_input": 0.8070371799306677,
+            "sigreg_stat": 0.01339825801551342
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "1be7774863404f238cdb5c618884bf93",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "D7PM05_CLYGR_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.348207+00:00",
+          "duration_s": 0.022786,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "808cb33c6d90",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.15845972299575806,
+            "one_step_vs_identity": 0.1748524159193039,
+            "rank_preserved_vs_input": 0.673355228352359,
+            "sigreg_stat": 0.021002646535634995
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "51b768f4ae484508a76367971ec6036a",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "D7PM05_CLYGR_Somermeyer_2022",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.253208+00:00",
+          "duration_s": 0.022732,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "307852d3dfa2",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.05810955539345741,
+            "one_step_vs_identity": 0.0685746818780899,
+            "rank_preserved_vs_input": 0.246929454385472,
+            "sigreg_stat": 0.06190797686576843
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "68bea8a586a44ad681b72a553d056f0c",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "CAPSD_AAV2S_Sinai_2021",
+            "seed": 0,
+            "sigreg": 30,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.158881+00:00",
+          "duration_s": 0.02326,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "4f4c401cc355",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 1.0,
+            "inverse_position_top1": 0.99609375,
+            "latent_effective_rank_ratio": 0.6155304312705994,
+            "one_step_vs_identity": 0.2290770709514618,
+            "rank_preserved_vs_input": 2.3725222298598756,
+            "sigreg_stat": 0.0032421709038317204
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "26f516d02b5f4cd3a416a7410dd5541d",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "CAPSD_AAV2S_Sinai_2021",
+            "seed": 0,
+            "sigreg": 10,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:45.053605+00:00",
+          "duration_s": 0.030623,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "3d02683c55c4",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.99609375,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.22570739686489105,
+            "one_step_vs_identity": 0.2342316210269928,
+            "rank_preserved_vs_input": 0.8699745606409257,
+            "sigreg_stat": 0.013050049543380737
+          },
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "73b10882aa40438cb9ad6a2e1791094d",
+          "experiment": "wm_b_training",
+          "variant": {
+            "assay": "CAPSD_AAV2S_Sinai_2021",
+            "seed": 0,
+            "sigreg": 1,
+            "state": "residue"
+          },
+          "status": "completed",
+          "started_at": "2026-12-01T18:48:44.918401+00:00",
+          "duration_s": 0.024812,
+          "git_sha": "7996831802c143ce97d4fef24e5b1687eb34c83a",
+          "git_dirty": false,
+          "config_hash": "faebfa31eba5",
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "epochs": 20.0,
+            "inverse_aa_top1": 0.98828125,
+            "inverse_position_top1": 1.0,
+            "latent_effective_rank_ratio": 0.11728349328041077,
+            "one_step_vs_identity": 0.2686101198196411,
+            "rank_preserved_vs_input": 0.4520616380070871,
+            "sigreg_stat": 0.041931115090847015
+          },
+          "artifacts": [],
+          "error": null
+        }
+      ]
     },
     {
       "id": "3.2",
