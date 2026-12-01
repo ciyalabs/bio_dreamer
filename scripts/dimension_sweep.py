@@ -230,9 +230,10 @@ def main() -> None:
           "**What a positive demonstration would need**, stated so it can be checked "
           "rather than argued: a design target with at least 8-16 variable positions, and "
           "a surrogate at ρ >= 0.8 on held-out variants of that target. `results/"
-          "reward_precision.md` shows the second is reachable -- a pairwise interaction "
-          "model on ~2,000 measurements -- and nothing in this project has yet tried the "
-          "first.", ""]
+          "surrogate_scaling.md` prices the second, and it is NOT free: at four sites "
+          "a pairwise model reaches rho 0.925 on 2,000 measurements, but at eight it "
+          "reaches only 0.727 and needs about 8,000 -- and that is on a landscape the "
+          "model class fits exactly. Nothing in this project has yet tried the first.", ""]
     OUT_MD.write_text("\n".join(L) + "\n")
     print(f"wrote {OUT_MD.relative_to(ROOT)}")
 

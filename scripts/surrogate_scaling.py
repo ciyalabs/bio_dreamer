@@ -22,6 +22,17 @@ architecture is **parameter efficiency**, which is a different claim from the fi
 prediction and transfer this project has been testing, and one that has not been refuted.
 
 Writes `results/surrogate_scaling.json` and `.md`.
+
+A CEILING, NOT AN ESTIMATE, and the numbers mean nothing without this. A Potts
+landscape IS exactly a field plus pairwise couplings, so the `pairwise` learner here is
+PERFECTLY SPECIFIED -- given enough data it recovers the truth and scores rho = 1.000,
+which it does at 8,000 measurements. Real landscapes are not purely pairwise: GB1's own
+audit puts cross-validated r2 at 0.610 for pairwise against 0.885 at order three, so a
+third of its structure is beyond this model class however much data it is given.
+
+So read these as the DATA COST UNDER IDEAL SPECIFICATION -- a lower bound on how many
+measurements rho >= 0.8 takes, and an upper bound on the accuracy a pairwise model can
+reach. On a real target both move the wrong way.
 """
 from __future__ import annotations
 
@@ -155,6 +166,10 @@ def _cell(args) -> list[dict]:
             yte = pl.fitness_many(test)
             Ste = encode(test, alpha)
             for budget in BUDGETS:
+                why = skip_reason(n_sites, budget)
+                if why:
+                    print(f"  sites={n_sites:3d} budget={budget} SKIPPED ({why})", flush=True)
+                    continue
                 tr = ["".join(rng.choice(alpha, size=n_sites)) for _ in range(budget)]
                 ytr = pl.fitness_many(tr)
                 Str = encode(tr, alpha)
@@ -181,6 +196,23 @@ def _cell(args) -> list[dict]:
     return rows
 
 
+MAX_CELL_GB = 8.0      # per-worker feature-matrix budget; see skip_reason()
+
+
+def skip_reason(n_sites: int, budget: int) -> str | None:
+    """Refuse cells whose feature matrix cannot be held, rather than thrashing on them.
+
+    The dual ridge needs the full n x d training matrix. At 32 sites d = 199,040, so
+    32,000 measurements is 25 GB in float32 PER WORKER -- three workers exceeded the
+    pod's 94 GB and the run stalled without finishing a cell or reporting anything.
+    Cells over the limit are recorded as skipped so the gap in the table is visible
+    rather than looking like a result that was never run.
+    """
+    d = n_sites * N_RES + (n_sites * (n_sites - 1) // 2) * N_RES ** 2
+    gb = (budget + N_TEST) * d * 4 / 1e9
+    return f"{gb:.0f} GB feature matrix" if gb > MAX_CELL_GB else None
+
+
 def main() -> None:
     tasks = [(n, s) for n in SITES for s in SEEDS]
     nw = workers(cap=len(tasks))
@@ -190,8 +222,9 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
 
     def m_(n, b, k):
-        return float(np.mean([r["rho"] for r in rows if r["n_sites"] == n
-                              and r["budget"] == b and r["model"] == k]))
+        v = [r["rho"] for r in rows if r["n_sites"] == n
+             and r["budget"] == b and r["model"] == k]
+        return float(np.mean(v)) if v else float("nan")
     kinds = ("additive", "pairwise", f"factorised-r{RANK}")
     L = ["# Can a fitted surrogate reach the accuracy planning needs, as the region grows?", "",
          f"Potts landscapes, {N_RES} residues per site. Trained on `budget` random "
@@ -205,8 +238,8 @@ def main() -> None:
             cells = []
             for k in kinds:
                 v = m_(n, b, k)
-                cells.append(f"**{v:+.3f}**" if v >= TARGET else f"{v:+.3f}")
-            pr = next(r for r in rows if r["n_sites"] == n and r["budget"] == b)
+                cells.append("—" if np.isnan(v)
+                             else (f"**{v:+.3f}**" if v >= TARGET else f"{v:+.3f}"))
             pa = {k: next(r["n_params"] for r in rows if r["n_sites"] == n
                           and r["model"] == k) for k in kinds}
             L.append(f"| {n} | {b} | " + " | ".join(cells)
