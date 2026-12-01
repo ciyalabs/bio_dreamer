@@ -308,26 +308,52 @@ def _finish(L, J, rows, curve, arms) -> int:
                    "on 2026-11-29 and replicated at three seeds in Step 7.2 stands."), ""]
 
         # A "preservation" ratio above 1.0 says the latent carries MORE effective rank
-        # than the input it is preserving, which is not a thing preservation can do. The
-        # clause is then satisfied by overshoot rather than by preservation, so a pass
-        # that depends on it does not certify what the gate was written to certify.
+        # than the input it is preserving, which is not a thing preservation can do.
+        #
+        # CORRECTED 2026-12-01 (second read). The first version of this block said the
+        # clause was "satisfied by overshoot rather than by preservation" and that the pass
+        # "rested on" it. That is a stronger claim than the arithmetic supports, so the
+        # clipped mean is now COMPUTED and reported rather than the inference asserted:
+        # clip every per-assay ratio at 1.0 and lambda = 30 still reads 0.9342 against a
+        # 0.70 bar, and the `min` clause passes untouched at 0.7931. The pass does not
+        # depend on the overshoot. What the overshoot does break is READABILITY: a
+        # statistic unbounded above cannot tell a latent that preserves its input from one
+        # that inflates it 2.57x, so the gate cannot certify ABSENCE OF COLLAPSE even when
+        # it passes -- and the aggregate hides a single pathological assay.
         over = sorted(((a, v) for a, v in per_assay_at(best).items() if v is not None and v > 1.0),
                       key=lambda kv: -kv[1])
         if c["rank_mean"]["mean"] > 1.0 or over:
-            L += ["> **⚠ This pass is not a clean one, and the arithmetic says so.** "
+            # Is the pass an artefact of the overshoot? Clip every assay at 1.0 and re-read.
+            at = per_assay_at(best)
+            vals = [v for v in at.values() if v is not None]
+            clipped = sum(min(1.0, v) for v in vals) / len(vals) if vals else float("nan")
+            survives = clipped >= BARS["rank_mean"]
+            L += ["> **⚠ This pass is readable only up to 1.0, and two assays are above it.** "
                   f"`rank_preserved_vs_input` is latent effective rank divided by input "
                   f"effective rank, so 1.0 means the latent carries exactly what its input "
                   f"had. At {best.replace('sig', 'lambda = ')} the mean is "
                   f"**{c['rank_mean']['mean']:.4f}**"
                   + (f", and {len(over)} of {J['n_assays']} assays exceed 1.0: "
                      + ", ".join(f"**{a.split('_')[0]} {v:.4f}**" for a, v in over) if over else "")
-                  + ". A latent cannot preserve more than it was given, so above 1.0 the "
-                    "clause is being satisfied by overshoot rather than by preservation, and "
-                    "a gate pass resting on it does not certify absence of collapse. "
-                    "`RESEARCH_PLAN.md` already records the same pathology from the other "
+                  + ". A latent cannot preserve more than it was given.", "",
+                  "> **The pass is not an artefact of that, and this is checked rather than "
+                  f"assumed.** Clip every per-assay ratio at 1.0 and the mean reads "
+                  f"**{clipped:.4f}** against the `>= {BARS['rank_mean']}` bar — "
+                  + ("still a pass" if survives else "a fail") +
+                  f" — while the `min` clause passes untouched at "
+                  f"**{c['rank_min']['mean']:.4f}**. So the frontier really does pass "
+                  "through the gate's corner.", "",
+                  "> **What the overshoot breaks is readability, which is what the gate was "
+                  "for.** A statistic unbounded above cannot distinguish a latent that "
+                  "preserves its input from one that inflates it "
+                  + (f"{max(v for _, v in over):.2f}x" if over else "beyond 1.0") +
+                  ", so a pass cannot certify *absence of collapse* — only that the "
+                  "quantity moved. And the aggregate hides the per-assay story: "
+                  + (", ".join(f"{a.split('_')[0]} at {v:.4f}" for a, v in over) if over else "")
+                  + ". `RESEARCH_PLAN.md` records the same pathology from the other "
                     "direction, where pooling inflated the ratio by collapsing its "
-                    "denominator: a quantity that can exceed 1 by moving either term is not "
-                    "measuring preservation.", ""]
+                    "*denominator*: a quantity that can exceed 1 by moving either term is "
+                    "not measuring preservation, whichever way it errs.", ""]
 
     # ---- what this is measured against ----
     L += ["## Against the readings this replaces", "",

@@ -1791,13 +1791,36 @@ initialisation.
 `rank_preserved_vs_input` is latent effective rank over input effective rank, so 1.0 means
 "carries exactly what it was given". At λ = 30 the mean is **1.2121** and two assays exceed
 1.0 — **CAPSD 2.5668**, Q6WV12 1.1006. A latent cannot preserve 2.57× what it was given.
-Above 1.0 the clause is satisfied by **overshoot**, not preservation. This plan already
-records the same pathology from the opposite direction, where mean-pooling inflated the
-ratio by collapsing its *denominator* and PHOT read 1.2166. **The metric fails whichever
-term moves**, and it has now produced a misleading reading four times.
 
-So: **not `no-go`**, because the frontier does pass through. **Not `go`**, because a clause
-satisfied at 2.57× certifies nothing. **`rescope`.**
+> **A correction, because the first draft of this verdict overstated it.** That draft said
+> the clause was "satisfied by overshoot, not preservation" and that the pass "rested on"
+> the overshoot. **The arithmetic does not support that, and it is now computed rather than
+> inferred:** clip every per-assay ratio at 1.0 and λ = 30 reads **0.9342** against the
+> `>= 0.70` bar — still a pass — and the `min >= 0.50` clause passes **untouched** at
+> 0.7931. Drop CAPSD entirely and the mean is 0.9411. **The frontier really does pass
+> through the gate's corner, and no part of that depends on a ratio above 1.0.**
+
+What the overshoot actually breaks is **readability, which is the whole purpose of a
+collapse gate**. A statistic unbounded above cannot distinguish a latent that *preserves*
+its input from one that *inflates* it 2.57×; both read as "pass". So the gate can certify
+that the quantity moved, but not **absence of collapse** — which is the only thing it was
+written to certify. And the aggregate conceals a single pathological assay: CAPSD, the same
+assay whose λ = 1 failure mode was a norm explosion (latent sd 3.35 → 6.7e5), is the one
+reading 2.5668. This plan already records the same pathology from the opposite direction,
+where mean-pooling inflated the ratio by collapsing its *denominator* and PHOT read 1.2166.
+**The metric fails whichever term moves**, and it has now produced an unreadable figure four
+times.
+
+So: **not `no-go`**, because the frontier does pass through — robustly, not marginally.
+**Not `go`**, because the statistic that reports the pass cannot tell preservation from
+inflation, and one assay demonstrates the difference. **`rescope`.**
+
+**The arm worth reading is λ = 10, not λ = 30.** It is the strongest configuration whose
+every per-assay figure is *interpretable* — the maximum is 0.7515, nothing above 1.0 — and it
+misses the gate on **one clause by 0.0148** (mean rank 0.6852 against 0.70), passing the
+other three. λ = 30 buys the last 0.015 of that clause by pushing two assays into the range
+where the number stops meaning anything. A re-read of Steps 3.3/3.4 should therefore cover
+**λ = 10 and λ = 30 against a λ = 1 control in the same pass**, not λ = 30 alone.
 
 **It also resolves the conflict Step 3.4 left open.** 3.4 recorded `GO` and noted that *"this
 does not override the Step 3.2 FAIL; the two measure different things and the conflict is the
@@ -1877,6 +1900,68 @@ exists only because the registered design could not be run as written.
 the two measure different things and the conflict is the owner's to resolve.
 
 **Outputs.** `results/rollout_B.md`.
+
+---
+
+### 🔭 Re-read registered 2026-12-01 — do Steps 3.3/3.4 survive the λ that fixes Step 3.2?
+
+**Written before the run. `scripts/phase3_lambda_rollout.sh` carries the same text.**
+
+Step 3.2's `rescope` established that the collapse was a **hyperparameter failure**:
+`spearman(λ, rank_preserved) = +1.000` and at λ = 30 all four registered clauses pass 3/3.
+Steps 3.3 and 3.4 above were both measured at **λ = 1**, the weight now known to be ~30×
+too small. So the open question is not whether rank comes back — it does — but whether a
+latent with its rank restored is still **usable**.
+
+**What is already answered, and is therefore not the reason for this run.** The sweep's
+`one_step_vs_identity` is the *same quantity* as Step 3.3's `latent_vs_identity`;
+cross-checked at λ = 1 they agree to 0.004–0.08 across the six assays, the gap being split,
+n and seed. It already rises monotonically:
+
+| λ | 1 | 3 | 10 | 30 | ceiling |
+|---|---:|---:|---:|---:|---:|
+| `one_step_vs_identity` | 0.0929 | 0.1228 | 0.1624 | 0.1801 | 0.25 |
+
+**Raising λ buys rank and spends one-step accuracy**, and by λ = 30 it has spent 72% of the
+headroom under its own registered ceiling. **Half of Step 3.3 needs no pod.**
+
+**What is not answered anywhere**, and is the reason for the run — the half Step 3.3's own
+rationale calls *"what actually matters for planning"*: `reward_vs_identity` and
+`reward_corr_predicted_vs_true`, reward error **through the predicted latent**; and Step
+3.4's k = 1…9 curve, specifically `reward_corr` at k = 9. `train_wm_b.py` measures neither.
+
+**Design.** λ ∈ {1, 10, 30} × 6 planning assays, seed 0, arms concurrent per assay. λ = 1 is
+re-run rather than taken from `results/pod_phase3/` for the reason the sweep re-ran it: a
+curve whose control comes from another pod, checkpoint and code revision is not a curve.
+**λ = 10 is in the grid because it is the strongest arm whose every per-assay figure is
+interpretable** — maximum 0.7515, nothing above 1.0 — missing the gate on one clause by
+0.0148. Reading the rollout only at λ = 30 would measure the arm whose rank figure cannot be
+read.
+
+**The prediction, recorded before the run.**
+
+| | prediction | basis | confidence |
+|---|---|---|---|
+| **P1** | `latent_vs_identity` rises ~1.7× at λ = 10 and ~1.9× at λ = 30 | same quantity as the sweep's, already measured | near-certain — a harness check, not a finding |
+| **P2** | `reward_corr_predicted_vs_true` falls below the entire λ = 1 band (0.9776–0.9976) on ≥ 4 of 6 assays at λ = 30, but stays above 0.90 | the floor because inverse-dynamics aa top-1 is flat at ~0.998 in every sweep arm, so the latent still steps | high |
+| **P3** | Step 3.4's `latent_vs_identity` stays **flat in k** at every λ — it does not compound — just at a higher level | at λ = 1 it is flat or *falling* (PHOT 0.042 → 0.027 over k = 1…9; CAPSD 0.218 → 0.230). That flatness is the **identity baseline degrading** as the true state moves k residues away, not evidence the model composes | high |
+| **P4** | `reward_corr` at k = 9 degrades more at higher λ; CAPSD at λ = 30 ends below its own λ = 1 value of 0.8348 | CAPSD is the pathological cell (rank 2.5668) and already the worst composer at λ = 1 | moderate |
+| **P5** | **No λ gives both readable rank preservation and λ = 1's reward accuracy.** The frontier is real and has no free point on it | the trade is already visible on the one-step axis; this extends it to the reward axis | **moderate only — this is the one worth measuring** |
+
+**If P5 is wrong, that is the better outcome and it changes a verdict.** If λ = 10 preserves
+rank at 0.6852 with every assay readable *and* holds reward correlation inside the λ = 1
+band, Phase 3 has a world model that is both rank-preserving and rollout-capable — a
+**positive** result this project does not currently have — and Step 3.2's `rescope` should be
+revisited rather than left standing.
+
+**What this run cannot change.** The paper's claim. H2/H3/H4 were measured on the **GP
+surrogate**, and `surrogate_exact` bounds search inside that GP; nothing here routes through
+World Model B's latent. This is a Phase 3 result, registered as such.
+
+**Cost, from measured wall clock rather than estimate.** CAPSD binds it: 13.9 min to encode
+(52.3 GB) and ~104 min for one 20-epoch cell at batch 24. Arms run concurrently and the job
+is not FLOP-bound, so 3 arms cost about what 1 does. Eval is nearly free — 13 s to 2.3 min
+per assay, measured. **≈ 4.3 h of compute, ≈ 5 h of pod.**
 
 ---
 

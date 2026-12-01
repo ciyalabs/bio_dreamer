@@ -302,10 +302,18 @@ registered clauses pass at 3/3 seeds. It is recorded as wrong rather than reinte
 **And the pass does not mean what the gate meant.** `rank_preserved_vs_input` is latent
 effective rank over input effective rank, so 1.0 is "carries exactly what it was given". At
 λ = 30 the mean is **1.2121**, and two assays exceed 1.0 — **CAPSD at 2.5668** and Q6WV12 at
-1.1006. A latent cannot preserve 2.57× what it was given. Above 1.0 the clause is satisfied
-by overshoot, not by preservation. This project already recorded the same pathology from the
-other direction, where pooling inflated the ratio by collapsing its denominator; the metric
-fails whichever term moves.
+1.1006. A latent cannot preserve 2.57× what it was given.
+
+**Corrected on a second read.** The first draft of this section said the clause was
+"satisfied by overshoot, not by preservation", which implies the pass depends on the
+overshoot. It does not: clip every per-assay ratio at 1.0 and the mean is **0.9342**, still
+over the 0.70 bar, and the `min` clause passes untouched at 0.7931. **The frontier passes
+through the gate's corner robustly.** What the overshoot breaks is *readability*: a statistic
+unbounded above reads "pass" both for a latent that preserves its input and for one that
+inflates it 2.57×, so it cannot certify **absence of collapse**, which is the only thing a
+collapse gate is for. This project already recorded the same pathology from the other
+direction, where pooling inflated the ratio by collapsing its denominator; the metric fails
+whichever term moves.
 
 Step 3.2 is therefore recorded **`rescope`**: the gate is answerable and the registered
 weight was wrong, and the metric that answers it stops meaning what it was written to mean
@@ -325,8 +333,9 @@ the replacement is a better result:
 > weight, and the collapse is a **hyperparameter failure, not an architectural one**. A
 > 30-fold weight sweep recovers rank monotonically, 244 seed sd of movement, with the
 > regulariser's own statistic falling in step. What the sweep also shows is that the gate
-> written to detect collapse is satisfied by overshoot at the weight that fixes it — so the
-> finding is about both the model and the measurement.
+> written to detect collapse becomes unreadable at the weight that fixes it: above 1.0 it
+> reports "preserved" and "inflated 2.57x" identically — so the finding is about both the
+> model and the measurement.
 
 That is a stronger contribution than a failure: a diagnosed error with an intervention curve
 behind it, plus a metric defect demonstrated rather than asserted.

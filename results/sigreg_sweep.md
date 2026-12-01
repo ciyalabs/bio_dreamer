@@ -66,7 +66,11 @@ Best arm by `rank_preserved` mean: **lambda = 30**.
 
 **Step 3.2's gate is cleared by this configuration.**
 
-> **⚠ This pass is not a clean one, and the arithmetic says so.** `rank_preserved_vs_input` is latent effective rank divided by input effective rank, so 1.0 means the latent carries exactly what its input had. At lambda = 30 the mean is **1.2121**, and 2 of 6 assays exceed 1.0: **CAPSD 2.5668**, **Q6WV12 1.1006**. A latent cannot preserve more than it was given, so above 1.0 the clause is being satisfied by overshoot rather than by preservation, and a gate pass resting on it does not certify absence of collapse. `RESEARCH_PLAN.md` already records the same pathology from the other direction, where pooling inflated the ratio by collapsing its denominator: a quantity that can exceed 1 by moving either term is not measuring preservation.
+> **⚠ This pass is readable only up to 1.0, and two assays are above it.** `rank_preserved_vs_input` is latent effective rank divided by input effective rank, so 1.0 means the latent carries exactly what its input had. At lambda = 30 the mean is **1.2121**, and 2 of 6 assays exceed 1.0: **CAPSD 2.5668**, **Q6WV12 1.1006**. A latent cannot preserve more than it was given.
+
+> **The pass is not an artefact of that, and this is checked rather than assumed.** Clip every per-assay ratio at 1.0 and the mean reads **0.9342** against the `>= 0.7` bar — still a pass — while the `min` clause passes untouched at **0.7931**. So the frontier really does pass through the gate's corner.
+
+> **What the overshoot breaks is readability, which is what the gate was for.** A statistic unbounded above cannot distinguish a latent that preserves its input from one that inflates it 2.57x, so a pass cannot certify *absence of collapse* — only that the quantity moved. And the aggregate hides the per-assay story: CAPSD at 2.5668, Q6WV12 at 1.1006. `RESEARCH_PLAN.md` records the same pathology from the other direction, where pooling inflated the ratio by collapsing its *denominator*: a quantity that can exceed 1 by moving either term is not measuring preservation, whichever way it errs.
 
 ## Against the readings this replaces
 
