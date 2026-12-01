@@ -1,0 +1,58 @@
+[
+  {
+    "held_out": "CAPSD_AAV2S_Sinai_2021",
+    "n_doubles": 10833,
+    "transfer_rho": -0.0021922871337567984,
+    "eps_sd": 1.9270200997379905,
+    "local_rho": 0.31150420888393077
+  },
+  {
+    "held_out": "D7PM05_CLYGR_Somermeyer_2022",
+    "n_doubles": 9517,
+    "transfer_rho": 0.07711138023839996,
+    "eps_sd": 6097.78728979746,
+    "local_rho": 0.24384456923374556
+  },
+  {
+    "held_out": "GFP_AEQVI_Sarkisyan_2016",
+    "n_doubles": 11954,
+    "transfer_rho": 0.009799989514808594,
+    "eps_sd": 0.2911438167397585,
+    "local_rho": 0.13397597824122656
+  },
+  {
+    "held_out": "PHOT_CHLRE_Chen_2023",
+    "n_doubles": 176,
+    "transfer_rho": -0.045362095531587064,
+    "eps_sd": 0.19006313792270282,
+    "local_rho": 0.8379416012116517
+  },
+  {
+    "held_out": "Q6WV12_9MAXI_Somermeyer_2022",
+    "n_doubles": 15717,
+    "transfer_rho": 0.03439788893929407,
+    "eps_sd": 2340.4974197116317,
+    "local_rho": 0.2066185878895562
+  },
+  {
+    "held_out": "Q8WTC7_9CNID_Somermeyer_2022",
+    "n_doubles": 10822,
+    "transfer_rho": 0.04801388876347784,
+    "eps_sd": 1376.447337261933,
+    "local_rho": 0.15015215102730803
+  },
+  {
+    "held_out": "SPG1_STRSG_Wu_2016",
+    "n_doubles": 2091,
+    "transfer_rho": -0.18038607484286726,
+    "eps_sd": 0.9529246736011576,
+    "local_rho": 0.7308597436086114
+  },
+  {
+    "held_out": "F7YBW8_MESOW_Aakre_2015",
+    "n_doubles": 499,
+    "transfer_rho": 0.2801757774023591,
+    "eps_sd": 0.3271463903164316,
+    "local_rho": 0.6980937873902276
+  }
+]
