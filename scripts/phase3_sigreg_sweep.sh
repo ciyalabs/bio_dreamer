@@ -136,12 +136,13 @@ say "0  environment"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 CORES=$(nproc)
 RAM_GB=$(awk '/MemTotal/ {printf "%.0f", $2/1048576}' /proc/meminfo)
+NGPU=$(nvidia-smi -L | grep -c '^GPU ')
 CELLS=$(( ${#LAMBDAS[@]} * ${#SEEDS[@]} + ${#SEEDS[@]} ))   # lambdas + the EMA arm
 (( JOBS > 0 )) || JOBS=$CELLS
 export OMP_NUM_THREADS=$(( CORES / JOBS > 1 ? CORES / JOBS : 1 ))
 export MKL_NUM_THREADS=$OMP_NUM_THREADS OPENBLAS_NUM_THREADS=$OMP_NUM_THREADS
-echo "$CORES cores, ${RAM_GB} GB RAM, $CELLS cells/assay, $JOBS concurrent, \
-$OMP_NUM_THREADS threads each"
+echo "$CORES cores, ${RAM_GB} GB RAM, $NGPU GPU(s), $CELLS cells/assay, \
+$JOBS concurrent, $OMP_NUM_THREADS threads each"
 $PY - <<'PY'
 import shutil, torch
 assert torch.cuda.is_available(), "no CUDA -- this needs a GPU pod"
@@ -153,9 +154,10 @@ PY
 
 # cell: assay, arm label, train batch, extra flags...
 cell() {
-  local assay="$1" arm="$2" tb="$3"; shift 3
+  local assay="$1" arm="$2" tb="$3" gpu="$4"; shift 4
   local out="$OUT_DIR/${assay}__${arm}.json"
   [[ -f "$out" ]] && { echo "  have $arm"; return 0; }
+  CUDA_VISIBLE_DEVICES="$gpu" \
   $PY -I scripts/train_wm_b.py --assay "$assay" --state residue --latent-norm \
       --epochs "$EPOCHS" --batch "$tb" --max-transitions "$CAP" --track-step none \
       "$@" --out "$out" > "$OUT_DIR/${assay}__${arm}.log" 2>&1
@@ -180,12 +182,14 @@ for A in "${ASSAYS[@]}"; do
   n=0
   for lam in "${LAMBDAS[@]}"; do
     for s in "${SEEDS[@]}"; do
-      cell "$A" "sig${lam}__seed${s}" "$TB" --sigreg "$lam" --seed "$s" &
+      cell "$A" "sig${lam}__seed${s}" "$TB" $(( n % NGPU )) \
+           --sigreg "$lam" --seed "$s" &
       n=$(( n + 1 )); (( n % JOBS )) || wait
     done
   done
   for s in "${SEEDS[@]}"; do
-    cell "$A" "sig1_ema__seed${s}" "$TB" --sigreg 1 --ema-decay 0.996 --seed "$s" &
+    cell "$A" "sig1_ema__seed${s}" "$TB" $(( n % NGPU )) \
+         --sigreg 1 --ema-decay 0.996 --seed "$s" &
     n=$(( n + 1 )); (( n % JOBS )) || wait
   done
   wait
