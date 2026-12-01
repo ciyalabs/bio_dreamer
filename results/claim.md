@@ -1,0 +1,242 @@
+# Step 8.1 — the claim, Step 8.3 — the rescope, Step 8.2 — the venue
+
+**Hand-written, not generated.** Every number below names the file it comes from, and every
+one was read from the committed record rather than from memory. Written **2026-12-01, while
+the SIGReg weight sweep's last 15 cells were still running and unread** — for the same
+reason the sweep's prediction and Phase 8's execution plan were written before their
+results existed. An addendum at the end records whether the sweep changed anything. It is
+dated separately so that it can be checked.
+
+---
+
+# Part 1 — Step 8.1: what this paper claims
+
+## 1.1 The registered decision table has no row for what happened
+
+`RESEARCH_PLAN.md` Step 8.1 registered five outcome branches. The observed outcome set
+matches none of them.
+
+| hypothesis | registered branches assume | observed | source |
+|---|---|---|---|
+| **H1** (2.2) | ✓ or ✗ | **re-scoped** | `bdtrack show 2.2`; `data/processed/h1_verdict_step25.json` |
+| **H2** (4.2) | ✓ or ✗ | **✗** | `bdtrack show 4.2`; `results/h2_dynamics.md` |
+| **H3** (6.2) | *not in the table at all* | **✗** | `bdtrack show 6.2`; `results/h3_policy.md` |
+| **H4** (6.3) | ✓ or ✗ | **not decidable as registered**, ✗ where measurable | `bdtrack show 6.3`; `results/h4_planning.md` |
+| **no-collapse** (3.2) | *not in the table at all* | **✗** | `results/pooled_vs_residue_gate.md` |
+| Step 1.1 | rescope-or-not | **not rescoped** — headroom confirmed | `bdtrack show 1.1` |
+
+Two of the five registered rows are unreachable because they are keyed on H2 and H4
+*together with* an H1 that passed cleanly, and H1 did neither. The branch that fits best,
+`H1 ✗ → do not write the paper`, is wrong, because H1 did not simply fail: the completed
+pipeline clears all four of its clauses. Rounding to it would discard a result.
+
+**So the table gains a sixth row rather than being bent to fit:**
+
+| Outcome | Paper |
+|---|---|
+| **H1 re-scoped, H2 ✗, H3 ✗, H4 ✗/undecidable, no-collapse ✗, headroom ✓** | **The surrogate, not the search.** The benchmark and the pre-registered ledger are the contribution; the negative result has a mechanism and an upper bound, and the mechanism is located in the fitness model rather than in the planner. |
+
+This is an honest amendment, not a post-hoc threshold change: no threshold was edited at
+any point in this project, and the amendment adds a row for an outcome the original table
+failed to anticipate rather than moving a bar that a result failed to clear.
+
+## 1.2 The claim, in one sentence
+
+> On real combinatorial protein landscapes, the planning advantage that model-based design
+> is supposed to deliver is bounded by **surrogate fitness accuracy**, not by search — and
+> the standard planner-versus-baseline comparison cannot tell the two apart.
+
+## 1.3 Why that is a claim and not a shrug
+
+It is bracketed from both sides, by two measurements neither of which is the usual
+planner-beats-baseline table.
+
+**The planner is not broken.** On synthetic Potts landscapes it crosses reciprocal sign
+epistasis — the exact structure that defeats greedy hill climbing. Step 5.1 `go`, Step 5.2
+`go`, 5/5 registered experiments. `results/phase5_synthetic.json`,
+`results/phase5_real_ruggedness.json`.
+
+**The search is not the limit.** Step 6.3 priced an enumeration ceiling,
+`surrogate_exact`, which bounds *any* planner operating inside the learned surrogate.
+**It clears neither decisive H4 bar either.** `optimum_hit_rate_margin_over_best_baseline`
+0.00 against a bar of > 0.1 and `best_fitness_margin_over_best_baseline` 0.00 against
+> 0.05, over 16 variants. A perfect optimiser inside this surrogate does not beat the
+baselines, so no planner can. `results/phase6_h4.json`, `results/h4_planning.md`.
+
+Those two together move the finding from *"our planner did not win"* to *"nothing that
+searches this surrogate can win"*. And the surrogate's own accounting says why:
+
+| what was added to the fitness model | margin | registered bar | source |
+|---|---:|---|---|
+| the whole 266k reward head over `RidgeCV(pooled_embedding ++ mutation_count)` | **+0.019**, and it **loses on median** | — | `RESEARCH_PLAN.md` §2.2; `data/processed/h1_benchmark.json` |
+| published MSA-Transformer alignment prior | **+0.096** | > 0.05 **PASS** | `data/processed/gp_reward_zs-msa-transformer.json` |
+| ProteinMPNN site/structure kernel (Kermut eq. 1–2) | **+0.021** | > 0.05 **FAIL** | `data/processed/gp_reward_zs-msa-transformer_structkern.json` |
+| ProteinMPNN as a scalar mean term | **−0.002** | — | Step 2.4 |
+
+**61% of the reward head's +0.409 was a mutation counter** (within-order ρ +0.161 against
+the composite GP's +0.417). The project's own learned representation contributes +0.019 to
+a pipeline whose decisive component is a published alignment prior.
+
+And one detail that has to be in the paper because leaving it out would be the dishonest
+version: **the single configuration that clears all four H1 clauses contains a component
+that failed its own pre-registered threshold.** `gp_structure_kernel` reaches
+`spearman_mean` **0.5741** and `frac_assays_beating_null` **0.9091** (10 of 11 assays),
+clearing every H1 bar — while `structure_kernel_margin`, the threshold registered to decide
+whether that very kernel was worth including, measured **+0.0209** against a bar of > 0.05
+and **failed**. The registered primary, `gp_zeroshot_mean`, reaches 0.5247 and misses the
+0.55 bar. Source: `data/processed/h1_verdict_step25.json`, `bdtrack show 2.5`.
+
+## 1.4 The contributions, in the order the paper should make them
+
+1. **The decomposition.** Exact enumeration inside the learned surrogate as an upper bound
+   on any planner, paired with a synthetic landscape on which the same planner provably
+   succeeds. Neither half is informative alone; together they localise the failure. This is
+   the methodological contribution and it is cheap to adopt.
+2. **The trajectory benchmark and its leakage firewall.** 7 leaks found and excluded, **3 of
+   them unanticipated**; 23 firewall tests; 0 residual sequence-level leaks across the
+   210-assay training split. The field has no shared way to test whether planning helps;
+   this supplies one. `bdtrack show 0.3`.
+3. **A pre-registered ledger reported in full.** **33 thresholds across 34 steps, 9 of them
+   gates**, read as registered — including the ones that failed, and the ones that turned out
+   to be *unreadable* (Step 6.3's depth-filtered TEV optimum is a single mutant, so the
+   mandatory scan every method pays for finds it and both decisive margins are identically
+   0.00 for everything). Reporting an unreadable threshold as unreadable rather than as a
+   pass is itself a finding about how these benchmarks are built.
+4. **Negative results with mechanisms, not just failures.**
+   - *Latent collapse.* The registered deterministic world model's latent falls to
+     effective rank **1.00–13.96** from inputs of **53.9–90.2**, and the collapse is
+     **deterministic across seeds** (rank sd 0.0001 on CAPSD) — a property of the
+     architecture at this scale, not bad luck. `results/pooled_vs_residue_gate.md`.
+   - *The metric's own confound.* `rank_preserved_vs_input` is a ratio, and mean-pooling
+     collapses its denominator 2.97× while raising its numerator only 1.63×. Pooled PHOT
+     scores **1.2166** — above 1.0, crediting a latent with more effective rank than its own
+     input has. A quantity that can exceed 1 by shrinking its reference is not measuring
+     preservation. Both of the project's earlier single-assay readings of this were wrong,
+     in opposite directions, and both are reported.
+   - *Additive-null accounting on every claim*, which is what caught the +0.019.
+5. **The open framework.** Code, configs, seeds, data manifests with hashes, and
+   `PREREGISTRATION.md`. See Step 8.4 and `RELEASE.md`.
+
+## 1.5 What the paper must not claim
+
+- **No wet-lab validation exists in this project.** Nothing here is a biological claim.
+- **No evidence that a latent world model helps.** H1's pass belongs to GP + published
+  prior + structure kernel; the world-model representation's own contribution is +0.019.
+- **H2's "B is sufficient" means only "A is not better."** World Model A fails few-step
+  fidelity at **0.0385** against a 0.95 bar; B wins by default, not on merit.
+- **"Planning does not help" is scoped to this surrogate, these landscapes, and B ≤ 100
+  oracle calls** — with the caveat already on the record that the registered greedy baseline
+  costs order 10³ calls, so the budget comparison is not symmetric and is reported as such.
+- **One encoder (SaProt), ESMFold structures rather than ProteinGym's AlphaFold2 ones**, and
+  ProteinMPNN run with `--unconditional_probs_only` where Kermut averages ten decodes. All
+  three are deviations from the published setups being compared against, and all three are
+  already recorded at the top of `scripts/structure_kernel.py`.
+
+## 1.6 Outline
+
+| § | Content | Backed by |
+|---|---|---|
+| 1 | The question, and why planner-vs-baseline cannot answer it | — |
+| 2 | Related work: the Visani and Wittmann critiques; Kermut; **MULTI-evolve** (*Science*, 19 Feb 2026, DOI 10.1126/science.aea1820) succeeds by *measuring* pairwise epistasis experimentally and extrapolating, reaching the same conclusion from the wet-lab side; **StructEvo** (arXiv 2609.39048) overlaps our GB1/GFP/AAV benchmarks and is not peer-reviewed | §1.6 note below |
+| 3 | The benchmark and the leakage firewall | `bdtrack show 0.2 0.3 0.5` |
+| 4 | Pre-registration: 33 thresholds, 9 gates, before any model | `PREREGISTRATION.md`, `plan.yaml` |
+| 5 | **Is there headroom?** Yes — nonadditive variance fraction up to **0.9723**, greedy optimum hit rate down to **0.00** | `data/processed/epistasis_audit.json` |
+| 6 | **Can the surrogate see it?** The accounting of §1.3 | `data/processed/gp_reward*.json` |
+| 7 | **Do the latent dynamics hold?** 3.2's collapse at 3 seeds, 4.1's 0.0385 few-step fidelity, and the SIGReg weight sweep | `results/pooled_vs_residue_gate.md`, `results/sigreg_sweep.md` |
+| 8 | **Does planning help?** Synthetic ✓ (5.1/5.2), real ✗ (6.2 ρ 0.2443 vs 0.5; 6.3 margins 0.00; 6.4 **0 of 24** horizon cells) | `results/phase5_*.json`, `results/phase6_*.json`, `results/longer_horizon.md` |
+| 9 | **The decomposition**: `surrogate_exact` clears neither bar either | `results/phase6_h4.json` |
+| 10 | Threats to validity — §1.5 in full, plus the pooled-vs-residue batch-size confound (512 vs 24–128, forced by memory) and the 334 dirty-tree runs | `results/pooled_vs_residue_gate.md`, `RELEASE.md` |
+| 11 | What would change the answer: a surrogate that beats ridge+count by more than +0.019 on held-out order ≥ 3 | — |
+
+**Literature re-check, discharged 2026-12-01** (cross-cutting item 16, which this project
+records as having cost it two of its four original contributions):
+
+- **MULTI-evolve** — Tran, Nemeth, Bartie, Chandrasekaran, Fanton, Moon, Hie, Konermann,
+  Hsu. *Science*, issue of 19 Feb 2026, DOI `10.1126/science.aea1820`. Lab-in-the-loop: a
+  PLM ensemble proposes beneficial mutations, **pairwise combinations are then physically
+  measured**, and 5–7-mutation combinations are extrapolated from the measured epistasis.
+  It does not predict the epistatic landscape; it measures a slice of it. That is the same
+  conclusion this project reached computationally, arrived at from the opposite direction,
+  and it is the strongest available support for the claim in §1.2.
+- **StructEvo** — arXiv `2609.39048`, structure-aware RL for directed evolution, evaluated
+  on GB1, PhoQ, GFP and AAV. **Preprint; no peer-reviewed venue found as of 2026-12-01.**
+  Benchmark overlap with this project is substantial and should be cited as concurrent.
+- **Cerebra** — **could not be verified.** No source ties that name to protein engineering.
+  `RESEARCH_PLAN.md` Step 8.2 lists it among the competitors to check; it is recorded here
+  as unverified rather than repeated.
+
+---
+
+# Part 2 — Step 8.3: the rescope decision
+
+The registered trigger is a bad Phase-1 result. **Phase 1 was not bad** — Step 1.1 `go`,
+headroom confirmed. The trigger that actually fired is downstream: H1 re-scoped and
+H2/H3/H4 all failed, with 3.2's gate closed against the project. The registered options
+were written for the Phase-1 trigger, and they are still the right three options, so they
+are read against the outcome that did occur.
+
+### **(a) Benchmark + pre-registered negative result — TAKEN**
+
+The registered description is *"the honest paper if epistasis headroom is small."* Headroom
+is **not** small (0.9723 nonadditive variance fraction), so (a) is taken for a different
+reason than registered, and that difference is the result: **the headroom is real and the
+surrogate cannot reach it.** Recording the reason the option was taken, rather than only
+that it was taken, is what makes the next decision checkable.
+
+### **(b) Pivot to the distribution/library formulation (RQ5) — NOT TAKEN**
+
+It inherits the bottleneck. (b) changes the *objective* — propose a library rather than a
+sequence — while keeping the same learned surrogate underneath. §1.3 bounds that surrogate
+from above: exact enumeration inside it already fails. A distribution-valued objective over
+a fitness model that buys +0.019 over ridge+count hits the same wall, and would do so after
+another full phase of work. (b) becomes worth doing *after* a surrogate exists that clears
+the §1.6 §11 condition, and not before. It is a next project, not a rescope of these
+results.
+
+### **(c) Pivot to MolDreamer or CellDreamer — NOT TAKEN**
+
+The registered rationale is sound — in those domains the dynamics are genuinely temporal,
+so a world model has more to predict than a frozen encoder's response to a substitution,
+which is precisely the weakness §1.3 measures. But it shares no data, no encoder, no
+firewall and no results with this project. It needs its own pre-registration, and taking it
+now would abandon a completed, reportable result in exchange for starting over. Recorded as
+**the recommended next project**, not as this one's rescope.
+
+---
+
+# Part 3 — Step 8.2: venue
+
+The registered guidance is a workshop first, then a full conference with the benchmark as
+the anchor, and an explicit ceiling: no wet lab means no Nature-family venue. All three
+still hold, and the ceiling is now confirmed from the outside — MULTI-evolve reached
+*Science* **with** wet-lab validation on APEX, dCasRx and an anti-CD122 antibody. This
+project has none.
+
+| target | deadline | status | source |
+|---|---|---|---|
+| **ICLR 2027 workshop** — primary | **1 Feb 2027** (suggested); mandatory accepted-paper notification **26 Feb 2027, 11.59pm AoE**; workshops **29–30 Apr 2027** | **CHOSEN.** 9 weeks out. Fast feedback, correct audience, low cost for a negative result — exactly the registered first target | `iclr.cc/Conferences/2027/CallForWorkshops`, read 2026-12-01 |
+| **MLCB 2027** — archival home for the benchmark | not yet published. 2026: submissions **3/5 July 2026**, meeting **16–17 Nov 2026** → expect ≈ July 2027 | **QUEUED.** 8-page full-paper track with an opt-in to a PMLR section (MLCB2025 = PMLR v311); 2-page abstracts are not PMLR-eligible | `mlcb.org`, `mlcb.org/submit`, read 2026-12-01 |
+| ICML 2027 | abstract **14 Jan 2027**, paper **22 Jan 2027** AoE; Rio de Janeiro, 31 Jul – 6 Aug 2027 | **REJECTED.** 7 weeks, and the main track is the wrong first venue for a pre-registered negative result | `icml.cc` call for papers / Dates, via search 2026-12-01 |
+| ICLR 2027 main track | abstract **18 Sep 2026**, paper **25 Sep 2026** | **PASSED** before this decision was reachable | `iclr.cc/Conferences/2027/Dates` |
+| MLSB (NeurIPS 2027) | ≈ Sept 2027 by the 2025 pattern (26 Sep 2025); non-archival | **FALLBACK** if the ICLR workshop route misses | 2025 call, via search |
+| Nature-family | — | **OUT OF REACH**, as registered. No wet lab | `RESEARCH_PLAN.md` §8.2 |
+
+### The one open action with a date on it
+
+**ICLR 2027's accepted-workshop list publishes 7 December 2026** — six days from this
+writing. The list is not out yet, so the specific workshop cannot be named. ICLR 2026 ran
+*Integrating Generative and Experimental Platforms for Biomolecular Design*
+(`iclr.cc/virtual/2026/workshop/10000794`), which is the natural target if a 2027 analogue
+is accepted. **Action: read the list on or after 7 Dec 2026 and pick the workshop. If no
+biomolecular-design workshop is accepted, fall back to MLCB 2027 as primary** — which moves
+the deadline from February to roughly July and makes ICML 2027 irrelevant either way.
+
+Both chosen targets also accept work that is under review elsewhere or non-archival, so
+taking the ICLR workshop slot does not spend the MLCB PMLR option.
+
+---
+
+# Addendum — did the SIGReg sweep change any of this?
+
+*To be filled in when the sweep's last 15 cells land. Left empty on purpose: the claim
+above was written first so that the sweep cannot be read into it.*
