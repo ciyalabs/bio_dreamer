@@ -1,0 +1,48 @@
+{
+  "assay": "D7PM05_CLYGR_Somermeyer_2022",
+  "length": 235,
+  "n_transitions": 20513,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/phase3_lambda_eval/ck__sig30/wm_residue__D7PM05_CLYGR_Somermeyer_2022.pt",
+  "step_3_3": {
+    "latent_mse": 73.93889808654785,
+    "identity_latent_mse": 344.84969329833984,
+    "latent_vs_identity": 0.21433816850185394,
+    "reward_mae_through_predicted": 0.02432663505896926,
+    "reward_mae_identity": 0.09505661949515343,
+    "reward_vs_identity": 0.2561325989663601,
+    "reward_corr_predicted_vs_true": 0.9822958319075153,
+    "reward_mae_vs_measured_through_predicted": 0.8620976507663727,
+    "reward_mae_vs_measured_through_true": 0.8644770979881287,
+    "reward_corr_vs_measured_through_predicted": 0.3015585581616409,
+    "reward_corr_vs_measured_through_true": 0.2949778531919431,
+    "n": 2048
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 76.88856783523438,
+      "identity_latent_mse": 347.0698154879146,
+      "latent_vs_identity": 0.2218557076439033,
+      "reward_mae": 0.025899735152808086,
+      "reward_mae_identity": 0.09594527093397127,
+      "reward_vs_identity": 0.27295781846149836,
+      "reward_corr": 0.9839783181455891,
+      "k": 1,
+      "n_chains": 1891,
+      "frac_edges_seen_in_training": 0.8958223162347964
+    },
+    {
+      "latent_mse": 121.35894012451172,
+      "identity_latent_mse": 568.2323608398438,
+      "latent_vs_identity": 0.21357274055480957,
+      "reward_mae": 0.02741825208067894,
+      "reward_mae_identity": 0.10766482353210449,
+      "reward_vs_identity": 0.25466305017471313,
+      "reward_corr": 0.98684065620844,
+      "k": 2,
+      "n_chains": 54,
+      "frac_edges_seen_in_training": 0.8333333333333334
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

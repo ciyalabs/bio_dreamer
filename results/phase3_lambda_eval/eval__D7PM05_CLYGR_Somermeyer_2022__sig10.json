@@ -1,0 +1,48 @@
+{
+  "assay": "D7PM05_CLYGR_Somermeyer_2022",
+  "length": 235,
+  "n_transitions": 20513,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/phase3_lambda_eval/ck__sig10/wm_residue__D7PM05_CLYGR_Somermeyer_2022.pt",
+  "step_3_3": {
+    "latent_mse": 78.51509857177734,
+    "identity_latent_mse": 448.93566131591797,
+    "latent_vs_identity": 0.17489079013466835,
+    "reward_mae_through_predicted": 0.004624885506927967,
+    "reward_mae_identity": 0.014378117630258203,
+    "reward_vs_identity": 0.3223034292459488,
+    "reward_corr_predicted_vs_true": 0.9863467968403666,
+    "reward_mae_vs_measured_through_predicted": 0.8552882671356201,
+    "reward_mae_vs_measured_through_true": 0.8540900349617004,
+    "reward_corr_vs_measured_through_predicted": 0.31683541435239904,
+    "reward_corr_vs_measured_through_true": 0.3200699833993501,
+    "n": 2048
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 80.82866303571502,
+      "identity_latent_mse": 452.9139056677291,
+      "latent_vs_identity": 0.1784645406847464,
+      "reward_mae": 0.004778601398858001,
+      "reward_mae_identity": 0.01484415212489511,
+      "reward_vs_identity": 0.3244575062547015,
+      "reward_corr": 0.9866759562413572,
+      "k": 1,
+      "n_chains": 1891,
+      "frac_edges_seen_in_training": 0.8974087784241143
+    },
+    {
+      "latent_mse": 128.9515380859375,
+      "identity_latent_mse": 809.0765380859375,
+      "latent_vs_identity": 0.15938113629817963,
+      "reward_mae": 0.00768229691311717,
+      "reward_mae_identity": 0.017814455553889275,
+      "reward_vs_identity": 0.4312394857406616,
+      "reward_corr": 0.9862238692496907,
+      "k": 2,
+      "n_chains": 54,
+      "frac_edges_seen_in_training": 0.8518518518518519
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

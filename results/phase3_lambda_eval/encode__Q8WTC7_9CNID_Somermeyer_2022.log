@@ -1,0 +1,28 @@
+planning: 1 assays, max_transitions=0
+
+  Q8WTC7_9CNID_Somermeyer_2022: 34,533 transitions, 19,233 states, L=238, 4.6M res, 11.7 GB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/538 [00:00<?, ?it/s]Loading weights:   3%|▎         | 14/538 [00:00<00:06, 86.48it/s]Loading weights: 100%|██████████| 538/538 [00:00<00:00, 2177.78it/s]
+[transformers] [1mEsmForMaskedLM LOAD REPORT[0m from: westlake-repl/SaProt_650M_AF2
+Key                                | Status  | 
+-----------------------------------+---------+-
+esm.contact_head.regression.weight | MISSING | 
+esm.contact_head.regression.bias   | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+    96/19,233  3,745 res/s  ~20 min left
+    2,016/19,233  19,889 res/s  ~3 min left
+    3,936/19,233  21,996 res/s  ~3 min left
+    5,856/19,233  22,489 res/s  ~2 min left
+    7,776/19,233  22,915 res/s  ~2 min left
+    9,696/19,233  23,254 res/s  ~2 min left
+    11,616/19,233  23,440 res/s  ~1 min left
+    13,536/19,233  23,638 res/s  ~1 min left
+    15,456/19,233  23,776 res/s  ~1 min left
+    17,376/19,233  23,821 res/s  ~0 min left
+    19,233/19,233  23,865 res/s  ~0 min left
+  Q8WTC7_9CNID_Somermeyer_2022: done, 4,577,454 residues in 3.2 min (23,817 res/s), 11.7 GB
+
+total 11.7 GB, 4.6M residues, 3.2 min
+wrote data/processed/residue_encoding_log.json

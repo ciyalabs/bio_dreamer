@@ -1,0 +1,48 @@
+{
+  "assay": "D7PM05_CLYGR_Somermeyer_2022",
+  "length": 235,
+  "n_transitions": 20513,
+  "transition_coverage": 1.0,
+  "checkpoint": "results/phase3_lambda_eval/ck__sig1/wm_residue__D7PM05_CLYGR_Somermeyer_2022.pt",
+  "step_3_3": {
+    "latent_mse": 71.98585510253906,
+    "identity_latent_mse": 1049.618896484375,
+    "latent_vs_identity": 0.06858149915933609,
+    "reward_mae_through_predicted": 0.020607244223356247,
+    "reward_mae_identity": 0.08616196922957897,
+    "reward_vs_identity": 0.23959090188145638,
+    "reward_corr_predicted_vs_true": 0.9833143238680329,
+    "reward_mae_vs_measured_through_predicted": 0.788435235619545,
+    "reward_mae_vs_measured_through_true": 0.7887860834598541,
+    "reward_corr_vs_measured_through_predicted": 0.4193123202925272,
+    "reward_corr_vs_measured_through_true": 0.4216720886208186,
+    "n": 2048
+  },
+  "step_3_4": [
+    {
+      "latent_mse": 74.76819408059687,
+      "identity_latent_mse": 1067.4727264194498,
+      "latent_vs_identity": 0.0700055376869355,
+      "reward_mae": 0.02315457832089875,
+      "reward_mae_identity": 0.09177947591247539,
+      "reward_vs_identity": 0.2560509954067464,
+      "reward_corr": 0.9833740438942857,
+      "k": 1,
+      "n_chains": 1891,
+      "frac_edges_seen_in_training": 0.8863035430988895
+    },
+    {
+      "latent_mse": 116.12469482421875,
+      "identity_latent_mse": 2105.95947265625,
+      "latent_vs_identity": 0.055140990763902664,
+      "reward_mae": 0.021917711943387985,
+      "reward_mae_identity": 0.10469628125429153,
+      "reward_vs_identity": 0.20934565365314484,
+      "reward_corr": 0.9874256244744439,
+      "k": 2,
+      "n_chains": 54,
+      "frac_edges_seen_in_training": 0.8333333333333334
+    }
+  ],
+  "deviation": "Step 3.4 chains come from this assay's own transition graph, not GB1 all-doubles or HIS3 hypercubes: both are in splits/heldout.yaml and excluded from dynamics training, and World Model B is per-protein so it cannot roll out an unseen protein."
+}

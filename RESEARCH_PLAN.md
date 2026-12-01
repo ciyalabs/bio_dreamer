@@ -1963,6 +1963,68 @@ World Model B's latent. This is a Phase 3 result, registered as such.
 is not FLOP-bound, so 3 arms cost about what 1 does. Eval is nearly free — 13 s to 2.3 min
 per assay, measured. **≈ 4.3 h of compute, ≈ 5 h of pod.**
 
+### ✅ Verdict, 2026-12-01 — the frontier has a free point, and depth is not on it
+
+**Run.** 18 cells (λ ∈ {1, 10, 30} × 6 planning assays), seed 0, `--latent-norm`, 20 epochs,
+one A40, 5.1 h wall clock, $3.29. Results in `results/rollout_B.md`, regenerate with
+`scripts/write_lambda_rollout_report.py`. The predictions above were registered before it ran.
+
+| | registered | measured | |
+|---|---|---|---|
+| **P1** | `latent_vs_identity` rises ~1.7× at λ = 10, ~1.9× at λ = 30 | 0.0913 → 0.1519 (**1.66×**) → 0.1783 (**1.95×**) | ✅ **confirmed** |
+| **P2** | reward correlation falls below the whole λ = 1 band on ≥ 4 of 6 assays at λ = 30 | **1 of 6** (Q8WTC7, 0.9757 vs band floor 0.9808). Mean is *unchanged*: 0.9876 → 0.9877 | ❌ **wrong** |
+| **P3** | Step 3.4's ratio stays flat in k at every λ, because the *baseline* degrades — not because the model composes | flat at every λ (CAPSD 0.2995 → 0.3272, PHOT 0.0372 → 0.0260). Raw numerator grows **9.5×** (CAPSD) and **6.6×** (PHOT) over 9 steps while the denominator grows faster | ✅ **confirmed, including its stated reason** |
+| **P4** | `reward_corr` at k = 9 degrades more at higher λ; CAPSD at λ = 30 below its λ = 1 value of 0.8348 | λ = 30 is 0.7183, below 0.8348 — but the **in-pass λ = 1 control is 0.7240**, not 0.8348. Against the control the effect is **0.0057**, and non-monotonic (λ = 10 is *best* at 0.7331) | ⚠️ **literally true, void as evidence** |
+| **P5** | **no λ gives both readable rank preservation and λ = 1's reward accuracy** | λ = 10 gives both | ❌ **wrong — the registered better outcome** |
+
+**P5 was the one worth measuring, and it was wrong.** λ = 10 preserves rank at 0.6852 with
+every per-assay figure readable (max 0.7515, nothing above 1.0) *and* holds mean reward
+correlation at 0.9859 against λ = 1's 0.9876 — a gap of 0.0017, with the deep-chain assays
+*better* at λ = 10 than at λ = 1 (CAPSD k = 9: 0.7331 vs 0.7240; PHOT k = 9: 0.9848 vs
+0.9747). What λ actually costs is one-step latent error, 1.66×, which lands at 0.1519
+against its own 0.25 ceiling. **All three arms clear both one-step clauses.** Mean reward
+error is *better* at λ = 30 (0.2448) than at λ = 1 (0.2843), and the single worst assay's
+latent error improves with λ (0.2517 → 0.2242).
+
+**What this does to Step 3.2's `rescope`.** It narrows it to the one reason that survives.
+The `rescope` rested on two claims: (a) `rank_preserved_vs_input` is unbounded above, so a
+pass at λ = 30 cannot certify the *absence* of collapse, and (b) rank is bought at a cost
+not yet measured. **(a) stands unchanged.** **(b) is now measured and is not there** — the
+cost is 1.66× on a metric with 40% headroom, and nothing on the reward axis. So the
+operating point is **λ = 10**: it is the strongest weight whose every rank figure is
+readable, it misses one rank clause by 0.0148, and this run shows that miss buys nothing
+back in rollout. Step 3.2 stays `rescope` on the metric defect alone, and the defect is in
+the metric, not the model.
+
+**A finding this run was not designed to make, and the larger one.** Depth capability
+varies by an **order of magnitude across assays and not at all with λ**. CAPSD's reward
+correlation collapses 0.9886 → **0.7240** by k = 9; PHOT's goes 0.9975 → 0.9747. Across
+three weights that gap moves by at most 0.0077. The obvious explanation is ruled out in the
+wrong direction: CAPSD had **89%** of its chain edges in training and collapses, PHOT had
+**5%** and holds — so this is not memorisation. They differ by 735 vs 118 residues.
+**World Model B cannot be rolled out nine steps on the longest protein at any SIGReg
+weight**, and that is a property of the model, not of this knob.
+
+> **Two metrics in this phase now share one defect, and it is the same defect.** Step 3.2's
+> `rank_preserved_vs_input` is unbounded *above*, so a pass cannot distinguish preservation
+> from inflation. Step 3.4's `latent_vs_identity` is normalised by a baseline that *grows
+> with k*, so a falling value cannot distinguish "does not compound" from "compounds more
+> slowly than drift". Both were read as capability and neither measures it. The raw
+> numerator is printed beside the ratio in `results/rollout_B.md` for exactly this
+> reason; **a ratio against a moving baseline is a description of the baseline.**
+
+> **Cross-pod control drift, recorded because it nearly produced a false finding.** Two
+> λ = 1 numbers moved materially between the 2026-11-28/29 run and this one on identical
+> settings: `reward_vs_identity` on D7PM05 by **34%** (0.3619 → 0.2396), and CAPSD's k = 9
+> `reward_corr` by **0.11** (0.8348 → 0.7240). torch differs (2.15.0+cu132). P4 would have
+> scored "confirmed" against the stale reference and means nothing against the in-pass
+> control. **Every λ-curve in this project re-runs its own control in-pass; none is read
+> against a previous rental.**
+
+**What this does not change.** The paper's claim. H2/H3/H4 were measured on the GP
+surrogate and `surrogate_exact` bounds search inside it; nothing here routes through World
+Model B's latent. Registered as a Phase 3 result, as planned.
+
 ---
 
 # Phase 4 — World model A (flow matching)

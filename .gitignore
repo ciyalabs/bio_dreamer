@@ -347,3 +347,10 @@ results/phase7_repro_artifacts/*__committed.json
 # scripts/phase7_h1_seeds.sh keeps the committed seed-0 pair aside while it sweeps and
 # restores it on exit. Those two are working copies of files that are already in git.
 data/processed/h1_seeds/.committed_*
+
+# Phase 3 lambda re-read checkpoints: 18 .pt (3 weights x 6 planning assays), 147 MB,
+# the product of the 2026-12-01 rental. Same rule as the pod_phase3 arms above -- the
+# eval/train JSONs and the per-epoch logs beside them are the evidence, and these are
+# regenerable with scripts/phase3_lambda_rollout.sh from the encode caches.
+results/phase3_lambda_eval/ck__sig*/
+!results/phase3_lambda_eval/*.log

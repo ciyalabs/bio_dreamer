@@ -1,0 +1,1 @@
+epochs=20 cap=60000 chains=2000 ks=1,2,3,4,5,6,7,8,9 lambdas=1 10 30 seed=0

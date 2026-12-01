@@ -1,0 +1,21 @@
+PHOT_CHLRE_Chen_2023: 60,000 transitions, 6,000 held out, L=118, transitions retained 100%
+
+  Step 3.3 — one step, held out
+    latent error / identity        0.033
+    reward error / identity        0.123
+    reward corr, predicted vs true 0.998
+    reward corr vs MEASURED, through predicted 0.961 / through true 0.964
+
+  Step 3.4 — rollout, no re-anchoring (1,231,742 transitions in the chain graph, 54,000 seen in training)
+      k  chains  latent/id  reward/id   r corr      seen
+      1    2000      0.036      0.134    0.998      4.5%
+      2    2000      0.034      0.123    0.996      4.5%
+      3    2000      0.032      0.119    0.994      4.5%
+      4    2000      0.032      0.113    0.992      4.4%
+      5    2000      0.030      0.105    0.991      4.7%
+      6    2000      0.030      0.103    0.988      4.5%
+      7    2000      0.030      0.101    0.987      4.4%
+      8    2000      0.030      0.101    0.987      4.3%
+      9    2000      0.030      0.102    0.985      4.0%
+
+wrote results/phase3_lambda_eval/eval__PHOT_CHLRE_Chen_2023__sig10.json

@@ -319,6 +319,24 @@ Step 3.2 is therefore recorded **`rescope`**: the gate is answerable and the reg
 weight was wrong, and the metric that answers it stops meaning what it was written to mean
 exactly where it starts passing.
 
+**Followed up 2026-12-01, and it narrows this.** The `rescope` above could have rested on a
+second claim — that rank is bought at a cost in rollout not yet measured, since Steps 3.3
+and 3.4 were both measured at λ = 1. All 18 cells (λ ∈ {1, 10, 30} × 6 planning assays) were
+re-run to measure it. **That cost is not there.** Raising λ costs 1.66× on one-step latent
+error, landing at 0.1519 against its own 0.25 ceiling, and costs nothing on the reward axis
+— mean reward correlation 0.9876 → 0.9877, mean reward *error* improving 0.2843 → 0.2448.
+The operating point is **λ = 10**, the strongest weight whose every per-assay rank figure
+stays under 1.0. So this `rescope` stands on readability alone, and the defect is in the
+metric rather than the model. Full result in `results/rollout_B.md`.
+
+**The same follow-up found a limit that is not about SIGReg at all.** Rolled out nine steps,
+CAPSD's reward correlation collapses from 0.9886 to **0.7240** while PHOT's holds at 0.9747
+— and across the three weights that gap moves by at most 0.0077. It is not memorisation
+(CAPSD had 89% of its chain edges in training and collapses; PHOT had 5% and holds). World
+Model B is not nine-step rollout-capable on the longest protein at any SIGReg weight. This
+does not touch §1.2 or §1.3 for the same reason the rest of Phase 3 does not — H2/H3/H4 were
+measured on the GP surrogate — but it is the honest ceiling on what B's latent supports.
+
 ## What this changes in the claim, and what it does not
 
 **Unchanged — §1.2, and the whole of §1.3.** H2, H3 and H4 were measured on the **GP

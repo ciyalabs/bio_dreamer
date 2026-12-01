@@ -1,0 +1,21 @@
+GFP_AEQVI_Sarkisyan_2016: 29,074 transitions, 2,908 held out, L=238, transitions retained 100%
+
+  Step 3.3 — one step, held out
+    latent error / identity        0.072
+    reward error / identity        0.320
+    reward corr, predicted vs true 0.987
+    reward corr vs MEASURED, through predicted 0.680 / through true 0.679
+
+  Step 3.4 — rollout, no re-anchoring (29,074 transitions in the chain graph, 26,166 seen in training)
+      k  chains  latent/id  reward/id   r corr      seen
+      1    2000      0.076      0.345    0.978     89.3%
+      2     134      0.067      0.326    0.968     88.1%
+      3       0   too few chains, skipped
+      4       0   too few chains, skipped
+      5       0   too few chains, skipped
+      6       0   too few chains, skipped
+      7       0   too few chains, skipped
+      8       0   too few chains, skipped
+      9       0   too few chains, skipped
+
+wrote results/phase3_lambda_eval/eval__GFP_AEQVI_Sarkisyan_2016__sig1.json
