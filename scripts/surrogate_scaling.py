@@ -42,17 +42,23 @@ from scipy.stats import spearmanr
 from biodreamer.eval.potts import PottsLandscape
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_JSON = ROOT / "results" / "surrogate_scaling.json"
-OUT_MD = ROOT / "results" / "surrogate_scaling.md"
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+TAG = os.environ.get("BD_TAG", "")
+OUT_JSON = ROOT / "results" / f"surrogate_scaling{TAG}.json"
+OUT_MD = ROOT / "results" / f"surrogate_scaling{TAG}.md"
+# CPU by default, and deliberately. The factorised model has at most n_sites*20*(rank+1)
+# parameters -- 5,760 at 32 sites -- trained on <= 2,000 samples, so a GPU buys nothing
+# and costs correctness: touching CUDA at import time initialises it in the parent, and
+# a forked pool worker then dies with "Cannot re-initialize CUDA in forked subprocess".
+# Set BD_DEVICE=cuda to override for a single-process run.
+DEV = os.environ.get("BD_DEVICE", "cpu")
 
 SITES = (4, 8, 16, 32)
 N_RES = 20
-BUDGETS = (500, 2000)
-RANK = 8
+BUDGETS = tuple(int(x) for x in os.environ.get('BD_BUDGETS', '500,2000').split(','))
+RANK = int(os.environ.get('BD_RANK', '8'))
 SEEDS = range(3)
 N_TEST = 4000
-EPOCHS = 400
+EPOCHS = int(os.environ.get('BD_EPOCHS', '400'))
 TARGET = 0.80          # the bar dimension_sweep.md says planning needs
 
 

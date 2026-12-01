@@ -1,0 +1,578 @@
+[
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.6646624229994411,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.7420040394340864,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.4788335643296145,
+    "n_params": 720
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.6889308500209023,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.9212191182802094,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.7239597512723943,
+    "n_params": 720
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.6024071957758131,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.6850077165672421,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.47157527496218504,
+    "n_params": 720
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.6343606406311545,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.9213781346034977,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.6551337259779786,
+    "n_params": 720
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.6820890223133977,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.7576658787578644,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.5361928787727782,
+    "n_params": 720
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.7210340517685059,
+    "n_params": 80
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.9309193507359069,
+    "n_params": 2480
+  },
+  {
+    "n_sites": 4,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.729538174269404,
+    "n_params": 720
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.5963023057063941,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.6335067197191699,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.4847429804214362,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.6852915068307192,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.7490841318177581,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.4175392254712016,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.5431337726333607,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.5732728890170555,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.45936087471005466,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.6563208850825553,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.7273638280227392,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.4226098800891773,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.5552615628913476,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.5781725076982817,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.4632542790783924,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.6260728758170547,
+    "n_params": 160
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.7053585572099097,
+    "n_params": 11360
+  },
+  {
+    "n_sites": 8,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.3963174298323393,
+    "n_params": 1440
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.5170749645671853,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.5358419367401209,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.5012166127635382,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.7011727516357968,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.6981574630723414,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.4277062799191424,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.46390873999429627,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.47458827978676743,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.3990985580686598,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.6315286232830389,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.6428850229303139,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.3794152032134502,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.5237182816073925,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.5329561156222571,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.4968876259929766,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.6890725640045352,
+    "n_params": 320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.7008570188660636,
+    "n_params": 48320
+  },
+  {
+    "n_sites": 16,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.4440580363161272,
+    "n_params": 2880
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.34683563955222746,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.39045601690350107,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.16982647530165468,
+    "n_params": 5760
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 0,
+    "rho": 0.5910372433148277,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 0,
+    "rho": 0.5652370583273162,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 0,
+    "rho": 0.36421901707618853,
+    "n_params": 5760
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.3240380760023797,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.37747267852954236,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.21205387925336744,
+    "n_params": 5760
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 1,
+    "rho": 0.6031226420701651,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 1,
+    "rho": 0.5907205104200318,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 1,
+    "rho": 0.37957535655375235,
+    "n_params": 5760
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.2981286456330403,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.3988291539268221,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 500,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.2927280244830015,
+    "n_params": 5760
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "additive",
+    "seed": 2,
+    "rho": 0.5896498990406186,
+    "n_params": 640
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "pairwise",
+    "seed": 2,
+    "rho": 0.5788502864906429,
+    "n_params": 199040
+  },
+  {
+    "n_sites": 32,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "seed": 2,
+    "rho": 0.3682715909544744,
+    "n_params": 5760
+  }
+]
