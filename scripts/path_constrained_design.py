@@ -1,0 +1,242 @@
+"""Does planning help once the campaign must walk, rather than teleport?
+
+Phase 6 established that `surrogate_exact` -- perfect enumeration inside the learned
+surrogate -- bounds any planner, and clears neither H4 bar. That is correct and it is
+also why H4 could not have come out any other way: if you may propose ANY variant, the
+best thing to do is score them all with the surrogate and measure the top B. Planning
+adds nothing, because protein fitness is a function of the sequence and not of the path
+taken to reach it. Enumeration dominates by construction.
+
+There is one regime where that argument fails, and the project never evaluated it. A
+real campaign often cannot teleport: directed evolution walks one substitution at a
+time and each intermediate has to be a protein that actually works. GB1's own audit
+says this bites -- `path_accessibility` 0.208, so four fifths of the monotone routes to
+the optimum do not exist, and 92% of the landscape is dead.
+
+Under that constraint the surrogate stops being a ranking device and starts being what
+the proposal called it: a model you IMAGINE in. Greedy must pay the oracle for every
+neighbour it looks at, 76 per step on a four-site landscape. A planner that imagines
+with the surrogate pays only to verify the step it commits to, and can route through a
+dip that greedy will not enter.
+
+Arms, all charged the same oracle budget in the same currency, and all paying the same
+up-front cost to fit the surrogate:
+
+  unconstrained   score everything with the surrogate, measure the top of the list.
+                  What H4 actually tested. No path, no viability requirement.
+  greedy-path     walk from the wild type, measure every viable neighbour, move to the
+                  best improving one. Stops at a local optimum and pays 76 per step.
+  lookahead-path  walk from the wild type, but choose the next step by scoring k-step
+                  routes IN THE SURROGATE, which is free, and pay only to verify the
+                  single step committed to. May enter a dip if the imagined route out
+                  of it is good enough.
+
+Writes `results/path_constrained.json` and `.md`.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from biodreamer.eval.campaign import load_campaign
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_JSON = ROOT / "results" / "path_constrained.json"
+OUT_MD = ROOT / "results" / "path_constrained.md"
+
+NAMES = ("GB1", "TrpB4")
+N_FIT_EXTRA = 500      # higher-order variants bought to fit the surrogate
+BUDGET = 1000          # total distinct oracle reads, fitting included
+LOOKAHEAD = 3
+SEEDS = range(5)
+VIABLE_FRAC = 0.10     # an intermediate must retain >= 10% of wild-type fitness
+
+
+def onehot_pair(variants: np.ndarray, alphabet: list[str]) -> np.ndarray:
+    n, L = variants.shape
+    A = len(alphabet)
+    code = {a: i for i, a in enumerate(alphabet)}
+    idx = np.vectorize(lambda c: code.get(c, 0))(variants)
+    rows = np.arange(n)
+    oh = np.zeros((n, L * A), dtype=np.float32)
+    for s in range(L):
+        oh[rows, s * A + idx[:, s]] = 1.0
+    blocks = [oh]
+    for i in range(L):
+        for j in range(i + 1, L):
+            blk = np.zeros((n, A * A), dtype=np.float32)
+            blk[rows, idx[:, i] * A + idx[:, j]] = 1.0
+            blocks.append(blk)
+    return np.concatenate(blocks, axis=1)
+
+
+def fit_surrogate(X: np.ndarray, y: np.ndarray, lam: float = 1.0) -> np.ndarray:
+    A = np.c_[X, np.ones(len(X), dtype=np.float32)].astype(np.float64)
+    reg = lam * np.eye(A.shape[1])
+    reg[-1, -1] = 0.0
+    return np.linalg.solve(A.T @ A + reg, A.T @ y)
+
+
+def run(name: str, seed: int) -> list[dict]:
+    camp = load_campaign(name)
+    ls = camp.landscape
+    seqs = np.array(ls.sequences())
+    f = ls.fitness
+    idx = {s: i for i, s in enumerate(seqs)}
+    order = ls.order()
+    wt = ls.wild_type
+    wt_f = ls.wild_type_fitness()
+    viable_cut = VIABLE_FRAC * wt_f
+
+    rng = np.random.default_rng(seed)
+    fit_rows = np.concatenate([np.flatnonzero(order <= 1),
+                               rng.choice(np.flatnonzero(order >= 2),
+                                          size=N_FIT_EXTRA, replace=False)])
+    spent_fit = len(fit_rows)
+    left = BUDGET - spent_fit
+
+    Xall = onehot_pair(ls.variants, ls.alphabet)
+    beta = fit_surrogate(Xall[fit_rows], f[fit_rows])
+    pred = np.c_[Xall, np.ones(len(Xall), dtype=np.float32)].astype(np.float64) @ beta
+
+    measured = {int(i) for i in fit_rows}
+    best_fit_phase = float(np.max(f[fit_rows]))
+    out = []
+
+    # --- unconstrained: what H4 tested ---
+    ranked = [i for i in np.argsort(-pred) if int(i) not in measured][:left]
+    out.append({"landscape": name, "seed": seed, "arm": "unconstrained",
+                "best": float(max(best_fit_phase, float(np.max(f[ranked])))),
+                "oracle_used": spent_fit + len(ranked), "steps": 0})
+
+    def neighbours(s: str) -> list[int]:
+        res = []
+        for p in range(len(s)):
+            for a in sorted(set(ls.variants[:, p].tolist())):
+                if a == s[p]:
+                    continue
+                j = idx.get(s[:p] + a + s[p + 1:])
+                if j is not None:
+                    res.append(j)
+        return res
+
+    # --- greedy-path: pays for every neighbour it inspects ---
+    cur, spent, best = wt, 0, wt_f
+    steps = 0
+    while spent < left:
+        nb = [j for j in neighbours(cur) if j not in measured]
+        if not nb:
+            break
+        take = nb[: max(0, left - spent)]
+        for j in take:
+            measured.add(int(j))
+        spent += len(take)
+        alive = [j for j in take if f[j] >= viable_cut]
+        if not alive:
+            break
+        bestj = max(alive, key=lambda j: f[j])
+        best = max(best, float(f[bestj]))
+        if f[bestj] <= (f[idx[cur]] if cur in idx else wt_f):
+            break
+        cur = seqs[bestj]
+        steps += 1
+    out.append({"landscape": name, "seed": seed, "arm": "greedy-path",
+                "best": float(max(best, best_fit_phase)), "oracle_used": spent_fit + spent,
+                "steps": steps})
+
+    # --- lookahead-path: imagines with the surrogate, pays only to commit ---
+    cur, spent, best = wt, 0, wt_f
+    steps = 0
+    seen_path = {wt}
+    while spent < left:
+        nb = neighbours(cur)
+        if not nb:
+            break
+        scored = []
+        for j in nb:                      # imagine k steps on from each neighbour, free
+            s = seqs[j]
+            if s in seen_path:
+                continue
+            reach = pred[j]
+            frontier = [j]
+            for _ in range(LOOKAHEAD - 1):
+                nxt = []
+                for g in frontier:
+                    nn = neighbours(seqs[g])
+                    if nn:
+                        nxt.append(max(nn, key=lambda q: pred[q]))
+                if not nxt:
+                    break
+                frontier = nxt
+                reach = max(reach, float(np.max(pred[frontier])))
+            scored.append((reach, j))
+        if not scored:
+            break
+        scored.sort(reverse=True)
+        moved = False
+        for _, j in scored:               # pay only to verify the committed step
+            if spent >= left:
+                break
+            if int(j) not in measured:
+                measured.add(int(j))
+                spent += 1
+            if f[j] >= viable_cut:
+                best = max(best, float(f[j]))
+                cur, moved = seqs[j], True
+                seen_path.add(cur)
+                steps += 1
+                break
+        if not moved:
+            break
+    out.append({"landscape": name, "seed": seed, "arm": "lookahead-path",
+                "best": float(max(best, best_fit_phase)), "oracle_used": spent_fit + spent,
+                "steps": steps})
+    return out
+
+
+def main() -> None:
+    rows = []
+    for name in NAMES:
+        for seed in SEEDS:
+            rows.extend(run(name, seed))
+            print(f"  {name} seed={seed} " + "  ".join(
+                f"{r['arm']}={r['best']:.3f}(steps {r['steps']})" for r in rows[-3:]))
+    OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
+
+    L = ["# Does planning help once the campaign must walk rather than teleport?", "",
+         f"Budget {BUDGET} distinct oracle reads for every arm, including the "
+         f"{N_FIT_EXTRA}+singles spent fitting the shared pairwise surrogate. An "
+         f"intermediate counts as viable at >= {VIABLE_FRAC:.0%} of wild-type fitness. "
+         f"Lookahead depth {LOOKAHEAD}. Mean of {len(list(SEEDS))} seeds.", "",
+         "`unconstrained` is what H4 tested: propose anything, no path, no viability. "
+         "The other two must walk from the wild type through viable intermediates.", "",
+         "| landscape | optimum | wild type | unconstrained | greedy-path | lookahead-path |",
+         "|---|---:|---:|---:|---:|---:|"]
+    summary = {}
+    for name in NAMES:
+        camp = load_campaign(name)
+        opt = float(np.max(camp.landscape.fitness))
+        wtf = camp.landscape.wild_type_fitness()
+        cells, summary[name] = [], {}
+        for arm in ("unconstrained", "greedy-path", "lookahead-path"):
+            v = float(np.mean([r["best"] for r in rows if r["landscape"] == name
+                               and r["arm"] == arm]))
+            st = float(np.mean([r["steps"] for r in rows if r["landscape"] == name
+                                and r["arm"] == arm]))
+            summary[name][arm] = {"best": v, "steps": st}
+            cells.append(f"{v:.3f}")
+        L.append(f"| {name} | {opt:.3f} | {wtf:.3f} | " + " | ".join(cells) + " |")
+    L += ["", "Mean steps actually taken (how far up the landscape each walk got):", "",
+          "| landscape | greedy-path | lookahead-path |", "|---|---:|---:|"]
+    for name in NAMES:
+        L.append(f"| {name} | {summary[name]['greedy-path']['steps']:.1f} "
+                 f"| {summary[name]['lookahead-path']['steps']:.1f} |")
+    L.append("")
+    OUT_MD.write_text("\n".join(L) + "\n")
+    print(f"wrote {OUT_MD.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
