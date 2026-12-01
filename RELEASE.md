@@ -239,27 +239,54 @@ of a gate doing its job, and they are the reason Phase 3 has no rollout-accuracy
 | upstream licences re-read today | ProteinMPNN (MIT), foldseek (GPL-3.0), HypercubeME (GPL-3.0) |
 | Kermut repository URL | **not located** — open item, citation only |
 
-### End-to-end reproduction of Phase 6 on the committed tree (2026-12-01)
+### End-to-end reproduction on the committed tree (2026-12-01)
 
-The four steps whose provenance flag is unreadable, re-run from committed code at commit
-`c9b2a15` and compared key by key against the files in the repository:
+Every CPU-side producer behind the claim was re-run from committed code at commit `83042ee`
+and compared against the file in the repository, key by key.
 
-| step | script | result JSON | keys compared | differences |
-|---|---|---|---:|---:|
-| 6.1 trust region | `scripts/phase6_trust_region.py` | `results/phase6_trust_region.json` | 507 | **0** |
-| 6.2 H3 | `scripts/phase6_h3.py` | `results/phase6_h3.json` | 706 | **0** |
-| **6.3 H4** | `scripts/phase6_h4.py` | `results/phase6_h4.json` | **887** | **0** |
-| 6.4 longer horizon | `scripts/phase6_horizon.py` | `results/phase6_horizon.json` | 695 | **0** |
-| | | **total** | **2,795** | **0** |
+| step | script | keys | result |
+|---|---|---:|---|
+| **1.1** headroom audit | `scripts/epistasis_audit.py` | 837 | **exact** — 50 differences, all under `/timing_s/`, none numeric |
+| **5.2** real ruggedness | `scripts/phase5_real_ruggedness.py` | 387 | **exact** — 0 differences of any kind |
+| **5.1/5.2** synthetic | `scripts/phase5_synthetic.py` | 303 | **reproduces to round-off** — max 3.3e-16 absolute, 1.1e-15 relative, ≈ 5 double eps |
+| **6.1** trust region | `scripts/phase6_trust_region.py` | 507 | **byte-identical** |
+| **6.2** H3 | `scripts/phase6_h3.py` | 706 | **byte-identical** |
+| **6.3** H4 | `scripts/phase6_h4.py` | **887** | **byte-identical** |
+| **6.4** longer horizon | `scripts/phase6_horizon.py` | 695 | **byte-identical** |
+| | | **4,322** | |
 
-Every file came back byte-identical, so `git status` shows no modification — the strongest
-form this check can take. The H4 re-run reprinted its own headline unchanged: `surrogate_exact`
-on TrpB4 at fitness **−0.018** and hit **+0.000**, on GB1 **+0.000** and **+0.000**, with
-`correlation_with_additive` **+0.7868**. Two notes on what the check is worth: these scripts
-do not themselves write tracker runs (`record_phase6_tracking.py` does), so re-running them
-added no ledger entries; and NaN values compare unequal to themselves, which is why a naive
-diff reports five spurious differences in `phase6_horizon.json` and a NaN-aware one reports
-none.
+Four of the seven came back byte-identical, so `git status` reported no modification at all —
+the strongest form this check can take. The two numbers the claim quotes from Step 1.1 came
+back unchanged to four decimals: `nonadditive_variance_fraction` max **0.9723** and
+`greedy_optimum_hit_rate` min **0.0000**. The H4 re-run reprinted its headline unchanged:
+`surrogate_exact` on TrpB4 at fitness **−0.018** and hit **+0.000**, on GB1 **+0.000** and
+**+0.000**, with `correlation_with_additive` **+0.7868**.
+
+**Both halves of the claim's bracket are therefore reproduced.** §1.3 of `results/claim.md`
+rests on two measurements: that the planner works where the landscape is exact (Phase 5) and
+that exact search inside the learned surrogate still fails (6.3). Both now reproduce from
+committed code.
+
+### What the reproduction covers, and what it does not
+
+| provenance status | steps |
+|---|---|
+| **clean flag from the start** | 2.5 (H1's passing configuration), 7.1 (the ten ablations), 7.2, and 22 of 3.2's 35 runs including the three-seed re-read |
+| **flag unreadable, closed by reproduction above** | 1.1, 5.1, 5.2, 6.1, 6.2, 6.3, 6.4 |
+| **flag unreadable, not reproduced** | 0.x groundwork; 1.2–1.4 (diagnostics D1/D2/D4); 2.1–2.4 (reward-head training); 4.x (World Model A). These are **GPU training runs and one-off data acquisition**, not cheap to re-run, and no headline number in `results/claim.md` rests on them alone |
+
+Two further limits, stated rather than left to be discovered. The reproduction re-derives
+**committed code → committed numbers**, which is what a reader checking the claim needs; it
+does **not** re-derive the chain back to raw data, because the scripts read committed
+intermediate artifacts (`data/processed/mpnn_matrix.npz`, `data/processed/phase6_priors.npz`)
+produced earlier under the unreadable flag. Those are tracked and hashed by git, so they are
+fixed and checkable, but they are inputs to this reproduction rather than outputs of it.
+And three measurement traps were hit while doing this and are recorded so the next person
+does not re-hit them: **NaN compares unequal to itself**, so a naive diff claims five
+differences in `phase6_horizon.json` where a NaN-aware one finds none; **`/runtime_s` is a
+timing field** that a filter keyed on `timing_s` misses, and it alone accounted for a
+spurious 57% relative difference; and the `phase6_*` scripts write no tracker runs of their
+own (`record_phase6_tracking.py` does), so re-running them added nothing to the ledger.
 
 ## 2.4 Reproducing it
 
