@@ -1,9 +1,9 @@
 # ProteinDreamer — results summary
 
-_Generated from `plan.yaml` (`0c95b5b7dae2`). Do not edit by hand; regenerate with `bdtrack export`._
+_Generated from `plan.yaml` (`f95f9d4f9b01`). Do not edit by hand; regenerate with `bdtrack export`._
 
-- Steps complete: **20/34**
-- Runs recorded: **556** (4 failed, 412 from a dirty tree)
+- Steps complete: **23/39**
+- Runs recorded: **1793** (4 failed, 412 from a dirty tree)
 - Gates open: **0** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -804,3 +804,1272 @@ vs_literature is closed, not outstanding: Kermut-sequence reproduced at +0.631 a
 |---|---|---|---|---|
 | `70bde816` | repro_package | commit=68dd708, plan_sha=0c95b5b7dae2 | claim_citations_resolved=17, data_register_published=1, disclosures_recorded=6, gates_registered=9, model_card_rewritten=1, plan_steps=34, prereg_published=1, runs_against_older_plan=223, runs_from_dirty_tree=334, runs_in_ledger=382, scripts=93, test_files=26, tests_passing=461, tests_skipped=4, thresholds_registered=33 | 68dd708 ⚠dirty |
 | `3a2717d0` | licence_clearance | compiled=2026-12-01, scope=release dependency path | blocks_contribution_4=0, components_cleared=7, components_excluded_on_licence=3, gpl3_dependencies=2, license_file_present=1, open_items=1, registered_risks_closed=2, third_party_files_redistributed=0 | 68dd708 ⚠dirty |
+
+## Phase 9 — Evaluation methodology (added 2026-12-02)
+
+### 9.1 — What accuracy does planning actually need? · `complete`
+- Verdict: **go** (2026-12-02T02:11:08+00:00) Planning's accuracy requirement now has an axis and a number, which Step 8.1's 'bounded by surrogate accuracy' did not. AXIS: precision@k, not global Spearman. A surrogate whose top-100 holds 5-10 of the true top-100 beats both greedy and the additive null on GB1, TrpB4 and TEV, while global rho SATURATES -- at 0.99 the optimum is still found only 0-20% of the time. NUMBER: translating the dimension sweep's bar on the same surrogates and landscapes, rho 0.50 buys precision@100 ~0.11, rho 0.80 buys ~0.35, rho 0.95 buys ~0.67, and the mapping barely moves with size. So planning needs precision@100 ~ 0.35. The planner's own GP sits at 0.047 with two assays at exactly 0.000. ALSO RECORDED, because it changes which baseline matters: the additive null beats greedy under a fixed budget on every landscape (GB1 at B=100, 5.075 against 4.046), because greedy pays 76 oracle reads per step. Beating greedy is easy and means nothing. A first version of the second surrogate family was wrong and its numbers are discarded -- heteroscedastic noise vanishing toward the top inverts at low rho and returned sub-wild-type fitness; parameterising precision@B directly avoids it. Detail: results/surrogate_fidelity.md, results/precision_translation.md.
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `26dca912` | precision_translation | n_sites=32, rho=0.95 | precision_at_100=0.7033 | a700050 |
+| `78411126` | precision_translation | n_sites=32, rho=0.8 | precision_at_100=0.35 | a700050 |
+| `75e83445` | precision_translation | n_sites=32, rho=0.5 | precision_at_100=0.11 | a700050 |
+| `80c5195c` | precision_translation | n_sites=16, rho=0.95 | precision_at_100=0.6433 | a700050 |
+| `b103b4ac` | precision_translation | n_sites=16, rho=0.8 | precision_at_100=0.3433 | a700050 |
+| `e92e4785` | precision_translation | n_sites=16, rho=0.5 | precision_at_100=0.11 | a700050 |
+| `49d2e0b7` | precision_translation | n_sites=8, rho=0.95 | precision_at_100=0.6667 | a700050 |
+| `38d3f398` | precision_translation | n_sites=8, rho=0.8 | precision_at_100=0.38 | a700050 |
+| `0246e94a` | precision_translation | n_sites=8, rho=0.5 | precision_at_100=0.1167 | a700050 |
+| `f247f3f3` | precision_translation | n_sites=4, rho=0.95 | precision_at_100=0.67 | a700050 |
+| `5b5de245` | precision_translation | n_sites=4, rho=0.8 | precision_at_100=0.39 | a700050 |
+| `16e0f598` | precision_translation | n_sites=4, rho=0.5 | precision_at_100=0.1067 | a700050 |
+| `0a599408` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=1.0 | additive_null=0.5373, best_found=1.404, greedy=0.5576, hit_rate=1, optimum=1.404 | a700050 |
+| `529ba8ab` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.5 | additive_null=0.5373, best_found=1.361, greedy=0.5576, hit_rate=0.8, optimum=1.404 | a700050 |
+| `124df537` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.2 | additive_null=0.5373, best_found=1.114, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `7d213421` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.1 | additive_null=0.5373, best_found=1.078, greedy=0.5576, hit_rate=0.2, optimum=1.404 | a700050 |
+| `19491e91` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.05 | additive_null=0.5373, best_found=1.006, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `4eeb88eb` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.02 | additive_null=0.5373, best_found=0.6751, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `110c28ba` | fidelity_sweep | budget=300, family=topk, landscape=TEV, level=0.0 | additive_null=0.5373, best_found=0.4026, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `2dc4d41a` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.99 | additive_null=0.5373, best_found=1.105, greedy=0.5576, hit_rate=0.2, optimum=1.404 | a700050 |
+| `cfabb9e4` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.95 | additive_null=0.5373, best_found=0.7951, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `17f01bd9` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.9 | additive_null=0.5373, best_found=0.9739, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `027b5776` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.8 | additive_null=0.5373, best_found=0.8941, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `4332ee6a` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.7 | additive_null=0.5373, best_found=0.9644, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `fefdc23e` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.6 | additive_null=0.5373, best_found=0.829, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `87a43f14` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.5 | additive_null=0.5373, best_found=0.7765, greedy=0.5576, hit_rate=0, optimum=1.404 | a700050 |
+| `c8cda6b8` | fidelity_sweep | budget=300, family=uniform, landscape=TEV, level=0.3 | additive_null=0.5373, best_found=0.7659, greedy=0.5576, hit_rate=0.2, optimum=1.404 | a700050 |
+| `806f0c7d` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=1.0 | additive_null=0.5373, best_found=1.404, greedy=0.5373, hit_rate=1, optimum=1.404 | a700050 |
+| `4bc6c4a6` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.5 | additive_null=0.5373, best_found=1.353, greedy=0.5373, hit_rate=0.8, optimum=1.404 | a700050 |
+| `88428099` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.2 | additive_null=0.5373, best_found=1.179, greedy=0.5373, hit_rate=0.2, optimum=1.404 | a700050 |
+| `32998a71` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.1 | additive_null=0.5373, best_found=1.143, greedy=0.5373, hit_rate=0.2, optimum=1.404 | a700050 |
+| `adc661a2` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.05 | additive_null=0.5373, best_found=1.119, greedy=0.5373, hit_rate=0.2, optimum=1.404 | a700050 |
+| `dabdcc70` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.02 | additive_null=0.5373, best_found=0.811, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `665e7d1b` | fidelity_sweep | budget=100, family=topk, landscape=TEV, level=0.0 | additive_null=0.5373, best_found=0.3514, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `7334ac67` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.99 | additive_null=0.5373, best_found=0.9412, greedy=0.5373, hit_rate=0.2, optimum=1.404 | a700050 |
+| `7d74d378` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.95 | additive_null=0.5373, best_found=0.6948, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `f081512d` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.9 | additive_null=0.5373, best_found=0.62, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `d0c9033d` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.8 | additive_null=0.5373, best_found=0.8819, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `1b94fec2` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.7 | additive_null=0.5373, best_found=0.9238, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `61ceaf5b` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.6 | additive_null=0.5373, best_found=0.7613, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `3e01b6a6` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.5 | additive_null=0.5373, best_found=0.6234, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `73faef62` | fidelity_sweep | budget=100, family=uniform, landscape=TEV, level=0.3 | additive_null=0.5373, best_found=0.5378, greedy=0.5373, hit_rate=0, optimum=1.404 | a700050 |
+| `fa10b7c7` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=1.0 | additive_null=0.7529, best_found=1, greedy=0.7529, hit_rate=1, optimum=1 | a700050 |
+| `f9b9bfa9` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.5 | additive_null=0.7529, best_found=0.943, greedy=0.7529, hit_rate=0.4, optimum=1 | a700050 |
+| `29ae28c4` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.2 | additive_null=0.7529, best_found=0.9511, greedy=0.7529, hit_rate=0.6, optimum=1 | a700050 |
+| `cd8ae7c5` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.1 | additive_null=0.7529, best_found=0.8313, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `6804f3cb` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.05 | additive_null=0.7529, best_found=0.7992, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `393ed427` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.02 | additive_null=0.7529, best_found=0.7935, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `21b303e5` | fidelity_sweep | budget=300, family=topk, landscape=TrpB4, level=0.0 | additive_null=0.7529, best_found=0.3762, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `0ff985dd` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.99 | additive_null=0.7529, best_found=0.8872, greedy=0.7529, hit_rate=0.2, optimum=1 | a700050 |
+| `a14f2db5` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.95 | additive_null=0.7529, best_found=0.8751, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `bdcb0c4b` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.9 | additive_null=0.7529, best_found=0.7758, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `71e10dcf` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.8 | additive_null=0.7529, best_found=0.7463, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `a3b1124c` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.7 | additive_null=0.7529, best_found=0.7088, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `3c48de0f` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.6 | additive_null=0.7529, best_found=0.7251, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `0ea623ac` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.5 | additive_null=0.7529, best_found=0.7092, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `5c2c25e7` | fidelity_sweep | budget=300, family=uniform, landscape=TrpB4, level=0.3 | additive_null=0.7529, best_found=0.6491, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `a9e75ca1` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=1.0 | additive_null=0.7491, best_found=1, greedy=0.7529, hit_rate=1, optimum=1 | a700050 |
+| `2ea8d4eb` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.5 | additive_null=0.7491, best_found=0.9554, greedy=0.7529, hit_rate=0.4, optimum=1 | a700050 |
+| `e3f3dfcf` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.2 | additive_null=0.7491, best_found=0.9573, greedy=0.7529, hit_rate=0.4, optimum=1 | a700050 |
+| `8ea5d738` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.1 | additive_null=0.7491, best_found=0.8524, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `0153c553` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.05 | additive_null=0.7491, best_found=0.7946, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `90e034ad` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.02 | additive_null=0.7491, best_found=0.8148, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `9b8d06cf` | fidelity_sweep | budget=100, family=topk, landscape=TrpB4, level=0.0 | additive_null=0.7491, best_found=0.3953, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `0f4b47f7` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.99 | additive_null=0.7491, best_found=0.8478, greedy=0.7529, hit_rate=0.2, optimum=1 | a700050 |
+| `bb9dc9c2` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.95 | additive_null=0.7491, best_found=0.8502, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `24803350` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.9 | additive_null=0.7491, best_found=0.7367, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `94797be0` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.8 | additive_null=0.7491, best_found=0.7182, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `33e2375a` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.7 | additive_null=0.7491, best_found=0.6657, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `a429ae0e` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.6 | additive_null=0.7491, best_found=0.6849, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `82daf9aa` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.5 | additive_null=0.7491, best_found=0.65, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `61cac86a` | fidelity_sweep | budget=100, family=uniform, landscape=TrpB4, level=0.3 | additive_null=0.7491, best_found=0.5904, greedy=0.7529, hit_rate=0, optimum=1 | a700050 |
+| `8e247f2d` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=1.0 | additive_null=7.229, best_found=8.762, greedy=5.772, hit_rate=1, optimum=8.762 | a700050 |
+| `f434198d` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.5 | additive_null=7.229, best_found=8.332, greedy=5.772, hit_rate=0.4, optimum=8.762 | a700050 |
+| `d9faabb2` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.2 | additive_null=7.229, best_found=7.955, greedy=5.772, hit_rate=0.2, optimum=8.762 | a700050 |
+| `2ac2b42a` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.1 | additive_null=7.229, best_found=7.588, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `58c8f03b` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.05 | additive_null=7.229, best_found=6.056, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `b42ef909` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.02 | additive_null=7.229, best_found=5.421, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `decb095b` | fidelity_sweep | budget=300, family=topk, landscape=GB1, level=0.0 | additive_null=7.229, best_found=2.9, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `2a2a8c7f` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.99 | additive_null=7.229, best_found=7.283, greedy=5.772, hit_rate=0.2, optimum=8.762 | a700050 |
+| `311b554d` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.95 | additive_null=7.229, best_found=6.808, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `6dee91f1` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.9 | additive_null=7.229, best_found=6.609, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `2afe6dce` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.8 | additive_null=7.229, best_found=5.733, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `bfc3e0fa` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.7 | additive_null=7.229, best_found=5.218, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `d0e6ad7d` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.6 | additive_null=7.229, best_found=5.779, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `dedbd8f1` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.5 | additive_null=7.229, best_found=5.383, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `5b1ac543` | fidelity_sweep | budget=300, family=uniform, landscape=GB1, level=0.3 | additive_null=7.229, best_found=4.626, greedy=5.772, hit_rate=0, optimum=8.762 | a700050 |
+| `1dad139e` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=1.0 | additive_null=5.075, best_found=8.762, greedy=4.046, hit_rate=1, optimum=8.762 | a700050 |
+| `dce30e74` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.5 | additive_null=5.075, best_found=8.619, greedy=4.046, hit_rate=0.8, optimum=8.762 | a700050 |
+| `9ddfea0c` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.2 | additive_null=5.075, best_found=7.935, greedy=4.046, hit_rate=0.4, optimum=8.762 | a700050 |
+| `bde4d709` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.1 | additive_null=5.075, best_found=6.961, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `d08abae2` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.05 | additive_null=5.075, best_found=6.746, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `9d7eeea3` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.02 | additive_null=5.075, best_found=6.151, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `9306df9b` | fidelity_sweep | budget=100, family=topk, landscape=GB1, level=0.0 | additive_null=5.075, best_found=2.965, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `91da4e1f` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.99 | additive_null=5.075, best_found=6.573, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `6ce0cc80` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.95 | additive_null=5.075, best_found=6.475, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `6e243f2f` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.9 | additive_null=5.075, best_found=4.986, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `6e0e24ec` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.8 | additive_null=5.075, best_found=5.038, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `ba8a806a` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.7 | additive_null=5.075, best_found=4.65, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `9a959588` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.6 | additive_null=5.075, best_found=4.165, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `45227d01` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.5 | additive_null=5.075, best_found=4.274, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+| `706ad934` | fidelity_sweep | budget=100, family=uniform, landscape=GB1, level=0.3 | additive_null=5.075, best_found=3.999, greedy=4.046, hit_rate=0, optimum=8.762 | a700050 |
+
+### 9.2 — Is the bar reachable, and does the metric pick the right model? · `complete`
+- Verdict: **go** (2026-12-02T02:11:08+00:00) TWO RESULTS. The bar is reachable without a neural network: a pairwise one-hot ridge on ~2,076 measurements reaches precision@100 of 0.227 on GB1 and 0.177 on TrpB4, against the 0.10 that 9.1 finds sufficient, and 0.503 at 8,000 measurements. So the honest baseline for anything built next is the pairwise interaction model, roughly 5x stronger than the additive null Phase 6 compared against. AND THE METRIC THE PROJECT GATED ON SELECTS THE WRONG MODEL CLASS. On GB1 at N=2000 the additive model wins on global rho by 0.196 (0.495 against 0.299) and loses on precision@100 by 3x (0.077 against 0.227); same inversion on TrpB4. Across all 36 primary configurations the two metrics correlate +0.135, so this is NOT a general anti-correlation and within a model class more accuracy does help -- the failure is specifically in model SELECTION, which is what Step 2.2's gate did, and it is how H1 passes at 0.574 while surrogate_exact finds nothing. Top-weighting substitutes for capacity rather than adding to it (gamma=5 lifts additive 0.077 to 0.183 and moves pairwise 0.227 to 0.207), so it is dropped. A correction is recorded in the probe: a first version read landscapes from the raw CSV and missed the registered TEV depth filter, scoring full-depth TEV at 0.000 everywhere and concluding it was unlearnable; that was read noise, and every landscape now comes from load_campaign so registered data rules apply by construction. Detail: results/reward_precision.md.
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `4795e337` | metric_inversion | landscape=TrpB4, n_extra=2000 | precision_additive=0.08333, precision_favours_pairwise_by=0.09333, precision_pairwise=0.1767, rho_additive=0.2566, rho_favours_additive_by=0.04991, rho_pairwise=0.2067 | a700050 |
+| `3d8a4195` | metric_inversion | landscape=GB1, n_extra=2000 | precision_additive=0.07667, precision_favours_pairwise_by=0.15, precision_pairwise=0.2267, rho_additive=0.4946, rho_favours_additive_by=0.1956, rho_pairwise=0.299 | a700050 |
+| `78d2fc97` | precision_probe | gamma=5.0, landscape=ParD3, model=pairwise, n_extra=2000 | n_train=2058, precision_at_100=0.55, spearman=0.9095 | a700050 |
+| `d2177512` | precision_probe | gamma=2.0, landscape=ParD3, model=pairwise, n_extra=2000 | n_train=2058, precision_at_100=0.5533, spearman=0.9307 | a700050 |
+| `7be1ae16` | precision_probe | gamma=0.0, landscape=ParD3, model=pairwise, n_extra=2000 | n_train=2058, precision_at_100=0.55, spearman=0.9381 | a700050 |
+| `e61a2ece` | precision_probe | gamma=5.0, landscape=ParD3, model=additive, n_extra=2000 | n_train=2058, precision_at_100=0.6567, spearman=0.921 | a700050 |
+| `fa840266` | precision_probe | gamma=2.0, landscape=ParD3, model=additive, n_extra=2000 | n_train=2058, precision_at_100=0.6133, spearman=0.9318 | a700050 |
+| `ed55d000` | precision_probe | gamma=0.0, landscape=ParD3, model=additive, n_extra=2000 | n_train=2058, precision_at_100=0.5867, spearman=0.9332 | a700050 |
+| `1dd61ac0` | precision_probe | gamma=5.0, landscape=ParD3, model=pairwise, n_extra=500 | n_train=558, precision_at_100=0.3967, spearman=0.886 | a700050 |
+| `b9b4bf7f` | precision_probe | gamma=2.0, landscape=ParD3, model=pairwise, n_extra=500 | n_train=558, precision_at_100=0.41, spearman=0.9128 | a700050 |
+| `d1263b3c` | precision_probe | gamma=0.0, landscape=ParD3, model=pairwise, n_extra=500 | n_train=558, precision_at_100=0.4167, spearman=0.9161 | a700050 |
+| `3b7145dc` | precision_probe | gamma=5.0, landscape=ParD3, model=additive, n_extra=500 | n_train=558, precision_at_100=0.5267, spearman=0.8716 | a700050 |
+| `bf7b2920` | precision_probe | gamma=2.0, landscape=ParD3, model=additive, n_extra=500 | n_train=558, precision_at_100=0.4933, spearman=0.9163 | a700050 |
+| `b2cd4acd` | precision_probe | gamma=0.0, landscape=ParD3, model=additive, n_extra=500 | n_train=558, precision_at_100=0.4867, spearman=0.9197 | a700050 |
+| `ef9e242e` | precision_probe | gamma=5.0, landscape=ParD3, model=pairwise, n_extra=0 | n_train=58, precision_at_100=0.12, spearman=0.5052 | a700050 |
+| `004835b2` | precision_probe | gamma=2.0, landscape=ParD3, model=pairwise, n_extra=0 | n_train=58, precision_at_100=0.18, spearman=0.6071 | a700050 |
+| `f6f56e57` | precision_probe | gamma=0.0, landscape=ParD3, model=pairwise, n_extra=0 | n_train=58, precision_at_100=0.21, spearman=0.6297 | a700050 |
+| `f6578d30` | precision_probe | gamma=5.0, landscape=ParD3, model=additive, n_extra=0 | n_train=58, precision_at_100=0, spearman=0.4634 | a700050 |
+| `bd4b3e92` | precision_probe | gamma=2.0, landscape=ParD3, model=additive, n_extra=0 | n_train=58, precision_at_100=0, spearman=0.5545 | a700050 |
+| `ff199b7e` | precision_probe | gamma=0.0, landscape=ParD3, model=additive, n_extra=0 | n_train=58, precision_at_100=0, spearman=0.5273 | a700050 |
+| `66117408` | precision_probe | gamma=5.0, landscape=TEV, model=pairwise, n_extra=2000 | n_train=2069, precision_at_100=0.1867, spearman=0.1469 | a700050 |
+| `b3d74e8e` | precision_probe | gamma=2.0, landscape=TEV, model=pairwise, n_extra=2000 | n_train=2069, precision_at_100=0.23, spearman=0.1595 | a700050 |
+| `75829b1b` | precision_probe | gamma=0.0, landscape=TEV, model=pairwise, n_extra=2000 | n_train=2069, precision_at_100=0.27, spearman=0.1694 | a700050 |
+| `7b8f9bb7` | precision_probe | gamma=5.0, landscape=TEV, model=additive, n_extra=2000 | n_train=2069, precision_at_100=0.1733, spearman=0.1969 | a700050 |
+| `d370091a` | precision_probe | gamma=2.0, landscape=TEV, model=additive, n_extra=2000 | n_train=2069, precision_at_100=0.2167, spearman=0.2107 | a700050 |
+| `ef71d331` | precision_probe | gamma=0.0, landscape=TEV, model=additive, n_extra=2000 | n_train=2069, precision_at_100=0.23, spearman=0.2222 | a700050 |
+| `df6d7e18` | precision_probe | gamma=5.0, landscape=TEV, model=pairwise, n_extra=500 | n_train=569, precision_at_100=0.13, spearman=0.1932 | a700050 |
+| `7e4badf6` | precision_probe | gamma=2.0, landscape=TEV, model=pairwise, n_extra=500 | n_train=569, precision_at_100=0.1433, spearman=0.1897 | a700050 |
+| `a3a110a9` | precision_probe | gamma=0.0, landscape=TEV, model=pairwise, n_extra=500 | n_train=569, precision_at_100=0.1333, spearman=0.1898 | a700050 |
+| `49aecaf9` | precision_probe | gamma=5.0, landscape=TEV, model=additive, n_extra=500 | n_train=569, precision_at_100=0.1267, spearman=0.1972 | a700050 |
+| `7cc9256b` | precision_probe | gamma=2.0, landscape=TEV, model=additive, n_extra=500 | n_train=569, precision_at_100=0.17, spearman=0.2084 | a700050 |
+| `e7edd045` | precision_probe | gamma=0.0, landscape=TEV, model=additive, n_extra=500 | n_train=569, precision_at_100=0.1833, spearman=0.2114 | a700050 |
+| `05f658c8` | precision_probe | gamma=5.0, landscape=TEV, model=pairwise, n_extra=0 | n_train=69, precision_at_100=0.1, spearman=0.1673 | a700050 |
+| `1d49aacd` | precision_probe | gamma=2.0, landscape=TEV, model=pairwise, n_extra=0 | n_train=69, precision_at_100=0.12, spearman=0.1912 | a700050 |
+| `28294a46` | precision_probe | gamma=0.0, landscape=TEV, model=pairwise, n_extra=0 | n_train=69, precision_at_100=0.13, spearman=0.1952 | a700050 |
+| `05cc31b2` | precision_probe | gamma=5.0, landscape=TEV, model=additive, n_extra=0 | n_train=69, precision_at_100=0.08, spearman=0.1449 | a700050 |
+| `90160698` | precision_probe | gamma=2.0, landscape=TEV, model=additive, n_extra=0 | n_train=69, precision_at_100=0.07, spearman=0.1806 | a700050 |
+| `b1cc84ea` | precision_probe | gamma=0.0, landscape=TEV, model=additive, n_extra=0 | n_train=69, precision_at_100=0.07, spearman=0.1891 | a700050 |
+| `059fe875` | precision_probe | gamma=5.0, landscape=TrpB4, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.1933, spearman=0.1674 | a700050 |
+| `035e392f` | precision_probe | gamma=2.0, landscape=TrpB4, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.1767, spearman=0.1888 | a700050 |
+| `30fd46d9` | precision_probe | gamma=0.0, landscape=TrpB4, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.1767, spearman=0.2067 | a700050 |
+| `b5e14cf5` | precision_probe | gamma=5.0, landscape=TrpB4, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.1333, spearman=0.2163 | a700050 |
+| `15b9e131` | precision_probe | gamma=2.0, landscape=TrpB4, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.07667, spearman=0.2306 | a700050 |
+| `c8ae3fb7` | precision_probe | gamma=0.0, landscape=TrpB4, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.08333, spearman=0.2566 | a700050 |
+| `54952ff6` | precision_probe | gamma=5.0, landscape=TrpB4, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.1367, spearman=0.1908 | a700050 |
+| `40dc6e9c` | precision_probe | gamma=2.0, landscape=TrpB4, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.1333, spearman=0.2057 | a700050 |
+| `65a71906` | precision_probe | gamma=0.0, landscape=TrpB4, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.1333, spearman=0.2169 | a700050 |
+| `424bb630` | precision_probe | gamma=5.0, landscape=TrpB4, model=additive, n_extra=500 | n_train=577, precision_at_100=0.1267, spearman=0.204 | a700050 |
+| `70ec9e54` | precision_probe | gamma=2.0, landscape=TrpB4, model=additive, n_extra=500 | n_train=577, precision_at_100=0.1167, spearman=0.2262 | a700050 |
+| `7a676d15` | precision_probe | gamma=0.0, landscape=TrpB4, model=additive, n_extra=500 | n_train=577, precision_at_100=0.08667, spearman=0.241 | a700050 |
+| `cc1a1b66` | precision_probe | gamma=5.0, landscape=TrpB4, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.11, spearman=0.1564 | a700050 |
+| `0b782ee9` | precision_probe | gamma=2.0, landscape=TrpB4, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.11, spearman=0.1825 | a700050 |
+| `b1b34e58` | precision_probe | gamma=0.0, landscape=TrpB4, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.11, spearman=0.1892 | a700050 |
+| `18bf6c5d` | precision_probe | gamma=5.0, landscape=TrpB4, model=additive, n_extra=0 | n_train=77, precision_at_100=0.02, spearman=0.1342 | a700050 |
+| `ff64a731` | precision_probe | gamma=2.0, landscape=TrpB4, model=additive, n_extra=0 | n_train=77, precision_at_100=0.04, spearman=0.1756 | a700050 |
+| `56e8dea1` | precision_probe | gamma=0.0, landscape=TrpB4, model=additive, n_extra=0 | n_train=77, precision_at_100=0.04, spearman=0.1905 | a700050 |
+| `1ba10cf3` | precision_probe | gamma=5.0, landscape=GB1, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.2067, spearman=0.2766 | a700050 |
+| `7fd72a46` | precision_probe | gamma=2.0, landscape=GB1, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.22, spearman=0.2739 | a700050 |
+| `76e633e9` | precision_probe | gamma=0.0, landscape=GB1, model=pairwise, n_extra=2000 | n_train=2077, precision_at_100=0.2267, spearman=0.299 | a700050 |
+| `06d1eff1` | precision_probe | gamma=5.0, landscape=GB1, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.1833, spearman=0.4472 | a700050 |
+| `5123368b` | precision_probe | gamma=2.0, landscape=GB1, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.1267, spearman=0.4731 | a700050 |
+| `409c5536` | precision_probe | gamma=0.0, landscape=GB1, model=additive, n_extra=2000 | n_train=2077, precision_at_100=0.07667, spearman=0.4946 | a700050 |
+| `215c2e6e` | precision_probe | gamma=5.0, landscape=GB1, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.1167, spearman=0.3565 | a700050 |
+| `6ab0acef` | precision_probe | gamma=2.0, landscape=GB1, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.12, spearman=0.3546 | a700050 |
+| `e1e02424` | precision_probe | gamma=0.0, landscape=GB1, model=pairwise, n_extra=500 | n_train=577, precision_at_100=0.13, spearman=0.3663 | a700050 |
+| `34f1f2c2` | precision_probe | gamma=5.0, landscape=GB1, model=additive, n_extra=500 | n_train=577, precision_at_100=0.09, spearman=0.3479 | a700050 |
+| `0ddd5538` | precision_probe | gamma=2.0, landscape=GB1, model=additive, n_extra=500 | n_train=577, precision_at_100=0.07, spearman=0.3854 | a700050 |
+| `fa4af39c` | precision_probe | gamma=0.0, landscape=GB1, model=additive, n_extra=500 | n_train=577, precision_at_100=0.03, spearman=0.4156 | a700050 |
+| `9ec2b461` | precision_probe | gamma=5.0, landscape=GB1, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.03, spearman=0.1893 | a700050 |
+| `e2ec19e9` | precision_probe | gamma=2.0, landscape=GB1, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.03, spearman=0.2239 | a700050 |
+| `6c48abd9` | precision_probe | gamma=0.0, landscape=GB1, model=pairwise, n_extra=0 | n_train=77, precision_at_100=0.03, spearman=0.2368 | a700050 |
+| `07eb87ee` | precision_probe | gamma=5.0, landscape=GB1, model=additive, n_extra=0 | n_train=77, precision_at_100=0.04, spearman=0.1738 | a700050 |
+| `74bbdf2c` | precision_probe | gamma=2.0, landscape=GB1, model=additive, n_extra=0 | n_train=77, precision_at_100=0.05, spearman=0.22 | a700050 |
+| `bda8c289` | precision_probe | gamma=0.0, landscape=GB1, model=additive, n_extra=0 | n_train=77, precision_at_100=0.07, spearman=0.2452 | a700050 |
+
+### 9.3 — Does the learned representation earn its place? · `blocked`
+- Verdict: **rescope** (2026-12-02T02:11:08+00:00) The frozen representation does not carry the planning-relevant signal, and the honest verdict is rescope rather than no-go because what was tested is narrower than 'the encoder'. MEASURED: adding the 1280-d pooled SaProt embedding to pairwise one-hot moves precision@100 by EXACTLY ZERO (GB1 0.227 -> 0.227, TrpB4 0.177 -> 0.177); the embedding alone is worse than one-hot pairwise; the registered MSA-Transformer prior, worth +0.096 on H1 and the strongest single component Phase 2 found, scores 0.000 at the top of both landscapes. Transfer is worse: mean precision@100 0.002 across seven planning assays, six of seven at exactly 0.000, with NEGATIVE Spearman on three (PHOT -0.415 transferred against +0.893 locally, same rows). A REGISTERED PREDICTION WAS TESTED AND WRONG: epistasis should transfer where fitness does not, being invariant to the affine rescaling that makes assays incomparable. It does not -- transferred rho(eps) +0.028 against a within-protein ceiling of +0.414, with GB1 at +0.731 within and -0.180 across. A trained adapter over the per-residue latent -- the mechanism the proposal actually specifies -- reaches +0.052 against +0.040 for residue identities alone; on the five folds large enough to be stable it wins 5/5 by +0.017, about 4% of the ceiling. So there IS a real reproducible encoder contribution and it is tiny. SCOPE, which is why this is rescope: every negative here is a FROZEN pooled or per-residue state with a small head, one architecture, no hyperparameter search, and the pooled embedding is what the REWARD HEAD consumes rather than the per-residue latent the world model uses. What is established is that the reward head's input representation is not where the signal is. Detail: results/representation_precision.md, cross_protein_precision.md, proteingym_transfer.md, epistasis_transfer.md, epistasis_adapter.md.
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `e1265d80` | epistasis_adapter | held_out=F7YBW8_MESOW_Aakre_2015 | learned=0.1294, n_doubles=499, onehot-only=0.1715 | a700050 |
+| `d56525cd` | epistasis_adapter | held_out=SPG1_STRSG_Wu_2016 | learned=0.2497, n_doubles=2091, onehot-only=0.02676 | a700050 |
+| `f536a9df` | epistasis_adapter | held_out=Q8WTC7_9CNID_Somermeyer_2022 | learned=0.01937, n_doubles=1.082e+04, onehot-only=0.008957 | a700050 |
+| `b5f868bf` | epistasis_adapter | held_out=Q6WV12_9MAXI_Somermeyer_2022 | learned=0.02933, n_doubles=1.572e+04, onehot-only=-0.002702 | a700050 |
+| `fcb25ff0` | epistasis_adapter | held_out=PHOT_CHLRE_Chen_2023 | learned=-0.05091, n_doubles=176, onehot-only=0.1176 | a700050 |
+| `45801fd8` | epistasis_adapter | held_out=GFP_AEQVI_Sarkisyan_2016 | learned=0.0001027, n_doubles=1.195e+04, onehot-only=-0.004749 | a700050 |
+| `cf539f81` | epistasis_adapter | held_out=D7PM05_CLYGR_Somermeyer_2022 | learned=0.04582, n_doubles=9517, onehot-only=0.01761 | a700050 |
+| `0d2a4e58` | epistasis_adapter | held_out=CAPSD_AAV2S_Sinai_2021 | learned=-0.006684, n_doubles=1.083e+04, onehot-only=-0.01518 | a700050 |
+| `dc8a2e31` | epistasis_transfer | held_out=F7YBW8_MESOW_Aakre_2015 | local_rho=0.6981, n_doubles=499, transfer_rho=0.2802 | a700050 |
+| `2bb13eb0` | epistasis_transfer | held_out=SPG1_STRSG_Wu_2016 | local_rho=0.7309, n_doubles=2091, transfer_rho=-0.1804 | a700050 |
+| `268dd755` | epistasis_transfer | held_out=Q8WTC7_9CNID_Somermeyer_2022 | local_rho=0.1502, n_doubles=1.082e+04, transfer_rho=0.04801 | a700050 |
+| `52a285f1` | epistasis_transfer | held_out=Q6WV12_9MAXI_Somermeyer_2022 | local_rho=0.2066, n_doubles=1.572e+04, transfer_rho=0.0344 | a700050 |
+| `aa6410af` | epistasis_transfer | held_out=PHOT_CHLRE_Chen_2023 | local_rho=0.8379, n_doubles=176, transfer_rho=-0.04536 | a700050 |
+| `4e7f690a` | epistasis_transfer | held_out=GFP_AEQVI_Sarkisyan_2016 | local_rho=0.134, n_doubles=1.195e+04, transfer_rho=0.0098 | a700050 |
+| `79d97fdc` | epistasis_transfer | held_out=D7PM05_CLYGR_Somermeyer_2022 | local_rho=0.2438, n_doubles=9517, transfer_rho=0.07711 | a700050 |
+| `f4dff3ee` | epistasis_transfer | held_out=CAPSD_AAV2S_Sinai_2021 | local_rho=0.3115, n_doubles=1.083e+04, transfer_rho=-0.002192 | a700050 |
+| `f5b4a394` | proteingym_transfer | arm=emb-local, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=2 | precision_at_100=0, spearman=0.2607 | a700050 |
+| `b8606443` | proteingym_transfer | arm=emb-transfer, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=2 | precision_at_100=0, spearman=0.1448 | a700050 |
+| `f5c9775b` | proteingym_transfer | arm=emb-local, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=1 | precision_at_100=0, spearman=0.2579 | a700050 |
+| `4c978fa4` | proteingym_transfer | arm=emb-transfer, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=1 | precision_at_100=0, spearman=0.1453 | a700050 |
+| `879b0400` | proteingym_transfer | arm=emb-local, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=0 | precision_at_100=0, spearman=0.2771 | a700050 |
+| `75fd4202` | proteingym_transfer | arm=emb-transfer, held_out=Q8WTC7_9CNID_Somermeyer_2022, seed=0 | precision_at_100=0, spearman=0.1403 | a700050 |
+| `dd627670` | proteingym_transfer | arm=emb-local, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=2 | precision_at_100=0, spearman=0.3938 | a700050 |
+| `38ea384e` | proteingym_transfer | arm=emb-transfer, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=2 | precision_at_100=0, spearman=0.1026 | a700050 |
+| `7120e101` | proteingym_transfer | arm=emb-local, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=1 | precision_at_100=0.04, spearman=0.4165 | a700050 |
+| `a125815d` | proteingym_transfer | arm=emb-transfer, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=1 | precision_at_100=0, spearman=0.1028 | a700050 |
+| `ed6859c6` | proteingym_transfer | arm=emb-local, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=0 | precision_at_100=0.01, spearman=0.3892 | a700050 |
+| `ab1bdf1c` | proteingym_transfer | arm=emb-transfer, held_out=Q6WV12_9MAXI_Somermeyer_2022, seed=0 | precision_at_100=0, spearman=0.1026 | a700050 |
+| `2fdf5d01` | proteingym_transfer | arm=emb-local, held_out=PHOT_CHLRE_Chen_2023, seed=2 | precision_at_100=0.04, spearman=0.892 | a700050 |
+| `f63e1335` | proteingym_transfer | arm=emb-transfer, held_out=PHOT_CHLRE_Chen_2023, seed=2 | precision_at_100=0, spearman=-0.4214 | a700050 |
+| `a3b4dc16` | proteingym_transfer | arm=emb-local, held_out=PHOT_CHLRE_Chen_2023, seed=1 | precision_at_100=0.05, spearman=0.894 | a700050 |
+| `459d9711` | proteingym_transfer | arm=emb-transfer, held_out=PHOT_CHLRE_Chen_2023, seed=1 | precision_at_100=0, spearman=-0.4193 | a700050 |
+| `f433871d` | proteingym_transfer | arm=emb-local, held_out=PHOT_CHLRE_Chen_2023, seed=0 | precision_at_100=0.05, spearman=0.8933 | a700050 |
+| `c6b8ffee` | proteingym_transfer | arm=emb-transfer, held_out=PHOT_CHLRE_Chen_2023, seed=0 | precision_at_100=0, spearman=-0.4056 | a700050 |
+| `3918006c` | proteingym_transfer | arm=emb-local, held_out=GFP_AEQVI_Sarkisyan_2016, seed=2 | precision_at_100=0, spearman=0.5562 | a700050 |
+| `f912ad47` | proteingym_transfer | arm=emb-transfer, held_out=GFP_AEQVI_Sarkisyan_2016, seed=2 | precision_at_100=0, spearman=0.1486 | a700050 |
+| `da035839` | proteingym_transfer | arm=emb-local, held_out=GFP_AEQVI_Sarkisyan_2016, seed=1 | precision_at_100=0, spearman=0.5674 | a700050 |
+| `ff42ba4a` | proteingym_transfer | arm=emb-transfer, held_out=GFP_AEQVI_Sarkisyan_2016, seed=1 | precision_at_100=0, spearman=0.1566 | a700050 |
+| `2dbf0c05` | proteingym_transfer | arm=emb-local, held_out=GFP_AEQVI_Sarkisyan_2016, seed=0 | precision_at_100=0.01, spearman=0.5607 | a700050 |
+| `5babe50a` | proteingym_transfer | arm=emb-transfer, held_out=GFP_AEQVI_Sarkisyan_2016, seed=0 | precision_at_100=0, spearman=0.159 | a700050 |
+| `1b385693` | proteingym_transfer | arm=emb-local, held_out=GCN4_YEAST_Staller_2018, seed=2 | precision_at_100=0.22, spearman=0.4907 | a700050 |
+| `36ca1cab` | proteingym_transfer | arm=emb-transfer, held_out=GCN4_YEAST_Staller_2018, seed=2 | precision_at_100=0.02, spearman=-0.1236 | a700050 |
+| `5adbe46c` | proteingym_transfer | arm=emb-local, held_out=GCN4_YEAST_Staller_2018, seed=1 | precision_at_100=0.15, spearman=0.5413 | a700050 |
+| `2d1ed430` | proteingym_transfer | arm=emb-transfer, held_out=GCN4_YEAST_Staller_2018, seed=1 | precision_at_100=0.01, spearman=-0.1806 | a700050 |
+| `342c9f6a` | proteingym_transfer | arm=emb-local, held_out=GCN4_YEAST_Staller_2018, seed=0 | precision_at_100=0.18, spearman=0.5373 | a700050 |
+| `006fd598` | proteingym_transfer | arm=emb-transfer, held_out=GCN4_YEAST_Staller_2018, seed=0 | precision_at_100=0.01, spearman=-0.1785 | a700050 |
+| `43ddc9be` | proteingym_transfer | arm=emb-local, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=2 | precision_at_100=0.02, spearman=0.4754 | a700050 |
+| `9d880312` | proteingym_transfer | arm=emb-transfer, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=2 | precision_at_100=0, spearman=0.1085 | a700050 |
+| `1aa1df64` | proteingym_transfer | arm=emb-local, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=1 | precision_at_100=0.02, spearman=0.472 | a700050 |
+| `6f1c479f` | proteingym_transfer | arm=emb-transfer, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=1 | precision_at_100=0, spearman=0.09525 | a700050 |
+| `1e806c4c` | proteingym_transfer | arm=emb-local, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=0 | precision_at_100=0, spearman=0.4573 | a700050 |
+| `69f759f7` | proteingym_transfer | arm=emb-transfer, held_out=D7PM05_CLYGR_Somermeyer_2022, seed=0 | precision_at_100=0, spearman=0.1023 | a700050 |
+| `8475b5b6` | proteingym_transfer | arm=emb-local, held_out=CAPSD_AAV2S_Sinai_2021, seed=2 | precision_at_100=0, spearman=0.4767 | a700050 |
+| `d20f1d78` | proteingym_transfer | arm=emb-transfer, held_out=CAPSD_AAV2S_Sinai_2021, seed=2 | precision_at_100=0, spearman=-0.1538 | a700050 |
+| `67175d0b` | proteingym_transfer | arm=emb-local, held_out=CAPSD_AAV2S_Sinai_2021, seed=1 | precision_at_100=0, spearman=0.4834 | a700050 |
+| `5981eb6c` | proteingym_transfer | arm=emb-transfer, held_out=CAPSD_AAV2S_Sinai_2021, seed=1 | precision_at_100=0, spearman=-0.1481 | a700050 |
+| `2624626a` | proteingym_transfer | arm=emb-local, held_out=CAPSD_AAV2S_Sinai_2021, seed=0 | precision_at_100=0, spearman=0.5037 | a700050 |
+| `bc8f1259` | proteingym_transfer | arm=emb-transfer, held_out=CAPSD_AAV2S_Sinai_2021, seed=0 | precision_at_100=0, spearman=-0.1783 | a700050 |
+| `99cdc730` | cross_protein | arm=emb-xfer+prior, held_out=ParD3 | best_found=0.9894, precision_at_k=0.22, spearman=0.5854 | a700050 |
+| `0fdc5f96` | cross_protein | arm=emb-local, held_out=ParD3 | best_found=1, precision_at_k=0.41, spearman=0.834 | a700050 |
+| `0733ea40` | cross_protein | arm=pair-local, held_out=ParD3 | best_found=1, precision_at_k=0.55, spearman=0.9385 | a700050 |
+| `95ce8b8b` | cross_protein | arm=emb-transfer, held_out=ParD3 | best_found=0.9782, precision_at_k=0.16, spearman=0.5196 | a700050 |
+| `8eea2974` | cross_protein | arm=prior, held_out=ParD3 | best_found=0.9894, precision_at_k=0.15, spearman=0.4951 | a700050 |
+| `55391071` | cross_protein | arm=emb-xfer+prior, held_out=ParD3 | best_found=0.9894, precision_at_k=0.22, spearman=0.5712 | a700050 |
+| `b1224ee3` | cross_protein | arm=emb-local, held_out=ParD3 | best_found=1, precision_at_k=0.47, spearman=0.8178 | a700050 |
+| `e1d82ea3` | cross_protein | arm=pair-local, held_out=ParD3 | best_found=1, precision_at_k=0.52, spearman=0.9389 | a700050 |
+| `c76c8acc` | cross_protein | arm=emb-transfer, held_out=ParD3 | best_found=0.9752, precision_at_k=0.15, spearman=0.5123 | a700050 |
+| `c9c6d7d1` | cross_protein | arm=prior, held_out=ParD3 | best_found=0.9894, precision_at_k=0.15, spearman=0.4815 | a700050 |
+| `3da22086` | cross_protein | arm=emb-xfer+prior, held_out=ParD3 | best_found=0.9894, precision_at_k=0.21, spearman=0.5864 | a700050 |
+| `ba0a1ade` | cross_protein | arm=emb-local, held_out=ParD3 | best_found=1, precision_at_k=0.43, spearman=0.8363 | a700050 |
+| `a4c25de8` | cross_protein | arm=pair-local, held_out=ParD3 | best_found=1, precision_at_k=0.6, spearman=0.9371 | a700050 |
+| `a4ca14a2` | cross_protein | arm=emb-transfer, held_out=ParD3 | best_found=0.9697, precision_at_k=0.12, spearman=0.5173 | a700050 |
+| `49f32018` | cross_protein | arm=prior, held_out=ParD3 | best_found=1, precision_at_k=0.17, spearman=0.5026 | a700050 |
+| `b0bd7b19` | cross_protein | arm=emb-xfer+prior, held_out=TEV | best_found=0.5149, precision_at_k=0.15, spearman=0.1723 | a700050 |
+| `31bc71c2` | cross_protein | arm=emb-local, held_out=TEV | best_found=0.4939, precision_at_k=0.14, spearman=0.201 | a700050 |
+| `5155ddf6` | cross_protein | arm=pair-local, held_out=TEV | best_found=0.5171, precision_at_k=0.29, spearman=0.1714 | a700050 |
+| `bb2889a0` | cross_protein | arm=emb-transfer, held_out=TEV | best_found=0.4252, precision_at_k=0, spearman=0.08748 | a700050 |
+| `78867f88` | cross_protein | arm=prior, held_out=TEV | best_found=0.4939, precision_at_k=0.1, spearman=0.1893 | a700050 |
+| `f65bf35f` | cross_protein | arm=emb-xfer+prior, held_out=TEV | best_found=0.5149, precision_at_k=0.14, spearman=0.1734 | a700050 |
+| `af95b98f` | cross_protein | arm=emb-local, held_out=TEV | best_found=0.4939, precision_at_k=0.13, spearman=0.2039 | a700050 |
+| `afa4a6c3` | cross_protein | arm=pair-local, held_out=TEV | best_found=0.515, precision_at_k=0.33, spearman=0.1609 | a700050 |
+| `a5d7b2f0` | cross_protein | arm=emb-transfer, held_out=TEV | best_found=0.2668, precision_at_k=0, spearman=0.08913 | a700050 |
+| `7565f82d` | cross_protein | arm=prior, held_out=TEV | best_found=0.4939, precision_at_k=0.1, spearman=0.1905 | a700050 |
+| `e5571cf5` | cross_protein | arm=emb-xfer+prior, held_out=TEV | best_found=0.5149, precision_at_k=0.13, spearman=0.1723 | a700050 |
+| `5617d7e0` | cross_protein | arm=emb-local, held_out=TEV | best_found=0.4939, precision_at_k=0.13, spearman=0.2002 | a700050 |
+| `61386fd8` | cross_protein | arm=pair-local, held_out=TEV | best_found=0.4934, precision_at_k=0.19, spearman=0.1748 | a700050 |
+| `10333bde` | cross_protein | arm=emb-transfer, held_out=TEV | best_found=0.4252, precision_at_k=0, spearman=0.08782 | a700050 |
+| `59f0517e` | cross_protein | arm=prior, held_out=TEV | best_found=0.4939, precision_at_k=0.1, spearman=0.1905 | a700050 |
+| `2bc736ac` | cross_protein | arm=emb-xfer+prior, held_out=TrpB4 | best_found=0.4796, precision_at_k=0, spearman=0.1659 | a700050 |
+| `baa8f983` | cross_protein | arm=emb-local, held_out=TrpB4 | best_found=0.8326, precision_at_k=0.08, spearman=0.1808 | a700050 |
+| `281c9efa` | cross_protein | arm=pair-local, held_out=TrpB4 | best_found=0.9226, precision_at_k=0.16, spearman=0.209 | a700050 |
+| `851067e6` | cross_protein | arm=emb-transfer, held_out=TrpB4 | best_found=0.05732, precision_at_k=0, spearman=0.04937 | a700050 |
+| `cd4660e3` | cross_protein | arm=prior, held_out=TrpB4 | best_found=0.627, precision_at_k=0, spearman=0.2121 | a700050 |
+| `cd984266` | cross_protein | arm=emb-xfer+prior, held_out=TrpB4 | best_found=0.4796, precision_at_k=0, spearman=0.1676 | a700050 |
+| `1e7b5df0` | cross_protein | arm=emb-local, held_out=TrpB4 | best_found=0.8326, precision_at_k=0.1, spearman=0.1823 | a700050 |
+| `f12bbd99` | cross_protein | arm=pair-local, held_out=TrpB4 | best_found=0.8005, precision_at_k=0.17, spearman=0.2172 | a700050 |
+| `9cf1a8ea` | cross_protein | arm=emb-transfer, held_out=TrpB4 | best_found=0.05732, precision_at_k=0, spearman=0.05361 | a700050 |
+| `c6e2ac0b` | cross_protein | arm=prior, held_out=TrpB4 | best_found=0.6204, precision_at_k=0, spearman=0.2119 | a700050 |
+| `440b1b46` | cross_protein | arm=emb-xfer+prior, held_out=TrpB4 | best_found=0.4796, precision_at_k=0, spearman=0.1621 | a700050 |
+| `674ff316` | cross_protein | arm=emb-local, held_out=TrpB4 | best_found=0.8326, precision_at_k=0.07, spearman=0.189 | a700050 |
+| `96d81012` | cross_protein | arm=pair-local, held_out=TrpB4 | best_found=0.9226, precision_at_k=0.2, spearman=0.196 | a700050 |
+| `0c75830c` | cross_protein | arm=emb-transfer, held_out=TrpB4 | best_found=0.05732, precision_at_k=0, spearman=0.04021 | a700050 |
+| `5b1d0d1c` | cross_protein | arm=prior, held_out=TrpB4 | best_found=0.627, precision_at_k=0, spearman=0.2119 | a700050 |
+| `9e44be97` | cross_protein | arm=emb-xfer+prior, held_out=GB1 | best_found=6.201, precision_at_k=0.03, spearman=0.1417 | a700050 |
+| `aa285012` | cross_protein | arm=emb-local, held_out=GB1 | best_found=6.008, precision_at_k=0.14, spearman=0.4691 | a700050 |
+| `26a1d846` | cross_protein | arm=pair-local, held_out=GB1 | best_found=7.282, precision_at_k=0.29, spearman=0.2957 | a700050 |
+| `edeaf50e` | cross_protein | arm=emb-transfer, held_out=GB1 | best_found=5.869, precision_at_k=0.04, spearman=0.08759 | a700050 |
+| `0a3f4840` | cross_protein | arm=prior, held_out=GB1 | best_found=4.158, precision_at_k=0, spearman=0.1705 | a700050 |
+| `3cd470fe` | cross_protein | arm=emb-xfer+prior, held_out=GB1 | best_found=5.496, precision_at_k=0.05, spearman=0.1748 | a700050 |
+| `541c4c06` | cross_protein | arm=emb-local, held_out=GB1 | best_found=5.891, precision_at_k=0.12, spearman=0.469 | a700050 |
+| `f383ce39` | cross_protein | arm=pair-local, held_out=GB1 | best_found=7.282, precision_at_k=0.14, spearman=0.2927 | a700050 |
+| `a816bc1e` | cross_protein | arm=emb-transfer, held_out=GB1 | best_found=5.869, precision_at_k=0.04, spearman=0.1365 | a700050 |
+| `bc226428` | cross_protein | arm=prior, held_out=GB1 | best_found=4.158, precision_at_k=0, spearman=0.1704 | a700050 |
+| `3b9d2903` | cross_protein | arm=emb-xfer+prior, held_out=GB1 | best_found=6.201, precision_at_k=0.05, spearman=0.1758 | a700050 |
+| `fc3bbdae` | cross_protein | arm=emb-local, held_out=GB1 | best_found=7.555, precision_at_k=0.2, spearman=0.4838 | a700050 |
+| `e1e426f8` | cross_protein | arm=pair-local, held_out=GB1 | best_found=7.555, precision_at_k=0.25, spearman=0.3084 | a700050 |
+| `01ed3354` | cross_protein | arm=emb-transfer, held_out=GB1 | best_found=5.869, precision_at_k=0.05, spearman=0.1431 | a700050 |
+| `bc674b68` | cross_protein | arm=prior, held_out=GB1 | best_found=4.158, precision_at_k=0, spearman=0.17 | a700050 |
+| `6ff3b104` | feature_sets | kind=prior+pair, landscape=ParD3, n_extra=2000 | best_found=1, precision_at_k=0.5633, spearman=0.9384 | a700050 |
+| `4fe55514` | feature_sets | kind=prior, landscape=ParD3, n_extra=2000 | best_found=0.9929, precision_at_k=0.1567, spearman=0.4931 | a700050 |
+| `24d8d82b` | feature_sets | kind=emb+pair, landscape=ParD3, n_extra=2000 | best_found=1, precision_at_k=0.5567, spearman=0.9387 | a700050 |
+| `c70ae738` | feature_sets | kind=emb, landscape=ParD3, n_extra=2000 | best_found=1, precision_at_k=0.4367, spearman=0.8294 | a700050 |
+| `dcc37f34` | feature_sets | kind=pair, landscape=ParD3, n_extra=2000 | best_found=1, precision_at_k=0.5567, spearman=0.9382 | a700050 |
+| `c6ec45b4` | feature_sets | kind=onehot, landscape=ParD3, n_extra=2000 | best_found=1, precision_at_k=0.5933, spearman=0.933 | a700050 |
+| `d71443a6` | feature_sets | kind=prior+pair, landscape=ParD3, n_extra=500 | best_found=1, precision_at_k=0.4733, spearman=0.9156 | a700050 |
+| `3046a69d` | feature_sets | kind=prior, landscape=ParD3, n_extra=500 | best_found=0.9894, precision_at_k=0.1367, spearman=0.4888 | a700050 |
+| `087a71cb` | feature_sets | kind=emb+pair, landscape=ParD3, n_extra=500 | best_found=1, precision_at_k=0.4367, spearman=0.9185 | a700050 |
+| `89099ac3` | feature_sets | kind=emb, landscape=ParD3, n_extra=500 | best_found=1, precision_at_k=0.3733, spearman=0.7163 | a700050 |
+| `c6cad5f2` | feature_sets | kind=pair, landscape=ParD3, n_extra=500 | best_found=1, precision_at_k=0.42, spearman=0.9164 | a700050 |
+| `af4d700d` | feature_sets | kind=onehot, landscape=ParD3, n_extra=500 | best_found=1, precision_at_k=0.4933, spearman=0.9194 | a700050 |
+| `4f04039b` | feature_sets | kind=prior+pair, landscape=TEV, n_extra=2000 | best_found=0.5085, precision_at_k=0.2633, spearman=0.1704 | a700050 |
+| `98764378` | feature_sets | kind=prior, landscape=TEV, n_extra=2000 | best_found=0.4939, precision_at_k=0.1, spearman=0.1901 | a700050 |
+| `bb0017a1` | feature_sets | kind=emb+pair, landscape=TEV, n_extra=2000 | best_found=0.5085, precision_at_k=0.2633, spearman=0.1691 | a700050 |
+| `b4a4af13` | feature_sets | kind=emb, landscape=TEV, n_extra=2000 | best_found=0.4939, precision_at_k=0.1333, spearman=0.2017 | a700050 |
+| `41da7381` | feature_sets | kind=pair, landscape=TEV, n_extra=2000 | best_found=0.5085, precision_at_k=0.27, spearman=0.169 | a700050 |
+| `bae5a65d` | feature_sets | kind=onehot, landscape=TEV, n_extra=2000 | best_found=0.5149, precision_at_k=0.23, spearman=0.2225 | a700050 |
+| `7f381ccb` | feature_sets | kind=prior+pair, landscape=TEV, n_extra=500 | best_found=0.4846, precision_at_k=0.14, spearman=0.202 | a700050 |
+| `a0fd1901` | feature_sets | kind=prior, landscape=TEV, n_extra=500 | best_found=0.4939, precision_at_k=0.1033, spearman=0.1902 | a700050 |
+| `541f0d8d` | feature_sets | kind=emb+pair, landscape=TEV, n_extra=500 | best_found=0.489, precision_at_k=0.14, spearman=0.1887 | a700050 |
+| `af890b3c` | feature_sets | kind=emb, landscape=TEV, n_extra=500 | best_found=0.4939, precision_at_k=0.1233, spearman=0.1835 | a700050 |
+| `956def58` | feature_sets | kind=pair, landscape=TEV, n_extra=500 | best_found=0.489, precision_at_k=0.1367, spearman=0.1883 | a700050 |
+| `129f2be5` | feature_sets | kind=onehot, landscape=TEV, n_extra=500 | best_found=0.5079, precision_at_k=0.18, spearman=0.2116 | a700050 |
+| `23c3d3cc` | feature_sets | kind=prior+pair, landscape=TrpB4, n_extra=2000 | best_found=0.8819, precision_at_k=0.1733, spearman=0.2092 | a700050 |
+| `b9f1371f` | feature_sets | kind=prior, landscape=TrpB4, n_extra=2000 | best_found=0.6248, precision_at_k=0, spearman=0.212 | a700050 |
+| `dd433345` | feature_sets | kind=emb+pair, landscape=TrpB4, n_extra=2000 | best_found=0.8819, precision_at_k=0.1767, spearman=0.2075 | a700050 |
+| `127adaec` | feature_sets | kind=emb, landscape=TrpB4, n_extra=2000 | best_found=0.8326, precision_at_k=0.08333, spearman=0.184 | a700050 |
+| `0e682e57` | feature_sets | kind=pair, landscape=TrpB4, n_extra=2000 | best_found=0.8819, precision_at_k=0.1767, spearman=0.2074 | a700050 |
+| `be931b4e` | feature_sets | kind=onehot, landscape=TrpB4, n_extra=2000 | best_found=0.7662, precision_at_k=0.08, spearman=0.2569 | a700050 |
+| `d4348f16` | feature_sets | kind=prior+pair, landscape=TrpB4, n_extra=500 | best_found=0.754, precision_at_k=0.14, spearman=0.2278 | a700050 |
+| `5113363c` | feature_sets | kind=prior, landscape=TrpB4, n_extra=500 | best_found=0.627, precision_at_k=0, spearman=0.212 | a700050 |
+| `8ed52344` | feature_sets | kind=emb+pair, landscape=TrpB4, n_extra=500 | best_found=0.768, precision_at_k=0.1467, spearman=0.2205 | a700050 |
+| `82ce918d` | feature_sets | kind=emb, landscape=TrpB4, n_extra=500 | best_found=0.7951, precision_at_k=0.05, spearman=0.1595 | a700050 |
+| `70c82147` | feature_sets | kind=pair, landscape=TrpB4, n_extra=500 | best_found=0.754, precision_at_k=0.1433, spearman=0.2202 | a700050 |
+| `3f86d3fb` | feature_sets | kind=onehot, landscape=TrpB4, n_extra=500 | best_found=0.7417, precision_at_k=0.08, spearman=0.2409 | a700050 |
+| `e61e0441` | feature_sets | kind=prior+pair, landscape=GB1, n_extra=2000 | best_found=7.373, precision_at_k=0.2267, spearman=0.2997 | a700050 |
+| `9b21a02b` | feature_sets | kind=prior, landscape=GB1, n_extra=2000 | best_found=4.158, precision_at_k=0, spearman=0.1703 | a700050 |
+| `cf09fec9` | feature_sets | kind=emb+pair, landscape=GB1, n_extra=2000 | best_found=7.373, precision_at_k=0.2267, spearman=0.2991 | a700050 |
+| `dbfcc789` | feature_sets | kind=emb, landscape=GB1, n_extra=2000 | best_found=6.484, precision_at_k=0.1533, spearman=0.474 | a700050 |
+| `e14233e5` | feature_sets | kind=pair, landscape=GB1, n_extra=2000 | best_found=7.373, precision_at_k=0.2267, spearman=0.2989 | a700050 |
+| `7a594356` | feature_sets | kind=onehot, landscape=GB1, n_extra=2000 | best_found=7.275, precision_at_k=0.07667, spearman=0.4946 | a700050 |
+| `a3ec7d1e` | feature_sets | kind=prior+pair, landscape=GB1, n_extra=500 | best_found=7.628, precision_at_k=0.1267, spearman=0.369 | a700050 |
+| `511f7392` | feature_sets | kind=prior, landscape=GB1, n_extra=500 | best_found=4.158, precision_at_k=0, spearman=0.1703 | a700050 |
+| `27bf5a89` | feature_sets | kind=emb+pair, landscape=GB1, n_extra=500 | best_found=7.628, precision_at_k=0.13, spearman=0.3677 | a700050 |
+| `4b14f601` | feature_sets | kind=emb, landscape=GB1, n_extra=500 | best_found=4.794, precision_at_k=0.02667, spearman=0.349 | a700050 |
+| `78c9e880` | feature_sets | kind=pair, landscape=GB1, n_extra=500 | best_found=7.628, precision_at_k=0.13, spearman=0.3666 | a700050 |
+| `d0753fdf` | feature_sets | kind=onehot, landscape=GB1, n_extra=500 | best_found=5.123, precision_at_k=0.03, spearman=0.4155 | a700050 |
+
+### 9.4 — Where does planning start to pay, and can the surrogate get there? · `blocked`
+- Verdict: **rescope** (2026-12-02T02:11:35+00:00) THE PROJECT'S BENCHMARKS CANNOT TEST WHAT IT CLAIMS TO TEST, and that is a finding rather than a failure. Planning only pays once the variable region is large: a greedy step costs n_sites x 19 oracle reads, so a 2,000-read budget buys 26 steps at four sites and ONE at sixty-four. On Potts landscapes the ordering flips at about 8 sites given a surrogate at rho >= 0.80, and the planner IMPROVES with size (+5.813 -> +13.466 at rho 0.95) while greedy decays (+7.302 -> +0.867). Every combinatorially complete landscape this project holds varies at most FOUR protein positions -- GB1 4, TrpB4 4, TEV 4, ParD3 3, DHFR 3 codons once translated -- which is the regime where brute force is affordable and planning has nothing to sell. TEV's and ParD3's optima are SINGLE MUTANTS, so every method ties at the optimum and the landscape cannot discriminate; that reproduces Step 6.3's 'H4 not decidable as registered' independently and extends it to ParD3. CAN THE SURROGATE GET THERE? At 8 sites yes, for ~8,000 measurements (pairwise reaches 0.925); at 16 sites not yet at 8,000 (0.761). But those are CEILINGS, since a Potts landscape IS pairwise and the learner is perfectly specified. At realistic scale the answer changes: on HIS3's 171 positions every model class -- additive, factorised, and an MLP that can represent ANY order -- reaches rho ~0.83 and identifies the top 100 at about three times chance (0.005). THE LIMIT IS COMBINATORIAL COVERAGE, not architecture: HIS3's top-100 carry 5-9 simultaneous mutations and there are 7.5e11 order-7 position combinations against 32,000 draws. That also explains the four-site successes rather than contradicting them -- GB1 has 2,400 pairwise terms against 8,000 samples, so its interaction space is fully observable. THREE CORRECTIONS OF MINE ARE RECORDED IN THE RESULT FILES: planning-loses-to-greedy (unspent budgets), DHFR-is-a-9-position-protein (nine nucleotides; DATA_REGISTER.md already said so), and low-rank-factorisation-is-refuted (Potts-specific; the gap vanishes on real proteins). Detail: results/path_constrained.md, dimension_sweep.md, surrogate_scaling.md, real_landscape_factorisation.md, his3_scale.md, his3_mlp.md.
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `e826a950` | his3_scale | budget=32000, model=mlp, seed=2 | n_params=1.883e+06, precision_at_k=0, rho=0.8205 | f82ad67 |
+| `4e98045e` | his3_scale | budget=8000, model=mlp, seed=2 | n_params=1.883e+06, precision_at_k=0.01, rho=0.8052 | f82ad67 |
+| `f421a23c` | his3_scale | budget=2000, model=mlp, seed=2 | n_params=1.883e+06, precision_at_k=0, rho=0.7596 | f82ad67 |
+| `99ddad48` | his3_scale | budget=32000, model=mlp, seed=1 | n_params=1.883e+06, precision_at_k=0.03, rho=0.8289 | f82ad67 |
+| `062885fe` | his3_scale | budget=8000, model=mlp, seed=1 | n_params=1.883e+06, precision_at_k=0.05, rho=0.7954 | f82ad67 |
+| `2cbc6a57` | his3_scale | budget=2000, model=mlp, seed=1 | n_params=1.883e+06, precision_at_k=0, rho=0.7696 | f82ad67 |
+| `5ef6177b` | his3_scale | budget=32000, model=mlp, seed=0 | n_params=1.883e+06, precision_at_k=0.02, rho=0.8318 | f82ad67 |
+| `b04effb6` | his3_scale | budget=8000, model=mlp, seed=0 | n_params=1.883e+06, precision_at_k=0.01, rho=0.8044 | f82ad67 |
+| `ca38c95d` | his3_scale | budget=2000, model=mlp, seed=0 | n_params=1.883e+06, precision_at_k=0, rho=0.7673 | f82ad67 |
+| `f27f40ec` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=2 | n_params=1188, precision_at_k=0.23, rho=0.2556 | f82ad67 |
+| `9f3f731f` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=2 | n_params=324, precision_at_k=0.21, rho=0.2592 | f82ad67 |
+| `52e85089` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=pairwise, n_sites=9, seed=2 | n_params=612, precision_at_k=0.23, rho=0.2556 | f82ad67 |
+| `d03e00b0` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=additive, n_sites=9, seed=2 | n_params=36, precision_at_k=0.17, rho=0.2248 | f82ad67 |
+| `674336f9` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=2 | n_params=1188, precision_at_k=0.2, rho=0.2434 | f82ad67 |
+| `24e9b053` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=2 | n_params=324, precision_at_k=0.22, rho=0.2461 | f82ad67 |
+| `c5c769d5` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=pairwise, n_sites=9, seed=2 | n_params=612, precision_at_k=0.2, rho=0.2427 | f82ad67 |
+| `6f648c7b` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=additive, n_sites=9, seed=2 | n_params=36, precision_at_k=0.25, rho=0.2134 | f82ad67 |
+| `bea653fc` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r32, n_sites=9, seed=2 | n_params=1188, precision_at_k=0.13, rho=0.2081 | f82ad67 |
+| `595b1788` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r8, n_sites=9, seed=2 | n_params=324, precision_at_k=0.19, rho=0.2119 | f82ad67 |
+| `af7c61a6` | real_landscape_factorisation | budget=500, landscape=DHFR, model=pairwise, n_sites=9, seed=2 | n_params=612, precision_at_k=0.11, rho=0.2172 | f82ad67 |
+| `4ff4b2a4` | real_landscape_factorisation | budget=500, landscape=DHFR, model=additive, n_sites=9, seed=2 | n_params=36, precision_at_k=0.09, rho=0.2025 | f82ad67 |
+| `6a693c43` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=1 | n_params=1188, precision_at_k=0.23, rho=0.2628 | f82ad67 |
+| `1d042d8b` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=1 | n_params=324, precision_at_k=0.24, rho=0.2596 | f82ad67 |
+| `204a467e` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=pairwise, n_sites=9, seed=1 | n_params=612, precision_at_k=0.23, rho=0.2629 | f82ad67 |
+| `1b03de8b` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=additive, n_sites=9, seed=1 | n_params=36, precision_at_k=0.12, rho=0.2145 | f82ad67 |
+| `d1d02244` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=1 | n_params=1188, precision_at_k=0.31, rho=0.2275 | f82ad67 |
+| `8b995658` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=1 | n_params=324, precision_at_k=0.3, rho=0.2327 | f82ad67 |
+| `7b143161` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=pairwise, n_sites=9, seed=1 | n_params=612, precision_at_k=0.31, rho=0.2294 | f82ad67 |
+| `db20aaca` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=additive, n_sites=9, seed=1 | n_params=36, precision_at_k=0.13, rho=0.2037 | f82ad67 |
+| `b83d329f` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r32, n_sites=9, seed=1 | n_params=1188, precision_at_k=0.13, rho=0.1824 | f82ad67 |
+| `15135a7d` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r8, n_sites=9, seed=1 | n_params=324, precision_at_k=0.2, rho=0.1932 | f82ad67 |
+| `30ad5676` | real_landscape_factorisation | budget=500, landscape=DHFR, model=pairwise, n_sites=9, seed=1 | n_params=612, precision_at_k=0.13, rho=0.185 | f82ad67 |
+| `5b3e108a` | real_landscape_factorisation | budget=500, landscape=DHFR, model=additive, n_sites=9, seed=1 | n_params=36, precision_at_k=0.1, rho=0.1922 | f82ad67 |
+| `18ddd581` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=0 | n_params=1188, precision_at_k=0.3, rho=0.2557 | f82ad67 |
+| `3a559261` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=0 | n_params=324, precision_at_k=0.3, rho=0.254 | f82ad67 |
+| `b8499309` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=pairwise, n_sites=9, seed=0 | n_params=612, precision_at_k=0.31, rho=0.2557 | f82ad67 |
+| `b39813a0` | real_landscape_factorisation | budget=8000, landscape=DHFR, model=additive, n_sites=9, seed=0 | n_params=36, precision_at_k=0.21, rho=0.2082 | f82ad67 |
+| `506db0cc` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r32, n_sites=9, seed=0 | n_params=1188, precision_at_k=0.27, rho=0.2392 | f82ad67 |
+| `e2b8acdc` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=factorised-r8, n_sites=9, seed=0 | n_params=324, precision_at_k=0.24, rho=0.2411 | f82ad67 |
+| `689d9c5a` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=pairwise, n_sites=9, seed=0 | n_params=612, precision_at_k=0.27, rho=0.2395 | f82ad67 |
+| `c4c30db5` | real_landscape_factorisation | budget=2000, landscape=DHFR, model=additive, n_sites=9, seed=0 | n_params=36, precision_at_k=0.17, rho=0.2088 | f82ad67 |
+| `e3a93824` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r32, n_sites=9, seed=0 | n_params=1188, precision_at_k=0.15, rho=0.1916 | f82ad67 |
+| `313b2978` | real_landscape_factorisation | budget=500, landscape=DHFR, model=factorised-r8, n_sites=9, seed=0 | n_params=324, precision_at_k=0.18, rho=0.2096 | f82ad67 |
+| `e8aea3db` | real_landscape_factorisation | budget=500, landscape=DHFR, model=pairwise, n_sites=9, seed=0 | n_params=612, precision_at_k=0.14, rho=0.1977 | f82ad67 |
+| `55913573` | real_landscape_factorisation | budget=500, landscape=DHFR, model=additive, n_sites=9, seed=0 | n_params=36, precision_at_k=0.13, rho=0.2109 | f82ad67 |
+| `e6468288` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.57, rho=0.2508 | f82ad67 |
+| `30afee4d` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.59, rho=0.267 | f82ad67 |
+| `35ca1ae5` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.57, rho=0.254 | f82ad67 |
+| `1a62682f` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.27, rho=0.261 | f82ad67 |
+| `4f83b771` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.37, rho=0.1389 | f82ad67 |
+| `505041b1` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.35, rho=0.2219 | f82ad67 |
+| `59904338` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.42, rho=0.2224 | f82ad67 |
+| `4111e849` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.28, rho=0.2443 | f82ad67 |
+| `d5e453ba` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.29, rho=0.2105 | f82ad67 |
+| `46c8c98e` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.27, rho=0.1835 | f82ad67 |
+| `94e57fa4` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.26, rho=0.2404 | f82ad67 |
+| `eb913e2b` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.3, rho=0.233 | f82ad67 |
+| `531beaec` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.48, rho=0.2451 | f82ad67 |
+| `f9029a0c` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.49, rho=0.2621 | f82ad67 |
+| `591d8e3c` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.5, rho=0.2481 | f82ad67 |
+| `730b7978` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.31, rho=0.2678 | f82ad67 |
+| `7f74a697` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.41, rho=0.1325 | f82ad67 |
+| `0375f1a0` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.38, rho=0.1976 | f82ad67 |
+| `78171da2` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.4, rho=0.2104 | f82ad67 |
+| `db7f0aa5` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.27, rho=0.2616 | f82ad67 |
+| `bb182e2d` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.18, rho=0.1911 | f82ad67 |
+| `ce9eb151` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.16, rho=0.1472 | f82ad67 |
+| `acb5bd04` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.18, rho=0.2411 | f82ad67 |
+| `98284339` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.17, rho=0.246 | f82ad67 |
+| `5e18211b` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.51, rho=0.2553 | f82ad67 |
+| `e724d9e5` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.53, rho=0.2636 | f82ad67 |
+| `506897a6` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.5, rho=0.258 | f82ad67 |
+| `796e39da` | real_landscape_factorisation | budget=8000, landscape=TrpB4, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.24, rho=0.2664 | f82ad67 |
+| `33b7d632` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.38, rho=0.1467 | f82ad67 |
+| `0f206d27` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.28, rho=0.2007 | f82ad67 |
+| `51c94cdd` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.47, rho=0.2265 | f82ad67 |
+| `ed33a433` | real_landscape_factorisation | budget=2000, landscape=TrpB4, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.27, rho=0.2774 | f82ad67 |
+| `4a250de5` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.26, rho=0.1759 | f82ad67 |
+| `c060bae2` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.28, rho=0.1632 | f82ad67 |
+| `bfb02749` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.27, rho=0.2336 | f82ad67 |
+| `7e22dc85` | real_landscape_factorisation | budget=500, landscape=TrpB4, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.27, rho=0.2394 | f82ad67 |
+| `5e4f8b97` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.56, rho=0.3234 | f82ad67 |
+| `f12152c0` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.57, rho=0.3475 | f82ad67 |
+| `8473b67f` | real_landscape_factorisation | budget=8000, landscape=GB1, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.57, rho=0.3351 | f82ad67 |
+| `126a0db7` | real_landscape_factorisation | budget=8000, landscape=GB1, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.21, rho=0.4869 | f82ad67 |
+| `371572d5` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.25, rho=0.1181 | f82ad67 |
+| `f707d37e` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.32, rho=0.2345 | f82ad67 |
+| `9b5f5f87` | real_landscape_factorisation | budget=2000, landscape=GB1, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.41, rho=0.2827 | f82ad67 |
+| `a3b5a2f4` | real_landscape_factorisation | budget=2000, landscape=GB1, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.2, rho=0.4442 | f82ad67 |
+| `1c266a9a` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, precision_at_k=0.12, rho=0.2909 | f82ad67 |
+| `c86ebdb9` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r8, n_sites=4, seed=2 | n_params=720, precision_at_k=0.14, rho=0.2787 | f82ad67 |
+| `c2b7d7a6` | real_landscape_factorisation | budget=500, landscape=GB1, model=pairwise, n_sites=4, seed=2 | n_params=2480, precision_at_k=0.12, rho=0.3718 | f82ad67 |
+| `fa1e3935` | real_landscape_factorisation | budget=500, landscape=GB1, model=additive, n_sites=4, seed=2 | n_params=80, precision_at_k=0.15, rho=0.3674 | f82ad67 |
+| `1f7de9c3` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.43, rho=0.3145 | f82ad67 |
+| `ef18beee` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.42, rho=0.3321 | f82ad67 |
+| `7c3b17a4` | real_landscape_factorisation | budget=8000, landscape=GB1, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.44, rho=0.3284 | f82ad67 |
+| `13cd0262` | real_landscape_factorisation | budget=8000, landscape=GB1, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.24, rho=0.4945 | f82ad67 |
+| `792f7653` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.21, rho=0.1545 | f82ad67 |
+| `3322902d` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.28, rho=0.2449 | f82ad67 |
+| `31075c52` | real_landscape_factorisation | budget=2000, landscape=GB1, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.24, rho=0.3113 | f82ad67 |
+| `d8b14d65` | real_landscape_factorisation | budget=2000, landscape=GB1, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.1, rho=0.4587 | f82ad67 |
+| `f3d2bd37` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, precision_at_k=0.15, rho=0.2351 | f82ad67 |
+| `28e6314c` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r8, n_sites=4, seed=1 | n_params=720, precision_at_k=0.18, rho=0.2266 | f82ad67 |
+| `747b6fcc` | real_landscape_factorisation | budget=500, landscape=GB1, model=pairwise, n_sites=4, seed=1 | n_params=2480, precision_at_k=0.13, rho=0.4155 | f82ad67 |
+| `7c5f4a15` | real_landscape_factorisation | budget=500, landscape=GB1, model=additive, n_sites=4, seed=1 | n_params=80, precision_at_k=0.13, rho=0.4369 | f82ad67 |
+| `e66582ae` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.51, rho=0.3306 | f82ad67 |
+| `37c98bbd` | real_landscape_factorisation | budget=8000, landscape=GB1, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.51, rho=0.3508 | f82ad67 |
+| `d48f933b` | real_landscape_factorisation | budget=8000, landscape=GB1, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.5, rho=0.3416 | f82ad67 |
+| `a81baf7c` | real_landscape_factorisation | budget=8000, landscape=GB1, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.12, rho=0.5313 | f82ad67 |
+| `ad2b3610` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.32, rho=0.1485 | f82ad67 |
+| `43caefaa` | real_landscape_factorisation | budget=2000, landscape=GB1, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.35, rho=0.2545 | f82ad67 |
+| `8b6c6a16` | real_landscape_factorisation | budget=2000, landscape=GB1, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.41, rho=0.3181 | f82ad67 |
+| `eccc8e14` | real_landscape_factorisation | budget=2000, landscape=GB1, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.2, rho=0.5326 | f82ad67 |
+| `a36de651` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, precision_at_k=0.27, rho=0.2295 | f82ad67 |
+| `3555fec9` | real_landscape_factorisation | budget=500, landscape=GB1, model=factorised-r8, n_sites=4, seed=0 | n_params=720, precision_at_k=0.3, rho=0.1921 | f82ad67 |
+| `c8e566ea` | real_landscape_factorisation | budget=500, landscape=GB1, model=pairwise, n_sites=4, seed=0 | n_params=2480, precision_at_k=0.28, rho=0.4265 | f82ad67 |
+| `f02965f7` | real_landscape_factorisation | budget=500, landscape=GB1, model=additive, n_sites=4, seed=0 | n_params=80, precision_at_k=0.24, rho=0.4799 | f82ad67 |
+| `625a7168` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=32, seed=2 | n_params=2.112e+04, rho=0.3757 | f82ad67 |
+| `798d61ce` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=2 | n_params=1.99e+05, rho=0.5833 | f82ad67 |
+| `0dc7a025` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=2 | n_params=640, rho=0.596 | f82ad67 |
+| `5df08849` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=32, seed=1 | n_params=2.112e+04, rho=0.3409 | f82ad67 |
+| `1d6ce5ba` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=1 | n_params=1.99e+05, rho=0.5884 | f82ad67 |
+| `f1805341` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=1 | n_params=640, rho=0.6062 | f82ad67 |
+| `7399f981` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=32, seed=0 | n_params=2.112e+04, rho=0.2772 | f82ad67 |
+| `8ffcab2e` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=0 | n_params=1.99e+05, rho=0.5673 | f82ad67 |
+| `8ac704e1` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=0 | n_params=640, rho=0.5949 | f82ad67 |
+| `f14c5cc6` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=16, seed=2 | n_params=1.056e+04, rho=0.4897 | f82ad67 |
+| `70192a9b` | surrogate_scaling | budget=8000, model=pairwise, n_sites=16, seed=2 | n_params=4.832e+04, rho=0.7715 | f82ad67 |
+| `3aa90396` | surrogate_scaling | budget=8000, model=additive, n_sites=16, seed=2 | n_params=320, rho=0.7171 | f82ad67 |
+| `d5b90683` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=16, seed=2 | n_params=1.056e+04, rho=0.5975 | f82ad67 |
+| `9c49be8c` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=2 | n_params=4.832e+04, rho=0.6943 | f82ad67 |
+| `d1fe081c` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=2 | n_params=320, rho=0.6825 | f82ad67 |
+| `fafbe2c1` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=16, seed=1 | n_params=1.056e+04, rho=0.4807 | f82ad67 |
+| `f9608f4d` | surrogate_scaling | budget=8000, model=pairwise, n_sites=16, seed=1 | n_params=4.832e+04, rho=0.7376 | f82ad67 |
+| `671312d6` | surrogate_scaling | budget=8000, model=additive, n_sites=16, seed=1 | n_params=320, rho=0.6655 | f82ad67 |
+| `3dd0ac00` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=16, seed=1 | n_params=1.056e+04, rho=0.4843 | f82ad67 |
+| `ed896c3a` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=1 | n_params=4.832e+04, rho=0.6436 | f82ad67 |
+| `8fbf2086` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=1 | n_params=320, rho=0.6333 | f82ad67 |
+| `a78346de` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=16, seed=0 | n_params=1.056e+04, rho=0.5335 | f82ad67 |
+| `e8506cd6` | surrogate_scaling | budget=8000, model=pairwise, n_sites=16, seed=0 | n_params=4.832e+04, rho=0.7737 | f82ad67 |
+| `de50932c` | surrogate_scaling | budget=8000, model=additive, n_sites=16, seed=0 | n_params=320, rho=0.7234 | f82ad67 |
+| `6586867f` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=16, seed=0 | n_params=1.056e+04, rho=0.6055 | f82ad67 |
+| `35645aef` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=0 | n_params=4.832e+04, rho=0.693 | f82ad67 |
+| `4c2236e2` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=0 | n_params=320, rho=0.6955 | f82ad67 |
+| `59fae373` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=8, seed=2 | n_params=5280, rho=0.6684 | f82ad67 |
+| `01dd1044` | surrogate_scaling | budget=8000, model=pairwise, n_sites=8, seed=2 | n_params=1.136e+04, rho=0.9207 | f82ad67 |
+| `c8f41b25` | surrogate_scaling | budget=8000, model=additive, n_sites=8, seed=2 | n_params=160, rho=0.6581 | f82ad67 |
+| `997e9f7d` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=8, seed=2 | n_params=5280, rho=0.577 | f82ad67 |
+| `6621fde8` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=2 | n_params=1.136e+04, rho=0.7173 | f82ad67 |
+| `ac052808` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=2 | n_params=160, rho=0.6311 | f82ad67 |
+| `6068d05e` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=8, seed=1 | n_params=5280, rho=0.6882 | f82ad67 |
+| `ba76d85d` | surrogate_scaling | budget=8000, model=pairwise, n_sites=8, seed=1 | n_params=1.136e+04, rho=0.9274 | f82ad67 |
+| `2e52e980` | surrogate_scaling | budget=8000, model=additive, n_sites=8, seed=1 | n_params=160, rho=0.6793 | f82ad67 |
+| `939716aa` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=8, seed=1 | n_params=5280, rho=0.5485 | f82ad67 |
+| `6482cd7e` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=1 | n_params=1.136e+04, rho=0.727 | f82ad67 |
+| `9f42a350` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=1 | n_params=160, rho=0.6529 | f82ad67 |
+| `a5a76161` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=8, seed=0 | n_params=5280, rho=0.7054 | f82ad67 |
+| `fdb94e01` | surrogate_scaling | budget=8000, model=pairwise, n_sites=8, seed=0 | n_params=1.136e+04, rho=0.9267 | f82ad67 |
+| `64423723` | surrogate_scaling | budget=8000, model=additive, n_sites=8, seed=0 | n_params=160, rho=0.7033 | f82ad67 |
+| `4c31a54b` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=8, seed=0 | n_params=5280, rho=0.6058 | f82ad67 |
+| `9e262e55` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=0 | n_params=1.136e+04, rho=0.7474 | f82ad67 |
+| `24b48fec` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=0 | n_params=160, rho=0.6828 | f82ad67 |
+| `aa153b52` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, rho=0.9848 | f82ad67 |
+| `5930a467` | surrogate_scaling | budget=8000, model=pairwise, n_sites=4, seed=2 | n_params=2480, rho=0.9991 | f82ad67 |
+| `b612bdec` | surrogate_scaling | budget=8000, model=additive, n_sites=4, seed=2 | n_params=80, rho=0.734 | f82ad67 |
+| `a8a92b40` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=4, seed=2 | n_params=2640, rho=0.8929 | f82ad67 |
+| `90307bd8` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=2 | n_params=2480, rho=0.931 | f82ad67 |
+| `6ce9bb45` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=2 | n_params=80, rho=0.7199 | f82ad67 |
+| `4535ee06` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, rho=0.9822 | f82ad67 |
+| `071dec14` | surrogate_scaling | budget=8000, model=pairwise, n_sites=4, seed=1 | n_params=2480, rho=0.999 | f82ad67 |
+| `08b614be` | surrogate_scaling | budget=8000, model=additive, n_sites=4, seed=1 | n_params=80, rho=0.6464 | f82ad67 |
+| `42e71149` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=4, seed=1 | n_params=2640, rho=0.8595 | f82ad67 |
+| `d65f7de1` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=1 | n_params=2480, rho=0.9096 | f82ad67 |
+| `0f1fad3c` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=1 | n_params=80, rho=0.6315 | f82ad67 |
+| `abdf1b36` | surrogate_scaling | budget=8000, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, rho=0.9848 | f82ad67 |
+| `97e6559a` | surrogate_scaling | budget=8000, model=pairwise, n_sites=4, seed=0 | n_params=2480, rho=0.999 | f82ad67 |
+| `4da1fea3` | surrogate_scaling | budget=8000, model=additive, n_sites=4, seed=0 | n_params=80, rho=0.7001 | f82ad67 |
+| `bce76566` | surrogate_scaling | budget=2000, model=factorised-r32, n_sites=4, seed=0 | n_params=2640, rho=0.8712 | f82ad67 |
+| `f6fae7e9` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=0 | n_params=2480, rho=0.9261 | f82ad67 |
+| `7fc8d169` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=0 | n_params=80, rho=0.6884 | f82ad67 |
+| `45d0c227` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=32, seed=2 | n_params=5760, rho=0.3683 | f82ad67 |
+| `61effceb` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=2 | n_params=1.99e+05, rho=0.5789 | f82ad67 |
+| `1d765981` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=2 | n_params=640, rho=0.5896 | f82ad67 |
+| `3fc9419a` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=32, seed=2 | n_params=5760, rho=0.2927 | f82ad67 |
+| `26775db5` | surrogate_scaling | budget=500, model=pairwise, n_sites=32, seed=2 | n_params=1.99e+05, rho=0.3988 | f82ad67 |
+| `2d87ffa8` | surrogate_scaling | budget=500, model=additive, n_sites=32, seed=2 | n_params=640, rho=0.2981 | f82ad67 |
+| `a1c3ff8d` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=32, seed=1 | n_params=5760, rho=0.3796 | f82ad67 |
+| `2a59e000` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=1 | n_params=1.99e+05, rho=0.5907 | f82ad67 |
+| `4fc190ca` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=1 | n_params=640, rho=0.6031 | f82ad67 |
+| `2430d073` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=32, seed=1 | n_params=5760, rho=0.2121 | f82ad67 |
+| `d610c453` | surrogate_scaling | budget=500, model=pairwise, n_sites=32, seed=1 | n_params=1.99e+05, rho=0.3775 | f82ad67 |
+| `5ceb4251` | surrogate_scaling | budget=500, model=additive, n_sites=32, seed=1 | n_params=640, rho=0.324 | f82ad67 |
+| `be8202f3` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=32, seed=0 | n_params=5760, rho=0.3642 | f82ad67 |
+| `234ea697` | surrogate_scaling | budget=2000, model=pairwise, n_sites=32, seed=0 | n_params=1.99e+05, rho=0.5652 | f82ad67 |
+| `d4d4ec91` | surrogate_scaling | budget=2000, model=additive, n_sites=32, seed=0 | n_params=640, rho=0.591 | f82ad67 |
+| `e638da5f` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=32, seed=0 | n_params=5760, rho=0.1698 | f82ad67 |
+| `2bdbf09a` | surrogate_scaling | budget=500, model=pairwise, n_sites=32, seed=0 | n_params=1.99e+05, rho=0.3905 | f82ad67 |
+| `d00ea704` | surrogate_scaling | budget=500, model=additive, n_sites=32, seed=0 | n_params=640, rho=0.3468 | f82ad67 |
+| `0cbcf634` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=16, seed=2 | n_params=2880, rho=0.4441 | f82ad67 |
+| `fd875313` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=2 | n_params=4.832e+04, rho=0.7009 | f82ad67 |
+| `542d380a` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=2 | n_params=320, rho=0.6891 | f82ad67 |
+| `49992094` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=16, seed=2 | n_params=2880, rho=0.4969 | f82ad67 |
+| `750e2f41` | surrogate_scaling | budget=500, model=pairwise, n_sites=16, seed=2 | n_params=4.832e+04, rho=0.533 | f82ad67 |
+| `7d68c8f8` | surrogate_scaling | budget=500, model=additive, n_sites=16, seed=2 | n_params=320, rho=0.5237 | f82ad67 |
+| `49c400b7` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=16, seed=1 | n_params=2880, rho=0.3794 | f82ad67 |
+| `8483bf1b` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=1 | n_params=4.832e+04, rho=0.6429 | f82ad67 |
+| `09e846f1` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=1 | n_params=320, rho=0.6315 | f82ad67 |
+| `bbe8dd4c` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=16, seed=1 | n_params=2880, rho=0.3991 | f82ad67 |
+| `b813a0a2` | surrogate_scaling | budget=500, model=pairwise, n_sites=16, seed=1 | n_params=4.832e+04, rho=0.4746 | f82ad67 |
+| `b439eb40` | surrogate_scaling | budget=500, model=additive, n_sites=16, seed=1 | n_params=320, rho=0.4639 | f82ad67 |
+| `48548c72` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=16, seed=0 | n_params=2880, rho=0.4277 | f82ad67 |
+| `ff98d199` | surrogate_scaling | budget=2000, model=pairwise, n_sites=16, seed=0 | n_params=4.832e+04, rho=0.6982 | f82ad67 |
+| `04630559` | surrogate_scaling | budget=2000, model=additive, n_sites=16, seed=0 | n_params=320, rho=0.7012 | f82ad67 |
+| `8539adea` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=16, seed=0 | n_params=2880, rho=0.5012 | f82ad67 |
+| `7ee63cd3` | surrogate_scaling | budget=500, model=pairwise, n_sites=16, seed=0 | n_params=4.832e+04, rho=0.5358 | f82ad67 |
+| `a4632f96` | surrogate_scaling | budget=500, model=additive, n_sites=16, seed=0 | n_params=320, rho=0.5171 | f82ad67 |
+| `63b983a6` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=8, seed=2 | n_params=1440, rho=0.3963 | f82ad67 |
+| `2e209175` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=2 | n_params=1.136e+04, rho=0.7054 | f82ad67 |
+| `0a4d467b` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=2 | n_params=160, rho=0.6261 | f82ad67 |
+| `545c601b` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=8, seed=2 | n_params=1440, rho=0.4633 | f82ad67 |
+| `67c9a90f` | surrogate_scaling | budget=500, model=pairwise, n_sites=8, seed=2 | n_params=1.136e+04, rho=0.5782 | f82ad67 |
+| `aa1b2e76` | surrogate_scaling | budget=500, model=additive, n_sites=8, seed=2 | n_params=160, rho=0.5553 | f82ad67 |
+| `00944796` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=8, seed=1 | n_params=1440, rho=0.4226 | f82ad67 |
+| `a994020d` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=1 | n_params=1.136e+04, rho=0.7274 | f82ad67 |
+| `b69c6f41` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=1 | n_params=160, rho=0.6563 | f82ad67 |
+| `fe022644` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=8, seed=1 | n_params=1440, rho=0.4594 | f82ad67 |
+| `4638c241` | surrogate_scaling | budget=500, model=pairwise, n_sites=8, seed=1 | n_params=1.136e+04, rho=0.5733 | f82ad67 |
+| `fceddc98` | surrogate_scaling | budget=500, model=additive, n_sites=8, seed=1 | n_params=160, rho=0.5431 | f82ad67 |
+| `b6cd5a7a` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=8, seed=0 | n_params=1440, rho=0.4175 | f82ad67 |
+| `b146a181` | surrogate_scaling | budget=2000, model=pairwise, n_sites=8, seed=0 | n_params=1.136e+04, rho=0.7491 | f82ad67 |
+| `63810fd0` | surrogate_scaling | budget=2000, model=additive, n_sites=8, seed=0 | n_params=160, rho=0.6853 | f82ad67 |
+| `2484f6ac` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=8, seed=0 | n_params=1440, rho=0.4847 | f82ad67 |
+| `795bdb3d` | surrogate_scaling | budget=500, model=pairwise, n_sites=8, seed=0 | n_params=1.136e+04, rho=0.6335 | f82ad67 |
+| `499bc4b6` | surrogate_scaling | budget=500, model=additive, n_sites=8, seed=0 | n_params=160, rho=0.5963 | f82ad67 |
+| `93155314` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=4, seed=2 | n_params=720, rho=0.7295 | f82ad67 |
+| `71f0a2a2` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=2 | n_params=2480, rho=0.9309 | f82ad67 |
+| `c5096957` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=2 | n_params=80, rho=0.721 | f82ad67 |
+| `cd21fffa` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=4, seed=2 | n_params=720, rho=0.5362 | f82ad67 |
+| `2047cf5f` | surrogate_scaling | budget=500, model=pairwise, n_sites=4, seed=2 | n_params=2480, rho=0.7577 | f82ad67 |
+| `a6827f23` | surrogate_scaling | budget=500, model=additive, n_sites=4, seed=2 | n_params=80, rho=0.6821 | f82ad67 |
+| `068ff22c` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=4, seed=1 | n_params=720, rho=0.6551 | f82ad67 |
+| `2fae4e21` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=1 | n_params=2480, rho=0.9214 | f82ad67 |
+| `980df064` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=1 | n_params=80, rho=0.6344 | f82ad67 |
+| `31ddc19c` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=4, seed=1 | n_params=720, rho=0.4716 | f82ad67 |
+| `39e2cfff` | surrogate_scaling | budget=500, model=pairwise, n_sites=4, seed=1 | n_params=2480, rho=0.685 | f82ad67 |
+| `c8722c8a` | surrogate_scaling | budget=500, model=additive, n_sites=4, seed=1 | n_params=80, rho=0.6024 | f82ad67 |
+| `20cd0695` | surrogate_scaling | budget=2000, model=factorised-r8, n_sites=4, seed=0 | n_params=720, rho=0.724 | f82ad67 |
+| `a7ad629c` | surrogate_scaling | budget=2000, model=pairwise, n_sites=4, seed=0 | n_params=2480, rho=0.9212 | f82ad67 |
+| `3c9ad151` | surrogate_scaling | budget=2000, model=additive, n_sites=4, seed=0 | n_params=80, rho=0.6889 | f82ad67 |
+| `c8cb9c45` | surrogate_scaling | budget=500, model=factorised-r8, n_sites=4, seed=0 | n_params=720, rho=0.4788 | f82ad67 |
+| `15bb09b6` | surrogate_scaling | budget=500, model=pairwise, n_sites=4, seed=0 | n_params=2480, rho=0.742 | f82ad67 |
+| `b4de51d0` | surrogate_scaling | budget=500, model=additive, n_sites=4, seed=0 | n_params=80, rho=0.6647 | f82ad67 |
+| `59f5f1ac` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.95, seed=4 | best=5.055, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `738c892e` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.95, seed=4 | best=13.89, per_step_cost=1, spent=2000, steps=1872 | f82ad67 |
+| `407f5c61` | dimension_sweep | arm=greedy, n_sites=64, rho=0.95, seed=4 | best=1.462, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `ace273d6` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.95, seed=3 | best=6.689, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `9684c753` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.95, seed=3 | best=13.66, per_step_cost=1, spent=2000, steps=1881 | f82ad67 |
+| `1db4eedf` | dimension_sweep | arm=greedy, n_sites=64, rho=0.95, seed=3 | best=1.819, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `e39fd59c` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.95, seed=2 | best=4.903, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `91eab7ff` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.95, seed=2 | best=13.38, per_step_cost=1, spent=2000, steps=1876 | f82ad67 |
+| `30818924` | dimension_sweep | arm=greedy, n_sites=64, rho=0.95, seed=2 | best=2.096, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `11e480ab` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.95, seed=1 | best=4.742, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e44f436f` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.95, seed=1 | best=13.32, per_step_cost=1, spent=2000, steps=1869 | f82ad67 |
+| `82463a75` | dimension_sweep | arm=greedy, n_sites=64, rho=0.95, seed=1 | best=-0.01577, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `3ba3220a` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.95, seed=0 | best=5.18, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `f13e8fd7` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.95, seed=0 | best=13.08, per_step_cost=1, spent=2000, steps=1879 | f82ad67 |
+| `c6d6604e` | dimension_sweep | arm=greedy, n_sites=64, rho=0.95, seed=0 | best=-1.027, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `083e1328` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.8, seed=4 | best=5.055, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `73d23cea` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.8, seed=4 | best=6.248, per_step_cost=1, spent=2000, steps=1500 | f82ad67 |
+| `8b5a326e` | dimension_sweep | arm=greedy, n_sites=64, rho=0.8, seed=4 | best=1.462, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `75cbe0ea` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.8, seed=3 | best=6.689, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `dd68f13b` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.8, seed=3 | best=7.182, per_step_cost=1, spent=2000, steps=1555 | f82ad67 |
+| `f720bf87` | dimension_sweep | arm=greedy, n_sites=64, rho=0.8, seed=3 | best=1.819, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `78f49ab0` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.8, seed=2 | best=4.903, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `7cd60262` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.8, seed=2 | best=6.024, per_step_cost=1, spent=2000, steps=1525 | f82ad67 |
+| `1304b53a` | dimension_sweep | arm=greedy, n_sites=64, rho=0.8, seed=2 | best=2.096, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `7a40b466` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.8, seed=1 | best=4.742, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `561af15d` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.8, seed=1 | best=5.072, per_step_cost=1, spent=2000, steps=1552 | f82ad67 |
+| `76539494` | dimension_sweep | arm=greedy, n_sites=64, rho=0.8, seed=1 | best=-0.01577, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `9f5f2a99` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.8, seed=0 | best=5.18, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `2c2f09fe` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.8, seed=0 | best=6.997, per_step_cost=1, spent=2000, steps=1530 | f82ad67 |
+| `3457cead` | dimension_sweep | arm=greedy, n_sites=64, rho=0.8, seed=0 | best=-1.027, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `22388dec` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.5, seed=4 | best=5.055, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `8f16174b` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.5, seed=4 | best=5.451, per_step_cost=1, spent=2000, steps=1195 | f82ad67 |
+| `54ae1b20` | dimension_sweep | arm=greedy, n_sites=64, rho=0.5, seed=4 | best=1.462, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `eed60e53` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.5, seed=3 | best=6.689, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `93a8cdd2` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.5, seed=3 | best=5.469, per_step_cost=1, spent=2000, steps=1184 | f82ad67 |
+| `6f1deb0e` | dimension_sweep | arm=greedy, n_sites=64, rho=0.5, seed=3 | best=1.819, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `45626735` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.5, seed=2 | best=4.903, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `fd4ceeb0` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.5, seed=2 | best=4.235, per_step_cost=1, spent=2000, steps=1194 | f82ad67 |
+| `1d658ea5` | dimension_sweep | arm=greedy, n_sites=64, rho=0.5, seed=2 | best=2.096, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `adca923a` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.5, seed=1 | best=4.742, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `dac69a47` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.5, seed=1 | best=4.773, per_step_cost=1, spent=2000, steps=1163 | f82ad67 |
+| `0a2c6e4c` | dimension_sweep | arm=greedy, n_sites=64, rho=0.5, seed=1 | best=-0.01577, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `ef30136b` | dimension_sweep | arm=sample-topB, n_sites=64, rho=0.5, seed=0 | best=5.18, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `831801ac` | dimension_sweep | arm=lookahead, n_sites=64, rho=0.5, seed=0 | best=3.84, per_step_cost=1, spent=2000, steps=1190 | f82ad67 |
+| `48e14999` | dimension_sweep | arm=greedy, n_sites=64, rho=0.5, seed=0 | best=-1.027, per_step_cost=1216, spent=1216, steps=1 | f82ad67 |
+| `5cd8ae77` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.95, seed=4 | best=5.394, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `a36c282c` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.95, seed=4 | best=12.53, per_step_cost=1, spent=2000, steps=1862 | f82ad67 |
+| `fbe7715b` | dimension_sweep | arm=greedy, n_sites=32, rho=0.95, seed=4 | best=1.529, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `66b18ad4` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.95, seed=3 | best=5.752, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `dbca2913` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.95, seed=3 | best=13.72, per_step_cost=1, spent=2000, steps=1861 | f82ad67 |
+| `89832611` | dimension_sweep | arm=greedy, n_sites=32, rho=0.95, seed=3 | best=3.11, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `67076c45` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.95, seed=2 | best=5.29, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `0307119f` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.95, seed=2 | best=12.61, per_step_cost=1, spent=2000, steps=1867 | f82ad67 |
+| `2bf757d7` | dimension_sweep | arm=greedy, n_sites=32, rho=0.95, seed=2 | best=4.878, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `c018a384` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.95, seed=1 | best=5.026, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `1d8f41ea` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.95, seed=1 | best=13.22, per_step_cost=1, spent=2000, steps=1872 | f82ad67 |
+| `295a6ed4` | dimension_sweep | arm=greedy, n_sites=32, rho=0.95, seed=1 | best=1.32, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `754dd4bf` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.95, seed=0 | best=5.518, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `dac4bce9` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.95, seed=0 | best=13.1, per_step_cost=1, spent=2000, steps=1862 | f82ad67 |
+| `83bbba41` | dimension_sweep | arm=greedy, n_sites=32, rho=0.95, seed=0 | best=4.825, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `27e04c0e` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.8, seed=4 | best=5.394, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `1a64cb9d` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.8, seed=4 | best=9.289, per_step_cost=1, spent=2000, steps=1641 | f82ad67 |
+| `e32de0a1` | dimension_sweep | arm=greedy, n_sites=32, rho=0.8, seed=4 | best=1.529, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `64dc26cf` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.8, seed=3 | best=5.752, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `70ee077e` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.8, seed=3 | best=8.886, per_step_cost=1, spent=2000, steps=1651 | f82ad67 |
+| `289cfd2b` | dimension_sweep | arm=greedy, n_sites=32, rho=0.8, seed=3 | best=3.11, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `25ce2717` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.8, seed=2 | best=5.29, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `1af07cd2` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.8, seed=2 | best=7.984, per_step_cost=1, spent=2000, steps=1627 | f82ad67 |
+| `88c78cbd` | dimension_sweep | arm=greedy, n_sites=32, rho=0.8, seed=2 | best=4.878, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `bec8ad86` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.8, seed=1 | best=5.026, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `adbdeb29` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.8, seed=1 | best=8.981, per_step_cost=1, spent=2000, steps=1645 | f82ad67 |
+| `1bf71e28` | dimension_sweep | arm=greedy, n_sites=32, rho=0.8, seed=1 | best=1.32, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `54f7fc3a` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.8, seed=0 | best=5.518, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `f2ec612d` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.8, seed=0 | best=8.077, per_step_cost=1, spent=2000, steps=1644 | f82ad67 |
+| `4bfdc572` | dimension_sweep | arm=greedy, n_sites=32, rho=0.8, seed=0 | best=4.825, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `a3ad60c9` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.5, seed=4 | best=5.394, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `9778564e` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.5, seed=4 | best=6.078, per_step_cost=1, spent=2000, steps=1261 | f82ad67 |
+| `ed0ff9d8` | dimension_sweep | arm=greedy, n_sites=32, rho=0.5, seed=4 | best=1.529, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `231da584` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.5, seed=3 | best=5.401, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `61fff55d` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.5, seed=3 | best=6.052, per_step_cost=1, spent=2000, steps=1273 | f82ad67 |
+| `6a492d3f` | dimension_sweep | arm=greedy, n_sites=32, rho=0.5, seed=3 | best=3.11, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `4d5a8993` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.5, seed=2 | best=5.051, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e095a295` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.5, seed=2 | best=5.114, per_step_cost=1, spent=2000, steps=1272 | f82ad67 |
+| `1ff5d3df` | dimension_sweep | arm=greedy, n_sites=32, rho=0.5, seed=2 | best=4.878, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `2093c5a8` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.5, seed=1 | best=5.026, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `49da5bd7` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.5, seed=1 | best=4.983, per_step_cost=1, spent=2000, steps=1303 | f82ad67 |
+| `eae0de8d` | dimension_sweep | arm=greedy, n_sites=32, rho=0.5, seed=1 | best=1.32, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `a9651f1a` | dimension_sweep | arm=sample-topB, n_sites=32, rho=0.5, seed=0 | best=5.518, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e06afe68` | dimension_sweep | arm=lookahead, n_sites=32, rho=0.5, seed=0 | best=5.328, per_step_cost=1, spent=2000, steps=1282 | f82ad67 |
+| `31f09743` | dimension_sweep | arm=greedy, n_sites=32, rho=0.5, seed=0 | best=4.825, per_step_cost=608, spent=1824, steps=3 | f82ad67 |
+| `eae50ec2` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.95, seed=4 | best=5.487, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `1eaf4d55` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.95, seed=4 | best=12.1, per_step_cost=1, spent=2000, steps=1804 | f82ad67 |
+| `368a1f77` | dimension_sweep | arm=greedy, n_sites=16, rho=0.95, seed=4 | best=7.019, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `57e93492` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.95, seed=3 | best=5.785, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `0cd012d6` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.95, seed=3 | best=11.76, per_step_cost=1, spent=2000, steps=1822 | f82ad67 |
+| `4812de7b` | dimension_sweep | arm=greedy, n_sites=16, rho=0.95, seed=3 | best=6.877, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `7b4eb28a` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.95, seed=2 | best=6.179, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `8f28ec0a` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.95, seed=2 | best=11.63, per_step_cost=1, spent=2000, steps=1820 | f82ad67 |
+| `6fcd9530` | dimension_sweep | arm=greedy, n_sites=16, rho=0.95, seed=2 | best=6.311, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `46db5106` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.95, seed=1 | best=5.982, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `5f2a3649` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.95, seed=1 | best=10.75, per_step_cost=1, spent=2000, steps=1826 | f82ad67 |
+| `354929a2` | dimension_sweep | arm=greedy, n_sites=16, rho=0.95, seed=1 | best=6.696, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `500b3bfd` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.95, seed=0 | best=5.145, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `20365170` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.95, seed=0 | best=10.97, per_step_cost=1, spent=2000, steps=1818 | f82ad67 |
+| `279e9616` | dimension_sweep | arm=greedy, n_sites=16, rho=0.95, seed=0 | best=7.847, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `6615ba12` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.8, seed=4 | best=5.487, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `ca758cfa` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.8, seed=4 | best=9.243, per_step_cost=1, spent=2000, steps=1660 | f82ad67 |
+| `8461cd1c` | dimension_sweep | arm=greedy, n_sites=16, rho=0.8, seed=4 | best=7.019, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `175fcffc` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.8, seed=3 | best=5.785, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `19a4c04b` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.8, seed=3 | best=9.061, per_step_cost=1, spent=2000, steps=1660 | f82ad67 |
+| `40e04944` | dimension_sweep | arm=greedy, n_sites=16, rho=0.8, seed=3 | best=6.877, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `5b4255d0` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.8, seed=2 | best=6.179, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `582310e0` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.8, seed=2 | best=7.96, per_step_cost=1, spent=2000, steps=1654 | f82ad67 |
+| `64aca220` | dimension_sweep | arm=greedy, n_sites=16, rho=0.8, seed=2 | best=6.311, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `03b380c4` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.8, seed=1 | best=5.982, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `730ed7e5` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.8, seed=1 | best=7.952, per_step_cost=1, spent=2000, steps=1654 | f82ad67 |
+| `04f7f4c2` | dimension_sweep | arm=greedy, n_sites=16, rho=0.8, seed=1 | best=6.696, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `11fb08b8` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.8, seed=0 | best=5.145, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `b09b6fdf` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.8, seed=0 | best=8.336, per_step_cost=1, spent=2000, steps=1656 | f82ad67 |
+| `bed1890b` | dimension_sweep | arm=greedy, n_sites=16, rho=0.8, seed=0 | best=7.847, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `3dea68e3` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.5, seed=4 | best=5.487, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `c178e84f` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.5, seed=4 | best=7.114, per_step_cost=1, spent=2000, steps=1319 | f82ad67 |
+| `23a01692` | dimension_sweep | arm=greedy, n_sites=16, rho=0.5, seed=4 | best=7.019, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `f955c0d6` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.5, seed=3 | best=5.785, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `fba3cd5d` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.5, seed=3 | best=7.025, per_step_cost=1, spent=2000, steps=1300 | f82ad67 |
+| `1b1be709` | dimension_sweep | arm=greedy, n_sites=16, rho=0.5, seed=3 | best=6.877, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `a3d7288b` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.5, seed=2 | best=6.179, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `65e4056c` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.5, seed=2 | best=6.035, per_step_cost=1, spent=2000, steps=1287 | f82ad67 |
+| `feb7e752` | dimension_sweep | arm=greedy, n_sites=16, rho=0.5, seed=2 | best=6.311, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `71cbacc4` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.5, seed=1 | best=5.793, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e170f751` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.5, seed=1 | best=6.273, per_step_cost=1, spent=2000, steps=1308 | f82ad67 |
+| `19805cca` | dimension_sweep | arm=greedy, n_sites=16, rho=0.5, seed=1 | best=6.696, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `5e33ac2b` | dimension_sweep | arm=sample-topB, n_sites=16, rho=0.5, seed=0 | best=5.145, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `274b5277` | dimension_sweep | arm=lookahead, n_sites=16, rho=0.5, seed=0 | best=5.805, per_step_cost=1, spent=2000, steps=1361 | f82ad67 |
+| `65842f16` | dimension_sweep | arm=greedy, n_sites=16, rho=0.5, seed=0 | best=7.847, per_step_cost=304, spent=1824, steps=6 | f82ad67 |
+| `6dfd6e5f` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.95, seed=4 | best=5.868, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e6fbd72d` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.95, seed=4 | best=8.408, per_step_cost=1, spent=2000, steps=1727 | f82ad67 |
+| `ccdc8767` | dimension_sweep | arm=greedy, n_sites=8, rho=0.95, seed=4 | best=6.963, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `d715509e` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.95, seed=3 | best=6.528, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `8c44f293` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.95, seed=3 | best=9.897, per_step_cost=1, spent=2000, steps=1754 | f82ad67 |
+| `b432edf8` | dimension_sweep | arm=greedy, n_sites=8, rho=0.95, seed=3 | best=9.275, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `0436020d` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.95, seed=2 | best=5.315, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `ed2b29b3` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.95, seed=2 | best=8.122, per_step_cost=1, spent=2000, steps=1715 | f82ad67 |
+| `8479cedc` | dimension_sweep | arm=greedy, n_sites=8, rho=0.95, seed=2 | best=6.843, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `828934ab` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.95, seed=1 | best=4.529, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `0d2c607d` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.95, seed=1 | best=7.225, per_step_cost=1, spent=2000, steps=1725 | f82ad67 |
+| `d86dc23e` | dimension_sweep | arm=greedy, n_sites=8, rho=0.95, seed=1 | best=6.322, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `523bfdbf` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.95, seed=0 | best=5.184, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `28946ed9` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.95, seed=0 | best=8.341, per_step_cost=1, spent=2000, steps=1713 | f82ad67 |
+| `60d21a5b` | dimension_sweep | arm=greedy, n_sites=8, rho=0.95, seed=0 | best=7.106, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `6e4a6227` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.8, seed=4 | best=5.868, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `56a6d9ce` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.8, seed=4 | best=8.197, per_step_cost=1, spent=2000, steps=1612 | f82ad67 |
+| `944a648b` | dimension_sweep | arm=greedy, n_sites=8, rho=0.8, seed=4 | best=6.963, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `b6793bcf` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.8, seed=3 | best=6.528, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `b7854507` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.8, seed=3 | best=9.79, per_step_cost=1, spent=2000, steps=1617 | f82ad67 |
+| `3fb75fbd` | dimension_sweep | arm=greedy, n_sites=8, rho=0.8, seed=3 | best=9.275, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `fab133f6` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.8, seed=2 | best=5.315, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `5594c55d` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.8, seed=2 | best=7.776, per_step_cost=1, spent=2000, steps=1586 | f82ad67 |
+| `303772af` | dimension_sweep | arm=greedy, n_sites=8, rho=0.8, seed=2 | best=6.843, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `d643f0ab` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.8, seed=1 | best=4.529, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `8ca1d340` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.8, seed=1 | best=6.7, per_step_cost=1, spent=2000, steps=1597 | f82ad67 |
+| `d63b6d93` | dimension_sweep | arm=greedy, n_sites=8, rho=0.8, seed=1 | best=6.322, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `33aac9ba` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.8, seed=0 | best=5.184, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `dc7b1b98` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.8, seed=0 | best=7.542, per_step_cost=1, spent=2000, steps=1592 | f82ad67 |
+| `68d4579d` | dimension_sweep | arm=greedy, n_sites=8, rho=0.8, seed=0 | best=7.106, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `125a9b40` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.5, seed=4 | best=5.868, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `2519cb74` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.5, seed=4 | best=6.542, per_step_cost=1, spent=2000, steps=1351 | f82ad67 |
+| `63ff087e` | dimension_sweep | arm=greedy, n_sites=8, rho=0.5, seed=4 | best=6.963, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `44f533bc` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.5, seed=3 | best=6.528, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `a09671bd` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.5, seed=3 | best=7.503, per_step_cost=1, spent=2000, steps=1315 | f82ad67 |
+| `98adbfbd` | dimension_sweep | arm=greedy, n_sites=8, rho=0.5, seed=3 | best=9.275, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `dc4e0ab5` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.5, seed=2 | best=5.315, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `8496c540` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.5, seed=2 | best=6.406, per_step_cost=1, spent=2000, steps=1344 | f82ad67 |
+| `8c66616f` | dimension_sweep | arm=greedy, n_sites=8, rho=0.5, seed=2 | best=6.843, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `6a4e3fa1` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.5, seed=1 | best=4.512, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e2ce0737` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.5, seed=1 | best=5.282, per_step_cost=1, spent=2000, steps=1355 | f82ad67 |
+| `a582ea3e` | dimension_sweep | arm=greedy, n_sites=8, rho=0.5, seed=1 | best=6.322, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `282a1234` | dimension_sweep | arm=sample-topB, n_sites=8, rho=0.5, seed=0 | best=5.184, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `e7fff93b` | dimension_sweep | arm=lookahead, n_sites=8, rho=0.5, seed=0 | best=6.712, per_step_cost=1, spent=2000, steps=1337 | f82ad67 |
+| `9e07949b` | dimension_sweep | arm=greedy, n_sites=8, rho=0.5, seed=0 | best=7.106, per_step_cost=152, spent=1976, steps=12 | f82ad67 |
+| `ecd0c690` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.95, seed=4 | best=5.142, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `f5a92e53` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.95, seed=4 | best=5.59, per_step_cost=1, spent=2000, steps=1573 | f82ad67 |
+| `15f0c59d` | dimension_sweep | arm=greedy, n_sites=4, rho=0.95, seed=4 | best=5.59, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `158feaa5` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.95, seed=3 | best=5.506, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `1d58a4af` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.95, seed=3 | best=5.795, per_step_cost=1, spent=2000, steps=1575 | f82ad67 |
+| `d8ea3782` | dimension_sweep | arm=greedy, n_sites=4, rho=0.95, seed=3 | best=5.631, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `1adf6b75` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.95, seed=2 | best=5.137, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `f6a56f74` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.95, seed=2 | best=5.395, per_step_cost=1, spent=2000, steps=1567 | f82ad67 |
+| `2ad3d0c0` | dimension_sweep | arm=greedy, n_sites=4, rho=0.95, seed=2 | best=5.037, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `c4b16ef7` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.95, seed=1 | best=5.62, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `94709ad7` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.95, seed=1 | best=5.997, per_step_cost=1, spent=2000, steps=1555 | f82ad67 |
+| `1dfbeff9` | dimension_sweep | arm=greedy, n_sites=4, rho=0.95, seed=1 | best=5.997, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `ad036012` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.95, seed=0 | best=6.287, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `7a086bfd` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.95, seed=0 | best=6.287, per_step_cost=1, spent=2000, steps=1573 | f82ad67 |
+| `32ceff0c` | dimension_sweep | arm=greedy, n_sites=4, rho=0.95, seed=0 | best=5.738, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `385bb36b` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.8, seed=4 | best=5.142, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `da8291b0` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.8, seed=4 | best=5.383, per_step_cost=1, spent=2000, steps=1492 | f82ad67 |
+| `6f759e68` | dimension_sweep | arm=greedy, n_sites=4, rho=0.8, seed=4 | best=5.59, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `4c95301c` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.8, seed=3 | best=5.506, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `92a87324` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.8, seed=3 | best=5.795, per_step_cost=1, spent=2000, steps=1499 | f82ad67 |
+| `dfd7412a` | dimension_sweep | arm=greedy, n_sites=4, rho=0.8, seed=3 | best=5.631, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `070fc39c` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.8, seed=2 | best=5.137, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `cb47f7b2` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.8, seed=2 | best=5.395, per_step_cost=1, spent=2000, steps=1473 | f82ad67 |
+| `5a712496` | dimension_sweep | arm=greedy, n_sites=4, rho=0.8, seed=2 | best=5.037, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `545b41a7` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.8, seed=1 | best=5.62, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `a9b5198c` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.8, seed=1 | best=5.997, per_step_cost=1, spent=2000, steps=1492 | f82ad67 |
+| `da80d137` | dimension_sweep | arm=greedy, n_sites=4, rho=0.8, seed=1 | best=5.997, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `55a8dc88` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.8, seed=0 | best=6.287, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `77aa98f8` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.8, seed=0 | best=5.738, per_step_cost=1, spent=2000, steps=1487 | f82ad67 |
+| `3a907b76` | dimension_sweep | arm=greedy, n_sites=4, rho=0.8, seed=0 | best=5.738, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `e323ea79` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.5, seed=4 | best=5.142, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `61a3757b` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.5, seed=4 | best=5.283, per_step_cost=1, spent=2000, steps=1270 | f82ad67 |
+| `21e1f971` | dimension_sweep | arm=greedy, n_sites=4, rho=0.5, seed=4 | best=5.59, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `36faf831` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.5, seed=3 | best=5.506, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `c1f37078` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.5, seed=3 | best=5.504, per_step_cost=1, spent=2000, steps=1307 | f82ad67 |
+| `184aff14` | dimension_sweep | arm=greedy, n_sites=4, rho=0.5, seed=3 | best=5.631, per_step_cost=76, spent=1976, steps=21 | f82ad67 |
+| `d85f957a` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.5, seed=2 | best=4.91, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `4d4ee9ed` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.5, seed=2 | best=5.395, per_step_cost=1, spent=2000, steps=1277 | f82ad67 |
+| `cf78af75` | dimension_sweep | arm=greedy, n_sites=4, rho=0.5, seed=2 | best=5.037, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `cd2aa285` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.5, seed=1 | best=5.62, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `c6c5607c` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.5, seed=1 | best=5.62, per_step_cost=1, spent=2000, steps=1285 | f82ad67 |
+| `16dd7858` | dimension_sweep | arm=greedy, n_sites=4, rho=0.5, seed=1 | best=5.997, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `65630eac` | dimension_sweep | arm=sample-topB, n_sites=4, rho=0.5, seed=0 | best=6.287, per_step_cost=1, spent=2000, steps=0 | f82ad67 |
+| `ea60cd89` | dimension_sweep | arm=lookahead, n_sites=4, rho=0.5, seed=0 | best=5.738, per_step_cost=1, spent=2000, steps=1275 | f82ad67 |
+| `d2d9fd96` | dimension_sweep | arm=greedy, n_sites=4, rho=0.5, seed=0 | best=5.738, per_step_cost=76, spent=1976, steps=22 | f82ad67 |
+| `4d23e0ed` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=1000, seed=4 | best=1.018, oracle_used=1360, steps=400 | f82ad67 |
+| `9eeca097` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=1000, seed=4 | best=1.018, oracle_used=1254, steps=6 | f82ad67 |
+| `e7d3778b` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=1000, seed=4 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `f8d6b6bf` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=1000, seed=3 | best=1.018, oracle_used=1365, steps=400 | f82ad67 |
+| `ee3d73f6` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=1000, seed=3 | best=1.018, oracle_used=1255, steps=6 | f82ad67 |
+| `fc2ddecd` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=1000, seed=3 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `43179af4` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=1000, seed=2 | best=1.018, oracle_used=1388, steps=400 | f82ad67 |
+| `2b4f4653` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=1000, seed=2 | best=1.018, oracle_used=1246, steps=6 | f82ad67 |
+| `3978ac05` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=1000, seed=2 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `eef34732` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=1000, seed=1 | best=1.018, oracle_used=1381, steps=400 | f82ad67 |
+| `59c9e308` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=1000, seed=1 | best=1.018, oracle_used=1255, steps=6 | f82ad67 |
+| `146d19c3` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=1000, seed=1 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `d2592e30` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=1000, seed=0 | best=1.018, oracle_used=1376, steps=400 | f82ad67 |
+| `6930eeb5` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=1000, seed=0 | best=1.018, oracle_used=1254, steps=6 | f82ad67 |
+| `c1309f67` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=1000, seed=0 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `f1e4e07e` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=300, seed=4 | best=1.018, oracle_used=697, steps=400 | f82ad67 |
+| `9bb054f2` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=300, seed=4 | best=1.018, oracle_used=572, steps=6 | f82ad67 |
+| `f8446c10` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=300, seed=4 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `68c3f82e` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=300, seed=3 | best=1.018, oracle_used=691, steps=400 | f82ad67 |
+| `d87b72a6` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=300, seed=3 | best=1.018, oracle_used=568, steps=6 | f82ad67 |
+| `64008bbb` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=300, seed=3 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `eb447b1f` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=300, seed=2 | best=1.018, oracle_used=693, steps=400 | f82ad67 |
+| `c9134265` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=300, seed=2 | best=1.018, oracle_used=568, steps=6 | f82ad67 |
+| `af325241` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=300, seed=2 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `6cea0f42` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=300, seed=1 | best=1.018, oracle_used=680, steps=400 | f82ad67 |
+| `70b5975d` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=300, seed=1 | best=1.018, oracle_used=563, steps=6 | f82ad67 |
+| `cafb7ebf` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=300, seed=1 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `40cef38e` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=300, seed=0 | best=1.018, oracle_used=694, steps=400 | f82ad67 |
+| `001724e2` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=300, seed=0 | best=1.018, oracle_used=568, steps=6 | f82ad67 |
+| `5df606d3` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=300, seed=0 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `424a3c05` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=100, seed=4 | best=1.018, oracle_used=491, steps=400 | f82ad67 |
+| `64813050` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=100, seed=4 | best=1.018, oracle_used=372, steps=6 | f82ad67 |
+| `54cba99b` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=100, seed=4 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `40418c03` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=100, seed=3 | best=1.018, oracle_used=496, steps=400 | f82ad67 |
+| `b0694e9f` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=100, seed=3 | best=1.018, oracle_used=375, steps=6 | f82ad67 |
+| `d4c6b7ad` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=100, seed=3 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `d2713215` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=100, seed=2 | best=1.018, oracle_used=494, steps=400 | f82ad67 |
+| `77a7dcc0` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=100, seed=2 | best=1.018, oracle_used=375, steps=6 | f82ad67 |
+| `9d9ff14e` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=100, seed=2 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `8aad4d1c` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=100, seed=1 | best=1.018, oracle_used=489, steps=400 | f82ad67 |
+| `8de1eec6` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=100, seed=1 | best=1.018, oracle_used=372, steps=6 | f82ad67 |
+| `a62edd8c` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=100, seed=1 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `d478904b` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=100, seed=0 | best=1.018, oracle_used=505, steps=400 | f82ad67 |
+| `a221fb37` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=100, seed=0 | best=1.018, oracle_used=372, steps=6 | f82ad67 |
+| `814970b6` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=100, seed=0 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `43eba9cf` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=0, seed=4 | best=1.018, oracle_used=412, steps=400 | f82ad67 |
+| `207675a8` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=0, seed=4 | best=1.018, oracle_used=276, steps=6 | f82ad67 |
+| `2a097641` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=0, seed=4 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `216bf360` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=0, seed=3 | best=1.018, oracle_used=412, steps=400 | f82ad67 |
+| `249c6708` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=0, seed=3 | best=1.018, oracle_used=276, steps=6 | f82ad67 |
+| `23e5385c` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=0, seed=3 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `5aa13a4a` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=0, seed=2 | best=1.018, oracle_used=412, steps=400 | f82ad67 |
+| `5da0cde3` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=0, seed=2 | best=1.018, oracle_used=276, steps=6 | f82ad67 |
+| `ce7f1f7e` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=0, seed=2 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `cee23a34` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=0, seed=1 | best=1.018, oracle_used=412, steps=400 | f82ad67 |
+| `ea568a2c` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=0, seed=1 | best=1.018, oracle_used=276, steps=6 | f82ad67 |
+| `9bf7051f` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=0, seed=1 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `203aaade` | path_constrained | arm=lookahead-path, landscape=ParD3, n_fit=0, seed=0 | best=1.018, oracle_used=412, steps=400 | f82ad67 |
+| `70b71c49` | path_constrained | arm=greedy-path, landscape=ParD3, n_fit=0, seed=0 | best=1.018, oracle_used=276, steps=6 | f82ad67 |
+| `dc2dc990` | path_constrained | arm=unconstrained, landscape=ParD3, n_fit=0, seed=0 | best=1.018, oracle_used=2000, steps=0 | f82ad67 |
+| `33b7f921` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=1000, seed=4 | best=0.5373, oracle_used=1596, steps=400 | f82ad67 |
+| `c86c3d9a` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=1000, seed=4 | best=0.5373, oracle_used=2000, steps=26 | f82ad67 |
+| `905f8c1e` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=1000, seed=4 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `ef0d8bd9` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=1000, seed=3 | best=0.5373, oracle_used=1633, steps=400 | f82ad67 |
+| `a5ce4eda` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=1000, seed=3 | best=0.5373, oracle_used=2000, steps=26 | f82ad67 |
+| `3488720b` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=1000, seed=3 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `8a20dd99` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=1000, seed=2 | best=0.5373, oracle_used=1703, steps=400 | f82ad67 |
+| `65590349` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=1000, seed=2 | best=0.5373, oracle_used=2000, steps=26 | f82ad67 |
+| `981d8a26` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=1000, seed=2 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `1a2ea7e9` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=1000, seed=1 | best=0.5373, oracle_used=1704, steps=400 | f82ad67 |
+| `17b4999e` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=1000, seed=1 | best=0.5373, oracle_used=2000, steps=26 | f82ad67 |
+| `432e4579` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=1000, seed=1 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `0a919d6e` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=1000, seed=0 | best=0.5373, oracle_used=1680, steps=400 | f82ad67 |
+| `bd8b72e2` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=1000, seed=0 | best=0.5373, oracle_used=2000, steps=26 | f82ad67 |
+| `c5bff0f0` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=1000, seed=0 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `8c7d0d37` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=300, seed=4 | best=0.5373, oracle_used=868, steps=400 | f82ad67 |
+| `dc2f53ae` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=300, seed=4 | best=0.5373, oracle_used=1969, steps=43 | f82ad67 |
+| `7bfe5801` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=300, seed=4 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `1f2dc07d` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=300, seed=3 | best=0.5373, oracle_used=825, steps=400 | f82ad67 |
+| `7e6c3ba4` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=300, seed=3 | best=0.5373, oracle_used=1970, steps=43 | f82ad67 |
+| `c6d54054` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=300, seed=3 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `c19ac4cb` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=300, seed=2 | best=0.5373, oracle_used=754, steps=400 | f82ad67 |
+| `7f765b11` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=300, seed=2 | best=0.5373, oracle_used=1968, steps=43 | f82ad67 |
+| `c9e8784b` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=300, seed=2 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `d04a5089` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=300, seed=1 | best=0.5373, oracle_used=784, steps=400 | f82ad67 |
+| `bee12899` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=300, seed=1 | best=0.5373, oracle_used=1973, steps=43 | f82ad67 |
+| `83d31db6` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=300, seed=1 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `4aa4ff3c` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=300, seed=0 | best=0.5373, oracle_used=728, steps=400 | f82ad67 |
+| `9b77fd4a` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=300, seed=0 | best=0.5373, oracle_used=1971, steps=43 | f82ad67 |
+| `32b22413` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=300, seed=0 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `db1c4f7b` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=100, seed=4 | best=0.5373, oracle_used=583, steps=400 | f82ad67 |
+| `ed0f6f6b` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=100, seed=4 | best=0.5373, oracle_used=1776, steps=43 | f82ad67 |
+| `d6f0846d` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=100, seed=4 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `5e069f33` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=100, seed=3 | best=0.5373, oracle_used=531, steps=400 | f82ad67 |
+| `4d7a779a` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=100, seed=3 | best=0.5373, oracle_used=1776, steps=43 | f82ad67 |
+| `0572aa5b` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=100, seed=3 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `192994a8` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=100, seed=2 | best=0.5373, oracle_used=661, steps=400 | f82ad67 |
+| `8c74e8d1` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=100, seed=2 | best=0.5373, oracle_used=1775, steps=43 | f82ad67 |
+| `a94b639e` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=100, seed=2 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `0702ad0d` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=100, seed=1 | best=0.5373, oracle_used=559, steps=400 | f82ad67 |
+| `e3b557bd` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=100, seed=1 | best=0.5373, oracle_used=1777, steps=43 | f82ad67 |
+| `ed43a7b4` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=100, seed=1 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `5e40d234` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=100, seed=0 | best=0.5373, oracle_used=801, steps=400 | f82ad67 |
+| `767bdb06` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=100, seed=0 | best=0.5373, oracle_used=1775, steps=43 | f82ad67 |
+| `2ebf6d6c` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=100, seed=0 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `51b45efa` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=0, seed=4 | best=0.5373, oracle_used=709, steps=400 | f82ad67 |
+| `e3b3275a` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=0, seed=4 | best=0.5373, oracle_used=1678, steps=43 | f82ad67 |
+| `3a38c4f9` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=0, seed=4 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `cd41f631` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=0, seed=3 | best=0.5373, oracle_used=709, steps=400 | f82ad67 |
+| `e307551b` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=0, seed=3 | best=0.5373, oracle_used=1678, steps=43 | f82ad67 |
+| `9988484a` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=0, seed=3 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `2c7f31ed` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=0, seed=2 | best=0.5373, oracle_used=709, steps=400 | f82ad67 |
+| `50de35bb` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=0, seed=2 | best=0.5373, oracle_used=1678, steps=43 | f82ad67 |
+| `8e95aaa1` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=0, seed=2 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `c5e779f2` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=0, seed=1 | best=0.5373, oracle_used=709, steps=400 | f82ad67 |
+| `4f5c93c2` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=0, seed=1 | best=0.5373, oracle_used=1678, steps=43 | f82ad67 |
+| `673524d9` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=0, seed=1 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `874ee1bc` | path_constrained | arm=lookahead-path, landscape=TEV, n_fit=0, seed=0 | best=0.5373, oracle_used=709, steps=400 | f82ad67 |
+| `2b9c0ef3` | path_constrained | arm=greedy-path, landscape=TEV, n_fit=0, seed=0 | best=0.5373, oracle_used=1678, steps=43 | f82ad67 |
+| `24e92ad6` | path_constrained | arm=unconstrained, landscape=TEV, n_fit=0, seed=0 | best=0.5373, oracle_used=2000, steps=0 | f82ad67 |
+| `2ada28c6` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=1000, seed=4 | best=0.8951, oracle_used=1749, steps=400 | f82ad67 |
+| `164eb93d` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=1000, seed=4 | best=0.932, oracle_used=2000, steps=21 | f82ad67 |
+| `0f855b0b` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=1000, seed=4 | best=1, oracle_used=2000, steps=0 | f82ad67 |
+| `4cc040a2` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=1000, seed=3 | best=0.9226, oracle_used=1769, steps=400 | f82ad67 |
+| `77d3eea4` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=1000, seed=3 | best=0.932, oracle_used=2000, steps=21 | f82ad67 |
+| `9fc2a8d4` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=1000, seed=3 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `98722285` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=1000, seed=2 | best=0.9226, oracle_used=1880, steps=400 | f82ad67 |
+| `07965606` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=1000, seed=2 | best=0.932, oracle_used=2000, steps=21 | f82ad67 |
+| `e80ddbee` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=1000, seed=2 | best=0.8326, oracle_used=2000, steps=0 | f82ad67 |
+| `1c2f3c6a` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=1000, seed=1 | best=0.9226, oracle_used=1745, steps=400 | f82ad67 |
+| `19b147ca` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=1000, seed=1 | best=0.932, oracle_used=2000, steps=21 | f82ad67 |
+| `d223abd9` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=1000, seed=1 | best=0.932, oracle_used=2000, steps=0 | f82ad67 |
+| `40e39e0f` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=1000, seed=0 | best=0.8951, oracle_used=2000, steps=391 | f82ad67 |
+| `1b2e36d7` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=1000, seed=0 | best=0.932, oracle_used=2000, steps=21 | f82ad67 |
+| `f8004ae2` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=1000, seed=0 | best=0.8326, oracle_used=2000, steps=0 | f82ad67 |
+| `26092c8b` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=300, seed=4 | best=0.9226, oracle_used=1025, steps=400 | f82ad67 |
+| `979b1e5b` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=300, seed=4 | best=0.932, oracle_used=1903, steps=33 | f82ad67 |
+| `a9ba2157` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=300, seed=4 | best=0.9226, oracle_used=2000, steps=0 | f82ad67 |
+| `071f66fd` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=300, seed=3 | best=0.9226, oracle_used=955, steps=400 | f82ad67 |
+| `666b0642` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=300, seed=3 | best=0.932, oracle_used=1904, steps=33 | f82ad67 |
+| `171c7288` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=300, seed=3 | best=1, oracle_used=2000, steps=0 | f82ad67 |
+| `9779b917` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=300, seed=2 | best=0.9226, oracle_used=1075, steps=400 | f82ad67 |
+| `e15740b9` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=300, seed=2 | best=0.932, oracle_used=1906, steps=33 | f82ad67 |
+| `6b920326` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=300, seed=2 | best=0.9226, oracle_used=2000, steps=0 | f82ad67 |
+| `283eacc5` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=300, seed=1 | best=0.9226, oracle_used=946, steps=400 | f82ad67 |
+| `6f5b5322` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=300, seed=1 | best=0.932, oracle_used=1903, steps=33 | f82ad67 |
+| `c8e00d1c` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=300, seed=1 | best=0.932, oracle_used=2000, steps=0 | f82ad67 |
+| `b3af409e` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=300, seed=0 | best=0.9226, oracle_used=1028, steps=400 | f82ad67 |
+| `1899345f` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=300, seed=0 | best=0.932, oracle_used=1904, steps=33 | f82ad67 |
+| `b386cdde` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=300, seed=0 | best=1, oracle_used=2000, steps=0 | f82ad67 |
+| `f65de7c8` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=100, seed=4 | best=0.9226, oracle_used=876, steps=400 | f82ad67 |
+| `6d6ba5f2` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=100, seed=4 | best=0.932, oracle_used=1705, steps=33 | f82ad67 |
+| `84907a15` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=100, seed=4 | best=0.9226, oracle_used=2000, steps=0 | f82ad67 |
+| `711b9d38` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=100, seed=3 | best=0.9226, oracle_used=813, steps=400 | f82ad67 |
+| `83004c7f` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=100, seed=3 | best=0.932, oracle_used=1706, steps=33 | f82ad67 |
+| `d59e97bf` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=100, seed=3 | best=1, oracle_used=2000, steps=0 | f82ad67 |
+| `cfdbf3a8` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=100, seed=2 | best=0.9226, oracle_used=925, steps=400 | f82ad67 |
+| `a93e1b65` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=100, seed=2 | best=0.932, oracle_used=1705, steps=33 | f82ad67 |
+| `1b7b88a7` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=100, seed=2 | best=0.9226, oracle_used=2000, steps=0 | f82ad67 |
+| `44b89598` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=100, seed=1 | best=0.9226, oracle_used=705, steps=400 | f82ad67 |
+| `8aaa48a3` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=100, seed=1 | best=0.932, oracle_used=1705, steps=33 | f82ad67 |
+| `69a45b6c` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=100, seed=1 | best=0.8326, oracle_used=2000, steps=0 | f82ad67 |
+| `48b26fdb` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=100, seed=0 | best=0.9226, oracle_used=898, steps=400 | f82ad67 |
+| `c5a5ea4b` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=100, seed=0 | best=0.932, oracle_used=1703, steps=33 | f82ad67 |
+| `e95fa4b5` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=100, seed=0 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `6026be19` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=0, seed=4 | best=0.9226, oracle_used=734, steps=400 | f82ad67 |
+| `1c5ccb4a` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=0, seed=4 | best=0.932, oracle_used=1606, steps=33 | f82ad67 |
+| `f840ae63` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=0, seed=4 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `0bdeb3cb` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=0, seed=3 | best=0.9226, oracle_used=734, steps=400 | f82ad67 |
+| `a6c869b3` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=0, seed=3 | best=0.932, oracle_used=1606, steps=33 | f82ad67 |
+| `6ce01029` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=0, seed=3 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `5cf41de8` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=0, seed=2 | best=0.9226, oracle_used=734, steps=400 | f82ad67 |
+| `3f7c47b5` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=0, seed=2 | best=0.932, oracle_used=1606, steps=33 | f82ad67 |
+| `a7fa41a7` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=0, seed=2 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `d0887b0a` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=0, seed=1 | best=0.9226, oracle_used=734, steps=400 | f82ad67 |
+| `54f87798` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=0, seed=1 | best=0.932, oracle_used=1606, steps=33 | f82ad67 |
+| `60d03625` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=0, seed=1 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `999065f7` | path_constrained | arm=lookahead-path, landscape=TrpB4, n_fit=0, seed=0 | best=0.9226, oracle_used=734, steps=400 | f82ad67 |
+| `3e6cd36a` | path_constrained | arm=greedy-path, landscape=TrpB4, n_fit=0, seed=0 | best=0.932, oracle_used=1606, steps=33 | f82ad67 |
+| `9323da53` | path_constrained | arm=unconstrained, landscape=TrpB4, n_fit=0, seed=0 | best=0.8005, oracle_used=2000, steps=0 | f82ad67 |
+| `76a8e628` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=1000, seed=4 | best=6.981, oracle_used=2000, steps=350 | f82ad67 |
+| `491a9dc0` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=1000, seed=4 | best=5.772, oracle_used=2000, steps=20 | f82ad67 |
+| `6369e5c7` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=1000, seed=4 | best=8.762, oracle_used=2000, steps=0 | f82ad67 |
+| `04c0ed9a` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=1000, seed=3 | best=7.282, oracle_used=2000, steps=387 | f82ad67 |
+| `1dca37c7` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=1000, seed=3 | best=5.772, oracle_used=2000, steps=20 | f82ad67 |
+| `17f5da68` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=1000, seed=3 | best=7.557, oracle_used=2000, steps=0 | f82ad67 |
+| `89ee1744` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=1000, seed=2 | best=7.282, oracle_used=2000, steps=357 | f82ad67 |
+| `79a964d2` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=1000, seed=2 | best=5.891, oracle_used=2000, steps=20 | f82ad67 |
+| `7ad43f97` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=1000, seed=2 | best=8.045, oracle_used=2000, steps=0 | f82ad67 |
+| `cf827f48` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=1000, seed=1 | best=7.282, oracle_used=2000, steps=311 | f82ad67 |
+| `6ba9ccca` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=1000, seed=1 | best=5.772, oracle_used=2000, steps=20 | f82ad67 |
+| `f2b08d28` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=1000, seed=1 | best=8.762, oracle_used=2000, steps=0 | f82ad67 |
+| `b446cf21` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=1000, seed=0 | best=7.282, oracle_used=1863, steps=400 | f82ad67 |
+| `3e7d6109` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=1000, seed=0 | best=5.772, oracle_used=2000, steps=20 | f82ad67 |
+| `082f637b` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=1000, seed=0 | best=7.557, oracle_used=2000, steps=0 | f82ad67 |
+| `704c4db5` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=300, seed=4 | best=7.282, oracle_used=1330, steps=400 | f82ad67 |
+| `16b5fc68` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=300, seed=4 | best=8.762, oracle_used=2000, steps=37 | f82ad67 |
+| `c338146f` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=300, seed=4 | best=7.557, oracle_used=2000, steps=0 | f82ad67 |
+| `cbee0064` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=300, seed=3 | best=8.762, oracle_used=1343, steps=400 | f82ad67 |
+| `c1ab20ad` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=300, seed=3 | best=8.762, oracle_used=2000, steps=37 | f82ad67 |
+| `c289c266` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=300, seed=3 | best=7.555, oracle_used=2000, steps=0 | f82ad67 |
+| `e0f92071` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=300, seed=2 | best=7.282, oracle_used=1278, steps=400 | f82ad67 |
+| `0e27dd17` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=300, seed=2 | best=8.762, oracle_used=2000, steps=37 | f82ad67 |
+| `93d172c7` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=300, seed=2 | best=8.762, oracle_used=2000, steps=0 | f82ad67 |
+| `19da23a1` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=300, seed=1 | best=7.313, oracle_used=1257, steps=400 | f82ad67 |
+| `097fcbaf` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=300, seed=1 | best=8.762, oracle_used=2000, steps=37 | f82ad67 |
+| `b5ceb176` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=300, seed=1 | best=6.124, oracle_used=2000, steps=0 | f82ad67 |
+| `4958beb3` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=300, seed=0 | best=7.282, oracle_used=1236, steps=400 | f82ad67 |
+| `b215c14f` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=300, seed=0 | best=8.762, oracle_used=2000, steps=37 | f82ad67 |
+| `2fe68fbb` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=300, seed=0 | best=8.762, oracle_used=2000, steps=0 | f82ad67 |
+| `9e259eb8` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=100, seed=4 | best=8.762, oracle_used=970, steps=400 | f82ad67 |
+| `38a5dd66` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=100, seed=4 | best=8.762, oracle_used=2000, steps=40 | f82ad67 |
+| `2892d369` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=100, seed=4 | best=6.442, oracle_used=2000, steps=0 | f82ad67 |
+| `bb828565` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=100, seed=3 | best=7.282, oracle_used=1129, steps=400 | f82ad67 |
+| `ea269c2e` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=100, seed=3 | best=8.762, oracle_used=2000, steps=40 | f82ad67 |
+| `2e3690f6` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=100, seed=3 | best=7.282, oracle_used=2000, steps=0 | f82ad67 |
+| `0a23ce45` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=100, seed=2 | best=7.282, oracle_used=1048, steps=400 | f82ad67 |
+| `5f208bb3` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=100, seed=2 | best=8.762, oracle_used=2000, steps=40 | f82ad67 |
+| `2dc9cf47` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=100, seed=2 | best=7.555, oracle_used=2000, steps=0 | f82ad67 |
+| `b18a59df` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=100, seed=1 | best=8.045, oracle_used=892, steps=400 | f82ad67 |
+| `93200d7f` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=100, seed=1 | best=8.762, oracle_used=2000, steps=40 | f82ad67 |
+| `b35b67c9` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=100, seed=1 | best=6.201, oracle_used=2000, steps=0 | f82ad67 |
+| `0ad2c2c1` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=100, seed=0 | best=8.762, oracle_used=836, steps=400 | f82ad67 |
+| `e5295ac3` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=100, seed=0 | best=8.762, oracle_used=2000, steps=40 | f82ad67 |
+| `8f646154` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=100, seed=0 | best=6.878, oracle_used=2000, steps=0 | f82ad67 |
+| `a1ad5a20` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=0, seed=4 | best=8.045, oracle_used=902, steps=400 | f82ad67 |
+| `52085357` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=0, seed=4 | best=8.762, oracle_used=2000, steps=43 | f82ad67 |
+| `cf4064cc` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=0, seed=4 | best=7.229, oracle_used=2000, steps=0 | f82ad67 |
+| `8cf90e9a` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=0, seed=3 | best=8.045, oracle_used=902, steps=400 | f82ad67 |
+| `f1da8803` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=0, seed=3 | best=8.762, oracle_used=2000, steps=43 | f82ad67 |
+| `05c8e031` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=0, seed=3 | best=7.229, oracle_used=2000, steps=0 | f82ad67 |
+| `129d9bbf` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=0, seed=2 | best=8.045, oracle_used=902, steps=400 | f82ad67 |
+| `b0422467` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=0, seed=2 | best=8.762, oracle_used=2000, steps=43 | f82ad67 |
+| `69d23900` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=0, seed=2 | best=7.229, oracle_used=2000, steps=0 | f82ad67 |
+| `9a2477ca` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=0, seed=1 | best=8.045, oracle_used=902, steps=400 | f82ad67 |
+| `23ea8861` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=0, seed=1 | best=8.762, oracle_used=2000, steps=43 | f82ad67 |
+| `9fb0accc` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=0, seed=1 | best=7.229, oracle_used=2000, steps=0 | f82ad67 |
+| `afade580` | path_constrained | arm=lookahead-path, landscape=GB1, n_fit=0, seed=0 | best=8.045, oracle_used=902, steps=400 | f82ad67 |
+| `e1e6ed30` | path_constrained | arm=greedy-path, landscape=GB1, n_fit=0, seed=0 | best=8.762, oracle_used=2000, steps=43 | f82ad67 |
+| `55b12b4e` | path_constrained | arm=unconstrained, landscape=GB1, n_fit=0, seed=0 | best=7.229, oracle_used=2000, steps=0 | f82ad67 |
+
+### 9.5 — What does work: choosing and generating what to measure · `complete`
+- Verdict: **go** (2026-12-02T02:11:35+00:00) CHOOSING WHAT TO MEASURE IS THE LEVER, and it is the first result in this sequence that SUPPORTS the proposal's architecture rather than narrowing it. 160 campaigns on HIS3, 10 seeds, measured as how many of 496,137 variants beat the best one found: random 165/90/33/30 at budgets 2k/4k/8k/16k against adaptive 122/8/6/6. Three answers the earlier three-seed run could not give. Adaptive needs a MINIMUM BUDGET -- at 2,000 it wins on 5-7 of 10 seeds, near a coin flip, and from 4,000 on it wins 7-8 of 10. Pure exploitation is as good as information-seeking at every budget but the largest, which is against the usual active-learning intuition and retires an earlier 'UCB found the optimum' reading as variance. And random barely improves with budget (33 -> 30 from 8,000 to 16,000) while adaptive sits at 6. WHY THIS DOES NOT CONTRADICT 9.4: ranking a landscape's top requires covering the interaction space and nothing covers 7.5e11 combinations from 8,000 draws, but FINDING a top variant does not -- each round need only be right about where to look next, and the next measurement corrects the error. So the train-propose-test-retrain loop is the mechanism that makes an uncoverable landscape searchable. CANDIDATE GENERATION, held against the same selection rule, is worth NOTHING on HIS3 (random 7.5, local 7.5, mixed 9.0) and 1.7x-2.2x on Potts where the action space is unrestricted. The null is the benchmark, not the method: HIS3 restricts candidates to 496,137 already-measured variants, so a uniform draw across 14 rounds already surfaces ~84 of the true top 100. That is the FOURTH way restricting evaluation to measured variants flatters the naive baseline -- it made brute-force greedy cheap, gave planning nothing to do, made random selection competitive, and now makes random generation competitive. It also gives the world model a job nothing else here did: not scoring candidates, which a reward head does, but proposing them. Detail: results/his3_active_full.md, his3_proposal.md, potts_proposal.md.
+
+| Run | Experiment | Variant | Metrics | Code |
+|---|---|---|---|---|
+| `fad523f9` | candidate_source_full | n_sites=32, seed=1, source=mixed | best_found=13.66 | f82ad67 |
+| `7ced18a6` | candidate_source_full | n_sites=32, seed=1, source=local | best_found=14.41 | f82ad67 |
+| `253e499e` | candidate_source_full | n_sites=32, seed=1, source=random | best_found=5.887 | f82ad67 |
+| `f2929cf6` | candidate_source_full | n_sites=32, seed=0, source=mixed | best_found=13.97 | f82ad67 |
+| `eee78f57` | candidate_source_full | n_sites=32, seed=0, source=local | best_found=13.41 | f82ad67 |
+| `3111d2d9` | candidate_source_full | n_sites=32, seed=0, source=random | best_found=6.387 | f82ad67 |
+| `5095fb5c` | candidate_source_full | n_sites=16, seed=1, source=mixed | best_found=11.66 | f82ad67 |
+| `8e2bfd27` | candidate_source_full | n_sites=16, seed=1, source=local | best_found=11.13 | f82ad67 |
+| `488513ac` | candidate_source_full | n_sites=16, seed=1, source=random | best_found=6.037 | f82ad67 |
+| `e4bdeab4` | candidate_source_full | n_sites=16, seed=0, source=mixed | best_found=11.45 | f82ad67 |
+| `38f68093` | candidate_source_full | n_sites=16, seed=0, source=local | best_found=11.38 | f82ad67 |
+| `22437afe` | candidate_source_full | n_sites=16, seed=0, source=random | best_found=6.128 | f82ad67 |
+| `bdb552d7` | candidate_source_real | seed=7, source=mixed | best_found=1.799, local_fallbacks=0, n_better=3 | f82ad67 |
+| `22a7bf40` | candidate_source_real | seed=6, source=mixed | best_found=1.686, local_fallbacks=0, n_better=9 | f82ad67 |
+| `d76d26c0` | candidate_source_real | seed=7, source=local | best_found=1.839, local_fallbacks=10, n_better=1 | f82ad67 |
+| `9e4b7578` | candidate_source_real | seed=6, source=local | best_found=1.686, local_fallbacks=7, n_better=9 | f82ad67 |
+| `7435aaea` | candidate_source_real | seed=7, source=random | best_found=1.501, local_fallbacks=0, n_better=51 | f82ad67 |
+| `728133de` | candidate_source_real | seed=6, source=random | best_found=1.686, local_fallbacks=0, n_better=9 | f82ad67 |
+| `3796160a` | active_learning | budget=16000, seed=9, strategy=ucb-2 | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `873033da` | active_learning | budget=16000, seed=8, strategy=ucb-2 | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `69d06a89` | active_learning | budget=16000, seed=9, strategy=ucb-1 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `ebcf6abb` | active_learning | budget=16000, seed=8, strategy=ucb-1 | best_found=1.641, frac_of_max=0.705, n_better=13 | f82ad67 |
+| `fc87d235` | active_learning | budget=16000, seed=9, strategy=exploit | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `608d483e` | active_learning | budget=16000, seed=8, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `91e10cee` | active_learning | budget=16000, seed=9, strategy=random | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `bef3d782` | active_learning | budget=16000, seed=8, strategy=random | best_found=1.637, frac_of_max=0.7032, n_better=15 | f82ad67 |
+| `2a233e0b` | active_learning | budget=8000, seed=9, strategy=ucb-2 | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `01410065` | active_learning | budget=8000, seed=8, strategy=ucb-2 | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `8db956d8` | active_learning | budget=8000, seed=9, strategy=ucb-1 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `defd85c5` | active_learning | budget=8000, seed=8, strategy=ucb-1 | best_found=1.536, frac_of_max=0.6601, n_better=36 | f82ad67 |
+| `2b5734b2` | active_learning | budget=8000, seed=9, strategy=exploit | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `238e3851` | active_learning | budget=8000, seed=8, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `8bb8e783` | active_learning | budget=8000, seed=9, strategy=random | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `42b2e9ed` | active_learning | budget=8000, seed=8, strategy=random | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `acdc7171` | active_learning | budget=4000, seed=9, strategy=ucb-2 | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `276af46b` | active_learning | budget=4000, seed=8, strategy=ucb-2 | best_found=1.481, frac_of_max=0.6363, n_better=64 | f82ad67 |
+| `38ae62a1` | active_learning | budget=4000, seed=9, strategy=ucb-1 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `d2b7189a` | active_learning | budget=4000, seed=8, strategy=ucb-1 | best_found=1.536, frac_of_max=0.6601, n_better=36 | f82ad67 |
+| `7f200006` | active_learning | budget=4000, seed=9, strategy=exploit | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `7cbac455` | active_learning | budget=4000, seed=8, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `44b93dbd` | active_learning | budget=4000, seed=9, strategy=random | best_found=1.647, frac_of_max=0.7077, n_better=12 | f82ad67 |
+| `266144b7` | active_learning | budget=4000, seed=8, strategy=random | best_found=1.364, frac_of_max=0.5861, n_better=254 | f82ad67 |
+| `7a101bcf` | active_learning | budget=2000, seed=9, strategy=ucb-2 | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `eb872c1a` | active_learning | budget=2000, seed=8, strategy=ucb-2 | best_found=1.297, frac_of_max=0.5571, n_better=591 | f82ad67 |
+| `219f1147` | active_learning | budget=2000, seed=9, strategy=ucb-1 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `df6e92fe` | active_learning | budget=2000, seed=8, strategy=ucb-1 | best_found=1.453, frac_of_max=0.6245, n_better=87 | f82ad67 |
+| `94dfa639` | active_learning | budget=2000, seed=9, strategy=exploit | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `64682cd3` | active_learning | budget=2000, seed=8, strategy=exploit | best_found=1.365, frac_of_max=0.5866, n_better=247 | f82ad67 |
+| `c7eb5c11` | active_learning | budget=2000, seed=9, strategy=random | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `318c4ef7` | active_learning | budget=2000, seed=8, strategy=random | best_found=1.387, frac_of_max=0.5958, n_better=196 | f82ad67 |
+| `d1fd5453` | active_learning | budget=16000, seed=7, strategy=ucb-2 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `05e682b4` | active_learning | budget=16000, seed=6, strategy=ucb-2 | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `f9147f52` | active_learning | budget=16000, seed=7, strategy=ucb-1 | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `ac0a7686` | active_learning | budget=16000, seed=6, strategy=ucb-1 | best_found=1.686, frac_of_max=0.7243, n_better=8 | f82ad67 |
+| `bf688b52` | active_learning | budget=16000, seed=7, strategy=exploit | best_found=1.686, frac_of_max=0.7243, n_better=8 | f82ad67 |
+| `5ae524da` | active_learning | budget=16000, seed=6, strategy=exploit | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `3927db43` | active_learning | budget=16000, seed=7, strategy=random | best_found=1.507, frac_of_max=0.6476, n_better=48 | f82ad67 |
+| `45e0f304` | active_learning | budget=16000, seed=6, strategy=random | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `65a0bd5f` | active_learning | budget=8000, seed=7, strategy=ucb-2 | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `ec7469e1` | active_learning | budget=8000, seed=6, strategy=ucb-2 | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `de3e1c3c` | active_learning | budget=8000, seed=7, strategy=ucb-1 | best_found=1.516, frac_of_max=0.6512, n_better=44 | f82ad67 |
+| `c4e1c7db` | active_learning | budget=8000, seed=6, strategy=ucb-1 | best_found=1.686, frac_of_max=0.7243, n_better=8 | f82ad67 |
+| `ee2dcb54` | active_learning | budget=8000, seed=7, strategy=exploit | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `f94df6b8` | active_learning | budget=8000, seed=6, strategy=exploit | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `d78a37ac` | active_learning | budget=8000, seed=7, strategy=random | best_found=1.387, frac_of_max=0.5959, n_better=195 | f82ad67 |
+| `b5c126b5` | active_learning | budget=8000, seed=6, strategy=random | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `f1a21e23` | active_learning | budget=4000, seed=7, strategy=ucb-2 | best_found=1.661, frac_of_max=0.7137, n_better=11 | f82ad67 |
+| `aab413f9` | active_learning | budget=4000, seed=6, strategy=ucb-2 | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `046ec256` | active_learning | budget=4000, seed=7, strategy=ucb-1 | best_found=1.516, frac_of_max=0.6512, n_better=44 | f82ad67 |
+| `880d0faf` | active_learning | budget=4000, seed=6, strategy=ucb-1 | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `e0c4cf83` | active_learning | budget=4000, seed=7, strategy=exploit | best_found=1.475, frac_of_max=0.6336, n_better=67 | f82ad67 |
+| `b9e19969` | active_learning | budget=4000, seed=6, strategy=exploit | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `7c4f3c2d` | active_learning | budget=4000, seed=7, strategy=random | best_found=1.399, frac_of_max=0.601, n_better=164 | f82ad67 |
+| `31d01a69` | active_learning | budget=4000, seed=6, strategy=random | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `92c98ecc` | active_learning | budget=2000, seed=7, strategy=ucb-2 | best_found=1.393, frac_of_max=0.5983, n_better=182 | f82ad67 |
+| `f00b994e` | active_learning | budget=2000, seed=6, strategy=ucb-2 | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `c84dbd85` | active_learning | budget=2000, seed=7, strategy=ucb-1 | best_found=1.516, frac_of_max=0.6512, n_better=44 | f82ad67 |
+| `5cc23f07` | active_learning | budget=2000, seed=6, strategy=ucb-1 | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `3292ddf9` | active_learning | budget=2000, seed=7, strategy=exploit | best_found=1.396, frac_of_max=0.5998, n_better=171 | f82ad67 |
+| `dea5e20a` | active_learning | budget=2000, seed=6, strategy=exploit | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `15b07768` | active_learning | budget=2000, seed=7, strategy=random | best_found=1.336, frac_of_max=0.5741, n_better=352 | f82ad67 |
+| `e780be7d` | active_learning | budget=2000, seed=6, strategy=random | best_found=1.686, frac_of_max=0.7242, n_better=9 | f82ad67 |
+| `05dc5f60` | active_learning | budget=16000, seed=5, strategy=ucb-2 | best_found=1.734, frac_of_max=0.7451, n_better=6 | f82ad67 |
+| `8bdc9027` | active_learning | budget=16000, seed=4, strategy=ucb-2 | best_found=1.704, frac_of_max=0.732, n_better=7 | f82ad67 |
+| `3f73c26c` | active_learning | budget=16000, seed=5, strategy=ucb-1 | best_found=1.734, frac_of_max=0.7451, n_better=6 | f82ad67 |
+| `90f56c90` | active_learning | budget=16000, seed=4, strategy=ucb-1 | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `b16893e1` | active_learning | budget=16000, seed=5, strategy=exploit | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `c371e1dc` | active_learning | budget=16000, seed=4, strategy=exploit | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `91aa3b59` | active_learning | budget=16000, seed=5, strategy=random | best_found=1.499, frac_of_max=0.6439, n_better=53 | f82ad67 |
+| `869035c7` | active_learning | budget=16000, seed=4, strategy=random | best_found=1.507, frac_of_max=0.6476, n_better=48 | f82ad67 |
+| `e4eec228` | active_learning | budget=8000, seed=5, strategy=ucb-2 | best_found=1.704, frac_of_max=0.732, n_better=7 | f82ad67 |
+| `3267e35b` | active_learning | budget=8000, seed=4, strategy=ucb-2 | best_found=1.704, frac_of_max=0.732, n_better=7 | f82ad67 |
+| `4b5f3fbe` | active_learning | budget=8000, seed=5, strategy=ucb-1 | best_found=1.516, frac_of_max=0.6512, n_better=44 | f82ad67 |
+| `64b8ed1f` | active_learning | budget=8000, seed=4, strategy=ucb-1 | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `24f1cf2d` | active_learning | budget=8000, seed=5, strategy=exploit | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `309f658a` | active_learning | budget=8000, seed=4, strategy=exploit | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `129475bb` | active_learning | budget=8000, seed=5, strategy=random | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `99c20886` | active_learning | budget=8000, seed=4, strategy=random | best_found=1.638, frac_of_max=0.7036, n_better=14 | f82ad67 |
+| `5b28c0b9` | active_learning | budget=4000, seed=5, strategy=ucb-2 | best_found=1.516, frac_of_max=0.6512, n_better=44 | f82ad67 |
+| `729cf17d` | active_learning | budget=4000, seed=4, strategy=ucb-2 | best_found=1.536, frac_of_max=0.6601, n_better=36 | f82ad67 |
+| `a76b3878` | active_learning | budget=4000, seed=5, strategy=ucb-1 | best_found=1.396, frac_of_max=0.6, n_better=169 | f82ad67 |
+| `ce3da589` | active_learning | budget=4000, seed=4, strategy=ucb-1 | best_found=1.388, frac_of_max=0.5965, n_better=191 | f82ad67 |
+| `4433d7b8` | active_learning | budget=4000, seed=5, strategy=exploit | best_found=1.758, frac_of_max=0.7552, n_better=5 | f82ad67 |
+| `ae648990` | active_learning | budget=4000, seed=4, strategy=exploit | best_found=1.49, frac_of_max=0.64, n_better=61 | f82ad67 |
+| `10ef6abf` | active_learning | budget=4000, seed=5, strategy=random | best_found=1.839, frac_of_max=0.7901, n_better=1 | f82ad67 |
+| `b6277c86` | active_learning | budget=4000, seed=4, strategy=random | best_found=1.445, frac_of_max=0.621, n_better=100 | f82ad67 |
+| `19c76b2b` | active_learning | budget=2000, seed=5, strategy=ucb-2 | best_found=1.281, frac_of_max=0.5505, n_better=732 | f82ad67 |
+| `b781877e` | active_learning | budget=2000, seed=4, strategy=ucb-2 | best_found=1.403, frac_of_max=0.603, n_better=153 | f82ad67 |
+| `52cbe3ce` | active_learning | budget=2000, seed=5, strategy=ucb-1 | best_found=1.282, frac_of_max=0.551, n_better=722 | f82ad67 |
+| `5cae450a` | active_learning | budget=2000, seed=4, strategy=ucb-1 | best_found=1.388, frac_of_max=0.5965, n_better=191 | f82ad67 |
+| `913bc509` | active_learning | budget=2000, seed=5, strategy=exploit | best_found=1.436, frac_of_max=0.617, n_better=110 | f82ad67 |
+| `4b969dbf` | active_learning | budget=2000, seed=4, strategy=exploit | best_found=1.335, frac_of_max=0.5734, n_better=362 | f82ad67 |
+| `a209e09c` | active_learning | budget=2000, seed=5, strategy=random | best_found=1.265, frac_of_max=0.5436, n_better=915 | f82ad67 |
+| `2fdcb878` | active_learning | budget=2000, seed=4, strategy=random | best_found=1.287, frac_of_max=0.5531, n_better=676 | f82ad67 |
+| `60208959` | active_learning | budget=16000, seed=3, strategy=ucb-2 | best_found=1.647, frac_of_max=0.7077, n_better=12 | f82ad67 |
+| `38016a96` | active_learning | budget=16000, seed=2, strategy=ucb-2 | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `5030972f` | active_learning | budget=16000, seed=3, strategy=ucb-1 | best_found=1.641, frac_of_max=0.705, n_better=13 | f82ad67 |
+| `62782c64` | active_learning | budget=16000, seed=2, strategy=ucb-1 | best_found=1.799, frac_of_max=0.773, n_better=2 | f82ad67 |
+| `d2cc90b0` | active_learning | budget=16000, seed=3, strategy=exploit | best_found=1.647, frac_of_max=0.7077, n_better=12 | f82ad67 |
+| `742fd094` | active_learning | budget=16000, seed=2, strategy=exploit | best_found=1.734, frac_of_max=0.7451, n_better=6 | f82ad67 |
+| `18209155` | active_learning | budget=16000, seed=3, strategy=random | best_found=1.675, frac_of_max=0.7197, n_better=10 | f82ad67 |
+| `1ec35d31` | active_learning | budget=16000, seed=2, strategy=random | best_found=1.505, frac_of_max=0.6465, n_better=49 | f82ad67 |
+| `9c5d2ed4` | active_learning | budget=8000, seed=3, strategy=ucb-2 | best_found=1.559, frac_of_max=0.67, n_better=27 | f82ad67 |
+| `149c1dbf` | active_learning | budget=8000, seed=2, strategy=ucb-2 | best_found=1.537, frac_of_max=0.6604, n_better=34 | f82ad67 |
+| `ebd52879` | active_learning | budget=8000, seed=3, strategy=ucb-1 | best_found=1.621, frac_of_max=0.6965, n_better=18 | f82ad67 |
+| `271ab789` | active_learning | budget=8000, seed=2, strategy=ucb-1 | best_found=1.799, frac_of_max=0.773, n_better=2 | f82ad67 |
+| `442f8ca3` | active_learning | budget=8000, seed=3, strategy=exploit | best_found=1.447, frac_of_max=0.6217, n_better=99 | f82ad67 |
+| `8f97b160` | active_learning | budget=8000, seed=2, strategy=exploit | best_found=1.734, frac_of_max=0.7451, n_better=6 | f82ad67 |
+| `1145f745` | active_learning | budget=8000, seed=3, strategy=random | best_found=1.42, frac_of_max=0.6103, n_better=124 | f82ad67 |
+| `6147d4ef` | active_learning | budget=8000, seed=2, strategy=random | best_found=1.514, frac_of_max=0.6505, n_better=46 | f82ad67 |
+| `6895218d` | active_learning | budget=4000, seed=3, strategy=ucb-2 | best_found=1.492, frac_of_max=0.6409, n_better=59 | f82ad67 |
+| `f9ac4835` | active_learning | budget=4000, seed=2, strategy=ucb-2 | best_found=1.505, frac_of_max=0.6465, n_better=49 | f82ad67 |
+| `f7cdcdc6` | active_learning | budget=4000, seed=3, strategy=ucb-1 | best_found=1.621, frac_of_max=0.6965, n_better=18 | f82ad67 |
+| `2e80f320` | active_learning | budget=4000, seed=2, strategy=ucb-1 | best_found=1.799, frac_of_max=0.773, n_better=2 | f82ad67 |
+| `ea6e3bc7` | active_learning | budget=4000, seed=3, strategy=exploit | best_found=1.447, frac_of_max=0.6217, n_better=99 | f82ad67 |
+| `7992143a` | active_learning | budget=4000, seed=2, strategy=exploit | best_found=1.734, frac_of_max=0.7451, n_better=6 | f82ad67 |
+| `0c3a4670` | active_learning | budget=4000, seed=3, strategy=random | best_found=1.501, frac_of_max=0.645, n_better=50 | f82ad67 |
+| `3332355a` | active_learning | budget=4000, seed=2, strategy=random | best_found=1.43, frac_of_max=0.6144, n_better=114 | f82ad67 |
+| `36bc0778` | active_learning | budget=2000, seed=3, strategy=ucb-2 | best_found=1.492, frac_of_max=0.6409, n_better=59 | f82ad67 |
+| `67ec5ffd` | active_learning | budget=2000, seed=2, strategy=ucb-2 | best_found=1.505, frac_of_max=0.6465, n_better=49 | f82ad67 |
+| `8ff1e668` | active_learning | budget=2000, seed=3, strategy=ucb-1 | best_found=1.621, frac_of_max=0.6965, n_better=18 | f82ad67 |
+| `689e6737` | active_learning | budget=2000, seed=2, strategy=ucb-1 | best_found=1.411, frac_of_max=0.6064, n_better=139 | f82ad67 |
+| `0999a351` | active_learning | budget=2000, seed=3, strategy=exploit | best_found=1.415, frac_of_max=0.608, n_better=134 | f82ad67 |
+| `cf466eb0` | active_learning | budget=2000, seed=2, strategy=exploit | best_found=1.411, frac_of_max=0.6064, n_better=139 | f82ad67 |
+| `6fac234b` | active_learning | budget=2000, seed=3, strategy=random | best_found=1.415, frac_of_max=0.608, n_better=134 | f82ad67 |
+| `895b8a5e` | active_learning | budget=2000, seed=2, strategy=random | best_found=1.799, frac_of_max=0.7728, n_better=3 | f82ad67 |
+| `ad94888b` | active_learning | budget=16000, seed=1, strategy=ucb-2 | best_found=1.686, frac_of_max=0.7243, n_better=8 | f82ad67 |
+| `92fa5923` | active_learning | budget=16000, seed=0, strategy=ucb-2 | best_found=1.704, frac_of_max=0.732, n_better=7 | f82ad67 |
+| `32c251f4` | active_learning | budget=16000, seed=1, strategy=ucb-1 | best_found=1.486, frac_of_max=0.6386, n_better=63 | f82ad67 |
+| `5aed4c22` | active_learning | budget=16000, seed=0, strategy=ucb-1 | best_found=1.799, frac_of_max=0.773, n_better=2 | f82ad67 |
+| `531b2bde` | active_learning | budget=16000, seed=1, strategy=exploit | best_found=1.675, frac_of_max=0.7197, n_better=10 | f82ad67 |
+| `55d38931` | active_learning | budget=16000, seed=0, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `a0f827d2` | active_learning | budget=16000, seed=1, strategy=random | best_found=1.578, frac_of_max=0.6782, n_better=25 | f82ad67 |
+| `0b48e8b8` | active_learning | budget=16000, seed=0, strategy=random | best_found=1.538, frac_of_max=0.6609, n_better=33 | f82ad67 |
+| `6685e873` | active_learning | budget=8000, seed=1, strategy=ucb-2 | best_found=1.458, frac_of_max=0.6263, n_better=84 | f82ad67 |
+| `b51cc563` | active_learning | budget=8000, seed=0, strategy=ucb-2 | best_found=1.621, frac_of_max=0.6965, n_better=18 | f82ad67 |
+| `9a4bbad0` | active_learning | budget=8000, seed=1, strategy=ucb-1 | best_found=1.486, frac_of_max=0.6386, n_better=63 | f82ad67 |
+| `bd5d3d4a` | active_learning | budget=8000, seed=0, strategy=ucb-1 | best_found=1.799, frac_of_max=0.773, n_better=2 | f82ad67 |
+| `c23681a0` | active_learning | budget=8000, seed=1, strategy=exploit | best_found=1.598, frac_of_max=0.6864, n_better=23 | f82ad67 |
+| `a8783fec` | active_learning | budget=8000, seed=0, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `b7f39088` | active_learning | budget=8000, seed=1, strategy=random | best_found=1.442, frac_of_max=0.6197, n_better=101 | f82ad67 |
+| `6233633f` | active_learning | budget=8000, seed=0, strategy=random | best_found=1.527, frac_of_max=0.6561, n_better=39 | f82ad67 |
+| `c9209dd3` | active_learning | budget=4000, seed=1, strategy=ucb-2 | best_found=1.445, frac_of_max=0.621, n_better=100 | f82ad67 |
+| `57ac30b5` | active_learning | budget=4000, seed=0, strategy=ucb-2 | best_found=1.621, frac_of_max=0.6965, n_better=18 | f82ad67 |
+| `1d90ed9a` | active_learning | budget=4000, seed=1, strategy=ucb-1 | best_found=1.433, frac_of_max=0.6156, n_better=112 | f82ad67 |
+| `9cfb3649` | active_learning | budget=4000, seed=0, strategy=ucb-1 | best_found=1.641, frac_of_max=0.705, n_better=13 | f82ad67 |
+| `47212bfe` | active_learning | budget=4000, seed=1, strategy=exploit | best_found=1.598, frac_of_max=0.6864, n_better=23 | f82ad67 |
+| `dd1f249a` | active_learning | budget=4000, seed=0, strategy=exploit | best_found=2.327, frac_of_max=1, n_better=0 | f82ad67 |
+| `0620044e` | active_learning | budget=4000, seed=1, strategy=random | best_found=1.403, frac_of_max=0.603, n_better=153 | f82ad67 |
+| `fbf0be18` | active_learning | budget=4000, seed=0, strategy=random | best_found=1.46, frac_of_max=0.6272, n_better=81 | f82ad67 |
+| `9513bbe6` | active_learning | budget=2000, seed=1, strategy=ucb-2 | best_found=1.335, frac_of_max=0.5737, n_better=358 | f82ad67 |
+| `af020e25` | active_learning | budget=2000, seed=0, strategy=ucb-2 | best_found=1.529, frac_of_max=0.6568, n_better=38 | f82ad67 |
+| `08cc682f` | active_learning | budget=2000, seed=1, strategy=ucb-1 | best_found=1.335, frac_of_max=0.5737, n_better=358 | f82ad67 |
+| `8723e627` | active_learning | budget=2000, seed=0, strategy=ucb-1 | best_found=1.529, frac_of_max=0.6568, n_better=38 | f82ad67 |
+| `21f4a238` | active_learning | budget=2000, seed=1, strategy=exploit | best_found=1.598, frac_of_max=0.6864, n_better=23 | f82ad67 |
+| `bd5e10f7` | active_learning | budget=2000, seed=0, strategy=exploit | best_found=1.529, frac_of_max=0.6568, n_better=38 | f82ad67 |
+| `c97188b9` | active_learning | budget=2000, seed=1, strategy=random | best_found=1.46, frac_of_max=0.6272, n_better=81 | f82ad67 |
+| `7d0f9f82` | active_learning | budget=2000, seed=0, strategy=random | best_found=1.356, frac_of_max=0.5828, n_better=286 | f82ad67 |
