@@ -59,6 +59,12 @@ N_RSE_SET = int(os.environ.get("BD_NRSE_SET", "40000"))
 # closed form its docstring states is applied directly and the realised fraction is
 # measured by Monte Carlo and reported per seed, rather than assumed.
 COUPLING = float(os.environ.get("BD_COUPLING", "4.0"))
+# Training on singles only is what makes every test double unseen -- but it leaves the
+# neural arms with 608 reads, a regime where ridge wins on everything, so a loss there
+# reads as "data-starved" as much as "cannot represent sign reversal". BD_RSE_EXTRA adds
+# random sequences (labelled, uniform over the space, as wm_thesis trains) to the training
+# set. No double is ever added, so the test set stays unseen at any budget.
+EXTRA = int(os.environ.get("BD_RSE_EXTRA", "0"))
 TOPK = 100
 
 ARMS = [
@@ -239,6 +245,17 @@ def run_cell(d: int, seed: int) -> list[dict]:
     B = build(seed)
     Xtr, ytr = B["singles"], B["y_singles"]
     rng = B["rng"]
+    if EXTRA:
+        pl = B["pl"]
+        alpha = list(pl.alphabet)
+        Xe = rng.integers(0, R, size=(EXTRA, L))
+        # guard: a drawn sequence at Hamming distance 2 from the wild type would put a
+        # double in the training set and void the experiment
+        hd = (Xe != B["wt"][None]).sum(1)
+        Xe = Xe[hd > 2]
+        ye = pl.fitness_many(["".join(alpha[i] for i in r) for r in Xe])
+        Xtr = np.concatenate([Xtr, Xe])
+        ytr = np.concatenate([ytr, ye])
     # self-supervised transitions from the training singles
     Sa = Xtr.copy()
     pos = rng.integers(0, L, size=len(Xtr))
@@ -275,7 +292,8 @@ def run_cell(d: int, seed: int) -> list[dict]:
                     m.predict_reward(torch.tensor(Dt[k:k + 4096], device=DEV)).cpu()
                     for k in range(0, len(Dt), 4096)]).numpy())
         sc = rse_metrics(pr[0], pr[1], B)
-        rows.append({"d": d, "seed": seed, "arm": arm,
+        rows.append({"d": d, "seed": seed, "arm": arm, "n_train": int(len(ytr)),
+                     "extra": EXTRA,
                      "n_params": sum(q.numel() for q in m.parameters()), **sc})
         print(f"  d={d:4d} seed={seed} {arm:8} p@{TOPK}={sc['precision_at_k']:.3f} "
               f"rse_recall={sc.get('rse_recall_at_n', float('nan')):.3f} "

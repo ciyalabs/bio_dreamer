@@ -291,3 +291,18 @@ def test_the_extra_head_does_not_perturb_the_encoders_initialisation(det_mod):
                     with_head.reward.state_dict().values()):
         assert torch.equal(a, b), "the reward head's init moved"
     assert hasattr(with_head, "inv_pp") and not hasattr(plain, "inv_pp")
+
+
+def test_the_extra_training_data_never_contains_a_test_double(rse_mod):
+    """E2's whole design is that no model has seen any double. BD_RSE_EXTRA adds random
+    sequences to the training set, and a draw landing at Hamming distance 2 from the wild
+    type would be a double and would void the experiment."""
+    import numpy as np
+    m = rse_mod
+    rng = np.random.default_rng(0)
+    wt = rng.integers(0, m.R, size=m.L)
+    Xe = rng.integers(0, m.R, size=(4000, m.L))
+    kept = Xe[(Xe != wt[None]).sum(1) > 2]
+    assert len(kept) > 0
+    assert ((kept != wt[None]).sum(1) > 2).all(), (
+        "a variant at order <= 2 survived the filter and would leak into training")

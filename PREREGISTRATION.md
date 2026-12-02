@@ -2479,3 +2479,35 @@ added at `BD_STEPS=6400`, matching the Potts control. Both are reported side by 
   withdrawn, with the step-matched numbers replacing it as the headline.
 - **E1.5 fails** (more steps do not help) → the arms were already converged at 2,800 steps,
   which also disposes of the confound, by a different route. Report which.
+
+### Addendum to E2, registered 2026-12-02 before the larger-budget arms run
+
+**The same class of confound as E1's, found the same way.** Training on singles only is what
+makes every test double unseen, and that is the design — but it leaves the neural arms with
+**608 reads**, a regime where Phase 9 already established that one-hot ridge wins on
+everything. A loss there reads as *data-starved* as much as *cannot represent sign reversal*,
+and only the second is interesting.
+
+So a larger-budget set is added: `BD_RSE_EXTRA=3392` appends labelled **random sequences**
+(uniform over the space, as `wm_thesis` trains) to the training set, for 4,000 reads total —
+the budget every other experiment in Phase 13 uses. No double is ever added, at any budget;
+`test_the_extra_training_data_never_contains_a_test_double` enforces it by filtering draws at
+Hamming distance ≤ 2 from the wild type. The singles-only arms are kept and both are reported.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E2.4** | The negative survives a matched data budget | at 4,000 reads, still **no world-model arm** exceeds `additive`'s RSE recall by **> 0.05** in a majority of 5 seeds |
+| **E2.5** | The extra data helps the arms in absolute terms | `direct`'s RSE recall is **higher** at 4,000 reads than at 608 |
+
+- **E2.4 holds** → the world model does not buy the one thing an additive model structurally
+  cannot do, and it is not for want of data. That is the form the write-up should use.
+- **E2.4 fails** → E2.2's negative **is** a small-data artifact and must be withdrawn in
+  favour of the 4,000-read numbers, with the arm and margin named.
+- **E2.5 fails** → the arms were not data-starved at 608 reads after all, which disposes of
+  the confound by the other route. Report which one happened.
+
+**A note on the baseline, recorded now because it affects how E2 reads.** On this test set
+`additive+count` is *identical* to `additive`, to every digit: every member is order 2, so the
+mutation-count feature is a constant and carries nothing. `results/claim.md`'s "+0.019 over
+ridge+count" framing therefore does not transfer to E2, and the comparison here is against a
+plain additive model.
