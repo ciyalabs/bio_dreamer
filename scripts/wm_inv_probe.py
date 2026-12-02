@@ -161,7 +161,7 @@ def main() -> None:
                    "**The mechanism does not hold as stated.** The anchor costs precision "
                    f"({pc_d:.3f} → {pc_i:.3f}) without making the position materially more "
                    f"decodable ({pr_d:.3f} → {pr_i:.3f}), so the harm comes from somewhere "
-                   "else. The explanation stood in `PROJECT_REPORT.md` §11.1 and has been "
+                   "else. The explanation stood in `RESEARCH_PLAN.md` Step 10.1 and has been "
                    "withdrawn there. What the table points to instead is that the inverse "
                    "head never learns its own task: its held-out accuracy is at chance for "
                    "both position and residue, because the reward head reads a mean-pooled "

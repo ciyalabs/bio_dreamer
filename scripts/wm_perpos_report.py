@@ -212,7 +212,7 @@ def main() -> None:
     pr = {a: allm(a, "position_probe") for a in arms}
     L += ["## Both proposed mechanisms are now ruled out", "",
           "**Mechanism A — 'the anchor forces the encoder to retain which-residue-where, "
-          "competing with fitness structure'** (asserted in `PROJECT_REPORT.md` §11.1, "
+          "competing with fitness structure'** (asserted in `RESEARCH_PLAN.md` Step 10.1, "
           "withdrawn after the probe). The position probe reads the mutated position off "
           "the **pooled** latent, which is what the reward head sees. It sits at chance "
           f"({ch_p:.4f}) in every arm: `direct` {pr.get('direct', float('nan')):.4f}, "

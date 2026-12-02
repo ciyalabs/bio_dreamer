@@ -59,5 +59,5 @@ results the record is exactly three things: the JSON under `results/`, the logs 
 directory, and the git history — which for Phase 12.1 includes `dacf0d6`, the
 pre-registration commit that contains no results and precedes every result file.
 
-So `bdtrack status` is a view of Phases 0–9, not of the project. `PROJECT_REPORT.md` §8
-item 5b and §9 record the same boundary.
+So `bdtrack status` is a view of Phases 0–9, not of the project. `RESEARCH_PLAN.md` records the
+same boundary under "Tracking this plan" and "What remains" item 6.

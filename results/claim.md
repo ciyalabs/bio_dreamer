@@ -594,7 +594,7 @@ and compares itself to a directed-evolution baseline that was never charged hone
 
 Separately, and for the first time, the proposal's world model was tested rather than
 assumed. See `results/wm_objectives.md`, `wm_planning.md`, `wm_rl.md` and `wm_real.md`.
-Those results are reported in `PROJECT_REPORT.md` §11; the short version is that the
+Those results are reported in `RESEARCH_PLAN.md` Phase 10; the short version is that the
 inverse-dynamics anchor costs precision, the full objective stack loses at every SIGReg
 weight across three decades, and an actor trained on imagined latent rollouts reaches the
 same policy as one trained on re-encoded states at a fraction of the compute — but loses to

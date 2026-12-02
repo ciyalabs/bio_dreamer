@@ -11,7 +11,7 @@ If you only have an hour, read the five files marked ⭐.
 
 | file | lines | why |
 |---|---:|---|
-| ⭐ `PROJECT_REPORT.md` | 242 | **Start here.** What the project is, what it found, what remains. Written to be read first. |
+| ⭐ `RESEARCH_PLAN.md` | 3,919 | **Start here**, at "Where the project stands": what the project is, what it found, the four hypotheses as decided, and what remains. Then read it as the plan it is — every phase, step, experiment and dated verdict in one document. (It absorbed `PROJECT_REPORT.md` on 2026-12-02; that file is gone and its content is here.) |
 | `README.md` | 172 | The original pitch: world models for biological design, the three-module vision, the JEPA backbone. Read it to see what was *intended* — then notice how much §3 of the report differs. |
 | ⭐ `results/claim.md` | 382 | **The single most important document.** What the paper claims, why that is a claim and not a shrug, the contribution order, and an explicit list of what the paper must *not* claim. Hand-written, every number citing its source. |
 
@@ -51,7 +51,7 @@ Each is self-contained and states its own verdict up front.
 | `results/h4_planning.md` | 231 | 6.3 — H4, **the enumeration ceiling** | ✗ / undecidable |
 | `results/longer_horizon.md` | 108 | 6.4 — no advantage at any horizon 4→9 | go |
 | `results/ablations.md` · `results/seeds_variance.md` | 179 · 101 | 7.1–7.2 | go |
-| `results/RESULTS.md` | 786 | — | **generated** — every step, verdict and run **up to step 9.5**; Phases 10–12 are not in it (see `PROJECT_REPORT.md` §9). Do not edit by hand; `bdtrack export` regenerates it. |
+| `results/RESULTS.md` | 786 | — | **generated** — every step, verdict and run **up to step 9.5**; Phases 9–12's own runs are not in it (see `RESEARCH_PLAN.md`, "Tracking this plan"). Do not edit by hand; `bdtrack export` regenerates it. |
 
 **The two that carry the argument** are `results/synthetic_planner.md` (the planner is not
 broken) and `results/h4_planning.md` (the search is not the limit). Read them back to back —
@@ -127,7 +127,7 @@ glob that was folding real assays into the synthetic control's table.
 
 ## Tier 2d — the fix the probe named (Phase 12.1, pre-registered)
 
-**Read `results/wm_perpos.md`, then `PROJECT_REPORT.md` §13.** This is the shortest route
+**Read `results/wm_perpos.md`, then `RESEARCH_PLAN.md` Phase 12.** This is the shortest route
 into how the project handles a mechanism it got wrong twice, and the only phase since the
 early ones that is genuinely pre-registered — the predictions are in commit `dacf0d6`, which
 contains no results.
@@ -233,7 +233,7 @@ recovers the mutated position perfectly and the pooled head stays at chance.
 
 ## A suggested path
 
-**Half a day:** `PROJECT_REPORT.md` → `results/claim.md` → `results/synthetic_planner.md` →
+**Half a day:** `RESEARCH_PLAN.md` ("Where the project stands") → `results/claim.md` → `results/synthetic_planner.md` →
 `results/h4_planning.md` → skim `PREREGISTRATION.md`'s threshold tables.
 
 **Two days:** add Tier 1 in full, all of Tier 2, and `world_model/model.py` +

@@ -2254,7 +2254,7 @@ claims to be arguing with, and no conclusion above may be drawn.
 ### ✅/❌ OUTCOME, 2026-12-02 — Phase 12.1 scored
 
 Run after `dacf0d6`, on an L40S, 12 arms × {d = 64, 128} × 5 seeds = 120 fits. No threshold
-was edited. Full report: `results/wm_perpos.md`; narrative in `PROJECT_REPORT.md` §13.
+was edited. Full report: `results/wm_perpos.md`; narrative in `RESEARCH_PLAN.md` Phase 12.
 
 **Harness check: 24 of 24 reproducing cells match the committed ablation to the digit**, so
 the conclusions below are admissible. (The check is hardware-dependent: the same code on a
