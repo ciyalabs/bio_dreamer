@@ -995,6 +995,40 @@ phases:
       name: Screening given B+100 reads, the model's true cost once nominations are confirmed
     outputs:
     - results/crossover_real.md
+- id: '12'
+  name: The fix the probe named (added 2026-12-02)
+  why: 'Step 10.4''s probe refuted the mechanism §11.1 had asserted for Phase 10''s central
+    negative and replaced it with a measurement: the inverse-dynamics anchor''s held-out accuracy
+    is AT CHANCE -- 0.034 against 1/32 for position, 0.054 against 1/20 for residue, in every seed
+    -- because its head reads a MEAN-POOLED latent and averaging over 32 sites destroys the
+    positional information its own task requires. The anchor therefore contributes the gradient of
+    an unsolvable objective. That is a plumbing defect, and while it stands the Phase 10 negative
+    is open to the objection that the proposal''s own idea was never given a head able to express
+    it. A negative result has to survive the strongest version of the thing it is negating.'
+  honesty: 'PRE-REGISTERED, unlike Phases 10 and 11. Predictions P1-P3 and the reading of every
+    outcome are in PREREGISTRATION.md Amendment 2026-12-02 (b), committed in dacf0d6, which
+    contains no results; the commit order is the evidence.'
+  steps:
+  - id: '12.1'
+    name: Per-position latents for the auxiliary heads
+    size: M
+    why: 'The encoder already emits (batch, sites, d) and every auxiliary head collapses it with
+      .mean(1) before use. The inverse head therefore cannot see which position changed, and the
+      dynamics head predicts ONE delta broadcast to every position, so it cannot represent a
+      localised substitution either. The intervention gives both heads the uncollapsed latent and
+      changes nothing else -- the reward head keeps its mean pooling, so precision@100 is measured
+      on exactly the quantity Phase 10 measured. The per-position inverse head is SMALLER than the
+      pooled one it replaces (71,189 against 79,156 parameters at d=128), so a gain cannot be
+      bought with capacity.'
+    experiments:
+    - id: wm_perpos
+      name: 12 arms x {d=64,128} x 5 seeds, with a weight sweep across three decades and a 2x2
+        against the reward head's own pooling
+    - id: wm_perpos_harness
+      name: 'Four arms build no extra module and so must reproduce the committed ablation to the
+        digit; the check is pre-committed and printed in the report'
+    outputs:
+    - results/wm_perpos.md
 reminders:
 - id: leakage
   text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
