@@ -498,11 +498,18 @@ observation that every public benchmark holds that number at 3–4. Both are sti
 inference that variable-region size *governs* the advantage is not.
 
 `results/crossover_real.md` runs the equal-read protocol on every ProteinGym substitution
-assay with at least 20,000 measured variants — thirteen qualify, spanning **4 to 237
-variable positions** — with the candidate pool fixed at 20,000 so the scoring task is
-identically sized in every row. Model-guided selection beats random screening in every
-cell at every budget, and the advantage is uncorrelated with the position count. Spearman
-of absolute precision@100, over all cells:
+assay large enough to support it, with the candidate pool held at a fixed size so the
+scoring task is identically sized in every row, and screening charged the model's true cost
+(B + 100 reads, since its nominations are unmeasured).
+
+The assays must be split by mutation order before any of it counts as evidence about
+design. Of the 68 with at least 5,000 variants, **48 contain single mutants only** — no
+epistasis to model, a pairwise kernel reduced to additive, and precision@100 that measures
+variant-effect ranking rather than design. Ten are doubles; **ten are genuinely
+combinatorial**. On the combinatorial tier, spanning **4 to 237 variable positions**,
+model-guided selection beats honest screening in **every cell measured** (24/24 at a 5,000
+pool, 10/10 at 20,000), and the advantage is uncorrelated with the position count.
+Spearman of absolute precision@100, over all cells:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|

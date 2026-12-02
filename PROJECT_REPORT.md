@@ -527,12 +527,36 @@ the model class cannot measure what happens when it does not.
 ### 12.3 What actually predicts the advantage
 
 So the measurement had to be made on real assays. `results/crossover_real.md` runs the
-equal-read protocol on every ProteinGym substitution assay with at least 20,000 measured
-variants — thirteen qualify — with the pool fixed at 20,000 so the scoring task is
-identically sized in every row, and one-hot kernel ridge as the model class throughout.
+equal-read protocol on every ProteinGym substitution assay large enough to support it, with
+the pool held at a fixed size so the scoring task is identically sized in every row, and
+one-hot kernel ridge as the model class throughout. The denominator is **screening given
+B + 100 reads** — what a model really spends once its 100 unmeasured nominations are
+confirmed — because comparing at B alone quietly favours the model, and at B = 96 it hides
+a doubling of its true cost.
 
-**Model-guided selection beats random screening in every cell, at every budget**, from 4
-variable positions to 237:
+**The assays have to be split by mutation order first.** Of the 68 assays with at least
+5,000 variants, 48 contain **single mutants only**: there is no epistasis in them to model,
+a pairwise kernel reduces to additive, and precision@100 over them is variant-effect
+ranking rather than combinatorial design. Ten carry double mutants, and only **ten are
+genuinely combinatorial**. Treating all 68 as evidence about design would inflate the
+sample more than fivefold with assays that cannot test the claim — the same
+benchmark-composition artefact this project has been documenting since Phase 9, which I
+nearly reproduced. So the headline rests on the combinatorial tier, and the others are
+reported beside it, labelled:
+
+| pool | tier | assays | cells won | variable positions |
+|---:|---|---:|---:|---|
+| 5,000 | **combinatorial (order > 2)** | 8 | **24/24** | 4 – 237 |
+| 5,000 | double mutants (order = 2) | 6 | 18/18 | 42 – 187 |
+| 5,000 | single mutants only (*not design*) | 4 | 11/12 | 851 – 934 |
+| 20,000 | **combinatorial (order > 2)** | 5 | **10/10** | 4 – 237 |
+
+Model-guided selection beats honest screening in every combinatorial cell measured. The
+singles-only tier is not a design task, but it happens to carry the variable-position point
+further than the design tiers can: those assays vary 851 to 934 positions and the model
+still wins 11 of 12.
+
+The per-assay numbers at a 20,000 pool, from 4 variable positions to 187:
 
 | assay | positions | ratio at B=384 | model's global ρ |
 |---|---:|---:|---:|
