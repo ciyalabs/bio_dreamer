@@ -479,8 +479,24 @@ consuming a third of the GPU for the least informative cells.
 
 A reconstruction-decoder arm was added afterwards, because what makes a Dreamer latent
 informative in the original formulation is a decoder, and the proposal names dynamics,
-inverse and SIGReg but not that. Its weight is swept across three decades for the same
-reason the SIGReg weight was.
+inverse and SIGReg but not that — leaving it out invites the obvious reply. Its weight is
+swept across three decades for the same reason the SIGReg weight was, and it reproduces
+SIGReg's shape exactly:
+
+| arm | λ_rec | mean Δ p@100 | cells > 0 |
+|---|---:|---:|---:|
+| `rec0.1` | 0.1 | **+0.017** | 2/3 |
+| `rec` | 1 | −0.010 | 1/3 |
+| `rec10` | 10 | −0.007 | 1/3 |
+| `dyn+rec` | 1 | −0.010 | 0/3 |
+| `all+rec` | 1 | −0.037 | 0/3 |
+
+So across 16 arms and 158 runs the pattern is consistent. **Every auxiliary objective at the
+weight the proposal specifies costs precision.** The two with *learnable* targets — isotropy
+and reconstruction — help slightly at about a tenth of that weight, behaving as weak
+regularisers. The inverse anchor helps at no weight tested. And adding the decoder to the
+full stack does not rescue it (`all+rec`, 0 of 3 cells). §11.6 explains why that split falls
+where it does.
 
 ### 11.3 Does the dynamics model buy search breadth?
 
