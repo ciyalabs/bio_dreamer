@@ -151,14 +151,26 @@ def deploy(m: W.System, actor: Actor, S0: torch.Tensor, latent: bool) -> torch.T
 
     Deployment decodes in every arm -- the design has to be a real sequence -- so the
     latent actor is not advantaged here. Only its TRAINING was imagined.
+
+    The best state along the trajectory is kept, not the last one. `exact_greedy` stops at
+    a local optimum, so returning the actor's step-8 state would penalise it for any
+    downhill move after step 3 and the comparison would be measuring stopping rules rather
+    than policies. Kept by the model's OWN belief, which costs no oracle read.
     """
     n = S0.shape[0]
     Scur = S0.clone()
+    best = S0.clone()
+    best_v = m.predict_reward(Scur)
     for _ in range(HORIZON):
         zb = m.enc(Scur).mean(1)
         a = actor(zb).argmax(-1)
         Scur[torch.arange(n, device=DEV), a // R] = a % R
-    return Scur
+        v = m.predict_reward(Scur)
+        take = v > best_v
+        if take.any():
+            best[take] = Scur[take]
+            best_v = torch.where(take, v, best_v)
+    return best
 
 
 def run_cell(d: int, seed: int) -> dict:

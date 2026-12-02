@@ -24,9 +24,12 @@ ORDER = ["actor-latent", "actor-decoded", "actor-direct",
 
 
 def main() -> None:
-    cells = []
+    cells, fair_cells = [], []
     for p in sorted((ROOT / "results").glob("wm_rl_d*.json")):
-        cells += json.load(p.open())
+        # `*fair*` shards use the revised deployment, which keeps the best state along the
+        # trajectory instead of the last. Pooling two deployment rules into one column
+        # would compare stopping rules while claiming to compare policies.
+        (fair_cells if "fair" in p.stem else cells).extend(json.load(p.open()))
     if not cells:
         print("  no wm_rl shards yet")
         return
@@ -100,6 +103,38 @@ def main() -> None:
               f"only 20,000 variants, so in {capped} of {len(screen)} cells the draw count "
               "is capped by the sample rather than the budget. Its number can therefore "
               "only improve, and it already beats the imagined actor."]
+    if fair_cells:
+        fr = [r for c in fair_cells for r in c["rows"]]
+        T += ["", "## Does the actor's stopping rule explain its loss?", "",
+              "`exact_greedy` halts at a local optimum, so returning the actor's final "
+              "state would charge it for any downhill move late in the rollout and the "
+              "comparison would be measuring stopping rules. A re-run keeps the best "
+              "state along the actor's trajectory by the model's own belief, which costs "
+              "no oracle read:", "",
+              "| arm | final-state deployment | best-along-trajectory |",
+              "|---|---:|---:|"]
+        for a in ORDER:
+            o = [r["true_fitness"] for r in rows if r["arm"] == a and r["d"] == 64]
+            f = [r["true_fitness"] for r in fr if r["arm"] == a and r["d"] == 64]
+            if o and f:
+                T.append(f"| {a} | {np.mean(o):+.3f} | {np.mean(f):+.3f} |")
+        ba_o = max((np.mean([r["true_fitness"] for r in rows
+                             if r["arm"] == a and r["d"] == 64])
+                    for a in ORDER if a.startswith("actor")
+                    and any(r["arm"] == a and r["d"] == 64 for r in rows)), default=None)
+        ba_f = max((np.mean([r["true_fitness"] for r in fr if r["arm"] == a])
+                    for a in ORDER if a.startswith("actor")
+                    and any(r["arm"] == a for r in fr)), default=None)
+        gr = [r["true_fitness"] for r in fr if r["arm"] == "search-greedy-direct"]
+        if ba_o is not None and ba_f is not None and gr:
+            T += ["", f"The best actor improves from {ba_o:+.3f} to {ba_f:+.3f} under the "
+                  f"fairer rule, against {np.mean(gr):+.3f} for exact greedy search. "
+                  + ("The conclusion does not change: greedy search still wins, so the "
+                     "actor's loss was not an artefact of its stopping rule."
+                     if ba_f < np.mean(gr) else
+                     "**The conclusion changes**: the actor overtakes greedy search once "
+                     "its stopping rule matches, and the earlier negative was an artefact."),
+                  ""]
     T += ["", f"Reference: best of 20,000 random = "
           f"{np.mean([c['ref_best'] for c in cells]):+.3f}; best measured variant every "
           f"arm starts from = {np.mean([c['train_best'] for c in cells]):+.3f}.", ""]
