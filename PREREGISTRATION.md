@@ -2454,3 +2454,28 @@ are fixed within each experiment; only the named factor varies. Deltas are paire
 `(d, seed)` or `(L, seed)` cells. Significance on paired cells is a **sign test** (`binomtest`)
 with Wilcoxon reported beside it, as in Phases 10–12. Five seeds per cell unless a threshold
 above says otherwise, and any positive result is re-run at 10 before it is claimed.
+
+### Addendum to E1, registered 2026-12-02 before the step-matched arms run
+
+**A design miss in E1, found while the original grid was still running, and fixed against my
+own conclusion.** E1 fixed the *epoch* count at 400. HIS3 has only 1,643 variants at order
+≤ 2, so its arms take **2,800** optimiser steps while the Potts control takes **6,400** — and
+the baselines they are judged against are closed-form ridge and kernel ridge, which are not
+under-trained at all. Step 10.4 held optimiser steps constant for exactly this reason and E1
+should have too.
+
+The confound runs **toward** the registered conclusion: under-training makes E1.1's negative
+*easier* to obtain. So the original arms are kept and reported, and a step-matched set is
+added at `BD_STEPS=6400`, matching the Potts control. Both are reported side by side.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E1.4** | The negative survives equal optimiser steps | at `BD_STEPS=6400`, still **no arm** beats `additive+count` by **> +0.019** in Spearman on held-out order ≥ 3 in a majority of 5 seeds |
+| **E1.5** | More steps help the arms in absolute terms | mean Spearman on order ≥ 3 is **higher** at 6,400 steps than at 2,800 for `direct` |
+
+- **E1.4 holds** → E1.1's negative is not an artifact of under-training, and the comparison
+  against a closed-form baseline is fair. This is the reading the write-up should use.
+- **E1.4 fails** → the original E1.1 negative **is** an under-training artifact and must be
+  withdrawn, with the step-matched numbers replacing it as the headline.
+- **E1.5 fails** (more steps do not help) → the arms were already converged at 2,800 steps,
+  which also disposes of the confound, by a different route. Report which.

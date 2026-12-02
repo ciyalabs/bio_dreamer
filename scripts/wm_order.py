@@ -62,6 +62,12 @@ DEV = W.DEV
 LANDSCAPE = os.environ.get("BD_LANDSCAPE", "potts")
 L, R = W.N_SITES, W.N_RES
 EPOCHS = int(os.environ.get("BD_EPOCHS", "400"))
+# HIS3 has only 1,643 variants at order <= 2, so a fixed EPOCH count gives its arms ~2,800
+# optimiser steps against Potts's ~6,400 -- and the baselines it is judged against are
+# closed-form ridge, which is not under-trained at all. Step 10.4 held STEPS constant for
+# exactly this reason. BD_STEPS overrides the epoch count to hit a step target, so a
+# negative cannot be bought with less training than the comparison deserves.
+STEP_TARGET = int(os.environ.get("BD_STEPS", "0"))
 DIMS = tuple(int(x) for x in os.environ.get("BD_DIMS", "64,128").split(","))
 _sl = os.environ.get("BD_SEED_LIST")
 SEEDS = [int(x) for x in _sl.split(",")] if _sl else list(range(5))
@@ -235,7 +241,9 @@ def fit_arm(ld, li, ls, pp, d, Xtr, ytr, Sa, Sb, pos, res, seed):
     Y = (Y - Y.mean()) / (Y.std() or 1.0)
     SA, SB, P, Rs = t(Sa), t(Sb), t(pos), t(res)
     n, bs = len(ytr), 256
-    for _ in range(EPOCHS):
+    per_epoch = max(1, (n + bs - 1) // bs)
+    epochs = max(1, -(-STEP_TARGET // per_epoch)) if STEP_TARGET else EPOCHS
+    for _ in range(epochs):
         idx = torch.randperm(n, device=DEV)
         for k in range(0, n, bs):
             b = idx[k:k + bs]
@@ -323,7 +331,9 @@ def run_cell(d: int, seed: int) -> list[dict]:
 
 
 def main() -> None:
-    print(f"  E1 order generalisation on {LANDSCAPE}: L={L}, test order >= 3, dev={DEV}")
+    print(f"  E1 order generalisation on {LANDSCAPE}: L={L}, test order >= 3, "
+          f"{'steps=' + str(STEP_TARGET) if STEP_TARGET else 'epochs=' + str(EPOCHS)}, "
+          f"dev={DEV}")
     rows = []
     for d in DIMS:
         for seed in SEEDS:
