@@ -844,7 +844,7 @@ A standardised regression of the log advantage ratio on all three candidate expl
 once (R² = 0.55) puts pool-to-budget at **+0.254**, the model's own ranking quality at
 **+0.210**, and the variable-position count at **−0.058** — the smallest of the three.
 
-## 12.4 So what was the HIS3 result?
+### 12.4 So what was the HIS3 result?
 
 A measurement of the wrong regime. Scoring against 496,137 variants asks a model to rank
 half a million candidates from 1,536 measurements; at that pool/budget nothing works, the
@@ -857,3 +857,26 @@ pool at a synthesisable 20,000 and it behaves like every other assay, the model 
 This matters for the project's central claim, which Addendum 2 of `results/claim.md`
 amended to include "and by the size of the variable region". **That amendment is wrong and
 should be withdrawn.** The variable region is not what governs it.
+
+### 12.5 Seven claims of mine that Phases 10–11 killed
+
+The same table §10.7 keeps, for the same reason: the order in which these fell is the most
+instructive thing in the two phases, and three of them were already written into a report
+before the measurement that refuted them.
+
+| I claimed | what killed it |
+|---|---|
+| "At 171 variable positions, random screening beats every model-guided method" (commit `cb4ac0b`) | the model class was additive; at a synthesisable pool the model wins, and at the full library *nothing* works so the ordering is noise |
+| the advantage is governed by the size of the variable region | 20 multi-mutant assays from 4 to 237 positions, all 89 cells favouring the model; standardised coefficient −0.058 |
+| …so it must be governed by pool size instead | at fixed L the Potts ratio moves the *other* way, because an order-2 kernel is correctly specified there |
+| "variable positions carry no signal" | too strong: within the combinatorial tier they correlate −0.345 with absolute difficulty. They carry no signal for the *advantage*, which is a narrower claim |
+| the inverse anchor hurts by forcing the encoder to retain which-residue-where information | a linear probe: the position is no more decodable (0.032 → 0.030) while precision halves. Its own task is unlearnable under mean pooling |
+| on TrpB4 a zero-shot prior with no measurements beats every method given 96 | true with additive one-hot, false with the pairwise kernel, where `ftmlde` reaches 0.174 |
+| HIS3's advantage is 4.5× at B = 384 | a mean of ratios over two seeds, one with a 0.010 denominator. Ratio of means: 2.2× |
+
+Four bugs of mine also produced numbers before being caught: a latent beam search that
+returned `beam` copies of one move and so reported "extra search buys nothing"; a
+`crossover*.json` glob that folded real assays into the synthetic control's own table; a
+regression that looked up each cell's position count *by pool size* rather than by assay,
+scrambling the one coefficient the finding turns on; and an `ARMS` tuple grown from four
+elements to five, which crashed every arm of the real-protein run.
