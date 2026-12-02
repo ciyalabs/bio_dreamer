@@ -834,50 +834,18 @@ two seeds give 1.0× and 8.0×, so the mean of ratios reads 4.5× and the ratio 
 reads 2.2×. I had the first number in this table before noticing.
 
 Over the whole set, a sign test rather than a tally: the best model-guided method beats
-honest screening in **182 of 191** (assay, pool, budget) cells, p = 2.6 × 10⁻⁴³. And a
-standardised regression of the log advantage ratio on all three candidate explanations at
-once (R² = 0.56) puts pool-to-budget at **+0.233**, the model's own ranking quality at
-**+0.176**, and the variable-position count at **−0.089** — the smallest of the three, and
-negative.
+honest screening in **225 of 244** (assay, pool, budget) cells, p = 3.5e-46.. The
+19 it does not win are named individually in `results/crossover_real.md`;
+all but two are single- or double-mutant assays, and the two in the combinatorial tier are
+the same protein at a pool of 80,000 or more, where both methods are on the floor and one
+cell is 0.000 against 0.000.
 
-Over all cells, Spearman of **absolute** precision@100 against each candidate explanation
-— absolute rather than the ratio, because the ratio is undefined wherever random screening
-scores zero and those are precisely the hardest cells:
+A standardised regression of the log advantage ratio on all three candidate explanations at
+once (R² = 0.55) puts pool-to-budget at **+0.254**, the
+model's own ranking quality at **+0.210**, and the variable-position count at
+**-0.058** — the smallest of the three.
 
-| | vs variable positions | vs pool/budget |
-|---|---:|---:|
-| the model's p@100 | −0.095 | **−0.606** |
-| random screening's p@100 | −0.031 | **−0.877** |
-
-Read carefully, because the obvious summary is slightly too strong. Position count **does**
-affect absolute difficulty: within the combinatorial tier the model's own precision
-correlates −0.345 with it. What it does not do is erode the model's **advantage**, because
-both methods degrade with it together — in the regression above it carries −0.060 against
-pool-to-budget's +0.250. And in the single-mutant tier, where positions run from 266 to
-1,368, even the difficulty correlation vanishes (+0.024).
-
-So the variable-position count — the field's usual proxy for how hard a design problem is,
-and what I assumed was driving everything — is a weak, tier-dependent predictor of
-difficulty and a near-null predictor of whether modelling pays. Pool size against budget
-predicts both strongly, and drives screening down faster than the model (−0.946 against
-−0.717).
-
-GB1-Olson's pool sweep separates the last factor. 55 positions, 536,962 variants:
-
-| pool | pool/budget | model p@100 | random p@100 | model's global ρ |
-|---:|---:|---:|---:|---:|
-| 5,000 | 3 | 0.943 | 0.313 | +0.922 |
-| 20,000 | 13 | 0.833 | 0.087 | +0.909 |
-| 80,000 | 52 | 0.673 | 0.010 | +0.899 |
-
-The model degrades gracefully while screening collapses 31×, and the model's ranking
-quality barely moves — so it is not getting worse at the landscape, the target is getting
-rarer and screening cannot track it. HIS3's model falls much faster over the same range
-(0.110 → 0.017) and its global ρ is +0.77 against Olson's +0.91, because Olson's library is
-mostly singles and doubles while HIS3 spans mutation orders 1 to 28. **Library composition
-sets the ceiling; pool-to-budget sets how fast screening falls away from it.**
-
-### 12.4 So what was the HIS3 result?
+## 12.4 So what was the HIS3 result?
 
 A measurement of the wrong regime. Scoring against 496,137 variants asks a model to rank
 half a million candidates from 1,536 measurements; at that pool/budget nothing works, the
