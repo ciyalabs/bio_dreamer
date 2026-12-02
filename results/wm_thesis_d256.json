@@ -1,0 +1,50 @@
+[
+  {
+    "d": 256,
+    "seed": 0,
+    "arm": "direct",
+    "n_params": 2421557,
+    "precision_at_k": 0.09,
+    "spearman": 0.4771158809250764
+  },
+  {
+    "d": 256,
+    "seed": 0,
+    "arm": "wm",
+    "n_params": 2421557,
+    "precision_at_k": 0.06,
+    "spearman": 0.47103720538240285
+  },
+  {
+    "d": 256,
+    "seed": 1,
+    "arm": "direct",
+    "n_params": 2421557,
+    "precision_at_k": 0.07,
+    "spearman": 0.4739157776551449
+  },
+  {
+    "d": 256,
+    "seed": 1,
+    "arm": "wm",
+    "n_params": 2421557,
+    "precision_at_k": 0.15,
+    "spearman": 0.48244960408509774
+  },
+  {
+    "d": 256,
+    "seed": 2,
+    "arm": "direct",
+    "n_params": 2421557,
+    "precision_at_k": 0.06,
+    "spearman": 0.4214037924636675
+  },
+  {
+    "d": 256,
+    "seed": 2,
+    "arm": "wm",
+    "n_params": 2421557,
+    "precision_at_k": 0.07,
+    "spearman": 0.3983056626594622
+  }
+]

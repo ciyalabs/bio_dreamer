@@ -1,0 +1,50 @@
+[
+  {
+    "d": 32,
+    "seed": 0,
+    "arm": "direct",
+    "n_params": 44693,
+    "precision_at_k": 0.07,
+    "spearman": 0.43372102316161576
+  },
+  {
+    "d": 32,
+    "seed": 0,
+    "arm": "wm",
+    "n_params": 44693,
+    "precision_at_k": 0.06,
+    "spearman": 0.3433316938188292
+  },
+  {
+    "d": 32,
+    "seed": 1,
+    "arm": "direct",
+    "n_params": 44693,
+    "precision_at_k": 0.09,
+    "spearman": 0.4309101337351717
+  },
+  {
+    "d": 32,
+    "seed": 1,
+    "arm": "wm",
+    "n_params": 44693,
+    "precision_at_k": 0.07,
+    "spearman": 0.3063348205330668
+  },
+  {
+    "d": 32,
+    "seed": 2,
+    "arm": "direct",
+    "n_params": 44693,
+    "precision_at_k": 0.06,
+    "spearman": 0.40816684897572325
+  },
+  {
+    "d": 32,
+    "seed": 2,
+    "arm": "wm",
+    "n_params": 44693,
+    "precision_at_k": 0.03,
+    "spearman": 0.27166057999580895
+  }
+]

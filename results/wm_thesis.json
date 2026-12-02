@@ -1,0 +1,18 @@
+[
+  {
+    "d": 32,
+    "seed": 0,
+    "arm": "direct",
+    "n_params": 44693,
+    "precision_at_k": 0.05,
+    "spearman": 0.38663407657887516
+  },
+  {
+    "d": 32,
+    "seed": 0,
+    "arm": "wm",
+    "n_params": 44693,
+    "precision_at_k": 0.06,
+    "spearman": 0.3171682099705031
+  }
+]
