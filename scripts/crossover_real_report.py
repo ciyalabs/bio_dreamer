@@ -32,6 +32,25 @@ from scipy.stats import binomtest, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "crossover_real.md"
+COMP = ROOT / "results" / "assay_composition.json"
+
+# Mutation-order tiers. Of the 68 ProteinGym assays with >=5,000 variants, 48 contain
+# SINGLE MUTANTS ONLY: there is no epistasis in them to model, a pairwise kernel reduces
+# to additive, and precision@100 over them is variant-effect ranking rather than
+# combinatorial design. Pooling those into a headline about design would inflate the
+# sample more than fivefold with assays that cannot test the claim, so the tiers are kept
+# apart and the headline rests on the combinatorial one.
+TIERS = [("combinatorial (mutation order > 2)", lambda o: o > 2),
+         ("double mutants (order = 2)", lambda o: o == 2),
+         ("single mutants only (order = 1) — variant-effect ranking, not design",
+          lambda o: o <= 1)]
+
+
+def composition() -> dict:
+    try:
+        return json.load(COMP.open())
+    except Exception:                                        # noqa: BLE001
+        return {}
 
 
 def load() -> list[dict]:
@@ -123,19 +142,24 @@ def main() -> None:
     by_pool = {}
     for r in rows:
         by_pool.setdefault(r["pool"], set()).add(r["assay"])
+    comp = composition()
     for pool_v in sorted(p_ for p_, a_ in by_pool.items() if len(a_) >= 5):
-        fixed = [r for r in rows if r["pool"] == pool_v]
+      for tier_name, tier_ok in TIERS:
+        fixed = [r for r in rows if r["pool"] == pool_v
+                 and tier_ok(comp.get(r["assay"], {}).get("order_max", 99))]
+        if len({r["assay"] for r in fixed}) < 2:
+            continue
         assays = sorted({r["assay"] for r in fixed},
                         key=lambda a: next(r["L"] for r in fixed if r["assay"] == a))
         n_win = 0
         n_tot = 0
-        T += [f"## Pool fixed at {pool_v:,}, across {len(assays)} assays", "",
+        T += [f"## Pool {pool_v:,} — {tier_name}: {len(assays)} assays", "",
               "Sorted by the number of variable positions. The scoring task is the same "
               "size in every row, so nothing here is target rarity.", "",
-              "| assay | positions | library | " +
+              "| assay | positions | order mean/max | library | " +
               " | ".join(f"B={b} ratio" for b in budgets) + " | " +
               " | ".join(f"B={b} ρ" for b in budgets) + " |",
-              "|---|---:|---:|" + "---:|" * (2 * len(budgets))]
+              "|---|---:|---:|---:|" + "---:|" * (2 * len(budgets))]
         for a in assays:
             sub = [r for r in fixed if r["assay"] == a]
             cells = [agg([r for r in sub if r["budget"] == b]) for b in budgets]
@@ -144,14 +168,15 @@ def main() -> None:
                     n_tot += 1
                     if c["ratio"] != c["ratio"] or c["ratio"] >= 1:
                         n_win += 1
-            T.append(f"| `{a}` | {sub[0]['L']} | {sub[0]['n_total']:,} | "
+            cm = comp.get(a, {})
+            om = (f"{cm['order_mean']:.1f}/{cm['order_max']}" if cm else "—")
+            T.append(f"| `{a}` | {sub[0]['L']} | {om} | {sub[0]['n_total']:,} | "
                      + " | ".join(fmt_ratio(c) for c in cells) + " | "
                      + " | ".join("—" if not c or c["rho"] != c["rho"]
                                   else f"{c['rho']:+.3f}" for c in cells) + " |")
-        T += ["", f"**Model-guided selection wins {n_win} of {n_tot} cells** at this pool "
-              f"size, across {len(assays)} assays spanning "
-              f"{min(r['L'] for r in fixed)} to {max(r['L'] for r in fixed)} variable "
-              "positions.", ""]
+        T += ["", f"**Model-guided selection wins {n_win} of {n_tot} cells** here, across "
+              f"{len(assays)} assays spanning {min(r['L'] for r in fixed)} to "
+              f"{max(r['L'] for r in fixed)} variable positions.", ""]
 
     # ---- the pool sweeps: target rarity, effect (a)
     swept = sorted({r["assay"] for r in rows

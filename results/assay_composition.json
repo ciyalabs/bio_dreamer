@@ -1,0 +1,546 @@
+{
+  "A0A140D2T1_ZIKV_Sourisseau_2019": {
+    "n": 9576,
+    "n_positions": 504,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "A0A192B1T2_9HIV1_Haddox_2018": {
+    "n": 12577,
+    "n_positions": 662,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "A0A2Z5U3Z0_9INFA_Doud_2016": {
+    "n": 10715,
+    "n_positions": 564,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "A4D664_9INFA_Soh_2019": {
+    "n": 14421,
+    "n_positions": 759,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "A4GRB6_PSEAI_Chen_2020": {
+    "n": 5004,
+    "n_positions": 266,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "A4_HUMAN_Seuma_2022": {
+    "n": 14811,
+    "n_positions": 42,
+    "order_mean": 1.9462561609614475,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "ADRB2_HUMAN_Jones_2020": {
+    "n": 7800,
+    "n_positions": 412,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "AMIE_PSEAE_Wrenbeck_2017": {
+    "n": 6227,
+    "n_positions": 341,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "C6KNH7_9INFA_Lee_2018": {
+    "n": 10754,
+    "n_positions": 566,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "CAPSD_AAV2S_Sinai_2021": {
+    "n": 42328,
+    "n_positions": 28,
+    "order_mean": 4.728217728217728,
+    "order_median": 4.0,
+    "order_max": 28,
+    "frac_order_le2": 0.2684983934983935
+  },
+  "CAS9_STRP1_Spencer_2017_positive": {
+    "n": 8117,
+    "n_positions": 1368,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "CBS_HUMAN_Sun_2020": {
+    "n": 7217,
+    "n_positions": 549,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "CCR5_HUMAN_Gill_2023": {
+    "n": 6137,
+    "n_positions": 323,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "CP2C9_HUMAN_Amorosi_2021_abundance": {
+    "n": 6370,
+    "n_positions": 486,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "CP2C9_HUMAN_Amorosi_2021_activity": {
+    "n": 6142,
+    "n_positions": 477,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "D7PM05_CLYGR_Somermeyer_2022": {
+    "n": 24515,
+    "n_positions": 234,
+    "order_mean": 3.0383846624515605,
+    "order_median": 3.0,
+    "order_max": 23,
+    "frac_order_le2": 0.4616357332245564
+  },
+  "DLG4_HUMAN_Faure_2021": {
+    "n": 6976,
+    "n_positions": 84,
+    "order_mean": 1.81651376146789,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "ENV_HV1BR_Haddox_2016": {
+    "n": 12863,
+    "n_positions": 677,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "F7YBW8_MESOW_Aakre_2015": {
+    "n": 9192,
+    "n_positions": 4,
+    "order_mean": 3.574956483899043,
+    "order_median": 4.0,
+    "order_max": 4,
+    "frac_order_le2": 0.058311575282854654
+  },
+  "F7YBW8_MESOW_Ding_2023": {
+    "n": 7922,
+    "n_positions": 10,
+    "order_mean": 5.426407472860388,
+    "order_median": 5.0,
+    "order_max": 10,
+    "frac_order_le2": 0.02095430446856854
+  },
+  "GFP_AEQVI_Sarkisyan_2016": {
+    "n": 51714,
+    "n_positions": 233,
+    "order_mean": 3.8780020884093283,
+    "order_median": 3.0,
+    "order_max": 15,
+    "frac_order_le2": 0.2680318675793789
+  },
+  "GRB2_HUMAN_Faure_2021": {
+    "n": 63366,
+    "n_positions": 56,
+    "order_mean": 1.9836821008111605,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "HECD1_HUMAN_Tsuboyama_2023_3DKM": {
+    "n": 5586,
+    "n_positions": 72,
+    "order_mean": 1.7773003938417473,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "HEM3_HUMAN_Loggerenberg_2023": {
+    "n": 5689,
+    "n_positions": 342,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "HIS7_YEAST_Pokusaeva_2019": {
+    "n": 496137,
+    "n_positions": 171,
+    "order_mean": 6.964781904998015,
+    "order_median": 7.0,
+    "order_max": 28,
+    "frac_order_le2": 0.0033115853080903056
+  },
+  "HMDH_HUMAN_Jiang_2019": {
+    "n": 16853,
+    "n_positions": 887,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "HSP82_YEAST_Flynn_2019": {
+    "n": 13294,
+    "n_positions": 707,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "HXK4_HUMAN_Gersing_2022_activity": {
+    "n": 8570,
+    "n_positions": 464,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "HXK4_HUMAN_Gersing_2023_abundance": {
+    "n": 8396,
+    "n_positions": 463,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "I6TAH8_I68A0_Doud_2015": {
+    "n": 9462,
+    "n_positions": 498,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "KCNJ2_MOUSE_Coyote-Maestas_2022_function": {
+    "n": 6963,
+    "n_positions": 391,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "KCNJ2_MOUSE_Coyote-Maestas_2022_surface": {
+    "n": 6917,
+    "n_positions": 391,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "LGK_LIPST_Klesmith_2015": {
+    "n": 7890,
+    "n_positions": 439,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "MET_HUMAN_Estevam_2023": {
+    "n": 5393,
+    "n_positions": 287,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "MK01_HUMAN_Brenan_2016": {
+    "n": 6809,
+    "n_positions": 359,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "MSH2_HUMAN_Jia_2020": {
+    "n": 16749,
+    "n_positions": 934,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "MTHR_HUMAN_Weile_2021": {
+    "n": 12464,
+    "n_positions": 656,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "NCAP_I34A1_Doud_2015": {
+    "n": 9462,
+    "n_positions": 498,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "OXDA_RHOTO_Vanella_2023_activity": {
+    "n": 6396,
+    "n_positions": 364,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "OXDA_RHOTO_Vanella_2023_expression": {
+    "n": 6769,
+    "n_positions": 364,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "P53_HUMAN_Giacomelli_2018_Null_Etoposide": {
+    "n": 7467,
+    "n_positions": 393,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "P53_HUMAN_Giacomelli_2018_Null_Nutlin": {
+    "n": 7467,
+    "n_positions": 393,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "P53_HUMAN_Giacomelli_2018_WT_Nutlin": {
+    "n": 7467,
+    "n_positions": 393,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PABP_YEAST_Melamed_2013": {
+    "n": 37708,
+    "n_positions": 75,
+    "order_mean": 1.9685212686962978,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "PAI1_HUMAN_Huttinger_2021": {
+    "n": 5345,
+    "n_positions": 379,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PHOT_CHLRE_Chen_2023": {
+    "n": 167529,
+    "n_positions": 118,
+    "order_mean": 7.984277348996293,
+    "order_median": 8.0,
+    "order_max": 15,
+    "frac_order_le2": 0.013717028096628047
+  },
+  "POLG_CXB3N_Mattenberger_2021": {
+    "n": 15711,
+    "n_positions": 851,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "POLG_DEN26_Suphatrakul_2023": {
+    "n": 16897,
+    "n_positions": 900,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "POLG_PESV_Tsuboyama_2023_2MXD": {
+    "n": 5130,
+    "n_positions": 53,
+    "order_mean": 1.8060428849902534,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "PPARG_HUMAN_Majithia_2016": {
+    "n": 9576,
+    "n_positions": 504,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PPM1D_HUMAN_Miller_2022": {
+    "n": 7889,
+    "n_positions": 420,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PRKN_HUMAN_Clausen_2023": {
+    "n": 8756,
+    "n_positions": 465,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PTEN_HUMAN_Matreyek_2021": {
+    "n": 5083,
+    "n_positions": 383,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "PTEN_HUMAN_Mighell_2018": {
+    "n": 7260,
+    "n_positions": 403,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "Q2N0S5_9HIV1_Haddox_2018": {
+    "n": 12729,
+    "n_positions": 670,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "Q6WV12_9MAXI_Somermeyer_2022": {
+    "n": 31401,
+    "n_positions": 221,
+    "order_mean": 2.6851055698863093,
+    "order_median": 2.0,
+    "order_max": 13,
+    "frac_order_le2": 0.5456195662558517
+  },
+  "Q8WTC7_9CNID_Somermeyer_2022": {
+    "n": 33510,
+    "n_positions": 237,
+    "order_mean": 3.055207400775888,
+    "order_median": 3.0,
+    "order_max": 43,
+    "frac_order_le2": 0.37185914652342583
+  },
+  "R1AB_SARS2_Flynn_2022": {
+    "n": 5725,
+    "n_positions": 303,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "RASK_HUMAN_Weng_2022_abundance": {
+    "n": 26012,
+    "n_positions": 187,
+    "order_mean": 1.8821313240043056,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "RASK_HUMAN_Weng_2022_binding-DARPin_K55": {
+    "n": 24873,
+    "n_positions": 187,
+    "order_mean": 1.8760101314678568,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "RDRP_I33A0_Li_2023": {
+    "n": 12003,
+    "n_positions": 754,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "S22A1_HUMAN_Yee_2023_abundance": {
+    "n": 9803,
+    "n_positions": 547,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "S22A1_HUMAN_Yee_2023_activity": {
+    "n": 10094,
+    "n_positions": 547,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "SC6A4_HUMAN_Young_2021": {
+    "n": 11576,
+    "n_positions": 612,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "SHOC2_HUMAN_Kwon_2022": {
+    "n": 10972,
+    "n_positions": 578,
+    "order_mean": 1.0,
+    "order_median": 1.0,
+    "order_max": 1,
+    "frac_order_le2": 1.0
+  },
+  "SPG1_STRSG_Olson_2014": {
+    "n": 536962,
+    "n_positions": 55,
+    "order_mean": 1.9980538660091403,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  },
+  "SPG1_STRSG_Wu_2016": {
+    "n": 149360,
+    "n_positions": 4,
+    "order_mean": 3.796270755222282,
+    "order_median": 4.0,
+    "order_max": 4,
+    "frac_order_le2": 0.014508569898232458
+  },
+  "YAP1_HUMAN_Araya_2012": {
+    "n": 10075,
+    "n_positions": 34,
+    "order_mean": 1.9640694789081885,
+    "order_median": 2.0,
+    "order_max": 2,
+    "frac_order_le2": 1.0
+  }
+}
