@@ -961,7 +961,37 @@ phases:
       name: HIS3, 171 positions, with the factorised rank-32 regressor so the comparison is fair
     outputs:
     - results/mlde_baselines_small.md
+    - results/mlde_baselines_kern.md
     - results/mlde_baselines_his3.md
+  - id: '11.2'
+    name: What actually limits the advantage?
+    size: M
+    why: 'Step 11.1 gave two points -- four sites where modelling wins by 32-74x, and HIS3
+      where it does not -- and two points do not make a claim. Three explanations were
+      candidates: the number of variable positions, the candidate-pool size against the
+      budget, and the model class. They are separable on Potts landscapes, where the
+      generative process can be held fixed while each is varied.'
+    experiments:
+    - id: crossover_potts
+      name: L from 4 to 256 at fixed pool, then pool from 20k to 320k at fixed L
+    - id: crossover_pool
+      name: Pool swept on HIS3 and GB1-Olson with the model class held fixed
+    outputs:
+    - results/crossover_decomposition.md
+  - id: '11.3'
+    name: The same question on every real assay large enough to ask it
+    size: M
+    why: 'Potts couplings are exactly pairwise, so an order-2 kernel is a CORRECTLY
+      SPECIFIED model of the landscape and wins at every size tested. A synthetic benchmark
+      whose generative process matches the model class cannot measure misspecification, so
+      the decomposition has to be redone on real data.'
+    experiments:
+    - id: crossover_real
+      name: Every ProteinGym substitution assay with >=5,000 variants, pool held fixed
+    - id: fair_denominator
+      name: Screening given B+100 reads, the model's true cost once nominations are confirmed
+    outputs:
+    - results/crossover_real.md
 reminders:
 - id: leakage
   text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
