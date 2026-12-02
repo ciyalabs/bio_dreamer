@@ -51,7 +51,7 @@ Each is self-contained and states its own verdict up front.
 | `results/h4_planning.md` | 231 | 6.3 — H4, **the enumeration ceiling** | ✗ / undecidable |
 | `results/longer_horizon.md` | 108 | 6.4 — no advantage at any horizon 4→9 | go |
 | `results/ablations.md` · `results/seeds_variance.md` | 179 · 101 | 7.1–7.2 | go |
-| `results/RESULTS.md` | 786 | — | **generated** — every step, verdict and run. Do not edit by hand; `bdtrack export` regenerates it. |
+| `results/RESULTS.md` | 786 | — | **generated** — every step, verdict and run **up to step 9.5**; Phases 10–12 are not in it (see `PROJECT_REPORT.md` §9). Do not edit by hand; `bdtrack export` regenerates it. |
 
 **The two that carry the argument** are `results/synthetic_planner.md` (the planner is not
 broken) and `results/h4_planning.md` (the search is not the limit). Read them back to back —

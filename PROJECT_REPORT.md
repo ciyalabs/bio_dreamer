@@ -228,11 +228,28 @@ The methodology is the contribution at least as much as the result.
    Phase 1–8 ones and they are unchanged.
 
 **Bookkeeping and genuine gaps:**
-4. **Step 3.1 shows 0 runs** although World Model B exists and was trained 18× on
-   2026-12-01. A recorder should backfill it, as was done for Phases 4–7.
-5. **412 runs recorded from a dirty tree** are flagged as not reproducible. They are old
-   and the flag is honest, but the paper should either re-run the headline ones clean or
-   state the limitation.
+4. ~~**Step 3.1 shows 0 runs**~~ **Closed.** The backfill happened: `results/tracking.db`
+   holds 18 `completed` runs under `step_id='3.1'`, stamped 2026-12-01T18:48Z. The item was
+   already stale when this section was revised.
+5. **The dirty-tree count was wrong here, and smaller than stated.** This item said 412
+   runs; the ledger now carries 1,810 runs of which 417 are flagged dirty. But face value is
+   the wrong reading, and `RELEASE.md` §2.2 already established why: before `9f5757b`
+   (2026-11-30 16:23 UTC) a clean tree returned an empty string that `collect()` read as
+   `None` and scored as dirty, so `git_dirty` was `True` for every run ever recorded. Split
+   at that commit: **334 runs before, all flagged dirty and all unreadable** — the flag
+   cannot say either way — and **1,476 after, of which 83 are genuinely dirty and 1,393
+   clean**. So the real caveat is 334 runs with unreadable provenance plus 83 known-dirty,
+   not 417 dirty. The paper should state it that way or re-run the headline ones clean.
+5b. **Phases 10, 11 and 12 are absent from the run ledger.** `results/tracking.db` holds
+   1,810 runs and its step ids stop at **9.5** — there are no 10.x, 11.x or 12.x rows, and
+   `results/RESULTS.md` and `results/summary.json`, the committed substitute for the
+   gitignored ledger, were last exported 2026-12-02T03:23 and stop at 9.5 too. Every run of
+   the last two days — the Phase 10 world-model ablation, Phase 11's 92 landscape cells and
+   Phase 12.1's 120 fits — was produced by standalone scripts writing JSON into `results/`.
+   Their provenance is real but of a different kind: result JSON, the shard logs under
+   `results/shard_logs/`, and commit order. **The most load-bearing results in the project
+   are the ones the recorder never saw**, and §9 now says so. Either backfill them or state
+   the boundary in the paper; do not describe the ledger as the record of the whole project.
 6. **`wm_real` was cut to fit the GPU.** It ran one budget (8,000), three seeds and four
    arms, because five experiments were sharing one L40S. The dynamics and reconstruction
    arms were never tested on a real protein, and the budget sweep registered in Step 10.4
@@ -275,6 +292,14 @@ existing — was finally produced.
 .venv/bin/bdtrack show 3.3        # every run and variant for one step
 .venv/bin/bdtrack export          # regenerate results/RESULTS.md + summary.json
 ```
+
+**The ledger's coverage ends at step 9.5.** `tracking.db` is a local working store and is
+gitignored by design; the committed record is `results/summary.json` + `results/RESULTS.md`
+from `bdtrack export`, last run 2026-12-02T03:23. Both stop at **9.5**, so none of the three
+commands above show Phase 10, 11 or 12. Those phases ran as standalone scripts and their
+record is the result JSON in `results/`, the shard logs in `results/shard_logs/`, and the
+commit history — for Phase 12.1 specifically, the pre-registration commit `dacf0d6` preceding
+every result file (§8 item 5b).
 
 `RELEASE.md` is the reproducibility package (Step 8.4, `done`). `DATA_REGISTER.md` records
 every source with its licence and hashes; `data/` itself is gitignored and rebuilt with

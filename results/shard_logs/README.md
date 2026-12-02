@@ -47,3 +47,17 @@ the machine that produced them has been terminated.
 
 `wm_perpos_report.py` reads only the JSON shards, and dedups on (width, seed, arm) so that
 re-running a shard replaces rather than doubles its rows.
+
+
+## Why these files are the provenance, and not the tracker
+
+`results/tracking.db` — the `bdtrack` ledger — does **not** contain any run from Phases 10,
+11 or 12. Its 1,810 rows stop at step id 9.5, and so do `results/summary.json` and
+`results/RESULTS.md`, the committed export that stands in for the gitignored database (last
+written 2026-12-02T03:23). Every phase since then ran as a standalone script, so for those
+results the record is exactly three things: the JSON under `results/`, the logs in this
+directory, and the git history — which for Phase 12.1 includes `dacf0d6`, the
+pre-registration commit that contains no results and precedes every result file.
+
+So `bdtrack status` is a view of Phases 0–9, not of the project. `PROJECT_REPORT.md` §8
+item 5b and §9 record the same boundary.
