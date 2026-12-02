@@ -569,14 +569,23 @@ and compares itself to a directed-evolution baseline that was never charged hone
 
 ## A3.3 The claim, restated
 
-> At equal oracle reads, model-guided selection beats random screening on every real
-> combinatorial protein landscape large enough to test it, from 4 to 237 variable
-> positions. What bounds the advantage is the ratio of candidate-pool size to measurement
-> budget and the mutation-order composition of the library — not the size of the variable
-> region, and not the architecture. The benchmarks the field uses obscure all of this three
-> times over: by scoring with a metric that ranks model classes backwards for design, by
-> charging methods unequally for the reads they consume, and by scoring against entire
-> measured libraries rather than the synthesisable ones a campaign actually ranks.
+> At equal oracle reads — screening charged the model's own cost of confirming its
+> nominations — model-guided selection beats random screening in **89 of 89 cells** across
+> every ProteinGym assay with more than one substitution per variant, from 4 to 237
+> variable positions, and the advantage is **largest at the smallest budgets**, which is
+> the regime a real campaign is in. What bounds it is the ratio of candidate-pool size to
+> measurement budget, the mutation-order composition of the library, and the model class —
+> **not** the size of the variable region, which carries no signal across 4 to 1,368
+> positions, and not the architecture.
+>
+> The benchmarks the field uses obscure every part of this, four times over: by scoring
+> with a metric that ranks model classes backwards for design; by charging methods
+> unequally for the reads they consume, so that a directed-evolution baseline "given 100
+> evaluations" has taken one 76-read step; by scoring against entire measured libraries
+> rather than the synthesisable ones a campaign actually ranks, which is the only regime in
+> which nothing works; and by drawing conclusions about *design* from assays that contain
+> single mutants only — **48 of the 68** large enough to use, where there is no epistasis
+> for any model to exploit.
 
 ## A3.4 What Phase 10 did to the proposal's own architecture
 
