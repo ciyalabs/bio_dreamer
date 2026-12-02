@@ -50,9 +50,9 @@ def main() -> None:
                            "inside the <=300 order<=2 rows H1 allows -- so it is a "
                            "statement about the data and the encoder, not about any "
                            "model's score. No order>=3 variant was touched.") as run:
-            run.log_metrics({"oof_spearman": r.get("oof_rho", r.get("oof_spearman")),
+            run.log_metrics({"oof_spearman": r["within_train_oof_spearman"],
                              "n_train": r.get("n_train"),
-                             "train_sd": r.get("train_sd"),
+                             "train_score_sd": r["train_score_sd"],
                              "trainable": float(bool(r.get("trainable", True)))})
 
     gp = json.loads(GP.read_text())
