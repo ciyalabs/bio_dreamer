@@ -1,859 +1,913 @@
-# ProteinDreamer research plan — machine-readable structure.
-#
-# RESEARCH_PLAN.md is the narrative (Why / Work / Experiments / Go-no-go / Outputs).
-# This file is what the tracker reads. Keep the step ids identical between the two.
-#
-#   gate: true            this step can stop or redirect the project
-#   prereg_required: true thresholds must be fixed in PREREGISTRATION.md before the step runs
-#   thresholds:           machine-checked against logged metrics by `bdtrack status`
-#       metric / op / value / hypothesis / aggregate
-#       aggregate: how to combine the metric across a step's variants --
-#         latest (default) | min | max | mean | all (every variant must pass).
-#         for a step that sweeps landscapes or seeds, 'all' is usually correct;
-#         'latest' would judge the step on whichever variant ran last.
-#
-# ops: ">=" "<=" ">" "<" "==" "!="
-
 project: ProteinDreamer
 spec: proposal.tex
 narrative: RESEARCH_PLAN.md
-
 phases:
-  - id: "0"
-    name: Groundwork
-    goal: Make the later phases interpretable. Nothing is learned here.
-    steps:
-      - id: "0.1"
-        name: Project bootstrap and code triage
-        size: S
-        why: 8k LOC at HEAD was written against the pre-revision architecture; resurrecting it wholesale reintroduces mean-pooling, the GVP stream and DDPM. The environment is declared here too so the stack a result was produced with is on the record.
-        experiments:
-          - id: env_bootstrap
-            name: Python environment and dependency stack built and verified
-          - id: module_triage
-            name: Every legacy module classified reuse / rewrite / delete
-        outputs: [legacy/, ARCHITECTURE_DELTA.md, protein_dreamer skeleton, .venv]
+- id: '0'
+  name: Groundwork
+  goal: Make the later phases interpretable. Nothing is learned here.
+  steps:
+  - id: '0.1'
+    name: Project bootstrap and code triage
+    size: S
+    why: 8k LOC at HEAD was written against the pre-revision architecture; resurrecting it wholesale reintroduces
+      mean-pooling, the GVP stream and DDPM. The environment is declared here too so the stack a result
+      was produced with is on the record.
+    experiments:
+    - id: env_bootstrap
+      name: Python environment and dependency stack built and verified
+    - id: module_triage
+      name: Every legacy module classified reuse / rewrite / delete
+    outputs:
+    - legacy/
+    - ARCHITECTURE_DELTA.md
+    - protein_dreamer skeleton
+    - .venv
+  - id: '0.2'
+    name: Data acquisition and licence register
+    size: M
+    why: Licences may block open release; and the mutation-order histogram per assay is the number the
+      project's feasibility rests on.
+    experiments:
+    - id: mutation_order_histogram
+      name: Mutation-order histogram per assay
+    - id: hypercube_index
+      name: HypercubeME run on HIS3, counted by dimension
+    outputs:
+    - DATA_REGISTER.md
+    - hypercube index by dimension
+  - id: '0.3'
+    name: Leakage firewall
+    size: S
+    gate: true
+    why: GB1 is both training data and the H4 benchmark; nothing in the pipeline warns you. Also resolves
+      the FLIP-vs-holdout conflict via two model instances.
+    experiments:
+    - id: firewall_poison_test
+      name: CI test must fail on a deliberately poisoned split
+    thresholds:
+    - metric: firewall_tests_passing
+      op: ==
+      value: 1
+      hypothesis: hard-gate
+    outputs:
+    - splits/*.json + hashes
+    - 2 CI tests
+    - methods paragraph
+  - id: '0.4'
+    name: Encoder harness and embedding cache
+    size: M
+    why: Everything downstream reads from this; without a cache, backbone forward passes dominate runtime.
+    experiments:
+    - id: tooling_verified
+      name: foldseek / hmmer / mmseqs installed and functionally verified
+    - id: cache_throughput
+      name: Throughput and cache-hit benchmark
+    - id: per_residue_rank_test
+      name: Unit test that latents are never silently pooled
+    outputs:
+    - encoder module
+    - cache
+    - storage budget table
+  - id: '0.5'
+    name: Evaluation harness and the additive null
+    size: M
+    gate: true
+    why: Build the judge before the defendant. If the model comes first it gets tuned against baselines
+      that do not exist yet.
+    experiments:
+    - id: metric_validation
+      name: Metrics validated on synthetic cases with known answers
+    - id: additive_null_impl
+      name: Additive null fit and verified on an additive-by-construction landscape
+    outputs:
+    - eval module
+    - additive null
+    - tracking configured
+  - id: '0.6'
+    name: Pre-register thresholds for H1-H4
+    size: S
+    gate: true
+    why: The thing researchers forget is what they said in advance would count as failure. This is what
+      makes a later negative result publishable.
+    experiments: []
+    outputs:
+    - PREREGISTRATION.md
+- id: '1'
+  name: Kill-shot diagnostics
+  goal: Days of work, no training, each capable of redirecting the project.
+  steps:
+  - id: '1.1'
+    name: 'D3: Epistasis headroom audit'
+    size: S
+    gate: true
+    prereg_required: true
+    why: If the landscapes are near-additive there is no valley to cross and H4 is vacuous. Run this before
+      everything else.
+    experiments:
+    - id: additive_fit
+      name: Additive model variance explained, per landscape
+    - id: pairwise_fit
+      name: Pairwise and higher-order variance explained
+    - id: greedy_reachability
+      name: Fraction of global optima reachable by greedy from wild type
+    - id: stack_topk_headroom
+      name: Gain already captured by stacking top-k singles
+    - id: rse_count
+      name: Reciprocal-sign-epistasis pair count
+    - id: negative_control
+      name: ParD2/ParD3 near-additive controls - planner should show no advantage
+    experiments_note: '2026-11-26 outcome: GO. Both thresholds pass, but ''1 - additive R2'' is rank-correlated
+      with exploitable epistasis at rho = -0.49 (p = 0.052, n = 16). The reporting standard is now the
+      out-of-fold increment from interaction order 1 to order 2. Thresholds below are UNCHANGED, because
+      they were registered before the measurement and editing them after it would be the rationalisation
+      PREREGISTRATION.md forbids.'
+    thresholds:
+    - metric: nonadditive_variance_fraction
+      op: '>='
+      value: 0.15
+      aggregate: max
+      hypothesis: H4-precondition
+    - metric: greedy_optimum_hit_rate
+      op: <=
+      value: 0.8
+      aggregate: min
+      hypothesis: H4-precondition
+    outputs:
+    - diagnostics/epistasis_audit.md
+    - frozen additive-null reference numbers
+  - id: '1.2'
+    name: 'D1: Structure invariance under point mutation'
+    size: S
+    why: Confirms or refutes removing the per-step structure stream, the largest architectural change
+      in the revision.
+    experiments:
+    - id: noise_floor
+      name: Encoder numerical noise floor, repeated passes
+    - id: struct_displacement
+      name: TM-score, RMSD and structural-embedding displacement vs noise floor
+    - id: substitution_stratified
+      name: Stratified by substitution type, looking for a class that does move
+    outputs:
+    - diagnostics/d1_structure.md
+    - paper figure
+  - id: '1.3'
+    name: 'D2: Latent capacity and dimension'
+    size: S
+    why: Decides the pooling question by measurement rather than argument, and fixes d.
+    experiments:
+    - id: displacement_vs_ddg
+      name: Latent displacement vs |ddG|, per-residue versus pooled
+    - id: dim_sweep
+      name: Sweep latent dimension
+    - id: backbone_sweep
+      name: Sweep encoder backbone
+    outputs:
+    - diagnostics/d2_latent.md
+    - chosen d and backbone
+  - id: '1.4'
+    name: 'D4: Inverse-dynamics feasibility probe'
+    size: S
+    why: The inverse-dynamics anchor is the most load-bearing new component; check the mutation is recoverable
+      from frozen embeddings before building it into a training loop.
+    experiments:
+    - id: mutation_recovery
+      name: Top-1/top-5 recovery of position and amino acid
+    - id: recovery_pooled_vs_residue
+      name: Per-residue versus pooled latents
+    - id: recovery_vs_length
+      name: Recovery accuracy as a function of L
+    outputs:
+    - diagnostics/d4_inverse.md
+  - id: '1.5'
+    name: 'Phase 1 gate: consolidate and decide'
+    size: S
+    gate: true
+    why: Four diagnostics, each capable of redirecting the project, are only useful if they are read together
+      and against what was registered. This is where the proceed / adjust / rescope decision is made and
+      logged, rather than drifting into Phase 2 by default.
+    experiments:
+    - id: consolidated_report
+      name: Single report reconciling 1.1-1.4 against PREREGISTRATION.md
+    outputs:
+    - diagnostics/phase1_gate.md
+    - logged gate decision
+- id: '2'
+  name: Reward head
+  goal: A planner on a weak reward model is a machine for generating confident nonsense.
+  steps:
+  - id: '2.1'
+    name: Implement and train the reward head
+    size: M
+    why: Grounds the latent in experimental measurement and supplies the signal every later phase optimises.
+    experiments:
+    - id: reward_training
+      name: Training runs, per-assay performance distribution
+    - id: censoring_decision
+      name: Censored regression versus exclusion for floored measurements
+    - id: fitness_training
+      name: Fitness target, per-assay standardisation plus pairwise ranking
+    - id: trainability_screen
+      name: Which assays carry in-sample signal, judged on the training split only
+    outputs:
+    - reward module
+    - benchmark and planning instances
+  - id: '2.2'
+    name: 'H1: Benchmark against the literature and the null'
+    size: M
+    gate: true
+    prereg_required: true
+    why: Establishes whether the reward head is competitive, and whether it beats the additive null.
+    experiments:
+    - id: vs_additive_null
+      name: Versus additive null
+    - id: vs_literature
+      name: Versus Kermut, ProteinNPT, MULTI-evolve, Cerebra atlas
+    - id: vs_zeroshot
+      name: Versus zero-shot likelihood (SaProt / ESM-2 masked marginals)
+    - id: zeroshot_as_prior
+      name: Does a zero-shot prior add to the frozen features (Kermut's mean function)
+    - id: vs_frozen_regression
+      name: Versus regression head on the frozen encoder
+    - id: higher_order_extrapolation
+      name: Train on <300 singles+doubles, test on unseen 3+ mutants
+    - id: vs_additive_null_run
+      name: H1 gate run -- head, additive null, frozen ridge, verdict
+    - id: positional_readout
+      name: Does reading the mutated positions beat mean-pooling (H1 diagnosis)
+    thresholds:
+    - metric: spearman_mean
+      op: '>='
+      value: 0.55
+      hypothesis: H1
+    - metric: margin_over_additive_null
+      op: '>'
+      value: 0.05
+      hypothesis: H1
+    - metric: frac_assays_beating_null
+      op: '>='
+      value: 0.7
+      hypothesis: H1
+    - metric: spearman_mean_vs_frozen_regression
+      op: '>'
+      value: 0.0
+      hypothesis: H1
+    outputs:
+    - results/reward_benchmark.md
+    - H1 verdict
+  - id: '2.3'
+    name: Uncertainty calibration
+    size: S
+    why: The policy consumes uncertainty directly; an uncalibrated epistemic estimate is worse than none.
+    experiments:
+    - id: calibration_curves
+      name: Error-vs-predicted-uncertainty curves
+    - id: risk_coverage
+      name: Risk-coverage analysis
+    - id: shared_vs_independent_trunk
+      name: Shared versus independent trunk ensembles
+    outputs:
+    - results/calibration.md
+  - id: '2.4'
+    name: The missing component -- a zero-shot prior, before any encoder work
+    size: M
+    prereg_required: true
+    why: 'H1 failed at +0.409 and the recorded diagnosis was that the frozen encoder''s representation
+      is the ceiling. That is contradicted by Kermut, which scores 0.62 on this same protocol from mean-pooled
+      FROZEN embeddings. What the leaders carry and this project does not is a pretrained likelihood as
+      a separate term. The measured value of that term is +0.21 at n=128; the measured value of fine-tuning
+      the encoder at the same n is +0.003. See diagnostics/finetune_scoping.md.
 
-      - id: "0.2"
-        name: Data acquisition and licence register
-        size: M
-        why: Licences may block open release; and the mutation-order histogram per assay is the number the project's feasibility rests on.
-        experiments:
-          - id: mutation_order_histogram
-            name: Mutation-order histogram per assay
-          - id: hypercube_index
-            name: HypercubeME run on HIS3, counted by dimension
-        outputs: [DATA_REGISTER.md, hypercube index by dimension]
+      '
+    experiments:
+    - id: zeroshot_ranker
+      name: Zero-shot masked marginals as a standalone ranker on H1's test set
+    - id: zeroshot_feature
+      name: Zero-shot as a feature on the frozen ridge (Kermut's prior mean, cheapest form)
+    - id: msa_zeroshot
+      name: MSA-based zero-shot instead of single-sequence
+    - id: mpnn_site_features
+      name: ProteinMPNN site distributions as a structural feature
+    - id: matched_assay_literature
+      name: Matched-assay comparison, so a mean is attributable to method not assay list
+    - id: gp_composite_kernel
+      name: GP with a composite kernel on the pooled cache, zero-shot as prior mean
+    - id: predictor_class_control
+      name: Is a ridge/MLP tie evidence about features or only about ridge-like classes
+    - id: h1_verdict_rescored
+      name: H1's four conditions re-read against the replacement reward model
+    thresholds:
+    - metric: zeroshot_feature_margin
+      op: '>'
+      value: 0.05
+      hypothesis: H1
+    - metric: gp_margin_over_ridge
+      op: '>'
+      value: 0.05
+      hypothesis: H1
+    - metric: spearman_mean_gp
+      op: '>='
+      value: 0.55
+      hypothesis: H1
+    outputs:
+    - diagnostics/finetune_scoping.md
+    - results/reward_benchmark.md
+  - id: '2.5'
+    name: Finish the two Step 2.4 experiments that were registered and never run
+    size: M
+    prereg_required: true
+    why: 'H1''s FAIL at +0.479 was read while two experiments registered under Step 2.4 were still outstanding:
+      msa_zeroshot ("MSA-based zero-shot instead of single-sequence") was never run at all, and mpnn_site_features
+      was run only as a scalar MEAN term, not as the site-comparing KERNEL that Kermut''s ablation measures.
+      Both are components the published 0.62 carries and this model does not, so the verdict was read
+      against a deliberately incomplete reproduction. This step completes them and re-reads H1 ONCE. It
+      is not a new hypothesis and it moves no threshold.
 
-      - id: "0.3"
-        name: Leakage firewall
-        size: S
-        gate: true
-        why: GB1 is both training data and the H4 benchmark; nothing in the pipeline warns you. Also resolves the FLIP-vs-holdout conflict via two model instances.
-        experiments:
-          - id: firewall_poison_test
-            name: CI test must fail on a deliberately poisoned split
-        thresholds:
-          - metric: firewall_tests_passing
-            op: "=="
-            value: 1
-            hypothesis: hard-gate
-        outputs: [splits/*.json + hashes, 2 CI tests, methods paragraph]
+      The shortfall and the missing component are the same size. Kermut''s largest ablation is its structure
+      kernel at -0.065; the gap from +0.479 to 0.55 is 0.071.
 
-      - id: "0.4"
-        name: Encoder harness and embedding cache
-        size: M
-        why: Everything downstream reads from this; without a cache, backbone forward passes dominate runtime.
-        experiments:
-          - id: tooling_verified
-            name: foldseek / hmmer / mmseqs installed and functionally verified
-          - id: cache_throughput
-            name: Throughput and cache-hit benchmark
-          - id: per_residue_rank_test
-            name: Unit test that latents are never silently pooled
-        outputs: [encoder module, cache, storage budget table]
+      On the prior, the case is now quantified rather than assumed. ProteinGym publishes per-variant zero-shot
+      scores, and on THIS project''s 11 assays and order>=3 test set the single-sequence prior in use
+      scores +0.249 total / +0.164 within-order while the alignment-based ones score +0.397/+0.280 (EVE)
+      to +0.442/+0.328 (MSA Transformer). Evolutionary information is a category of evidence no term in
+      this model carries at all.
 
-      - id: "0.5"
-        name: Evaluation harness and the additive null
-        size: M
-        gate: true
-        why: Build the judge before the defendant. If the model comes first it gets tuned against baselines that do not exist yet.
-        experiments:
-          - id: metric_validation
-            name: Metrics validated on synthetic cases with known answers
-          - id: additive_null_impl
-            name: Additive null fit and verified on an additive-by-construction landscape
-        outputs: [eval module, additive null, tracking configured]
+      '
+    disclosure: 'NOT A BLIND CHOICE. The five candidate priors were each scored on H1''s own order>=3
+      test set before this step was written, so selecting among them is a researcher degree of freedom.
+      Mitigation: every candidate is run through the GP and ALL of them are reported; the primary is fixed
+      here, before those runs finished, as msa-transformer -- chosen on ProteinGym''s own published per-assay
+      table (0.447, against GEMME 0.445), which is an external measurement over all variants of each assay
+      rather than our test set. Any other ordering in the results is a sensitivity.
 
-      - id: "0.6"
-        name: Pre-register thresholds for H1-H4
-        size: S
-        gate: true
-        why: The thing researchers forget is what they said in advance would count as failure. This is what makes a later negative result publishable.
-        experiments: []
-        outputs: [PREREGISTRATION.md]
+      '
+    experiments:
+    - id: msa_zeroshot
+      name: Alignment-based zero-shot as the GP prior mean (registered under 2.4, unrun)
+    - id: mpnn_structure_kernel
+      name: ProteinMPNN site distributions as a KERNEL, not the mean term already tested
+    - id: published_bar_check
+      name: Is 0.55 the right bar for THIS assay list, read from published per-assay numbers
+    - id: h1_verdict_rescored_2
+      name: H1's four conditions re-read once, after both components are in
+    thresholds:
+    - metric: msa_prior_margin_over_esm2
+      op: '>'
+      value: 0.05
+      hypothesis: H1
+    - metric: structure_kernel_margin
+      op: '>'
+      value: 0.05
+      hypothesis: H1
+    - metric: spearman_mean_gp_complete
+      op: '>='
+      value: 0.55
+      hypothesis: H1
+    outputs:
+    - diagnostics/finetune_scoping.md
+    - results/reward_benchmark.md
+- id: '3'
+  name: World model B (deterministic)
+  goal: Establish the pipeline, collapse diagnostics and multi-step evaluation machinery.
+  steps:
+  - id: '3.1'
+    name: Implement World Model B
+    size: M
+    why: Simpler of the two architectures; per-residue latents, SIGReg, inverse-dynamics head, no EMA,
+      warm-up ramp.
+    experiments:
+    - id: wm_b_training
+      name: Training runs
+    outputs:
+    - world model B module
+  - id: '3.2'
+    name: Collapse monitoring
+    size: S
+    gate: true
+    why: ProteinJEPA found latent prediction without an MLM anchor collapses in nearly every experiment
+      on protein data.
+    experiments:
+    - id: latent_rank
+      name: Latent rank and eigenspectrum over training
+    - id: sigreg_stat
+      name: SIGReg statistic over training
+    - id: inverse_recovery_during_training
+      name: Inverse-dynamics recovery accuracy over training
+    thresholds:
+    - metric: latent_effective_rank_ratio
+      op: '>='
+      value: 0.5
+      hypothesis: no-collapse
+      superseded: '2026-11-28'
+      measured: 0.0222
+      verdict: FAIL
+    - metric: rank_preserved_vs_input
+      op: '>='
+      value: 0.7
+      aggregate: mean
+      hypothesis: no-collapse
+    - metric: rank_preserved_vs_input
+      op: '>='
+      value: 0.5
+      aggregate: min
+      hypothesis: no-collapse
+    - metric: one_step_vs_identity
+      op: <=
+      value: 0.25
+      aggregate: mean
+      hypothesis: no-collapse
+      added: '2026-11-29'
+    - metric: one_step_vs_identity
+      op: <=
+      value: 0.5
+      aggregate: max
+      hypothesis: no-collapse
+      added: '2026-11-29'
+    read_on: 'The PER-RESIDUE state step 3.1 registers, not the pooled state, and only AFTER the transition
+      cache-coverage gap is closed. Both conditions are registered here rather than chosen afterwards.
+      On the pooled validation run, rank preservation tracks transition count -- PHOT 1.10 at 60,000,
+      CAPSD 0.34 at 20,142, GFP 0.22 at 3,769, alongside inverse-dynamics accuracy 1.000 / 0.726 / 0.271
+      -- and those counts are an artefact of a cache built for the H1 split, not a property of the assays.
+      Reading a collapse gate on starved assays measures starvation. If the gate fails WITH adequate transitions,
+      the remedy ladder is the right tool; if it fails for lack of them, the fix is more data and not
+      a lower threshold.
 
-  - id: "1"
-    name: Kill-shot diagnostics
-    goal: Days of work, no training, each capable of redirecting the project.
-    steps:
-      - id: "1.1"
-        name: "D3: Epistasis headroom audit"
-        size: S
-        gate: true
-        prereg_required: true
-        why: If the landscapes are near-additive there is no valley to cross and H4 is vacuous. Run this before everything else.
-        experiments:
-          - id: additive_fit
-            name: Additive model variance explained, per landscape
-          - id: pairwise_fit
-            name: Pairwise and higher-order variance explained
-          - id: greedy_reachability
-            name: Fraction of global optima reachable by greedy from wild type
-          - id: stack_topk_headroom
-            name: Gain already captured by stacking top-k singles
-          - id: rse_count
-            name: Reciprocal-sign-epistasis pair count
-          - id: negative_control
-            name: ParD2/ParD3 near-additive controls - planner should show no advantage
-        experiments_note: >-
-          2026-11-26 outcome: GO. Both thresholds pass, but '1 - additive R2' is
-          rank-correlated with exploitable epistasis at rho = -0.49 (p = 0.052,
-          n = 16). The reporting standard is now the out-of-fold increment from
-          interaction order 1 to order 2. Thresholds below are UNCHANGED, because
-          they were registered before the measurement and editing them after it
-          would be the rationalisation PREREGISTRATION.md forbids.
-        thresholds:
-          # existential, not universal: the project needs ONE landscape with
-          # headroom, not all of them. 'all' would fail on ParD2/ParD3 by design.
-          - metric: nonadditive_variance_fraction
-            op: ">="
-            value: 0.15
-            aggregate: max
-            hypothesis: H4-precondition
-          # greedy = 5 random restarts on the true oracle (PREREGISTRATION.md).
-          # Single-step greedy scores 0 everywhere and would pass vacuously.
-          - metric: greedy_optimum_hit_rate
-            op: "<="
-            value: 0.8
-            aggregate: min
-            hypothesis: H4-precondition
-        outputs: [diagnostics/epistasis_audit.md, frozen additive-null reference numbers]
+      '
+    outputs:
+    - collapse dashboard
+    - remedy applied if needed
+  - id: '3.3'
+    name: One-step accuracy
+    size: S
+    why: Reward error through the predicted latent versus the true latent is what actually matters for
+      planning.
+    experiments:
+    - id: latent_one_step_error
+      name: Latent prediction error against encoder ground truth
+    - id: reward_through_predicted
+      name: Reward error, predicted versus true latent
+    outputs:
+    - one-step accuracy table
+  - id: '3.4'
+    name: Multi-step rollout accuracy
+    size: M
+    why: First real test of whether multi-step planning is viable at all.
+    experiments:
+    - id: rollout_2step_gb1
+      name: Error growth over 2 steps on held-out GB1 all-doubles
+      status: NOT RUN AS WRITTEN -- see deviation below
+    - id: rollout_his3
+      name: Error growth over 3-9 steps on HIS3 hypercubes by dimension
+      status: NOT RUN AS WRITTEN -- see deviation below
+    - id: rollout_planning_chains
+      name: 'Error growth over k=1..9 steps on chains through the PLANNING assays'' own transition graphs,
+        substituted for the two above
 
-      - id: "1.2"
-        name: "D1: Structure invariance under point mutation"
-        size: S
-        why: Confirms or refutes removing the per-step structure stream, the largest architectural change in the revision.
-        experiments:
-          - id: noise_floor
-            name: Encoder numerical noise floor, repeated passes
-          - id: struct_displacement
-            name: TM-score, RMSD and structural-embedding displacement vs noise floor
-          - id: substitution_stratified
-            name: Stratified by substitution type, looking for a class that does move
-        outputs: [diagnostics/d1_structure.md, paper figure]
+        '
+    - id: reward_error_growth
+      name: Reward-error growth alongside latent-error growth
+    deviation:
+      date: 2026-11-28
+      registered_before_the_run: true
+      what: 'GB1 all-doubles and HIS3 hypercubes are replaced by k-step chains through the planning assays''
+        own transition graphs, k = 1..9.
 
-      - id: "1.3"
-        name: "D2: Latent capacity and dimension"
-        size: S
-        why: Decides the pooling question by measurement rather than argument, and fixes d.
-        experiments:
-          - id: displacement_vs_ddg
-            name: Latent displacement vs |ddG|, per-residue versus pooled
-          - id: dim_sweep
-            name: Sweep latent dimension
-          - id: backbone_sweep
-            name: Sweep encoder backbone
-        outputs: [diagnostics/d2_latent.md, chosen d and backbone]
+        '
+      why: 'TWO independent reasons, either sufficient. (1) FIREWALL: splits/heldout.yaml states that
+        every entry there is "excluded from BOTH reward-head and dynamics training", and GB1 is an entry.
+        Rolling a world model out on GB1 requires a model that has seen GB1 dynamics, which the firewall
+        forbids. (2) ARCHITECTURE: World Model B is per-protein -- its adapter is fitted to one protein''s
+        encoder states and its position embedding is sized to that protein''s length -- so it cannot be
+        rolled out on a protein it never saw. The registered experiment presupposes a cross-protein model
+        that this phase does not build and the plan does not specify.
 
-      - id: "1.4"
-        name: "D4: Inverse-dynamics feasibility probe"
-        size: S
-        why: The inverse-dynamics anchor is the most load-bearing new component; check the mutation is recoverable from frozen embeddings before building it into a training loop.
-        experiments:
-          - id: mutation_recovery
-            name: Top-1/top-5 recovery of position and amino acid
-          - id: recovery_pooled_vs_residue
-            name: Per-residue versus pooled latents
-          - id: recovery_vs_length
-            name: Recovery accuracy as a function of L
-        outputs: [diagnostics/d4_inverse.md]
+        '
+      what_is_lost: 'GB1 all-doubles and the HIS3 hypercubes are DENSE: every 2-step path exists, so error
+        growth is measured over a complete neighbourhood. The planning assays'' graphs are sparse and
+        their chains are sampled, so the k-step curve is over a biased subset -- paths that exist are
+        paths whose intermediates were measured, and an assay''s measured set is not random. This is a
+        real weakening and is reported with the result rather than hidden.
 
-      - id: "1.5"
-        name: "Phase 1 gate: consolidate and decide"
-        size: S
-        gate: true
-        why: >-
-          Four diagnostics, each capable of redirecting the project, are only useful if
-          they are read together and against what was registered. This is where the
-          proceed / adjust / rescope decision is made and logged, rather than drifting
-          into Phase 2 by default.
-        experiments:
-          - id: consolidated_report
-            name: Single report reconciling 1.1-1.4 against PREREGISTRATION.md
-        outputs: [diagnostics/phase1_gate.md, logged gate decision]
+        '
+      what_would_restore_it: 'A cross-protein world model (Phase 4 or later), or an explicit amendment
+        moving GB1 out of the firewall, which would cost its role as an H4 landscape.
 
-  - id: "2"
-    name: Reward head
-    goal: A planner on a weak reward model is a machine for generating confident nonsense.
-    steps:
-      - id: "2.1"
-        name: Implement and train the reward head
-        size: M
-        why: Grounds the latent in experimental measurement and supplies the signal every later phase optimises.
-        experiments:
-          - id: reward_training
-            name: Training runs, per-assay performance distribution
-          - id: censoring_decision
-            name: Censored regression versus exclusion for floored measurements
-          - id: fitness_training
-            name: Fitness target, per-assay standardisation plus pairwise ranking
-          - id: trainability_screen
-            name: Which assays carry in-sample signal, judged on the training split only
-        outputs: [reward module, benchmark and planning instances]
-
-      - id: "2.2"
-        name: "H1: Benchmark against the literature and the null"
-        size: M
-        gate: true
-        prereg_required: true
-        why: Establishes whether the reward head is competitive, and whether it beats the additive null.
-        experiments:
-          - id: vs_additive_null
-            name: Versus additive null
-          - id: vs_literature
-            name: Versus Kermut, ProteinNPT, MULTI-evolve, Cerebra atlas
-          - id: vs_zeroshot
-            name: Versus zero-shot likelihood (SaProt / ESM-2 masked marginals)
-          - id: zeroshot_as_prior
-            name: Does a zero-shot prior add to the frozen features (Kermut's mean function)
-          - id: vs_frozen_regression
-            name: Versus regression head on the frozen encoder
-          - id: higher_order_extrapolation
-            name: Train on <300 singles+doubles, test on unseen 3+ mutants
-          - id: vs_additive_null_run
-            name: H1 gate run -- head, additive null, frozen ridge, verdict
-          - id: positional_readout
-            name: Does reading the mutated positions beat mean-pooling (H1 diagnosis)
-        thresholds:
-          # published band on the same protocol: ProteinNPT 0.56, MULTI-evolve
-          # 0.61, Kermut 0.62, Cerebra 0.65
-          - metric: spearman_mean
-            op: ">="
-            value: 0.55
-            hypothesis: H1
-          - metric: margin_over_additive_null
-            op: ">"
-            value: 0.05
-            hypothesis: H1
-          - metric: frac_assays_beating_null
-            op: ">="
-            value: 0.70
-            hypothesis: H1
-          - metric: spearman_mean_vs_frozen_regression
-            op: ">"
-            value: 0.0
-            hypothesis: H1
-        outputs: [results/reward_benchmark.md, H1 verdict]
-
-      - id: "2.3"
-        name: Uncertainty calibration
-        size: S
-        why: The policy consumes uncertainty directly; an uncalibrated epistemic estimate is worse than none.
-        experiments:
-          - id: calibration_curves
-            name: Error-vs-predicted-uncertainty curves
-          - id: risk_coverage
-            name: Risk-coverage analysis
-          - id: shared_vs_independent_trunk
-            name: Shared versus independent trunk ensembles
-        outputs: [results/calibration.md]
-
-      - id: "2.4"
-        name: The missing component -- a zero-shot prior, before any encoder work
-        size: M
-        prereg_required: true
-        why: >
-          H1 failed at +0.409 and the recorded diagnosis was that the frozen encoder's
-          representation is the ceiling. That is contradicted by Kermut, which scores 0.62
-          on this same protocol from mean-pooled FROZEN embeddings. What the leaders carry
-          and this project does not is a pretrained likelihood as a separate term. The
-          measured value of that term is +0.21 at n=128; the measured value of fine-tuning
-          the encoder at the same n is +0.003. See diagnostics/finetune_scoping.md.
-        experiments:
-          - id: zeroshot_ranker
-            name: Zero-shot masked marginals as a standalone ranker on H1's test set
-          - id: zeroshot_feature
-            name: Zero-shot as a feature on the frozen ridge (Kermut's prior mean, cheapest form)
-          - id: msa_zeroshot
-            name: MSA-based zero-shot instead of single-sequence
-          - id: mpnn_site_features
-            name: ProteinMPNN site distributions as a structural feature
-          - id: matched_assay_literature
-            name: Matched-assay comparison, so a mean is attributable to method not assay list
-          - id: gp_composite_kernel
-            name: GP with a composite kernel on the pooled cache, zero-shot as prior mean
-          - id: predictor_class_control
-            name: Is a ridge/MLP tie evidence about features or only about ridge-like classes
-          - id: h1_verdict_rescored
-            name: H1's four conditions re-read against the replacement reward model
-        thresholds:
-          # the same margin size H1 required of the additive null. If the zero-shot term
-          # buys less than this on OUR assays, the published +0.21 does not transfer and
-          # the diagnosis changes again rather than the threshold.
-          - metric: zeroshot_feature_margin
-            op: ">"
-            value: 0.05
-            hypothesis: H1
-          # Registered 2026-11-27 BEFORE the GP was run. The zero-shot term as a FEATURE
-          # bought +0.055; the question is whether the same information as a GP prior mean,
-          # under a different predictor class, buys more than that. Same margin convention.
-          - metric: gp_margin_over_ridge
-            op: ">"
-            value: 0.05
-            hypothesis: H1
-          # H1's own bar, unchanged. Kermut-sequence (no structure kernel) is the published
-          # configuration being reproduced; it reports 0.614 at n=128 on multi-mutants.
-          - metric: spearman_mean_gp
-            op: ">="
-            value: 0.55
-            hypothesis: H1
-        outputs: [diagnostics/finetune_scoping.md, results/reward_benchmark.md]
-
-      - id: "2.5"
-        name: Finish the two Step 2.4 experiments that were registered and never run
-        size: M
-        prereg_required: true
-        why: >
-          H1's FAIL at +0.479 was read while two experiments registered under Step 2.4 were
-          still outstanding: msa_zeroshot ("MSA-based zero-shot instead of single-sequence")
-          was never run at all, and mpnn_site_features was run only as a scalar MEAN term,
-          not as the site-comparing KERNEL that Kermut's ablation measures. Both are
-          components the published 0.62 carries and this model does not, so the verdict was
-          read against a deliberately incomplete reproduction. This step completes them and
-          re-reads H1 ONCE. It is not a new hypothesis and it moves no threshold.
-
-          The shortfall and the missing component are the same size. Kermut's largest
-          ablation is its structure kernel at -0.065; the gap from +0.479 to 0.55 is 0.071.
-
-          On the prior, the case is now quantified rather than assumed. ProteinGym publishes
-          per-variant zero-shot scores, and on THIS project's 11 assays and order>=3 test
-          set the single-sequence prior in use scores +0.249 total / +0.164 within-order
-          while the alignment-based ones score +0.397/+0.280 (EVE) to +0.442/+0.328 (MSA
-          Transformer). Evolutionary information is a category of evidence no term in this
-          model carries at all.
-        disclosure: >
-          NOT A BLIND CHOICE. The five candidate priors were each scored on H1's own order>=3
-          test set before this step was written, so selecting among them is a researcher
-          degree of freedom. Mitigation: every candidate is run through the GP and ALL of
-          them are reported; the primary is fixed here, before those runs finished, as
-          msa-transformer -- chosen on ProteinGym's own published per-assay table (0.447,
-          against GEMME 0.445), which is an external measurement over all variants of each
-          assay rather than our test set. Any other ordering in the results is a sensitivity.
-        experiments:
-          - id: msa_zeroshot
-            name: Alignment-based zero-shot as the GP prior mean (registered under 2.4, unrun)
-          - id: mpnn_structure_kernel
-            name: ProteinMPNN site distributions as a KERNEL, not the mean term already tested
-          - id: published_bar_check
-            name: Is 0.55 the right bar for THIS assay list, read from published per-assay numbers
-          - id: h1_verdict_rescored_2
-            name: H1's four conditions re-read once, after both components are in
-        thresholds:
-          # Same margin convention as everywhere else in this phase. The prior swap changes
-          # one term and nothing else, so anything smaller than this is not worth the
-          # dependency on a third-party score file.
-          - metric: msa_prior_margin_over_esm2
-            op: ">"
-            value: 0.05
-            hypothesis: H1
-          # Kermut's own ablation for this component is -0.065 on single-mutant splits. We
-          # require it to clear the same 0.05 margin on order>=3 extrapolation, which is a
-          # harder setting and may well not transfer -- that is the thing being tested.
-          - metric: structure_kernel_margin
-            op: ">"
-            value: 0.05
-            hypothesis: H1
-          # H1's own bar. UNCHANGED at 0.55 and not to be edited by this step. If the
-          # published_bar_check shows 0.55 is wrong for this assay list, that is an
-          # amendment with its own entry and its own justification, argued from published
-          # per-assay numbers and never from our own score.
-          - metric: spearman_mean_gp_complete
-            op: ">="
-            value: 0.55
-            hypothesis: H1
-        outputs: [diagnostics/finetune_scoping.md, results/reward_benchmark.md]
-
-  - id: "3"
-    name: World model B (deterministic)
-    goal: Establish the pipeline, collapse diagnostics and multi-step evaluation machinery.
-    steps:
-      - id: "3.1"
-        name: Implement World Model B
-        size: M
-        why: Simpler of the two architectures; per-residue latents, SIGReg, inverse-dynamics head, no EMA, warm-up ramp.
-        experiments:
-          - id: wm_b_training
-            name: Training runs
-        outputs: [world model B module]
-
-      - id: "3.2"
-        name: Collapse monitoring
-        size: S
-        gate: true
-        why: ProteinJEPA found latent prediction without an MLM anchor collapses in nearly every experiment on protein data.
-        experiments:
-          - id: latent_rank
-            name: Latent rank and eigenspectrum over training
-          - id: sigreg_stat
-            name: SIGReg statistic over training
-          - id: inverse_recovery_during_training
-            name: Inverse-dynamics recovery accuracy over training
-        thresholds:
-          # ORIGINAL, recorded as a FAIL at +0.022 and kept visible. The metric was
-          # registered without naming a denominator; collapse.py fixed it as a fraction
-          # of d_model, which is the standard reading, and that is the reading taken --
-          # the ambiguity is NOT exploited. It is arithmetically unreachable: the frozen
-          # encoder's OWN states have effective rank 6.6-21.8 of 1280, because every
-          # variant of one protein is a near-identical sequence and the encoder places a
-          # whole assay in a thin shell around the wild type. No adapter spans more
-          # directions than its input has, so no model and no remedy on the ladder could
-          # pass this on single-protein variant data. Superseded by the two below.
-          - metric: latent_effective_rank_ratio
-            op: ">="
-            value: 0.5
-            hypothesis: no-collapse
-            superseded: "2026-11-28"
-            measured: 0.0222
-            verdict: FAIL
-          # AMENDED 2026-11-28, BEFORE the run these are read against. Ratio to the
-          # INPUT's effective rank: does the adapter keep the variation it was given.
-          # Deliberately set ABOVE the 0.55 already in hand -- the originally proposed
-          # 0.5 would have passed by 0.05, carried by one assay, which is not a gate.
-          # Calibrated instead on PHOT_CHLRE preserving 1.10 of its input rank, which
-          # shows full preservation is achievable on this architecture and encoder.
-          # On the numbers in hand BOTH of these FAIL (mean 0.55, min 0.22).
-          - metric: rank_preserved_vs_input
-            op: ">="
-            value: 0.7
-            aggregate: mean
-            hypothesis: no-collapse
-          - metric: rank_preserved_vs_input
-            op: ">="
-            value: 0.5
-            aggregate: min
-            hypothesis: no-collapse
-          # STRENGTHENED 2026-11-29, BEFORE the run these are read against, and in the
-          # direction that makes the gate harder. The rank clauses above are ONE-SIDED:
-          # scripts/where_rank_dies.py measures the adapter at random initialisation
-          # preserving 0.71-0.79 of the input rank on four assays, so an untrained model
-          # -- one that has learned nothing at all -- clears them. A rank number on its
-          # own can be manufactured. These two clauses require the model to also be a
-          # model. They are calibrated on numbers ALREADY IN HAND: the --latent-norm
-          # configuration measures mean 0.089 and max 0.176 across six assays, so the bar
-          # is set at a level already achieved and is not reverse-engineered from any
-          # later arm. The registered baseline FAILS it outright, at CAPSD 1.000.
-          - metric: one_step_vs_identity
-            op: "<="
-            value: 0.25
-            aggregate: mean
-            hypothesis: no-collapse
-            added: "2026-11-29"
-          - metric: one_step_vs_identity
-            op: "<="
-            value: 0.5
-            aggregate: max
-            hypothesis: no-collapse
-            added: "2026-11-29"
-        read_on: >
-          The PER-RESIDUE state step 3.1 registers, not the pooled state, and only AFTER
-          the transition cache-coverage gap is closed. Both conditions are registered here
-          rather than chosen afterwards. On the pooled validation run, rank preservation
-          tracks transition count -- PHOT 1.10 at 60,000, CAPSD 0.34 at 20,142, GFP 0.22
-          at 3,769, alongside inverse-dynamics accuracy 1.000 / 0.726 / 0.271 -- and those
-          counts are an artefact of a cache built for the H1 split, not a property of the
-          assays. Reading a collapse gate on starved assays measures starvation. If the
-          gate fails WITH adequate transitions, the remedy ladder is the right tool; if it
-          fails for lack of them, the fix is more data and not a lower threshold.
-        outputs: [collapse dashboard, remedy applied if needed]
-
-      - id: "3.3"
-        name: One-step accuracy
-        size: S
-        why: Reward error through the predicted latent versus the true latent is what actually matters for planning.
-        experiments:
-          - id: latent_one_step_error
-            name: Latent prediction error against encoder ground truth
-          - id: reward_through_predicted
-            name: Reward error, predicted versus true latent
-        outputs: [one-step accuracy table]
-
-      - id: "3.4"
-        name: Multi-step rollout accuracy
-        size: M
-        why: First real test of whether multi-step planning is viable at all.
-        experiments:
-          - id: rollout_2step_gb1
-            name: Error growth over 2 steps on held-out GB1 all-doubles
-            status: NOT RUN AS WRITTEN -- see deviation below
-          - id: rollout_his3
-            name: Error growth over 3-9 steps on HIS3 hypercubes by dimension
-            status: NOT RUN AS WRITTEN -- see deviation below
-          - id: rollout_planning_chains
-            name: >
-              Error growth over k=1..9 steps on chains through the PLANNING assays' own
-              transition graphs, substituted for the two above
-          - id: reward_error_growth
-            name: Reward-error growth alongside latent-error growth
-        deviation:
-          date: 2026-11-28
-          registered_before_the_run: true
-          what: >
-            GB1 all-doubles and HIS3 hypercubes are replaced by k-step chains through the
-            planning assays' own transition graphs, k = 1..9.
-          why: >
-            TWO independent reasons, either sufficient. (1) FIREWALL: splits/heldout.yaml
-            states that every entry there is "excluded from BOTH reward-head and dynamics
-            training", and GB1 is an entry. Rolling a world model out on GB1 requires a
-            model that has seen GB1 dynamics, which the firewall forbids. (2) ARCHITECTURE:
-            World Model B is per-protein -- its adapter is fitted to one protein's encoder
-            states and its position embedding is sized to that protein's length -- so it
-            cannot be rolled out on a protein it never saw. The registered experiment
-            presupposes a cross-protein model that this phase does not build and the plan
-            does not specify.
-          what_is_lost: >
-            GB1 all-doubles and the HIS3 hypercubes are DENSE: every 2-step path exists, so
-            error growth is measured over a complete neighbourhood. The planning assays'
-            graphs are sparse and their chains are sampled, so the k-step curve is over a
-            biased subset -- paths that exist are paths whose intermediates were measured,
-            and an assay's measured set is not random. This is a real weakening and is
-            reported with the result rather than hidden.
-          what_would_restore_it: >
-            A cross-protein world model (Phase 4 or later), or an explicit amendment moving
-            GB1 out of the firewall, which would cost its role as an H4 landscape.
-        outputs: [results/rollout_B.md]
-
-  - id: "4"
-    name: World model A (flow matching)
-    goal: Decide whether generative latent dynamics earns its cost.
-    steps:
-      - id: "4.1"
-        name: Implement World Model A
-        size: M
-        why: Few-step sampling is the whole feasibility argument for an imagination planner; a rollout costs N x H x K passes.
-        experiments:
-          - id: flow_training
-            name: Conditional flow matching training runs
-          - id: few_step_equivalence
-            name: Verify K=4 sampling matches many-step sampling
-        thresholds:
-          - metric: few_step_fidelity
-            op: ">="
-            value: 0.95
-            hypothesis: H2-precondition
-        outputs: [world model A module]
-
-      - id: "4.2"
-        name: "H2: A versus B"
-        size: M
-        prereg_required: true
-        thresholds:
-          - metric: error_growth_slope_ratio      # A / B; A must cut compounding by >=25%
-            op: "<="
-            value: 0.75
-            hypothesis: H2
-          - metric: error_growth_gap_over_seed_sd
-            op: ">="
-            value: 2.0
-            hypothesis: H2
-          - metric: candidate_diversity_ratio
-            op: ">="
-            value: 1.10
-            hypothesis: H2
-          - metric: n_seeds
-            op: ">="
-            value: 3
-            aggregate: min
-            hypothesis: H2
-        why: Three arms - flow matching, DDPM, deterministic. If B matches A at a fraction of the cost, report that.
-        experiments:
-          - id: error_compounding_3arm
-            name: Multi-step error compounding, three arms
-          - id: candidate_diversity
-            name: Diversity among top-ranked candidates
-          - id: sampling_cost
-            name: Wall-clock and sampling cost per rollout
-          - id: uncertainty_quality
-            name: Flow-sample variance versus ensemble disagreement
-        outputs: [results/h2_dynamics.md, H2 verdict]
-
-  - id: "5"
-    name: Planner validation on synthetic landscapes
-    goal: Know the planner works before spending the held-out real landscapes.
-    steps:
-      - id: "5.1"
-        name: Stand up SLIP
-        size: M
-        why: Exact ground truth and unlimited queries separate planner bugs from model error.
-        experiments:
-          - id: slip_setup
-            name: Potts landscape behind the reward-head interface
-          - id: planner_correctness
-            name: Planner finds known optima where they are known
-        outputs: [SLIP oracle]
-
-      - id: "5.2"
-        name: Planning advantage versus ruggedness
-        size: M
-        why: The cleanest available statement of when planning helps. No biological claim from this phase.
-        experiments:
-          - id: ruggedness_sweep
-            name: Planning margin over greedy and additive null versus epistatic horizon
-          - id: planner_tuning
-            name: Planner hyperparameters, chosen on synthetic data and frozen for Phase 6
-          - id: surrogate_accuracy
-            name: Margin versus world-model accuracy, in the economy H4 actually runs in
-          - id: oracle_budget_pricing
-            name: Every baseline priced in distinct oracle calls (Step 6.3's blocking requirement)
-          - id: horizon_sweep
-            name: Horizon sweep well past 4
-        outputs: [results/synthetic_planner.md]
-
-  - id: "6"
-    name: Policy and planning on real landscapes
-    goal: Where the central claim is won or lost. The held-out landscapes are spent here.
-    steps:
-      - id: "6.1"
-        name: Trust region and model exploitation
-        size: M
-        why: Offline MBO's characteristic failure is the optimiser finding exactly the points where the surrogate is over-optimistic.
-        experiments:
-          - id: admissibility_calibration
-            name: Calibrate the three-part predicate thresholds
-          - id: rejection_rates
-            name: Rejection rates and where rejected candidates lie
-          - id: trust_region_ablation
-            name: Predicted fitness inflation and true fitness drop without the trust region
-        outputs: [results/trust_region.md]
-
-      - id: "6.2"
-        name: "H3: Policy comparison"
-        size: M
-        prereg_required: true
-        thresholds:
-          - metric: policy_gap_over_seed_sd       # below this, a "difference" is seed noise
-            op: ">="
-            value: 2.0
-            hypothesis: H3
-          - metric: n_seeds
-            op: ">="
-            value: 5
-            aggregate: min
-            hypothesis: H3
-          - metric: spearman_calibration_vs_policy_rank
-            op: ">="
-            value: 0.5
-            hypothesis: H3
-          - metric: eta_zero_reported             # the eta=0 ablation is mandatory
-            op: "=="
-            value: 1
-            hypothesis: H3
-        why: Expect a possible negative result for Active Inference; H3 is phrased so this is reportable.
-        experiments:
-          - id: ppo_entropy
-            name: PPO with entropy bonus (the reference)
-          - id: active_inference
-            name: Expected free energy, eta swept including 0
-          - id: mcts
-            name: Monte Carlo tree search
-          - id: gflownet
-            name: GFlowNet
-          - id: low_data_regime
-            name: Low-data regime under 100 labelled variants
-          - id: policy_vs_calibration
-            name: Policy ranking correlated with uncertainty calibration
-        outputs: [results/h3_policy.md, H3 verdict]
-
-      - id: "6.3"
-        name: "H4: Multi-step planning"
-        size: L
-        gate: true
-        prereg_required: true
-        why: The project's central claim, and the one the additive-null critique is aimed squarely at.
-        experiments:
-          - id: h4_vs_additive_null
-            name: Versus additive null (decisive)
-          - id: h4_vs_stack_topk
-            name: Versus stack top-k beneficial singles
-          - id: h4_vs_greedy_same_reward
-            name: Versus greedy with 5 random restarts on the same reward head
-          - id: h4_oracle_budget_reconciliation
-            name: Price every baseline in distinct oracle calls before comparing (blocking, added by 1.1)
-          - id: h4_vs_random
-            name: Versus random within budget, and wild type
-          - id: h4_vs_published
-            name: Versus DynaPPO, muProtein, StructEvo, ProSpero
-          - id: h4_additive_correlation
-            name: Correlation between model and additive-null predictions
-        thresholds:
-          # reframed 2026-10-27 per PREREGISTRATION.md: stated per oracle call
-          # (B=100) against the STRONGEST baseline, because step 0.5 measured
-          # greedy-with-5-restarts solving 4 of 5 landscapes outright.
-          # 2026-11-26, step 1.1: B=100 and "5 restarts x 20 steps" are not
-          # compatible -- the registered greedy costs order 1e3 distinct calls on
-          # a four-site landscape. h4_oracle_budget_reconciliation blocks this
-          # step until both are priced in the same currency. Thresholds unchanged.
-          - metric: optimum_hit_rate_margin_over_best_baseline
-            op: ">"
-            value: 0.10
-            hypothesis: H4
-          - metric: best_fitness_margin_over_best_baseline
-            op: ">"
-            value: 0.05
-            hypothesis: H4
-          - metric: correlation_with_additive
-            op: "<="
-            value: 0.95
-            aggregate: max          # the most additive-looking landscape decides
-            hypothesis: H4-falsification
-          # a planner that also wins on the near-additive controls is suspect,
-          # not impressive: the likely cause is reward-model exploitation
-          - metric: margin_on_negative_controls
-            op: "<="
-            value: 0.05
-            aggregate: max
-            hypothesis: H4-falsification
-          - metric: n_seeds
-            op: ">="
-            value: 5
-            aggregate: min
-            hypothesis: H4
-        outputs: [results/h4_planning.md, H4 verdict]
-
-      - id: "6.4"
-        name: Longer horizon
-        size: M
-        why: Does the planner's advantage persist past the four-site regime?
-        experiments:
-          - id: his3_dim5_8
-            name: HIS3 hypercubes at dimension 5-9
-        outputs: [longer-horizon table with caveats]
-
-  - id: "7"
-    name: Ablations and robustness
-    goal: An unablated decision is an assertion.
-    steps:
-      - id: "7.1"
-        name: Required ablations
-        size: M
-        why: Each ablation corresponds to a decision the revision made.
-        experiments:
-          - id: abl_pooling
-            name: Per-residue versus pooled latent
-          - id: abl_inverse_head
-            name: With / without inverse-dynamics head
-          - id: abl_sigreg
-            name: With / without SIGReg, and action-contrastive alternative
-          - id: abl_dynamics
-            name: Flow matching vs DDPM vs deterministic
-          - id: abl_sampling_steps
-            name: Few-step versus many-step sampling
-          - id: abl_eta
-            name: Eta in expected free energy, including 0
-          - id: abl_static_context
-            name: Static structural context present versus absent
-          - id: abl_backbone
-            name: Encoder backbone swap
-          - id: abl_ema
-            name: EMA target reinstated
-          - id: abl_trust_region
-            name: Trust region on / off
-        outputs: [ablation tables]
-
-      - id: "7.2"
-        name: Seeds and variance
-        size: S
-        gate: true
-        why: ProteinJEPA's gains replicated inconsistently across seeds; single-seed results are not evidence.
-        experiments:
-          - id: seed_replication
-            name: 3-5 seeds on every headline number
-          - id: reproducibility_check
-            name: End-to-end reproduction from committed config + manifest hash
-        thresholds:
-          - metric: min_seeds_on_headline
-            op: ">="
-            value: 3
-            hypothesis: robustness
-        outputs: [variance-reported results]
-
-  - id: "8"
-    name: Paper
-    goal: The paper is written after the results decide what it says.
-    steps:
-      - id: "8.1"
-        name: Decide the claim from the outcomes
-        size: S
-        why: Five outcome branches, including do-not-write. The trajectory benchmark stands in every branch.
-        experiments: []
-        outputs: [chosen claim, outline]
-
-      - id: "8.2"
-        name: Venue
-        size: S
-        why: No wet lab means Nature-family is out of reach; know that now rather than at submission.
-        experiments: []
-        outputs: [venue decision, deadline]
-
-      - id: "8.3"
-        name: Rescope options
-        size: S
-        why: Decided in advance so a bad Phase-1 result produces a pivot rather than a stall.
-        experiments: []
-        outputs: [pivot decision if triggered]
-
-      - id: "8.4"
-        name: Reproducibility package
-        size: M
-        why: Licence clearance is not optional - the open framework is Contribution 4.
-        experiments:
-          - id: licence_clearance
-            name: ESM3/Cambrian and Rocklin redistribution terms cleared
-          - id: repro_package
-            name: Code, configs, seeds, manifests, PREREGISTRATION.md published
-        outputs: [release artifact, model card]
-
-# Cross-cutting checks surfaced by `bdtrack status` regardless of phase.
+        '
+    outputs:
+    - results/rollout_B.md
+- id: '4'
+  name: World model A (flow matching)
+  goal: Decide whether generative latent dynamics earns its cost.
+  steps:
+  - id: '4.1'
+    name: Implement World Model A
+    size: M
+    why: Few-step sampling is the whole feasibility argument for an imagination planner; a rollout costs
+      N x H x K passes.
+    experiments:
+    - id: flow_training
+      name: Conditional flow matching training runs
+    - id: few_step_equivalence
+      name: Verify K=4 sampling matches many-step sampling
+    thresholds:
+    - metric: few_step_fidelity
+      op: '>='
+      value: 0.95
+      hypothesis: H2-precondition
+    outputs:
+    - world model A module
+  - id: '4.2'
+    name: 'H2: A versus B'
+    size: M
+    prereg_required: true
+    thresholds:
+    - metric: error_growth_slope_ratio
+      op: <=
+      value: 0.75
+      hypothesis: H2
+    - metric: error_growth_gap_over_seed_sd
+      op: '>='
+      value: 2.0
+      hypothesis: H2
+    - metric: candidate_diversity_ratio
+      op: '>='
+      value: 1.1
+      hypothesis: H2
+    - metric: n_seeds
+      op: '>='
+      value: 3
+      aggregate: min
+      hypothesis: H2
+    why: Three arms - flow matching, DDPM, deterministic. If B matches A at a fraction of the cost, report
+      that.
+    experiments:
+    - id: error_compounding_3arm
+      name: Multi-step error compounding, three arms
+    - id: candidate_diversity
+      name: Diversity among top-ranked candidates
+    - id: sampling_cost
+      name: Wall-clock and sampling cost per rollout
+    - id: uncertainty_quality
+      name: Flow-sample variance versus ensemble disagreement
+    outputs:
+    - results/h2_dynamics.md
+    - H2 verdict
+- id: '5'
+  name: Planner validation on synthetic landscapes
+  goal: Know the planner works before spending the held-out real landscapes.
+  steps:
+  - id: '5.1'
+    name: Stand up SLIP
+    size: M
+    why: Exact ground truth and unlimited queries separate planner bugs from model error.
+    experiments:
+    - id: slip_setup
+      name: Potts landscape behind the reward-head interface
+    - id: planner_correctness
+      name: Planner finds known optima where they are known
+    outputs:
+    - SLIP oracle
+  - id: '5.2'
+    name: Planning advantage versus ruggedness
+    size: M
+    why: The cleanest available statement of when planning helps. No biological claim from this phase.
+    experiments:
+    - id: ruggedness_sweep
+      name: Planning margin over greedy and additive null versus epistatic horizon
+    - id: planner_tuning
+      name: Planner hyperparameters, chosen on synthetic data and frozen for Phase 6
+    - id: surrogate_accuracy
+      name: Margin versus world-model accuracy, in the economy H4 actually runs in
+    - id: oracle_budget_pricing
+      name: Every baseline priced in distinct oracle calls (Step 6.3's blocking requirement)
+    - id: horizon_sweep
+      name: Horizon sweep well past 4
+    outputs:
+    - results/synthetic_planner.md
+- id: '6'
+  name: Policy and planning on real landscapes
+  goal: Where the central claim is won or lost. The held-out landscapes are spent here.
+  steps:
+  - id: '6.1'
+    name: Trust region and model exploitation
+    size: M
+    why: Offline MBO's characteristic failure is the optimiser finding exactly the points where the surrogate
+      is over-optimistic.
+    experiments:
+    - id: admissibility_calibration
+      name: Calibrate the three-part predicate thresholds
+    - id: rejection_rates
+      name: Rejection rates and where rejected candidates lie
+    - id: trust_region_ablation
+      name: Predicted fitness inflation and true fitness drop without the trust region
+    outputs:
+    - results/trust_region.md
+  - id: '6.2'
+    name: 'H3: Policy comparison'
+    size: M
+    prereg_required: true
+    thresholds:
+    - metric: policy_gap_over_seed_sd
+      op: '>='
+      value: 2.0
+      hypothesis: H3
+    - metric: n_seeds
+      op: '>='
+      value: 5
+      aggregate: min
+      hypothesis: H3
+    - metric: spearman_calibration_vs_policy_rank
+      op: '>='
+      value: 0.5
+      hypothesis: H3
+    - metric: eta_zero_reported
+      op: ==
+      value: 1
+      hypothesis: H3
+    why: Expect a possible negative result for Active Inference; H3 is phrased so this is reportable.
+    experiments:
+    - id: ppo_entropy
+      name: PPO with entropy bonus (the reference)
+    - id: active_inference
+      name: Expected free energy, eta swept including 0
+    - id: mcts
+      name: Monte Carlo tree search
+    - id: gflownet
+      name: GFlowNet
+    - id: low_data_regime
+      name: Low-data regime under 100 labelled variants
+    - id: policy_vs_calibration
+      name: Policy ranking correlated with uncertainty calibration
+    outputs:
+    - results/h3_policy.md
+    - H3 verdict
+  - id: '6.3'
+    name: 'H4: Multi-step planning'
+    size: L
+    gate: true
+    prereg_required: true
+    why: The project's central claim, and the one the additive-null critique is aimed squarely at.
+    experiments:
+    - id: h4_vs_additive_null
+      name: Versus additive null (decisive)
+    - id: h4_vs_stack_topk
+      name: Versus stack top-k beneficial singles
+    - id: h4_vs_greedy_same_reward
+      name: Versus greedy with 5 random restarts on the same reward head
+    - id: h4_oracle_budget_reconciliation
+      name: Price every baseline in distinct oracle calls before comparing (blocking, added by 1.1)
+    - id: h4_vs_random
+      name: Versus random within budget, and wild type
+    - id: h4_vs_published
+      name: Versus DynaPPO, muProtein, StructEvo, ProSpero
+    - id: h4_additive_correlation
+      name: Correlation between model and additive-null predictions
+    thresholds:
+    - metric: optimum_hit_rate_margin_over_best_baseline
+      op: '>'
+      value: 0.1
+      hypothesis: H4
+    - metric: best_fitness_margin_over_best_baseline
+      op: '>'
+      value: 0.05
+      hypothesis: H4
+    - metric: correlation_with_additive
+      op: <=
+      value: 0.95
+      aggregate: max
+      hypothesis: H4-falsification
+    - metric: margin_on_negative_controls
+      op: <=
+      value: 0.05
+      aggregate: max
+      hypothesis: H4-falsification
+    - metric: n_seeds
+      op: '>='
+      value: 5
+      aggregate: min
+      hypothesis: H4
+    outputs:
+    - results/h4_planning.md
+    - H4 verdict
+  - id: '6.4'
+    name: Longer horizon
+    size: M
+    why: Does the planner's advantage persist past the four-site regime?
+    experiments:
+    - id: his3_dim5_8
+      name: HIS3 hypercubes at dimension 5-9
+    outputs:
+    - longer-horizon table with caveats
+- id: '7'
+  name: Ablations and robustness
+  goal: An unablated decision is an assertion.
+  steps:
+  - id: '7.1'
+    name: Required ablations
+    size: M
+    why: Each ablation corresponds to a decision the revision made.
+    experiments:
+    - id: abl_pooling
+      name: Per-residue versus pooled latent
+    - id: abl_inverse_head
+      name: With / without inverse-dynamics head
+    - id: abl_sigreg
+      name: With / without SIGReg, and action-contrastive alternative
+    - id: abl_dynamics
+      name: Flow matching vs DDPM vs deterministic
+    - id: abl_sampling_steps
+      name: Few-step versus many-step sampling
+    - id: abl_eta
+      name: Eta in expected free energy, including 0
+    - id: abl_static_context
+      name: Static structural context present versus absent
+    - id: abl_backbone
+      name: Encoder backbone swap
+    - id: abl_ema
+      name: EMA target reinstated
+    - id: abl_trust_region
+      name: Trust region on / off
+    outputs:
+    - ablation tables
+  - id: '7.2'
+    name: Seeds and variance
+    size: S
+    gate: true
+    why: ProteinJEPA's gains replicated inconsistently across seeds; single-seed results are not evidence.
+    experiments:
+    - id: seed_replication
+      name: 3-5 seeds on every headline number
+    - id: reproducibility_check
+      name: End-to-end reproduction from committed config + manifest hash
+    thresholds:
+    - metric: min_seeds_on_headline
+      op: '>='
+      value: 3
+      hypothesis: robustness
+    outputs:
+    - variance-reported results
+- id: '8'
+  name: Paper
+  goal: The paper is written after the results decide what it says.
+  steps:
+  - id: '8.1'
+    name: Decide the claim from the outcomes
+    size: S
+    why: Five outcome branches, including do-not-write. The trajectory benchmark stands in every branch.
+    experiments: []
+    outputs:
+    - chosen claim
+    - outline
+  - id: '8.2'
+    name: Venue
+    size: S
+    why: No wet lab means Nature-family is out of reach; know that now rather than at submission.
+    experiments: []
+    outputs:
+    - venue decision
+    - deadline
+  - id: '8.3'
+    name: Rescope options
+    size: S
+    why: Decided in advance so a bad Phase-1 result produces a pivot rather than a stall.
+    experiments: []
+    outputs:
+    - pivot decision if triggered
+  - id: '8.4'
+    name: Reproducibility package
+    size: M
+    why: Licence clearance is not optional - the open framework is Contribution 4.
+    experiments:
+    - id: licence_clearance
+      name: ESM3/Cambrian and Rocklin redistribution terms cleared
+    - id: repro_package
+      name: Code, configs, seeds, manifests, PREREGISTRATION.md published
+    outputs:
+    - release artifact
+    - model card
+- id: '9'
+  name: Evaluation methodology (added 2026-12-02)
+  why: 'Added after Phase 8, from eleven experiments prompted by one instruction: fix the reward model.
+    They did not fix it so much as show that the project -- and the field''s benchmarks -- were measuring
+    the wrong quantity, and that the benchmarks cannot measure the right one. Added as a new phase rather
+    than folded into Phase 2 or 6 because the findings are about EVALUATION and apply beyond this project''s
+    models.'
+  steps:
+  - id: '9.1'
+    name: What accuracy does planning actually need?
+    size: S
+    why: 'Step 8.1 concluded the planning advantage is bounded by surrogate accuracy. That is a direction,
+      not a target: ''better'' is not actionable without an axis and a number.'
+    experiments:
+    - id: fidelity_sweep
+      name: Synthetic surrogates at dialled fidelity vs greedy and the additive null
+    - id: precision_translation
+      name: Translate the rho bar into precision@k, the quantity a planner reads
+    outputs:
+    - results/surrogate_fidelity.md
+    - results/precision_translation.md
+  - id: '9.2'
+    name: Is the bar reachable, and does the metric pick the right model?
+    size: S
+    why: Global Spearman is what H1 gated on. A planner only reads the top of the list. If those disagree,
+      every model-selection decision in the project is suspect.
+    experiments:
+    - id: precision_probe
+      name: Model classes and training objectives at precision@100
+    - id: metric_inversion
+      name: Does global rho rank model classes the same way precision does?
+    outputs:
+    - results/reward_precision.md
+  - id: '9.3'
+    name: Does the learned representation earn its place?
+    size: M
+    why: The reward head contributes +0.019 over ridge. That measures the HEAD. Whether the frozen per-residue
+      representation carries planning-relevant signal was never isolated.
+    experiments:
+    - id: feature_sets
+      name: Six feature sets through one split, one ridge, one metric
+    - id: cross_protein
+      name: Leave-one-protein-out transfer on the complete landscapes
+    - id: proteingym_transfer
+      name: Leave-one-assay-out transfer on the seven planning assays
+    - id: epistasis_transfer
+      name: Does epistasis transfer where fitness does not? (registered prediction)
+    - id: epistasis_adapter
+      name: Does a TRAINED adapter rescue it?
+    outputs:
+    - results/representation_precision.md
+    - results/cross_protein_precision.md
+    - results/proteingym_transfer.md
+    - results/epistasis_transfer.md
+    - results/epistasis_adapter.md
+  - id: '9.4'
+    name: Where does planning start to pay, and can the surrogate get there?
+    size: M
+    why: Every landscape this project holds varies three or four positions. Whether that is enough for
+      planning to have anything to sell was never asked.
+    experiments:
+    - id: path_constrained
+      name: Teleport vs walk under a fixed oracle budget
+    - id: dimension_sweep
+      name: Where the ordering flips as the variable region grows
+    - id: surrogate_scaling
+      name: Can a fitted surrogate reach the bar as the region grows?
+    - id: real_landscape_factorisation
+      name: Does the factorised model's tying assumption hold on real proteins?
+    - id: his3_scale
+      name: Does any model class find the top at realistic scale?
+    outputs:
+    - results/path_constrained.md
+    - results/dimension_sweep.md
+    - results/surrogate_scaling.md
+    - results/real_landscape_factorisation.md
+    - results/his3_scale.md
+    - results/his3_mlp.md
+  - id: '9.5'
+    name: 'What does work: choosing and generating what to measure'
+    size: M
+    why: If random sampling cannot cover a high-order interaction space, the escape is not to sample randomly.
+      This is the proposal's own train-propose-test-retrain loop, priced.
+    experiments:
+    - id: active_learning
+      name: Adaptive selection vs random at four budgets, ten seeds
+    - id: candidate_source_real
+      name: Where candidates come from, on a measured-variant benchmark
+    - id: candidate_source_full
+      name: The same question where the action space is unrestricted
+    outputs:
+    - results/his3_active_full.md
+    - results/his3_proposal.md
+    - results/potts_proposal.md
 reminders:
-  - id: leakage
-    text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
-  - id: additive_null
-    text: Additive null reported on every epistasis or planning claim.
-  - id: additive_correlation
-    text: Model-null prediction correlation reported, not just scores.
-  - id: censoring
-    text: Measurement floors - >=30% of GB1 doubles, and HIS3.
-  - id: per_assay_norm
-    text: Per-assay normalisation; never pool raw fitness across assays.
-  - id: seeds
-    text: 3-5 seeds, variance reported.
-  - id: calibration
-    text: Uncertainty calibration is a primary result.
-  - id: licences
-    text: Licences cleared before training, not before release.
-  - id: storage
-    text: Storage budget before every cache fill.
-  - id: no_sim_claims
-    text: No biological claim from synthetic labels.
-  - id: no_foldx_labels
-    text: Never label multi-mutants with FoldX/Rosetta-style tools.
-  - id: no_pseudo_eval
-    text: Pseudo-labels from other predictors are distillation, inadmissible in evaluation.
-  - id: decision_log
-    text: Decision log maintained continuously.
-  - id: plan_sync
-    text: Keep proposal.tex and RESEARCH_PLAN.md in sync.
-  - id: prereg
-    text: Negative results are publishable here - if pre-registered.
-  - id: lit_check
-    text: Re-check the literature quarterly.
+- id: leakage
+  text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
+- id: additive_null
+  text: Additive null reported on every epistasis or planning claim.
+- id: additive_correlation
+  text: Model-null prediction correlation reported, not just scores.
+- id: censoring
+  text: Measurement floors - >=30% of GB1 doubles, and HIS3.
+- id: per_assay_norm
+  text: Per-assay normalisation; never pool raw fitness across assays.
+- id: seeds
+  text: 3-5 seeds, variance reported.
+- id: calibration
+  text: Uncertainty calibration is a primary result.
+- id: licences
+  text: Licences cleared before training, not before release.
+- id: storage
+  text: Storage budget before every cache fill.
+- id: no_sim_claims
+  text: No biological claim from synthetic labels.
+- id: no_foldx_labels
+  text: Never label multi-mutants with FoldX/Rosetta-style tools.
+- id: no_pseudo_eval
+  text: Pseudo-labels from other predictors are distillation, inadmissible in evaluation.
+- id: decision_log
+  text: Decision log maintained continuously.
+- id: plan_sync
+  text: Keep proposal.tex and RESEARCH_PLAN.md in sync.
+- id: prereg
+  text: Negative results are publishable here - if pre-registered.
+- id: lit_check
+  text: Re-check the literature quarterly.
