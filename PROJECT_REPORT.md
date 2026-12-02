@@ -400,9 +400,13 @@ swept across three decades (`results/wm_objectives.md`):
 | `sig10` | 0 | 0 | 10 | −0.008 | 2/6 | 0.656 |
 
 **The inverse-dynamics anchor is responsible.** It is the largest single effect, it never
-helps in 15 cells, and p = 0.001. The mechanism is visible in the objective: making the
-substitution decodable from a latent pair forces the encoder to retain which-residue-where
-information, which competes for the same dimensions as fitness structure.
+helps in 15 cells, and p = 0.001.
+
+The obvious mechanism is that making the substitution decodable from a latent pair forces
+the encoder to retain which-residue-where information, competing for the same dimensions as
+fitness structure. That is a story, not a measurement, so §11.6 tests it with a linear
+probe rather than leaving it asserted. In the reward-only encoder the mutated position sits
+at chance (0.032 against 1/32), so there is room for the anchor to move it.
 
 The full stack loses at **every** SIGReg weight across three decades, so the negative now
 survives the "you did not tune it" objection that made the first sweep unreportable. SIGReg
