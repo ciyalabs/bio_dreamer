@@ -199,31 +199,61 @@ The methodology is the contribution at least as much as the result.
 
 ---
 
-## 8. What remains
+## 8. What remains (revised 2026-12-02, after Phases 10 and 11)
 
 **To publish:**
-1. **Write the paper.** The claim, outline, contribution order and venue are all decided in
-   `results/claim.md`; the writing has not started.
-2. **7 Dec 2026** — ICLR 2027 publishes its accepted-workshop list. Only then is it known
-   whether a biomolecular/protein-design workshop exists to submit to. A one-time scheduled
-   task is armed to check. Workshop papers due ~1 Feb 2027; notification 26 Feb 2027 AoE.
+1. **Write the paper.** Still not started, and the claim it should make has changed: see
+   `results/claim.md` Addendum 3, which withdraws the amendment Addendum 2 made and
+   restates the contribution around equal-read accounting, the three factors that govern
+   the advantage, and the benchmark-composition finding.
+2. **7 Dec 2026** — ICLR 2027 publishes its accepted-workshop list, so only then is it
+   known whether a biomolecular/protein-design workshop exists. Workshop papers due
+   ~1 Feb 2027. **Phases 10 and 11 change the calculus**: the equal-read re-pricing, the
+   three-factor decomposition and the mutation-order census are a methods contribution
+   that stands on its own, independent of this project's own models, and that is a
+   main-track argument rather than a workshop one. The world-model negative is then a
+   second, smaller paper or a section.
+3. **State the pre-registration status prominently.** Phases 10 and 11 are **not**
+   pre-registered — the steps were written alongside the runs and some results were read
+   before the phase was recorded. `plan.yaml` says so in each phase's `honesty:` field and
+   all three documents repeat it. A paper must too; the pre-registered claims are the
+   Phase 1–8 ones and they are unchanged.
 
 **Bookkeeping and genuine gaps:**
-3. **Step 3.1 shows 0 runs** although World Model B exists and was trained 18× on
+4. **Step 3.1 shows 0 runs** although World Model B exists and was trained 18× on
    2026-12-01. A recorder should backfill it, as was done for Phases 4–7.
-4. **Step 2.1's `trainability_screen`** was never run.
-5. **Step 2.3** (uncertainty calibration) sits at 1/3.
-6. **412 runs recorded from a dirty tree** are flagged as not reproducible. They are old and
-   the flag is honest, but the paper should either re-run the headline ones clean or state
-   the limitation.
+5. **412 runs recorded from a dirty tree** are flagged as not reproducible. They are old
+   and the flag is honest, but the paper should either re-run the headline ones clean or
+   state the limitation.
+6. **`wm_real` was cut to fit the GPU.** It ran one budget (8,000), three seeds and four
+   arms, because five experiments were sharing one L40S. The dynamics and reconstruction
+   arms were never tested on a real protein, and the budget sweep registered in Step 10.4
+   was dropped.
 
-**Open scientific questions this project generated but did not answer:**
-7. Why does nine-step rollout hold on a 118-residue protein and collapse on a 735-residue
-   one, at every SIGReg weight? Length is the obvious suspect and is untested.
-8. Both Phase 3 metrics share one defect — a ratio against a baseline that moves
-   (`rank_preserved_vs_input` unbounded above; `latent_vs_identity` normalised by a baseline
-   that grows with k). A collapse/compounding metric that does not have this property is
-   worth designing before the next world model is built.
+**Open scientific questions, including three this phase created:**
+7. **The probe names a fix that is untested.** The inverse anchor fails because the reward
+   head reads a mean-pooled latent, so averaging over the sites destroys the positional
+   information the inverse task needs (§11.6). Giving the auxiliary heads **per-position**
+   latents should make the task learnable and might turn the anchor from noise into a
+   regulariser. One experiment, not run.
+8. **SIGReg at λ ≈ 0.1 helps on a real protein** (0.010 → 0.023, three of three seeds) and
+   sits inside the noise synthetically. That is the one positive signal in Phase 10 and it
+   has three seeds behind it on one protein at one budget.
+9. **The singles tier is a separate paper-shaped result.** Thirty-six single-mutant assays
+   varying 341 to 1,368 positions, where model-guided selection under equal reads beats
+   screening 101 of 108 — that is the standard ProteinGym task, re-priced, and nobody has
+   done it. It is reported here as a control, not developed.
+10. Why does nine-step rollout hold on a 118-residue protein and collapse on a 735-residue
+    one, at every SIGReg weight? Length is the obvious suspect and is untested.
+11. Both Phase 3 metrics share one defect — a ratio against a baseline that moves
+    (`rank_preserved_vs_input` unbounded above; `latent_vs_identity` normalised by a
+    baseline that grows with k). A collapse metric without that property is worth designing
+    before the next world model is built.
+
+**Resolved since this section was first written:** Step 2.1's trainability screen was run
+(51e8382), Step 2.3's uncertainty calibration completed (bd3ee05), and
+`results/his3_scale.md` — a Step 9.4 output that plan.yaml had listed without the file ever
+existing — was finally produced.
 
 ---
 
