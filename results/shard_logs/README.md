@@ -8,16 +8,24 @@ was released, so for those runs the printed line is the only record. `wm_report.
 always wins over a log row, and both reports count the recovered rows separately so they
 can be told apart.
 
-That matters for 61 runs: 50 in `results/wm_objectives.md` and 11 in `results/wm_real.md`.
+That matters for 32 runs in `results/wm_objectives.md`. (`results/wm_real.md` needed it
+while its shards were mid-flight; all three finished and it now reads entirely from JSON.)
 The files are kept here because the pod they were produced on has been terminated, and a
 number whose only source is a deleted machine is not a provenance record.
 
+The dedup matters as much as the recovery. `fit()` seeds per arm, so re-running a
+(width, seed, arm) configuration returns the identical number — and the capacity sweep
+re-ran the ablation's own configurations at d = 64 and d = 128. Keying the dedup on the
+shard tag counted those twice and inflated `inv` from 0 of 6 cells at p = 0.031 to 0 of 15
+at p = 0.001. The merger now keys on (width, seed, arm, measured value), which separates a
+duplicate (matches exactly) from a legitimate repeat (essentially never does).
+
 | file | what it is |
 |---|---|
-| `cap_d{32,64,128,256}.log` | the capacity sweep, stopped at 3–5 seeds per width when the GPU was time-slicing 15 CUDA contexts |
-| `wmreal_s{0,1,2}.log` | HIS3, three seeds; the `all-sig0.1` arm was still fitting at release |
-| `rl_long1200.log` | the 4×-training actor check, partial — its first cell matches the 300-update result |
-| `rec_d128.log` | the reconstruction arms, partial |
+| `cap_d{32,64,128,256}.log` | the capacity sweep, stopped at 3–5 seeds per width when the GPU was time-slicing 15 CUDA contexts. Only its d=32 and d=256 cells are new; the rest duplicate the ablation |
+| `rec_d{64,128}.log` | the reconstruction arms, partial — `rec_d64` was stopped to free the GPU |
+| `rl_long1200.log` | the 4×-training actor check, partial — its first cell matches the 300-update result. Not parsed by either merger; kept for the record |
+| `all/` | all 43 shard logs from the pod, including those whose runs are already in JSON. Pointing `BD_LOGS` here is a test of the dedup, not a way to get more data: it adds 2 runs (the abandoned d=512 cells) rather than double-counting |
 
 Reproduce the merged reports with:
 
