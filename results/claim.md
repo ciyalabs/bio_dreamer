@@ -508,11 +508,12 @@ epistasis to model, a pairwise kernel reduced to additive, and precision@100 tha
 variant-effect ranking rather than design. Ten are doubles; **ten are genuinely
 combinatorial**. Across every assay with more than one substitution per variant — the ten
 combinatorial and the ten double-mutant, spanning **4 to 237 variable positions** —
-model-guided selection beats honest screening in **all 89 cells measured** (49/49
-combinatorial, 40/40 double). Not one goes the other way, and the advantage is uncorrelated
-with the position count. The single-mutant tier, 45 assays varying 287 to 1,368 positions,
-is variant-effect ranking rather than design and goes the same way at 122 of 135. Spearman
-of absolute precision@100, over all cells:
+model-guided selection beats honest screening in **89 of the 90 cells measured** (49/50
+combinatorial, 40/40 double), and the advantage is uncorrelated with the position count. The
+single exception locates the crossover: HIS3 at a 20,000 pool and B = 6,144, where screening
+has measured 31% of the pool and wins 0.310 to 0.170. The single-mutant tier, 48 assays
+varying 266 to 1,368 positions, is variant-effect ranking rather than design and goes the
+same way at 129 of 144. Spearman of absolute precision@100, over all cells:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|

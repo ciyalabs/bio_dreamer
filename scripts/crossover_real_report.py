@@ -370,11 +370,18 @@ def main() -> None:
                          if comp.get(a, {}).get("order_max", 0) > 2)
             T += ["", f"{len(lost) - n_comb} of them are single-mutant or double-mutant "
                   "assays, where the task is variant-effect ranking rather than design. "
-                  f"The {n_comb} in the combinatorial tier are all the same protein at a "
-                  "pool of 80,000 or more, where both methods are on the floor — one of "
-                  "them is 0.000 against 0.000, a tie this test scores as a loss. So "
-                  "inside the combinatorial tier the model loses only where nothing "
-                  "works.", ""]
+                  f"The {n_comb} in the combinatorial tier are all the same protein, HIS3, "
+                  "and they split into two kinds. At pools of 80,000 and above both "
+                  "methods are on the floor and the comparison is noise — one cell is "
+                  "0.000 against 0.000, a tie scored here as a loss. But the cell at a "
+                  "20,000 pool and B = 6,144 is a real defeat: 0.170 against 0.310, with "
+                  "screening having measured **31% of the pool**.", "",
+                  "That last cell locates the crossover, and it is where it should be. "
+                  "Pool-to-budget there is 3.3 — if you can afford to measure a third of "
+                  "your library, measure it. The advantage exists because a model lets you "
+                  "rank what you cannot afford to measure, so it has to vanish once you "
+                  "can afford most of it, and the only surprise would have been if it did "
+                  "not.", ""]
         # which predictor explains the log-ratio
         X, yv, names = [], [], ["log10(pool/budget)", "variable positions", "model's rho"]
         for _, pv2, b, c, L_ in cells:

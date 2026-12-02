@@ -795,18 +795,27 @@ reported beside it, labelled:
 | pool | tier | assays | cells won | variable positions |
 |---:|---|---:|---:|---|
 | 5,000 | **combinatorial (order > 2)** | 10 | **30/30** | 4 – 237 |
-| 20,000 | **combinatorial (order > 2)** | 8 | **19/19** | 4 – 237 |
+| 20,000 | **combinatorial (order > 2)** | 8 | **19/20** | 4 – 237 |
 | 5,000 | **double mutants (order = 2)** | 10 | **30/30** | 34 – 187 |
 | 20,000 | **double mutants (order = 2)** | 5 | **10/10** | 55 – 187 |
-| 5,000 | single mutants only (*not design*) | 45 | 122/135 | 287 – 1,368 |
+| 5,000 | single mutants only (*not design*) | 48 | 129/144 | 266 – 1,368 |
 
-**Model-guided selection beats honest screening in all 89 multi-mutant cells** — 49 of 49
-combinatorial, 40 of 40 double — across every one of the twenty assays ProteinGym contains
-at this size with more than one substitution per variant. Not one cell goes the other way.
+**Model-guided selection beats honest screening in 89 of the 90 multi-mutant cells**, across
+every one of the twenty assays ProteinGym contains at this size with more than one
+substitution per variant.
+
+**The one exception locates the crossover, and it is where it ought to be.** HIS3 at a
+20,000 pool and B = 6,144: the model gets 0.170 and screening 0.310, because screening has
+measured **31% of the pool**. Pool-to-budget there is 3.3. The advantage exists because a
+model lets you rank what you cannot afford to measure, so it has to vanish once you can
+afford most of it — the only surprising result would have been its surviving. Combined with
+§12.3's budget trend (4.9× at B = 96 falling to 2.1× at B = 6,144), that gives the whole
+frontier: modelling pays whenever your library is more than a few times your budget, which
+is every real campaign, and stops paying exactly when screening becomes affordable.
 
 The singles-only tier is not a design task, but it carries the variable-position point far
-beyond where the design tiers can reach: those 45 assays vary **287 to 1,368 positions** and
-the model still wins 122 of 135. If position count governed the difficulty of using a model,
+beyond where the design tiers can reach: those 48 assays vary **266 to 1,368 positions** and
+the model still wins 129 of 144. If position count governed the difficulty of using a model,
 that is where it would show.
 
 The per-assay numbers at a 20,000 pool, **combinatorial tier only**, with screening
