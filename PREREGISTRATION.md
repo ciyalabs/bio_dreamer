@@ -2511,3 +2511,11 @@ Hamming distance ≤ 2 from the wild type. The singles-only arms are kept and bo
 mutation-count feature is a constant and carries nothing. `results/claim.md`'s "+0.019 over
 ridge+count" framing therefore does not transfer to E2, and the comparison here is against a
 plain additive model.
+
+**Scope narrowing to E1.4, declared 2026-12-02 before those arms ran.** The step-matched
+arms run at **d = 128 only**, not at both widths. At 6,400 steps each fit costs 2.3× the
+original, and measured from the in-flight rate (~19 min per fit under 13-way contention) both
+widths would not have finished inside the window available. d = 128 is the proposal's own
+dimension and the one Phase 12 reported. **All five seeds are kept**, so E1.4's threshold — a
+majority of 5 seeds — is unchanged; only the per-seed mean is taken over one width instead of
+two. The original E1.1 arms keep both widths.
