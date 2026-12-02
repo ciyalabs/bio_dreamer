@@ -344,6 +344,30 @@ def main() -> None:
               f"**Sign test.** The best model-guided method beats random screening in "
               f"**{k} of {n}** (assay, pool, budget) cells, against the strictly honest "
               f"denominator where it exists. Under a fair coin that is p = {pv_:.2g}.", ""]
+        lost = [(a, pv2, b, c, L_) for (a, pv2, b, c, L_), w
+                in zip(cells, beats) if not w]
+        if lost:
+            T += [f"The {len(lost)} cells it does not win are worth naming rather than "
+                  "rounding away:", "",
+                  "| tier | assay | pool | budget | model | screening |",
+                  "|---|---|---:|---:|---:|---:|"]
+            for a, pv2, b, c, _ in sorted(lost, key=lambda x: x[0]):
+                om = comp.get(a, {}).get("order_max", 0)
+                tier = ("combinatorial" if om > 2 else
+                        "doubles" if om == 2 else "singles only")
+                den = (c["random_fair"] if c["random_fair"] == c["random_fair"]
+                       else c["random"])
+                T.append(f"| {tier} | `{a}` | {pv2:,} | {b:,} | {c['best']:.3f} | "
+                         f"{den:.3f} |")
+            n_comb = sum(1 for a, _, _, _, _ in lost
+                         if comp.get(a, {}).get("order_max", 0) > 2)
+            T += ["", f"{len(lost) - n_comb} of them are single-mutant or double-mutant "
+                  "assays, where the task is variant-effect ranking rather than design. "
+                  f"The {n_comb} in the combinatorial tier are all the same protein at a "
+                  "pool of 80,000 or more, where both methods are on the floor — one of "
+                  "them is 0.000 against 0.000, a tie this test scores as a loss. So "
+                  "inside the combinatorial tier the model loses only where nothing "
+                  "works.", ""]
         # which predictor explains the log-ratio
         X, yv, names = [], [], ["log10(pool/budget)", "variable positions", "model's rho"]
         for _, pv2, b, c, L_ in cells:

@@ -16,8 +16,8 @@ Sorted by the number of variable positions. The scoring task is the same size in
 
 | assay | positions | order mean/max | library | B=96 ratio | B=384 ratio | B=1536 ratio | B=6144 ratio | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `F7YBW8_MESOW_Aakre_2015` | 4 | 3.6/4 | 9,192 | **11.2x** | **11.6x** | **2.5x** | — | +0.436 | +0.473 | +0.483 | — |
 | `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 149,360 | **7.0x** | **6.6x** | **2.6x** | — | +0.341 | +0.429 | +0.514 | — |
+| `F7YBW8_MESOW_Aakre_2015` | 4 | 3.6/4 | 9,192 | **11.2x** | **11.6x** | **2.5x** | — | +0.436 | +0.473 | +0.483 | — |
 | `F7YBW8_MESOW_Ding_2023` | 10 | 5.4/10 | 7,922 | **7.0x** | **5.5x** | **2.7x** | — | +0.675 | +0.712 | +0.788 | — |
 | `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 42,328 | **2.8x** | **3.0x** | **2.4x** | — | +0.468 | +0.683 | +0.843 | — |
 | `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 167,529 | **12.5x** | **6.7x** | **2.3x** | — | +0.925 | +0.945 | +0.968 | — |
@@ -46,28 +46,31 @@ Sorted by the number of variable positions. The scoring task is the same size in
 
 **Model-guided selection wins 24 of 24 cells** here, across 8 assays spanning 34 to 187 variable positions.
 
-## Pool 5,000 — single mutants only (order = 1) — variant-effect ranking, not design: 33 assays
+## Pool 5,000 — single mutants only (order = 1) — variant-effect ranking, not design: 36 assays
 
 Sorted by the number of variable positions. The scoring task is the same size in every row, so nothing here is target rarity.
 
 | assay | positions | order mean/max | library | B=96 ratio | B=384 ratio | B=1536 ratio | B=6144 ratio | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `AMIE_PSEAE_Wrenbeck_2017` | 341 | 1.0/1 | 6,227 | **2.5x** | **2.3x** | **2.2x** | — | +0.260 | +0.538 | +0.777 | — |
 | `MK01_HUMAN_Brenan_2016` | 359 | 1.0/1 | 6,809 | **2.7x** | **2.5x** | **1.0x** | — | +0.189 | +0.306 | +0.598 | — |
+| `OXDA_RHOTO_Vanella_2023_expression` | 364 | 1.0/1 | 6,769 | **3.4x** | **2.1x** | **1.9x** | — | +0.218 | +0.403 | +0.689 | — |
+| `KCNJ2_MOUSE_Coyote-Maestas_2022_function` | 391 | 1.0/1 | 6,963 | 0.8x | **1.5x** | **1.2x** | — | +0.126 | +0.303 | +0.566 | — |
 | `P53_HUMAN_Giacomelli_2018_Null_Nutlin` | 393 | 1.0/1 | 7,467 | **2.6x** | **2.2x** | **1.9x** | — | +0.248 | +0.453 | +0.747 | — |
-| `P53_HUMAN_Giacomelli_2018_WT_Nutlin` | 393 | 1.0/1 | 7,467 | **2.5x** | **1.5x** | **1.9x** | — | +0.359 | +0.631 | +0.880 | — |
 | `P53_HUMAN_Giacomelli_2018_Null_Etoposide` | 393 | 1.0/1 | 7,467 | **1.8x** | **2.3x** | **1.9x** | — | +0.241 | +0.453 | +0.755 | — |
+| `P53_HUMAN_Giacomelli_2018_WT_Nutlin` | 393 | 1.0/1 | 7,467 | **2.5x** | **1.5x** | **1.9x** | — | +0.359 | +0.631 | +0.880 | — |
 | `ADRB2_HUMAN_Jones_2020` | 412 | 1.0/1 | 7,800 | **1.6x** | 0.8x | **1.5x** | — | +0.171 | +0.306 | +0.623 | — |
 | `PPM1D_HUMAN_Miller_2022` | 420 | 1.0/1 | 7,889 | **1.7x** | **1.2x** | **1.4x** | — | +0.234 | +0.451 | +0.716 | — |
 | `LGK_LIPST_Klesmith_2015` | 439 | 1.0/1 | 7,890 | **5.8x** | **2.5x** | **1.6x** | — | +0.195 | +0.365 | +0.673 | — |
 | `HXK4_HUMAN_Gersing_2023_abundance` | 463 | 1.0/1 | 8,396 | **1.2x** | **1.5x** | **1.2x** | — | +0.186 | +0.352 | +0.644 | — |
 | `HXK4_HUMAN_Gersing_2022_activity` | 464 | 1.0/1 | 8,570 | **3.6x** | **3.3x** | **1.7x** | — | +0.223 | +0.445 | +0.696 | — |
 | `PRKN_HUMAN_Clausen_2023` | 465 | 1.0/1 | 8,756 | **2.4x** | **4.5x** | **1.7x** | — | +0.267 | +0.524 | +0.806 | — |
-| `NCAP_I34A1_Doud_2015` | 498 | 1.0/1 | 9,462 | **1.5x** | **1.5x** | **1.6x** | — | +0.159 | +0.337 | +0.633 | — |
 | `I6TAH8_I68A0_Doud_2015` | 498 | 1.0/1 | 9,462 | **5.2x** | **1.8x** | **1.8x** | — | +0.219 | +0.412 | +0.731 | — |
+| `NCAP_I34A1_Doud_2015` | 498 | 1.0/1 | 9,462 | **1.5x** | **1.5x** | **1.6x** | — | +0.159 | +0.337 | +0.633 | — |
 | `PPARG_HUMAN_Majithia_2016` | 504 | 1.0/1 | 9,576 | **1.7x** | **2.9x** | **2.0x** | — | +0.339 | +0.667 | +0.933 | — |
 | `A0A140D2T1_ZIKV_Sourisseau_2019` | 504 | 1.0/1 | 9,576 | **1.4x** | **2.3x** | **2.4x** | — | +0.152 | +0.301 | +0.590 | — |
-| `S22A1_HUMAN_Yee_2023_activity` | 547 | 1.0/1 | 10,094 | 0.8x | **1.4x** | **1.3x** | — | +0.216 | +0.369 | +0.697 | — |
 | `S22A1_HUMAN_Yee_2023_abundance` | 547 | 1.0/1 | 9,803 | **3.6x** | **1.6x** | **1.7x** | — | +0.186 | +0.363 | +0.693 | — |
+| `S22A1_HUMAN_Yee_2023_activity` | 547 | 1.0/1 | 10,094 | 0.8x | **1.4x** | **1.3x** | — | +0.216 | +0.369 | +0.697 | — |
 | `CBS_HUMAN_Sun_2020` | 549 | 1.0/1 | 7,217 | **1.0x** | **2.2x** | **1.3x** | — | +0.165 | +0.256 | +0.565 | — |
 | `A0A2Z5U3Z0_9INFA_Doud_2016` | 564 | 1.0/1 | 10,715 | **2.6x** | **3.6x** | **1.8x** | — | +0.249 | +0.470 | +0.767 | — |
 | `C6KNH7_9INFA_Lee_2018` | 566 | 1.0/1 | 10,754 | **1.6x** | **1.4x** | **1.5x** | — | +0.239 | +0.477 | +0.778 | — |
@@ -86,7 +89,7 @@ Sorted by the number of variable positions. The scoring task is the same size in
 | `MSH2_HUMAN_Jia_2020` | 934 | 1.0/1 | 16,749 | 0.8x | **1.2x** | **1.4x** | — | +0.135 | +0.328 | +0.636 | — |
 | `CAS9_STRP1_Spencer_2017_positive` | 1368 | 1.0/1 | 8,117 | **1.5x** | **1.3x** | **1.1x** | — | +0.104 | +0.209 | +0.441 | — |
 
-**Model-guided selection wins 93 of 99 cells** here, across 33 assays spanning 359 to 1368 variable positions.
+**Model-guided selection wins 101 of 108 cells** here, across 36 assays spanning 341 to 1368 variable positions.
 
 ## Pool 20,000 — combinatorial (mutation order > 2): 8 assays
 
@@ -96,14 +99,14 @@ Sorted by the number of variable positions. The scoring task is the same size in
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 149,360 | — | **49.3x** | **9.9x** | **2.2x** | — | +0.426 | +0.511 | +0.542 |
 | `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 42,328 | — | **6.0x** | **6.7x** | **2.0x** | — | +0.650 | +0.792 | +0.881 |
-| `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 167,529 | — | **78.0x†** | **6.8x** | — | — | +0.940 | +0.965 | — |
+| `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 167,529 | — | **78.0x†** | **6.8x** | **2.0x** | — | +0.940 | +0.965 | +0.970 |
 | `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 496,137 | — | **2.2x** | **1.5x** | — | — | +0.691 | +0.769 | — |
 | `Q6WV12_9MAXI_Somermeyer_2022` | 221 | 2.7/13 | 31,401 | — | **6.7x** | **7.0x** | — | — | +0.649 | +0.801 | — |
 | `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.9/15 | 51,714 | — | **1.9x** | **3.1x** | — | — | +0.553 | +0.736 | — |
 | `D7PM05_CLYGR_Somermeyer_2022` | 234 | 3.0/23 | 24,515 | — | **7.0x** | **4.3x** | — | — | +0.442 | +0.722 | — |
 | `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 3.1/43 | 33,510 | — | **19.4x** | **9.0x** | — | — | +0.463 | +0.708 | — |
 
-**Model-guided selection wins 18 of 18 cells** here, across 8 assays spanning 4 to 237 variable positions.
+**Model-guided selection wins 19 of 19 cells** here, across 8 assays spanning 4 to 237 variable positions.
 
 ## Pool 20,000 — double mutants (order = 2): 5 assays
 
@@ -183,7 +186,7 @@ Sorted by the number of variable positions. The scoring task is the same size in
 | pool | pool/budget | B=96 model | B=384 model | B=1536 model | B=6144 model | B=96 random | B=384 random | B=1536 random | B=6144 random | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 5,000 | 52 / 13 / 3 / 0 | 0.500 | 0.770 | 0.700 | — | 0.010 | 0.055 | 0.295 | — | +0.925 | +0.945 | +0.968 | — |
-| 20,000 | 208 / 52 / 13 / 3 | — | 0.390 | 0.610 | — | — | 0.015 | 0.095 | — | — | +0.940 | +0.965 | — |
+| 20,000 | 208 / 52 / 13 / 3 | — | 0.390 | 0.610 | 0.635 | — | 0.015 | 0.095 | 0.360 | — | +0.940 | +0.965 | +0.970 |
 
 ## Pool swept: `Q6WV12_9MAXI_Somermeyer_2022`
 
@@ -243,20 +246,20 @@ Sorted by the number of variable positions. The scoring task is the same size in
 
 ## Which variable predicts the advantage?
 
-Spearman over the 188 cells where the ratio is defined:
+Spearman over the 198 cells where the ratio is defined:
 
 | predictor | ρ with the model/random ratio |
 |---|---:|
-| variable positions | -0.641 |
-| pool / budget | +0.393 |
-| the model's own global ρ | +0.307 |
+| variable positions | -0.634 |
+| pool / budget | +0.388 |
+| the model's own global ρ | +0.299 |
 
-The ratio is undefined wherever random screening scores zero, which drops the hardest cells. Over all 191 cells, correlating absolute precision@100 instead:
+The ratio is undefined wherever random screening scores zero, which drops the hardest cells. Over all 201 cells, correlating absolute precision@100 instead:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|
-| the model's p@100 | -0.361 | -0.712 |
-| random screening's p@100 | +0.131 | -0.947 |
+| the model's p@100 | -0.358 | -0.714 |
+| random screening's p@100 | +0.123 | -0.947 |
 
 The number of variable positions is the field's usual proxy for difficulty, and it carries essentially no signal.
 
@@ -281,21 +284,38 @@ Combinatorial tier only, pooled over assays and pool sizes. Both methods improve
 | 96 | 20 | 4.9× | 0.257 | 0.042 |
 | 384 | 36 | 4.7× | 0.313 | 0.052 |
 | 1,536 | 41 | 2.5× | 0.546 | 0.188 |
-| 6,144 | 4 | 2.1× | 0.700 | 0.338 |
+| 6,144 | 6 | 2.1× | 0.678 | 0.333 |
 
 This cuts against the way the protocol is usually run. Published MLDE evaluations train on thousands of variants, and at those budgets the advantage over honest screening is around twofold; at the hundreds a real campaign can afford it is four to fivefold. The large-budget regime that makes a benchmark convenient is the regime in which modelling matters least.
 
 ## Is this a real effect or a win count?
 
-**Sign test.** The best model-guided method beats random screening in **182 of 191** (assay, pool, budget) cells, against the strictly honest denominator where it exists. Under a fair coin that is p = 2.6e-43.
+**Sign test.** The best model-guided method beats random screening in **191 of 201** (assay, pool, budget) cells, against the strictly honest denominator where it exists. Under a fair coin that is p = 7.8e-45.
 
-**Regression.** log10 of the advantage ratio on all three candidate explanations at once, over 188 cells, inputs standardised so the coefficients are comparable (R² = 0.56):
+The 10 cells it does not win are worth naming rather than rounding away:
+
+| tier | assay | pool | budget | model | screening |
+|---|---|---:|---:|---:|---:|
+| singles only | `ADRB2_HUMAN_Jones_2020` | 5,000 | 384 | 0.110 | 0.135 |
+| singles only | `CBS_HUMAN_Sun_2020` | 5,000 | 96 | 0.050 | 0.050 |
+| singles only | `ENV_HV1BR_Haddox_2016` | 5,000 | 1,536 | 0.335 | 0.365 |
+| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 320,000 | 384 | 0.000 | 0.000 |
+| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 80,000 | 1,536 | 0.017 | 0.020 |
+| singles only | `KCNJ2_MOUSE_Coyote-Maestas_2022_function` | 5,000 | 96 | 0.035 | 0.045 |
+| singles only | `MSH2_HUMAN_Jia_2020` | 5,000 | 96 | 0.040 | 0.050 |
+| singles only | `MTHR_HUMAN_Weile_2021` | 5,000 | 384 | 0.115 | 0.120 |
+| singles only | `S22A1_HUMAN_Yee_2023_activity` | 5,000 | 96 | 0.065 | 0.085 |
+| singles only | `SC6A4_HUMAN_Young_2021` | 5,000 | 384 | 0.085 | 0.110 |
+
+8 of them are single-mutant or double-mutant assays, where the task is variant-effect ranking rather than design. The 2 in the combinatorial tier are all the same protein at a pool of 80,000 or more, where both methods are on the floor — one of them is 0.000 against 0.000, a tie this test scores as a loss. So inside the combinatorial tier the model loses only where nothing works.
+
+**Regression.** log10 of the advantage ratio on all three candidate explanations at once, over 198 cells, inputs standardised so the coefficients are comparable (R² = 0.56):
 
 | predictor | standardised coefficient |
 |---|---:|
-| log10(pool/budget) | +0.233 |
-| variable positions | -0.089 |
-| model's rho | +0.176 |
+| log10(pool/budget) | +0.235 |
+| variable positions | -0.083 |
+| model's rho | +0.183 |
 
 Read the magnitudes, not the signs alone: the pool-to-budget term carries the advantage, and the variable-position term is the one the field would have predicted to dominate.
 
