@@ -556,22 +556,21 @@ singles-only tier is not a design task, but it happens to carry the variable-pos
 further than the design tiers can: those assays vary 851 to 934 positions and the model
 still wins 11 of 12.
 
-The per-assay numbers at a 20,000 pool, from 4 variable positions to 187:
+The per-assay numbers at a 20,000 pool, **combinatorial tier only**, with screening
+charged the model's true cost:
 
-| assay | positions | ratio at B=384 | model's global ρ |
-|---|---:|---:|---:|
-| `SPG1_STRSG_Wu_2016` | 4 | 41.7× | +0.44 |
-| `CAPSD_AAV2S_Sinai_2021` | 28 | 11.0× | +0.66 |
-| `SPG1_STRSG_Olson_2014` | 55 | 19.5× | +0.83 |
-| `GRB2_HUMAN_Faure_2021` | 56 | 4.7× | +0.71 |
-| `PABP_YEAST_Melamed_2013` | 75 | 5.0× | +0.73 |
-| `PHOT_CHLRE_Chen_2023` | 118 | 30.0× | +0.94 |
-| `HIS7_YEAST_Pokusaeva_2019` | 171 | 5.2× | +0.69 |
-| `RASK_HUMAN_Weng_2022_binding-DARPin_K55` | 187 | 18.0× | +0.81 |
-| `RASK_HUMAN_Weng_2022_abundance` | 187 | 9.2× | +0.64 |
-| `Q6WV12_9MAXI_Somermeyer_2022` | 221 | 14.1× | +0.63 |
-| `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.0× | +0.55 |
-| `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 21.1× | +0.51 |
+| assay | positions | order mean/max | B=384 ratio | B=1536 ratio |
+|---|---:|---:|---:|---:|
+| `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 56.2× | 10.2× |
+| `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 6.1× | 6.8× |
+| `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 36.0× | 7.0× |
+| `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 4.5× | 1.8× |
+| `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.9/15 | 1.9× | 3.1× |
+| `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 3.1/43 | 18.2× | 9.0× |
+
+Four variable positions to 237, mutation orders reaching 43, and every cell above 1. The
+double-mutant tier — GB1-Olson, GRB2, PABP and the two RASK assays, 55 to 187 positions —
+is in `results/crossover_real.md` and behaves the same way.
 
 Over all cells, Spearman of **absolute** precision@100 against each candidate explanation
 — absolute rather than the ratio, because the ratio is undefined wherever random screening
