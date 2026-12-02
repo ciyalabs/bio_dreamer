@@ -204,8 +204,10 @@ def baselines(Xtr, ytr, test, wt):
     # positions, so pairwise needs no design matrix (171 positions would be 5,817,420
     # columns). Correctly specified on Potts, which is why it is a ceiling there and a
     # genuine competitor on HIS3.
-    M = (Xtr[:, None, :] == Xtr[None, :, :]).sum(-1).astype(np.float64)
-    K = M + M * (M - 1) / 2.0
+    K = np.empty((len(Xtr), len(Xtr)))
+    for c in range(0, len(Xtr), 512):
+        M = (Xtr[c:c + 512, None, :] == Xtr[None, :, :]).sum(-1).astype(np.float64)
+        K[c:c + 512] = M + M * (M - 1) / 2.0
     lam = 1e-3 * len(ytr)
     a2 = np.linalg.solve(K + lam * np.eye(len(K)), ytr - ytr.mean())
     for name, (A, y) in test.items():
@@ -214,9 +216,13 @@ def baselines(Xtr, ytr, test, wt):
         out.setdefault("additive", {})[name] = score(fits["additive"].predict(Z), y)
         out.setdefault("additive+count", {})[name] = score(
             fits["additive+count"].predict(np.concatenate([Z, c], 1)), y)
-        Mt = (A[:, None, :] == Xtr[None, :, :]).sum(-1).astype(np.float64)
-        Kt = Mt + Mt * (Mt - 1) / 2.0
-        out.setdefault("kernel-order2", {})[name] = score(Kt @ a2 + ytr.mean(), y)
+        # chunked: the full (n_test, n_train, L) comparison is ~0.6 GB per stratum at
+        # Potts sizes, and ten shards share one box
+        pk = np.empty(len(A))
+        for c in range(0, len(A), 512):
+            Mt = (A[c:c + 512, None, :] == Xtr[None, :, :]).sum(-1).astype(np.float64)
+            pk[c:c + 512] = (Mt + Mt * (Mt - 1) / 2.0) @ a2
+        out.setdefault("kernel-order2", {})[name] = score(pk + ytr.mean(), y)
     return out
 
 

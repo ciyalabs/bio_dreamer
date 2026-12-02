@@ -184,9 +184,9 @@ def run_cell(d: int, seed: int) -> list[dict]:
         with torch.no_grad():
             p = torch.cat([m.predict_reward(Ste[k:k + 4096]).cpu()
                            for k in range(0, len(Ste), 4096)]).numpy()
-            Zs = m.enc(Ste[:2048])
+            Zs = m.enc(Ste[:min(2048, len(Ste))])
             # one-step latent error on HELD-OUT transitions
-            h = 2048
+            h = min(2048, len(Ste))
             ps = rng.integers(0, L, size=h)
             rs = rng.integers(0, R, size=h)
             Sh = S[te][:h].copy()
@@ -201,7 +201,7 @@ def run_cell(d: int, seed: int) -> list[dict]:
             lo = m.inv(torch.cat([Za.mean(1), Zb.mean(1)], -1))
             acc_p = float((lo[:, :L].argmax(-1).cpu().numpy() == ps).mean())
             acc_r = float((lo[:, L:].argmax(-1).cpu().numpy() == rs).mean())
-            roll = rollout(m, t(S[te][:512]), None, rng)
+            roll = rollout(m, t(S[te][:min(512, len(S[te]))]), None, rng)
         k = min(TOPK, len(y[te]))
         top = set(np.argsort(-y[te])[:k].tolist())
         row = {"d": d, "seed": seed, "arm": arm,

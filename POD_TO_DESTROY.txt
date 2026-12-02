@@ -1,0 +1,13 @@
+POD=si8igkejgkx7qo
+NAME=reluctant_salmon_reindeer
+SPEC=1x L40S, 48GB VRAM, 125GB RAM, 16 vCPU, 150GB container disk
+RATE=$1.11/hr ($1.09 GPU + $0.021 disk)
+DEPLOYED=2026-12-02 (balance at deploy: $199.25, spend rate before deploy: $0.000/hr)
+PURPOSE=Phase 13, five pre-registered experiments (PREREGISTRATION.md Amendment 2026-12-02 (c))
+STATUS=running
+TEARDOWN=console.runpod.io -> pod row 'kebab' menu -> Stop Pod (confirm) -> reopen menu
+         -> Terminate Pod (confirm). Verify: /pods redirects to /deploy with nothing
+         listed, then re-load /user/billing (it CACHES -- do not trust the first read)
+         and look for 'Current spend rate $0.000/hr'.
+BEFORE_STOPPING=pull every result and md5-verify against local copies; the container disk
+                is erased on stop. Sort manifests with LC_ALL=C sort.
