@@ -3,7 +3,7 @@
 _Generated from `plan.yaml` (`f95f9d4f9b01`). Do not edit by hand; regenerate with `bdtrack export`._
 
 - Steps complete: **24/39**
-- Runs recorded: **1807** (5 failed, 412 from a dirty tree)
+- Runs recorded: **1810** (5 failed, 413 from a dirty tree)
 - Gates open: **0** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -373,11 +373,14 @@ vs_literature is closed, not outstanding: Kermut-sequence reproduced at +0.631 a
 | `10f710b3` | positional_readout | best_readout=pooled+displacement, instance=benchmark, seed=0 | mean_displacement=0.4082, mean_mut_mean=0.4128, mean_pooled=0.4099, mean_pooled+displacement=0.4131 | 857f7ee ⚠dirty |
 | `5ab65cf0` | vs_additive_null | baseline=additive+frozen_ridge, instance=benchmark, seed=0 | additive_null_mean=0.3239, frac_assays_beating_null=0.6364, frozen_regression_depth_mean=0.3898, frozen_regression_mean=0.3009, h1_pass=0, margin_over_additive_null=0.08469, n_assays=11, spearman_mean=0.4086, spearman_mean_vs_frozen_regression=0.1077, spearman_median=0.404 | d667a54 ⚠dirty |
 
-### 2.3 — Uncertainty calibration · `partial`
-- Pending: `calibration_curves`, `risk_coverage`
+### 2.3 — Uncertainty calibration · `blocked`
+- Verdict: **no-go** (2026-12-02T02:23:52+00:00) UNCERTAINTY IS NOT USABLE FOR EXPLORATION HERE, and that is the step's whole question. The only property the policy needs is that predicted sd RANKS realised error, and none of the three estimators has it: independent ensemble -0.0530, shared-trunk ensemble +0.0343, GP +0.0147. All three are within noise of zero, and the independent ensemble is slightly ANTI-correlated -- its confident predictions are marginally more wrong. An estimate that does not rank error sends a planner to explore where the model is noisy rather than where it is ignorant, which the plan's own rationale calls worse than no estimate at all. THE SHARED-TRUNK QUESTION THE PLAN SINGLED OUT IS ANSWERED, and the answer is worse than the prediction: the cheap variant under-disperses by a factor of THIRTY, dispersion ratio 0.033 mean and 0.026 median across eleven assays, because members sharing a trunk cannot disagree about anything the trunk has already decided. It is not a cost-reduction option, it is a different and much more overconfident model. WHAT PARTLY WORKS: the GP's 90% predictive interval covers 82.6%, so its SCALE is roughly honest even though its ORDERING is uninformative. Scale without ordering is enough for a trust region and not enough for exploration, which is the distinction this step was built to draw. CONSISTENT WITH H3, independently: Step 6.2 measured spearman_calibration_vs_policy_rank at +0.2443 against a bar of 0.5 and failed the mechanism clause. That failure now has a cause rather than being a bare number -- the uncertainty those policies consumed does not rank error in the first place. Detail: data/processed/calibration.json.
 
 | Run | Experiment | Variant | Metrics | Code |
 |---|---|---|---|---|
+| `8b7296e5` | risk_coverage | instance=benchmark, seed=0 | — | 8f73c1d |
+| `9617b0e2` | calibration_curves | instance=benchmark, seed=0 | — | 8f73c1d |
+| `2448e8f8` | shared_vs_independent_trunk | instance=benchmark, members=5, seed=0 | ensemble_rho_independent=0.3039, ensemble_rho_shared=0.3051, ensemble_sd_ranks_error_independent=-0.05304, ensemble_sd_ranks_error_shared=0.03426, gp_interval_coverage_90=0.8263, gp_sd_ranks_error=0.01471, shared_over_independent_dispersion_mean=0.03258, shared_over_independent_dispersion_median=0.02622 | 51e8382 ⚠dirty |
 | `ca60d52b` | shared_vs_independent_trunk | instance=benchmark, members=5, seed=0 | ensemble_rho_independent=0.3015, ensemble_rho_shared=0.2986, ensemble_sd_ranks_error_independent=-0.04825, ensemble_sd_ranks_error_shared=0.01937, gp_interval_coverage_90=0.8263, gp_sd_ranks_error=0.01471, shared_over_independent_dispersion_mean=0.0307, shared_over_independent_dispersion_median=0.02422 | 935a0bc ⚠dirty |
 | `49e5df91` | shared_vs_independent_trunk | instance=benchmark, members=5, seed=0 | ensemble_rho_independent=0.3015, ensemble_rho_shared=0.2986, ensemble_sd_ranks_error_independent=-0.2044, ensemble_sd_ranks_error_shared=0.2483, gp_interval_coverage_90=0.8263, gp_sd_ranks_error=0.1865, shared_over_independent_dispersion_mean=0.0307, shared_over_independent_dispersion_median=0.02422 | 935a0bc ⚠dirty |
 

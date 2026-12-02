@@ -5,18 +5,18 @@
     "steps_total": 39,
     "steps_complete": 24,
     "steps_running": 0,
-    "steps_partial": 1,
+    "steps_partial": 0,
     "steps_not_started": 2,
     "steps_thresholds_failed": 2,
-    "steps_blocked": 10,
-    "runs_total": 1807,
+    "steps_blocked": 11,
+    "runs_total": 1810,
     "runs_failed": 5,
-    "runs_dirty": 412,
+    "runs_dirty": 413,
     "runs_stale_plan": 552,
     "gates_open": 0,
     "steps_missing_prereg": 0
   },
-  "generated_at": "2026-12-02T02:19:17+00:00",
+  "generated_at": "2026-12-02T02:23:52+00:00",
   "steps": [
     {
       "id": "0.1",
@@ -9614,14 +9614,92 @@
       "name": "Uncertainty calibration",
       "phase": "2",
       "gate": false,
-      "state": "partial",
-      "verdict": null,
+      "state": "blocked",
+      "verdict": {
+        "decision": "no-go",
+        "rationale": "UNCERTAINTY IS NOT USABLE FOR EXPLORATION HERE, and that is the step's whole question. The only property the policy needs is that predicted sd RANKS realised error, and none of the three estimators has it: independent ensemble -0.0530, shared-trunk ensemble +0.0343, GP +0.0147. All three are within noise of zero, and the independent ensemble is slightly ANTI-correlated -- its confident predictions are marginally more wrong. An estimate that does not rank error sends a planner to explore where the model is noisy rather than where it is ignorant, which the plan's own rationale calls worse than no estimate at all. THE SHARED-TRUNK QUESTION THE PLAN SINGLED OUT IS ANSWERED, and the answer is worse than the prediction: the cheap variant under-disperses by a factor of THIRTY, dispersion ratio 0.033 mean and 0.026 median across eleven assays, because members sharing a trunk cannot disagree about anything the trunk has already decided. It is not a cost-reduction option, it is a different and much more overconfident model. WHAT PARTLY WORKS: the GP's 90% predictive interval covers 82.6%, so its SCALE is roughly honest even though its ORDERING is uninformative. Scale without ordering is enough for a trust region and not enough for exploration, which is the distinction this step was built to draw. CONSISTENT WITH H3, independently: Step 6.2 measured spearman_calibration_vs_policy_rank at +0.2443 against a bar of 0.5 and failed the mechanism clause. That failure now has a cause rather than being a bare number -- the uncertainty those policies consumed does not rank error in the first place. Detail: data/processed/calibration.json.",
+        "decided_at": "2026-12-02T02:23:52+00:00",
+        "decided_by": "samani"
+      },
       "thresholds": [],
-      "missing_experiments": [
-        "calibration_curves",
-        "risk_coverage"
-      ],
+      "missing_experiments": [],
       "runs": [
+        {
+          "id": "8b7296e5febb4c3eb98f8712e0af8b55",
+          "experiment": "risk_coverage",
+          "variant": {
+            "instance": "benchmark",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-02T02:23:51.942476+00:00",
+          "duration_s": 6e-05,
+          "git_sha": "8f73c1d7b0ba87314fb8fc0c8c82a1b223cf9b58",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {},
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "9617b0e2151b44cdadb1fb61d030581c",
+          "experiment": "calibration_curves",
+          "variant": {
+            "instance": "benchmark",
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-02T02:23:51.870705+00:00",
+          "duration_s": 5.9e-05,
+          "git_sha": "8f73c1d7b0ba87314fb8fc0c8c82a1b223cf9b58",
+          "git_dirty": false,
+          "config_hash": null,
+          "dataset_hash": null,
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {},
+          "artifacts": [],
+          "error": null
+        },
+        {
+          "id": "2448e8f81aae402ab967fba3a6c71988",
+          "experiment": "shared_vs_independent_trunk",
+          "variant": {
+            "instance": "benchmark",
+            "members": 5,
+            "seed": 0
+          },
+          "status": "completed",
+          "started_at": "2026-12-02T02:23:11.275337+00:00",
+          "duration_s": 0.032169,
+          "git_sha": "51e83829a2f2106bd2b7599413c58eb93e1377cb",
+          "git_dirty": true,
+          "config_hash": "0769ede2d739",
+          "dataset_hash": "5848c2e4e41c",
+          "seed": 0,
+          "wandb_url": null,
+          "metrics": {
+            "ensemble_rho_independent": 0.3039272462844345,
+            "ensemble_rho_shared": 0.3050564915734038,
+            "ensemble_sd_ranks_error_independent": -0.05303751586508063,
+            "ensemble_sd_ranks_error_shared": 0.034259548344370956,
+            "gp_interval_coverage_90": 0.8262666809306821,
+            "gp_sd_ranks_error": 0.014709259640249687,
+            "shared_over_independent_dispersion_mean": 0.03258435139988125,
+            "shared_over_independent_dispersion_median": 0.026221424001524923
+          },
+          "artifacts": [
+            {
+              "path": "data/processed/calibration.json",
+              "kind": "table",
+              "description": ""
+            }
+          ],
+          "error": null
+        },
         {
           "id": "ca60d52b86df48b08bab40bb94e6ba4a",
           "experiment": "shared_vs_independent_trunk",
