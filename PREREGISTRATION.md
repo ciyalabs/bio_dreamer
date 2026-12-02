@@ -2192,3 +2192,61 @@ outcome is unchanged; its interpretation is bounded.
 
 **Predictions registered before their runs and scored afterwards**, including the three that
 failed, are tabulated in `results/claim.md` §A2.4.
+
+---
+
+## Amendment 2026-12-02 (b) — Phase 12.1, registered before the run
+
+Phases 10 and 11 were **not** pre-registered, and all three documents say so. This step is,
+genuinely: the predictions below are committed in a commit that **precedes** the one
+carrying any number from `scripts/wm_perpos.py`, and `git log --follow` on the two files
+shows the order. Nothing in H1–H4 is touched.
+
+**Why there is a step at all.** `results/wm_inv_probe_d128.md` refuted the mechanism this
+project had written down for Phase 10's central negative. The replacement is a measurement,
+not a story: the inverse-dynamics anchor's held-out accuracy is **at chance** — 0.034 against
+1/32 = 0.031 for position, 0.054 against 1/20 = 0.050 for residue, in every seed — because
+its head reads a **mean-pooled** latent and averaging over 32 sites destroys the positional
+information its own task requires. The anchor contributes the gradient of an unsolvable
+objective. That is a plumbing defect, and while it stands the Phase 10 negative is open to
+the objection that the proposal's idea was never given a head able to express it.
+
+**The intervention.** Give the auxiliary heads the per-position latents the encoder already
+produces, and change nothing else. The reward head's mean pooling, the encoder, the
+parameter budget, the data, the optimiser, the epochs and the seeds are all held fixed; the
+per-position inverse head is *smaller* than the pooled one it replaces (71,189 against
+79,156 parameters at d = 128), so a gain cannot be bought with capacity. Grid: 12 arms ×
+{d = 64, 128} × 5 seeds = 10 independent cells per arm.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **P1** | The per-position inverse head **learns its own task** | held-out position accuracy **> 0.10** (chance 0.031; ~3× chance, a judgement) in a majority of the 10 cells |
+| **P2** | Given P1, the **harm is reduced** | mean Δprecision@100 (`inv-pp` − `direct`) **> −0.057**, the measured value for `inv` − `direct` |
+| **P3** | **Strong form**: the anchor becomes useful | `inv-pp` beats `direct` on precision@100 in a **majority of the 10 cells** |
+
+**How each outcome reads. Fixed now so it cannot be chosen after the fact.**
+
+- **P1 fails** → per-position latents do not make the anchor's task learnable either. Phase
+  10's negative stands and strengthens: the objective is the problem, not the plumbing.
+- **P1 holds, P3 fails** → the anchor's task becomes learnable and *still* does not pay.
+  This is the **strongest available form of the negative**, because the fix this project's
+  own diagnostic named has been applied and measured. Phase 10's conclusion stands with its
+  mechanism corrected.
+- **P3 holds** → Phase 10's negative was an artifact of the auxiliary plumbing, not evidence
+  against the proposal's objective. §11.1 must be relabelled, and the headline "the inverse
+  anchor hurts" **withdrawn** and replaced with "the inverse anchor hurts when its head
+  reads a mean-pooled latent".
+
+**Registered secondary comparisons**, reported either way and not gating: `dyn-pp` vs `dyn`
+(the dynamics head has the same defect — its delta is broadcast identically to every
+position, so it cannot represent *which* position changed); `inv-pp-grad` (whether detaching
+the target latent is a second culprit); and `direct-attn` / `inv-pp-attn`, a 2 × 2 with the
+reward head's pooling, which asks whether a per-position anchor can pay while the reward
+head still reads a mean.
+
+**Pre-committed harness check.** Four arms (`direct`, `inv`, `dyn`, `both`) construct no
+per-position module, so `torch.manual_seed(seed)` followed by `System(d)` consumes an RNG
+stream identical to `wm_thesis.System(d)`. They must reproduce the committed ablation
+numbers **to the digit**; `scripts/wm_perpos.py --verify` asserts it and the report prints
+the table. If they do not reproduce, this experiment is not arguing with the result it
+claims to be arguing with, and no conclusion above may be drawn.
