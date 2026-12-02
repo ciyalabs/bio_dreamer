@@ -1089,6 +1089,22 @@ phases:
         deleterious by construction
     outputs:
     - results/wm_rse.md
+    verdict: 'NEGATIVE, and it took two addenda and three data regimes to read. E2.1 PASS (lift
+      28.96x additive, 7.92x direct, bar 1.5x). E2.2 PASS at the registered 608-read budget: no arm
+      within 0.05 of additive''s 0.238 in any of 5 seeds. E2.3 PASS: inv-pp 0.041 vs direct 0.078.
+      E2.4 FAIL: at 4,000 UNIFORM reads the threshold is crossed in 5 of 5 seeds -- but every arm
+      fell, additive by 0.208 against 0.003-0.045 for the neural arms, so the flip is the baseline
+      degrading and not an arm improving. E2.6 PASS: the collapse is DISTRIBUTIONAL -- with the same
+      4,000 budget drawn from Hamming distance 3-5, additive recovers to 0.211, within 0.026 of its
+      singles-only 0.238, against 0.030 on uniform draws. E2.7 PASS: at a matched budget AND
+      distribution no arm exceeds additive by 0.05 in any of 5 seeds (margins -0.034 to +0.031), so
+      E2.2''s withdrawal is confined to uniform-random extra data. E2.5''s registered reading is
+      WITHDRAWN: it said the arms were not data-starved, and the later registered arms show they were
+      -- direct goes 0.078 to 0.197 on local data. What this establishes: at matched budget and
+      distribution the arms DRAW LEVEL with the additive null (0.197-0.207 vs 0.211) and do not pass
+      it, and additive earns its 26x lift WITHOUT representing epistasis, because RSE doubles are
+      enriched among the mildest deleterious singles. Representing sign reversal buys nothing over
+      exploiting that correlation.'
   - id: '13.3'
     name: Anti-collapse mechanisms, head to head on prediction and rollout
     size: M

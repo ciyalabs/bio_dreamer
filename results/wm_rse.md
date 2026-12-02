@@ -41,3 +41,23 @@ at 4,000 reads: a world-model arm exceeds `additive` recall by > 0.05 in 5 of 5 
 
 `direct` RSE recall@N 0.071 at 4,000 reads vs 0.078 at 608 reads
 
+
+## Second addendum — local-neighbourhood data at the same budget (E2.6, E2.7)
+
+E2.4's threshold was crossed, but every arm's recall *fell* when 3,392 uniform random sequences were added — `additive` by 0.208, the neural arms by 0.003 to 0.045 — so the crossing came from the baseline degrading, not from any arm improving. Uniform draws sit at Hamming distance ~30 of 32, where this landscape is largely floored, while the test set is doubles. These arms hold the budget at 4,000 and draw from Hamming distance 3-5 instead, which separates *volume* from *distribution*. Registered, with its scoring code, before the arms ran.
+
+| arm | recall@N (singles, 608) | (4,000 uniform) | (4,000 local) | lift (local) |
+|---|---:|---:|---:|---:|
+| `additive` | 0.238 | 0.030 | 0.211 | 26.02 |
+| `additive+count` | 0.238 | 0.030 | 0.211 | 26.02 |
+| `direct` | 0.078 | 0.071 | 0.197 | 22.79 |
+| `dyn` | 0.102 | 0.058 | 0.201 | 23.92 |
+| `dyn-pp` | 0.105 | 0.094 | 0.199 | 23.68 |
+| `inv-pp` | 0.041 | 0.031 | 0.043 | 4.86 |
+| `sig0.1` | 0.127 | 0.113 | 0.207 | 24.19 |
+| `all-pp` | 0.050 | 0.046 | 0.057 | 6.37 |
+
+`additive` RSE recall@N 0.211 on 4,000 LOCAL reads vs 0.238 on singles only (gap 0.026, bar 0.05); on 4,000 UNIFORM reads it was 0.030
+
+at 4,000 local reads: a world-model arm exceeds `additive` recall by > 0.05 in 0 of 5 seeds; per-seed margins -0.007(sig0.1), +0.001(sig0.1), +0.022(direct), +0.031(sig0.1), -0.034(dyn-pp)
+

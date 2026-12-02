@@ -3833,6 +3833,103 @@ That weakens Potts as a control for this question — a landscape where the addi
 optimal cannot show a model the benefit of representing couplings — and it is the reason HIS3 is the
 primary here and Potts is reported second. Stated as a limitation, not a result.
 
+
+## Step 13.2 — Does the reward model recognise reciprocal sign epistasis? `M`
+
+**Why.** Steps 5.1 and 5.2 showed the *planner* crosses reciprocal sign epistasis — the structure that
+defeats greedy hill climbing. Nothing ever asked whether the *reward model* ranks such combinations
+correctly, and that is the mechanism by which a world model could beat an additive one at all. Every
+arm trains on **singles only**, so no model has seen any double; the metric is recall of true RSE
+doubles at N = the true count, inside a set where every member has both singles deleterious **by
+construction** (`test_every_member_of_the_rse_set_has_both_singles_deleterious`). Chance is the
+prevalence, ≈ 0.0094.
+
+This step took **two addenda and three data regimes** before it could be read, and the sequence is
+recorded because it is the most instructive thing in Phase 13.
+
+Results in `results/wm_rse.md`.
+
+### ❌ Verdict 2026-12-02 — the negative holds at a matched budget and a matched distribution
+
+| arm | 608 reads (singles only) | 4,000 uniform | 4,000 local |
+|---|---:|---:|---:|
+| `additive` / `additive+count` | **0.238** | 0.030 | **0.211** |
+| `sig0.1` | 0.127 | 0.113 | 0.207 |
+| `dyn` | 0.102 | 0.058 | 0.201 |
+| `dyn-pp` | 0.105 | 0.094 | 0.199 |
+| `direct` | 0.078 | 0.071 | 0.197 |
+| `all-pp` | 0.050 | 0.046 | 0.057 |
+| `inv-pp` | 0.041 | 0.031 | 0.043 |
+| chance | 0.0094 | 0.0094 | 0.0094 |
+
+**E2.1 passes — the metric is readable.** Lift over chance is 28.96× for `additive` and 7.92× for
+`direct`, against the registered bar of 1.5×. Realised epistatic fraction 0.853, with 360 true RSE
+doubles per cell.
+
+**E2.2 passes at the registered budget.** Training on singles only, no world-model arm exceeds
+`additive`'s recall by +0.05 in any of 5 seeds; the best is 0.111 *behind*.
+
+**E2.3 passes.** `inv-pp` 0.041 against `direct` 0.078 — the inverse anchor hurts here too,
+consistent with Phases 10, 12 and Step 13.5.
+
+**E2.4 fails, and the failure is the interesting part.** Registered against a matched 4,000-read
+budget, the threshold is crossed in **5 of 5 seeds** (margins +0.050 to +0.114, `sig0.1` in four
+seeds). But **every arm's recall fell** when 3,392 uniform random sequences were added — `additive`
+by 0.208 and the six neural arms by 0.003 to 0.045 — so the comparison flipped because the baseline
+degraded five times further than the worst neural arm, not because anything improved. The test sets
+are identical per-seed to four decimals. The registered consequence is that E2.2's negative is
+withdrawn, and a **third addendum was registered before the deciding arms ran** to establish what
+replaces it rather than to explain the flip away.
+
+**E2.6 passes: the collapse was distributional, not volumetric.** Holding the budget at 4,000 and
+drawing the extra sequences from Hamming distance 3–5 instead of uniformly, `additive` recovers to
+**0.211** — within 0.026 of its singles-only 0.238, against the registered bar of 0.05, and against
+0.030 on uniform draws. Uniform draws sit ≈ 30 mutations out of 32, where this landscape is largely
+floored; a one-hot ridge fit on them reallocates its coefficients to explain the bulk and loses the
+single-mutation resolution the RSE ranking depends on.
+
+**E2.7 passes: at a matched budget *and* a matched distribution, the negative holds.** No
+world-model arm exceeds `additive` by +0.05 in any of 5 seeds (margins −0.034 to +0.031). So the
+registered narrowing applies: **E2.2's withdrawal is confined to uniform-random extra data**, which is
+named as the condition, and the negative stands wherever the baseline is not being damaged by
+off-distribution training data.
+
+### 🔬 E2.5's registered reading is withdrawn — the arms *were* data-starved
+
+E2.5 predicted that more data would help `direct` in absolute terms. With uniform data it did not
+(0.078 → 0.071), and the registered reading for that failure was *"the arms were not data-starved at
+608 reads after all."* **That reading is wrong, and the arms registered after it are what show it.**
+With 3,392 *local* reads `direct` goes **0.078 → 0.197**, and `sig0.1`, `dyn` and `dyn-pp` all land
+between 0.199 and 0.207. The arms were data-starved; uniform random sequences simply were not usable
+data for this task. This is recorded as a correction to a registered reading, made by a later
+registered experiment — not as a new prediction.
+
+### ⚖️ What the three regimes actually establish
+
+At a matched budget and distribution the world-model arms **draw level** with the additive null
+(0.197–0.207 against 0.211) and do not pass it. That is a sharper result than the 608-read
+negative, and it turns on *how* the additive model earns its score.
+
+An additive model ranks a double by the sum of its single effects, so an RSE double — both singles
+deleterious, the pair beneficial — is exactly what it should rank **low**. It nevertheless reaches
+26× lift. The reason is the construction: inside a set where every member has both singles
+deleterious, RSE doubles are enriched among the *mildest* singles, and ranking by summed single
+effects finds them. **The additive model scores on this metric without representing epistasis at
+all** — a point registered in advance, after a unit test showed that the opposite assumption, that
+additivity scores zero here by construction, was false.
+
+So the finding is not "the world model cannot represent sign reversal." It is that **representing
+sign reversal buys nothing over exploiting the mild-singles correlation**, on the one task chosen
+because an additive model structurally cannot do it. Both approaches land at the same recall from
+opposite directions.
+
+**Scope.** Potts, L = 32, one coupling strength (4.0), five seeds, two widths, three data regimes.
+The anchor arms (`inv-pp` 0.043, `all-pp` 0.057) stay near the floor in every regime and are not part
+of this comparison.
+
+---
+
+
 ---
 
 ## Step 13.3 — Which anti-collapse mechanism, judged on prediction and rollout? `M`
@@ -4017,6 +4114,22 @@ instrument itself may be length-confounded.
 order generalisation worse, at both step budgets (Step 13.1, E1.3). The two heads are not fixed by
 the same thing, and the Phase 12 result should not be cited as a general remedy.
 
+**The one task chosen because additivity cannot express it ends in a draw.** Step 13.2 asked whether
+the reward model ranks reciprocal sign epistasis, the mechanism by which a world model could beat an
+additive one at all. At a matched budget and a matched training distribution the world-model arms
+reach 0.197–0.207 against the additive null's 0.211 — level, and not past it. And the additive model
+earns its 26× lift **without representing epistasis**: inside a set where both singles are
+deleterious, RSE doubles are enriched among the mildest, and summing single effects finds them. So
+the result is not that the world model cannot represent sign reversal, but that **representing it
+buys nothing over exploiting that correlation.**
+
+**One registered reading was withdrawn by a later registered experiment.** E2.5 failed with uniform
+extra data, and its registered reading said the arms were not data-starved. The local-distribution
+arms — registered afterwards, before they ran — show they were: `direct` goes 0.078 → 0.197 on local
+data. The pre-registration was wrong about *why* its own prediction failed, and the correction is
+itself pre-registered. That is the method working rather than failing, and the write-up should say
+so in those terms.
+
 ### ⚖️ The structural reading — there may be nothing here for a world model to learn
 
 This is an **argument from the measurements, not a measurement.** It is recorded here because it
@@ -4104,11 +4217,14 @@ a second real landscape and the write-up must say so.
 
 **Open scientific questions:**
 
-8. **The one arm Phase 12 named, and did not run.** Train the inverse head on latents detached at
-   **both** ends, so the anchor's gradient never reaches the encoder, and see whether precision
-   recovers. It separates "the encoder is reshaped" from "the optimiser is distracted" — the only
-   remaining lead on *why* the anchor hurts, now that both proposed mechanisms are ruled out. One
-   arm, cheap. ~~Item: the probe names a fix that is untested~~ — **that one was closed by Phase 12.**
+8. ~~**The one arm Phase 12 named, and did not run.**~~ **Closed by Step 13.5, pre-registered.** The
+   inverse head was trained on latents detached at **both** ends, and precision did not merely
+   recover — it is **numerically identical** to `direct` in 10 of 10 cells (0.114 against 0.114),
+   while the per-position head still solves its own task at 0.9327 held-out accuracy. The harm
+   travels **entirely** through the encoder gradient: the anchor reshapes the encoder, and the
+   optimiser is not merely distracted. Unregistered and worth following: the pooled anchor's own
+   *residue* accuracy goes from chance (0.0542) to **0.6241** when its gradient is cut, so letting
+   the anchor reshape the encoder is what made the anchor's own task unlearnable.
 9. **SIGReg at λ ≈ 0.1 helps on a real protein** (0.010 → 0.023, three of three seeds) and sits inside
    the noise synthetically. That is the one positive signal in Phase 10 and it has three seeds behind
    it, on one protein, at one budget.
