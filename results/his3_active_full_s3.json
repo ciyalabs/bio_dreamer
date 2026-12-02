@@ -1,0 +1,290 @@
+[
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.28737148846,
+    "n_better": 676,
+    "frac_of_max": 0.5531179603522622
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.26525544379,
+    "n_better": 915,
+    "frac_of_max": 0.5436158223691047
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.33462050923,
+    "n_better": 362,
+    "frac_of_max": 0.573418458096085
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.43605929728,
+    "n_better": 110,
+    "frac_of_max": 0.6170015388538695
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.3884565505500002,
+    "n_better": 191,
+    "frac_of_max": 0.5965490630809599
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.28238361612,
+    "n_better": 722,
+    "frac_of_max": 0.5509749256494364
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.4034813302899998,
+    "n_better": 153,
+    "frac_of_max": 0.6030044456950893
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.28138356969,
+    "n_better": 732,
+    "frac_of_max": 0.5505452566327015
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.445342053,
+    "n_better": 100,
+    "frac_of_max": 0.6209898661986337
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.48961515557,
+    "n_better": 61,
+    "frac_of_max": 0.6400117634609993
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.3884565505500002,
+    "n_better": 191,
+    "frac_of_max": 0.5965490630809599
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.39645740662,
+    "n_better": 169,
+    "frac_of_max": 0.5999866234356669
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.5363910425299998,
+    "n_better": 36,
+    "frac_of_max": 0.6601089797042554
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.63767735144,
+    "n_better": 14,
+    "frac_of_max": 0.7036265479416299
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.50718463574,
+    "n_better": 48,
+    "frac_of_max": 0.647560474243545
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.49868864356,
+    "n_better": 53,
+    "frac_of_max": 0.6439101791205796
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  }
+]

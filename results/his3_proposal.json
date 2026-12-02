@@ -1,0 +1,50 @@
+[
+  {
+    "source": "random",
+    "seed": 6,
+    "budget": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "local_fallbacks": 0
+  },
+  {
+    "source": "random",
+    "seed": 7,
+    "budget": 8000,
+    "best_found": 1.50113722863,
+    "n_better": 51,
+    "local_fallbacks": 0
+  },
+  {
+    "source": "local",
+    "seed": 6,
+    "budget": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "local_fallbacks": 7
+  },
+  {
+    "source": "local",
+    "seed": 7,
+    "budget": 8000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "local_fallbacks": 10
+  },
+  {
+    "source": "mixed",
+    "seed": 6,
+    "budget": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "local_fallbacks": 0
+  },
+  {
+    "source": "mixed",
+    "seed": 7,
+    "budget": 8000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "local_fallbacks": 0
+  }
+]

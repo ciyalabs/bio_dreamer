@@ -1,0 +1,1442 @@
+[
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 0,
+    "n_measured": 2000,
+    "best_found": 1.35647095298,
+    "n_better": 286,
+    "frac_of_max": 0.5828064808914706
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 1,
+    "n_measured": 2000,
+    "best_found": 1.45970760613,
+    "n_better": 81,
+    "frac_of_max": 0.6271620127140911
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 0,
+    "n_measured": 2000,
+    "best_found": 1.52873480326,
+    "n_better": 38,
+    "frac_of_max": 0.6568194836365299
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 1,
+    "n_measured": 2000,
+    "best_found": 1.59762141662,
+    "n_better": 23,
+    "frac_of_max": 0.686416552873194
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 0,
+    "n_measured": 2000,
+    "best_found": 1.52873480326,
+    "n_better": 38,
+    "frac_of_max": 0.6568194836365299
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 1,
+    "n_measured": 2000,
+    "best_found": 1.33526577255,
+    "n_better": 358,
+    "frac_of_max": 0.5736956948802207
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 0,
+    "n_measured": 2000,
+    "best_found": 1.52873480326,
+    "n_better": 38,
+    "frac_of_max": 0.6568194836365299
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 1,
+    "n_measured": 2000,
+    "best_found": 1.33526577255,
+    "n_better": 358,
+    "frac_of_max": 0.5736956948802207
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 0,
+    "n_measured": 4000,
+    "best_found": 1.45970760613,
+    "n_better": 81,
+    "frac_of_max": 0.6271620127140911
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 1,
+    "n_measured": 4000,
+    "best_found": 1.4034813302899998,
+    "n_better": 153,
+    "frac_of_max": 0.6030044456950893
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 0,
+    "n_measured": 4000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 1,
+    "n_measured": 4000,
+    "best_found": 1.59762141662,
+    "n_better": 23,
+    "frac_of_max": 0.686416552873194
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 0,
+    "n_measured": 4000,
+    "best_found": 1.64092524845,
+    "n_better": 13,
+    "frac_of_max": 0.7050220038653544
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 1,
+    "n_measured": 4000,
+    "best_found": 1.4328098754299998,
+    "n_better": 112,
+    "frac_of_max": 0.61560542778406
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 0,
+    "n_measured": 4000,
+    "best_found": 1.62104468296,
+    "n_better": 18,
+    "frac_of_max": 0.6964803374287049
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 1,
+    "n_measured": 4000,
+    "best_found": 1.445342053,
+    "n_better": 100,
+    "frac_of_max": 0.6209898661986337
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 0,
+    "n_measured": 8000,
+    "best_found": 1.52696527925,
+    "n_better": 39,
+    "frac_of_max": 0.656059209294602
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 1,
+    "n_measured": 8000,
+    "best_found": 1.44239573205,
+    "n_better": 101,
+    "frac_of_max": 0.6197239821480582
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 0,
+    "n_measured": 8000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 1,
+    "n_measured": 8000,
+    "best_found": 1.59762141662,
+    "n_better": 23,
+    "frac_of_max": 0.686416552873194
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 0,
+    "n_measured": 8000,
+    "best_found": 1.7990509629700002,
+    "n_better": 2,
+    "frac_of_max": 0.7729605697560531
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 1,
+    "n_measured": 8000,
+    "best_found": 1.48626238855,
+    "n_better": 63,
+    "frac_of_max": 0.6385712502352038
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 0,
+    "n_measured": 8000,
+    "best_found": 1.62104468296,
+    "n_better": 18,
+    "frac_of_max": 0.6964803374287049
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 1,
+    "n_measured": 8000,
+    "best_found": 1.45765931531,
+    "n_better": 84,
+    "frac_of_max": 0.6262819664720215
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 0,
+    "n_measured": 16000,
+    "best_found": 1.53822144622,
+    "n_better": 33,
+    "frac_of_max": 0.6608954109439632
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 1,
+    "n_measured": 16000,
+    "best_found": 1.5784904081400002,
+    "n_better": 25,
+    "frac_of_max": 0.6781969329074004
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 0,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 1,
+    "n_measured": 16000,
+    "best_found": 1.67518246956,
+    "n_better": 10,
+    "frac_of_max": 0.7197405869919438
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 0,
+    "n_measured": 16000,
+    "best_found": 1.7990509629700002,
+    "n_better": 2,
+    "frac_of_max": 0.7729605697560531
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 1,
+    "n_measured": 16000,
+    "best_found": 1.48626238855,
+    "n_better": 63,
+    "frac_of_max": 0.6385712502352038
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 0,
+    "n_measured": 16000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 1,
+    "n_measured": 16000,
+    "best_found": 1.68584603083,
+    "n_better": 8,
+    "frac_of_max": 0.7243221761545323
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 2,
+    "n_measured": 2000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 3,
+    "n_measured": 2000,
+    "best_found": 1.41502521208,
+    "n_better": 134,
+    "frac_of_max": 0.6079642637487505
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 2,
+    "n_measured": 2000,
+    "best_found": 1.41136863265,
+    "n_better": 139,
+    "frac_of_max": 0.6063932178041124
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 3,
+    "n_measured": 2000,
+    "best_found": 1.41502521208,
+    "n_better": 134,
+    "frac_of_max": 0.6079642637487505
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 2,
+    "n_measured": 2000,
+    "best_found": 1.41136863265,
+    "n_better": 139,
+    "frac_of_max": 0.6063932178041124
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 3,
+    "n_measured": 2000,
+    "best_found": 1.62104468296,
+    "n_better": 18,
+    "frac_of_max": 0.6964803374287049
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 2,
+    "n_measured": 2000,
+    "best_found": 1.50473828046,
+    "n_better": 49,
+    "frac_of_max": 0.6465093999771814
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 3,
+    "n_measured": 2000,
+    "best_found": 1.4917080618599998,
+    "n_better": 59,
+    "frac_of_max": 0.6409109786981784
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 2,
+    "n_measured": 4000,
+    "best_found": 1.42994966875,
+    "n_better": 114,
+    "frac_of_max": 0.6143765426493427
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 3,
+    "n_measured": 4000,
+    "best_found": 1.5013097893399998,
+    "n_better": 50,
+    "frac_of_max": 0.6450363519623858
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 2,
+    "n_measured": 4000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 3,
+    "n_measured": 4000,
+    "best_found": 1.4469542493799998,
+    "n_better": 99,
+    "frac_of_max": 0.621682544870941
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 2,
+    "n_measured": 4000,
+    "best_found": 1.7990509629700002,
+    "n_better": 2,
+    "frac_of_max": 0.7729605697560531
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 3,
+    "n_measured": 4000,
+    "best_found": 1.62104468296,
+    "n_better": 18,
+    "frac_of_max": 0.6964803374287049
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 2,
+    "n_measured": 4000,
+    "best_found": 1.50473828046,
+    "n_better": 49,
+    "frac_of_max": 0.6465093999771814
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 3,
+    "n_measured": 4000,
+    "best_found": 1.4917080618599998,
+    "n_better": 59,
+    "frac_of_max": 0.6409109786981784
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 2,
+    "n_measured": 8000,
+    "best_found": 1.51399567574,
+    "n_better": 46,
+    "frac_of_max": 0.6504868312325321
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 3,
+    "n_measured": 8000,
+    "best_found": 1.42041467388,
+    "n_better": 124,
+    "frac_of_max": 0.6102798409888356
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 2,
+    "n_measured": 8000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 3,
+    "n_measured": 8000,
+    "best_found": 1.4469542493799998,
+    "n_better": 99,
+    "frac_of_max": 0.621682544870941
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 2,
+    "n_measured": 8000,
+    "best_found": 1.7990509629700002,
+    "n_better": 2,
+    "frac_of_max": 0.7729605697560531
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 3,
+    "n_measured": 8000,
+    "best_found": 1.62104468296,
+    "n_better": 18,
+    "frac_of_max": 0.6964803374287049
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 2,
+    "n_measured": 8000,
+    "best_found": 1.5371119594799998,
+    "n_better": 34,
+    "frac_of_max": 0.6604187210000211
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 3,
+    "n_measured": 8000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 2,
+    "n_measured": 16000,
+    "best_found": 1.50473828046,
+    "n_better": 49,
+    "frac_of_max": 0.6465093999771814
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 3,
+    "n_measured": 16000,
+    "best_found": 1.67518246956,
+    "n_better": 10,
+    "frac_of_max": 0.7197405869919438
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 2,
+    "n_measured": 16000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 3,
+    "n_measured": 16000,
+    "best_found": 1.6470591173,
+    "n_better": 12,
+    "frac_of_max": 0.7076574149007804
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 2,
+    "n_measured": 16000,
+    "best_found": 1.7990509629700002,
+    "n_better": 2,
+    "frac_of_max": 0.7729605697560531
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 3,
+    "n_measured": 16000,
+    "best_found": 1.64092524845,
+    "n_better": 13,
+    "frac_of_max": 0.7050220038653544
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 2,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 3,
+    "n_measured": 16000,
+    "best_found": 1.6470591173,
+    "n_better": 12,
+    "frac_of_max": 0.7076574149007804
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.28737148846,
+    "n_better": 676,
+    "frac_of_max": 0.5531179603522622
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.26525544379,
+    "n_better": 915,
+    "frac_of_max": 0.5436158223691047
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.33462050923,
+    "n_better": 362,
+    "frac_of_max": 0.573418458096085
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.43605929728,
+    "n_better": 110,
+    "frac_of_max": 0.6170015388538695
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.3884565505500002,
+    "n_better": 191,
+    "frac_of_max": 0.5965490630809599
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.28238361612,
+    "n_better": 722,
+    "frac_of_max": 0.5509749256494364
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 4,
+    "n_measured": 2000,
+    "best_found": 1.4034813302899998,
+    "n_better": 153,
+    "frac_of_max": 0.6030044456950893
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 5,
+    "n_measured": 2000,
+    "best_found": 1.28138356969,
+    "n_better": 732,
+    "frac_of_max": 0.5505452566327015
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.445342053,
+    "n_better": 100,
+    "frac_of_max": 0.6209898661986337
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.48961515557,
+    "n_better": 61,
+    "frac_of_max": 0.6400117634609993
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.3884565505500002,
+    "n_better": 191,
+    "frac_of_max": 0.5965490630809599
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.39645740662,
+    "n_better": 169,
+    "frac_of_max": 0.5999866234356669
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 4,
+    "n_measured": 4000,
+    "best_found": 1.5363910425299998,
+    "n_better": 36,
+    "frac_of_max": 0.6601089797042554
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 5,
+    "n_measured": 4000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.63767735144,
+    "n_better": 14,
+    "frac_of_max": 0.7036265479416299
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 4,
+    "n_measured": 8000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 5,
+    "n_measured": 8000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.50718463574,
+    "n_better": 48,
+    "frac_of_max": 0.647560474243545
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.49868864356,
+    "n_better": 53,
+    "frac_of_max": 0.6439101791205796
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 4,
+    "n_measured": 16000,
+    "best_found": 1.7037970650799998,
+    "n_better": 7,
+    "frac_of_max": 0.7320348212919906
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 5,
+    "n_measured": 16000,
+    "best_found": 1.7341178162200002,
+    "n_better": 6,
+    "frac_of_max": 0.7450621037642532
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 6,
+    "n_measured": 2000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 7,
+    "n_measured": 2000,
+    "best_found": 1.33610713265,
+    "n_better": 352,
+    "frac_of_max": 0.5740571844631464
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 6,
+    "n_measured": 2000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 7,
+    "n_measured": 2000,
+    "best_found": 1.39603231869,
+    "n_better": 171,
+    "frac_of_max": 0.5998039848026697
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 6,
+    "n_measured": 2000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 7,
+    "n_measured": 2000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 6,
+    "n_measured": 2000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 7,
+    "n_measured": 2000,
+    "best_found": 1.39250101144,
+    "n_better": 182,
+    "frac_of_max": 0.5982867619334312
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 6,
+    "n_measured": 4000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 7,
+    "n_measured": 4000,
+    "best_found": 1.39873564535,
+    "n_better": 164,
+    "frac_of_max": 0.6009654665829861
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 6,
+    "n_measured": 4000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 7,
+    "n_measured": 4000,
+    "best_found": 1.47470971095,
+    "n_better": 67,
+    "frac_of_max": 0.6336076530699728
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 6,
+    "n_measured": 4000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 7,
+    "n_measured": 4000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 6,
+    "n_measured": 4000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 7,
+    "n_measured": 4000,
+    "best_found": 1.66112991882,
+    "n_better": 11,
+    "frac_of_max": 0.7137029216616718
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 6,
+    "n_measured": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 7,
+    "n_measured": 8000,
+    "best_found": 1.38683968699,
+    "n_better": 195,
+    "frac_of_max": 0.5958543791591145
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 6,
+    "n_measured": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 7,
+    "n_measured": 8000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 6,
+    "n_measured": 8000,
+    "best_found": 1.68584603083,
+    "n_better": 8,
+    "frac_of_max": 0.7243221761545323
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 7,
+    "n_measured": 8000,
+    "best_found": 1.5156151211500002,
+    "n_better": 44,
+    "frac_of_max": 0.651182624443824
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 6,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 7,
+    "n_measured": 8000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 6,
+    "n_measured": 16000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 7,
+    "n_measured": 16000,
+    "best_found": 1.50718463574,
+    "n_better": 48,
+    "frac_of_max": 0.647560474243545
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 6,
+    "n_measured": 16000,
+    "best_found": 1.68552633892,
+    "n_better": 9,
+    "frac_of_max": 0.7241848208233125
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 7,
+    "n_measured": 16000,
+    "best_found": 1.68584603083,
+    "n_better": 8,
+    "frac_of_max": 0.7243221761545323
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 6,
+    "n_measured": 16000,
+    "best_found": 1.68584603083,
+    "n_better": 8,
+    "frac_of_max": 0.7243221761545323
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 7,
+    "n_measured": 16000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 6,
+    "n_measured": 16000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 7,
+    "n_measured": 16000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 8,
+    "n_measured": 2000,
+    "best_found": 1.3867443363299998,
+    "n_better": 196,
+    "frac_of_max": 0.5958134118369001
+  },
+  {
+    "strategy": "random",
+    "budget": 2000,
+    "seed": 9,
+    "n_measured": 2000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 8,
+    "n_measured": 2000,
+    "best_found": 1.3653208902200002,
+    "n_better": 247,
+    "frac_of_max": 0.5866088481796339
+  },
+  {
+    "strategy": "exploit",
+    "budget": 2000,
+    "seed": 9,
+    "n_measured": 2000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 8,
+    "n_measured": 2000,
+    "best_found": 1.45345754103,
+    "n_better": 87,
+    "frac_of_max": 0.6244766780681326
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 2000,
+    "seed": 9,
+    "n_measured": 2000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 8,
+    "n_measured": 2000,
+    "best_found": 1.29670509218,
+    "n_better": 591,
+    "frac_of_max": 0.5571281344928426
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 2000,
+    "seed": 9,
+    "n_measured": 2000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 8,
+    "n_measured": 4000,
+    "best_found": 1.36407676518,
+    "n_better": 254,
+    "frac_of_max": 0.5860743110155623
+  },
+  {
+    "strategy": "random",
+    "budget": 4000,
+    "seed": 9,
+    "n_measured": 4000,
+    "best_found": 1.6470591173,
+    "n_better": 12,
+    "frac_of_max": 0.7076574149007804
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 8,
+    "n_measured": 4000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 4000,
+    "seed": 9,
+    "n_measured": 4000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 8,
+    "n_measured": 4000,
+    "best_found": 1.5363910425299998,
+    "n_better": 36,
+    "frac_of_max": 0.6601089797042554
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 4000,
+    "seed": 9,
+    "n_measured": 4000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 8,
+    "n_measured": 4000,
+    "best_found": 1.48086545072,
+    "n_better": 64,
+    "frac_of_max": 0.6362524609257959
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 4000,
+    "seed": 9,
+    "n_measured": 4000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 8,
+    "n_measured": 8000,
+    "best_found": 1.7578076124700002,
+    "n_better": 5,
+    "frac_of_max": 0.7552404026472238
+  },
+  {
+    "strategy": "random",
+    "budget": 8000,
+    "seed": 9,
+    "n_measured": 8000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 8,
+    "n_measured": 8000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 8000,
+    "seed": 9,
+    "n_measured": 8000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 8,
+    "n_measured": 8000,
+    "best_found": 1.5363910425299998,
+    "n_better": 36,
+    "frac_of_max": 0.6601089797042554
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 8000,
+    "seed": 9,
+    "n_measured": 8000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 8,
+    "n_measured": 8000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 8000,
+    "seed": 9,
+    "n_measured": 8000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 8,
+    "n_measured": 16000,
+    "best_found": 1.63676708808,
+    "n_better": 15,
+    "frac_of_max": 0.7032354541372543
+  },
+  {
+    "strategy": "random",
+    "budget": 16000,
+    "seed": 9,
+    "n_measured": 16000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 8,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "exploit",
+    "budget": 16000,
+    "seed": 9,
+    "n_measured": 16000,
+    "best_found": 1.83892267814,
+    "n_better": 1,
+    "frac_of_max": 0.7900914150235354
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 8,
+    "n_measured": 16000,
+    "best_found": 1.64092524845,
+    "n_better": 13,
+    "frac_of_max": 0.7050220038653544
+  },
+  {
+    "strategy": "ucb-1",
+    "budget": 16000,
+    "seed": 9,
+    "n_measured": 16000,
+    "best_found": 1.7986003553799998,
+    "n_better": 3,
+    "frac_of_max": 0.7727669666249177
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 8,
+    "n_measured": 16000,
+    "best_found": 2.32748090053,
+    "n_better": 0,
+    "frac_of_max": 1.0
+  },
+  {
+    "strategy": "ucb-2",
+    "budget": 16000,
+    "seed": 9,
+    "n_measured": 16000,
+    "best_found": 1.5594042553299998,
+    "n_better": 27,
+    "frac_of_max": 0.6699965851384223
+  }
+]
