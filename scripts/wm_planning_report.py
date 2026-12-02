@@ -97,6 +97,31 @@ def main() -> None:
         if v:
             T.append(f"| {h} | {np.mean([x['pearson'] for x in v]):+.3f} | "
                      f"{np.mean([x['rmse'] / max(x['true_sd'], 1e-9) for x in v]):.2f} |")
+    # the comparison that matters: did any of this beat where the search started?
+    tb = float(np.mean([c["train_best"] for c in cells]))
+    rb = float(np.mean([c["ref_best"] for c in cells]))
+    best_arm = max(ORDER, key=lambda k: np.mean([r["true_fitness"] for r in rows
+                                                 if r["key"] == k])
+                   if any(r["key"] == k for r in rows) else -1e9)
+    ba = float(np.mean([r["true_fitness"] for r in rows if r["key"] == best_arm]))
+    T += ["", "## Did any of it beat the variant it started from?", "",
+          f"Every arm starts from the best of the 4,000 measured variants, whose true "
+          f"fitness averages **{tb:+.3f}**. The best arm, `{best_arm}`, returns "
+          f"**{ba:+.3f}**. A fresh sample of 20,000 random variants contains one at "
+          f"**{rb:+.3f}**.", ""]
+    if ba < tb:
+        T += [f"So **no planning arm improves on its own starting point** — the best of "
+              f"them ends {tb - ba:.3f} below it — and none comes within {rb - ba:.3f} of "
+              "what redrawing the library would have handed over for free. Every arm does "
+              "land in the top 0.1% of the reference sample, which is the number a paper "
+              "would normally report, and which is why `pct of ref` above is a misleading "
+              "way to read this table: the whole top sliver is reachable by accident at "
+              "this scale, and 'beats 99.9% of a random sample' describes the sliver "
+              "rather than the method.", ""]
+    else:
+        T += [f"The best arm does improve on its starting point, by {ba - tb:.3f}, though "
+              f"it remains {rb - ba:.3f} short of the best of a fresh 20,000-variant "
+              "sample.", ""]
     T += ["", f"Reference: best of 20,000 random = "
           f"{np.mean([c['ref_best'] for c in cells]):+.3f}; best measured variant every "
           f"search starts from = {np.mean([c['train_best'] for c in cells]):+.3f}.", ""]
