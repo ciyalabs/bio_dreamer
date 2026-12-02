@@ -45,23 +45,33 @@ def agg(sub) -> dict | None:
     """One (assay, pool, budget) cell, averaged over seeds."""
     if not sub:
         return None
-    out = {"ratios": [], "rnd": [], "best": [], "rho": []}
+    out = {"ratios": [], "rnd": [], "rndf": [], "best": [], "rho": []}
     for seed in sorted({r["seed"] for r in sub}):
         c = [r for r in sub if r["seed"] == seed]
         rnd = [r["precision_at_100"] for r in c if r["method"] == "random-screen"]
-        mod = [r["precision_at_100"] for r in c if r["method"] != "random-screen"]
-        rho = [r["rho"] for r in c if r["method"] != "random-screen" and r["rho"] == r["rho"]]
+        rndf = [r["precision_at_100"] for r in c
+                if r["method"] == "random-screen-fair"]
+        mod = [r["precision_at_100"] for r in c
+               if not r["method"].startswith("random-screen")]
+        rho = [r["rho"] for r in c
+               if not r["method"].startswith("random-screen") and r["rho"] == r["rho"]]
         if not rnd or not mod:
             continue
         out["rnd"].append(rnd[0])
+        if rndf:
+            out["rndf"].append(rndf[0])
         out["best"].append(max(mod))
         if rho:
             out["rho"].append(max(rho))
-        out["ratios"].append(max(mod) / rnd[0] if rnd[0] > 0 else np.nan)
+        # the honest denominator where it exists: screening given the model's TOTAL reads
+        den = rndf[0] if rndf else rnd[0]
+        out["ratios"].append(max(mod) / den if den > 0 else np.nan)
     if not out["best"]:
         return None
     finite = [x for x in out["ratios"] if x == x]
-    return {"random": float(np.mean(out["rnd"])), "best": float(np.mean(out["best"])),
+    return {"random": float(np.mean(out["rnd"])),
+            "random_fair": float(np.mean(out["rndf"])) if out["rndf"] else np.nan,
+            "best": float(np.mean(out["best"])),
             "ratio": float(np.mean(finite)) if finite else np.nan,
             "rho": float(np.mean(out["rho"])) if out["rho"] else np.nan,
             "n": len(out["best"])}
@@ -72,7 +82,8 @@ def fmt_ratio(c) -> str:
         return "—"
     if c["ratio"] != c["ratio"]:
         return "n/a†" if c["best"] > 0 else "—"
-    s = f"{c['ratio']:.1f}x" + ("†" if c["random"] < 0.01 else "")
+    den = c["random_fair"] if c["random_fair"] == c["random_fair"] else c["random"]
+    s = f"{c['ratio']:.1f}x" + ("†" if den < 0.01 else "")
     return f"**{s}**" if c["ratio"] >= 1 else s
 
 
@@ -100,8 +111,12 @@ def main() -> None:
          "with the pool, so the top 100 becomes a rarer target at the same budget. This "
          "asks what happens when you insist on ranking an entire measured library rather "
          "than a library you could actually synthesise.", "",
-         "A dagger marks a cell where random screening scored below 0.01, so the ratio is "
-         "a small-denominator artefact; read the absolute numbers instead.", ""]
+         "**The denominator is `random-screen-fair`** wherever it exists: screening "
+         "given B + 100 reads, which is what a model actually spends once its 100 "
+         "unmeasured nominations are confirmed. Comparing at B alone quietly favours the "
+         "model, and at B = 96 it hides a doubling of its true cost. A dagger marks a "
+         "cell where the denominator fell below 0.01, so the ratio is a small-denominator "
+         "artefact and the absolute numbers are what to read.", ""]
 
     # ---- the fixed-pool sweep across assays: learnability, effect (b)
     # one table per pool size that spans enough assays to say anything

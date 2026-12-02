@@ -512,11 +512,15 @@ of absolute precision@100, over all cells:
 What governs it is the **ratio of candidate-pool size to measurement budget**, which
 degrades both methods and degrades screening nearly twice as fast; the **mutation-order
 composition of the library**, which sets the ceiling the model can reach at all; and the
-**model class**, which is what the original HIS3 reading actually turned on. At HIS3's full
-496,137-variant library and B = 1,536 the additive one-hot model scores 0.000 and loses to
-random screening, while the exact pairwise kernel scores 0.015 and beats it — both are
-near-useless in absolute terms, but the ordering that produced "random screening wins"
-reverses once the model class is the strongest affordable one. GB1-Olson
+**model class**, which matters everywhere except at HIS3's full library, where nothing
+matters. There, every method sits on the floor: across additive one-hot, rank-32
+factorised and the exact pairwise kernel, at budgets from 96 to 6,144, precision@100 spans
+0.000 to 0.016 — nought to one-and-a-half variants out of a hundred. The two independent
+runs of the pairwise kernel there disagree by 0.005 (half a variant), which is the scale of
+the differences being compared. **So "random screening beats every model-guided method at
+171 positions" should not be restated as its opposite either.** The correct reading is that
+at a pool/budget of 323 no method, model-based or not, finds anything, and the ordering
+among them is noise. The regime, not the ranking, is the finding. GB1-Olson
 (55 positions) holds global ρ at +0.92 → +0.90 while its pool grows 16× and its
 precision only falls 0.943 → 0.673; HIS3 (171 positions, orders 1–28) sits at ρ +0.77 and
 falls 0.110 → 0.017 over the same range.

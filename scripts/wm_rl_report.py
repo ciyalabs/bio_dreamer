@@ -70,11 +70,17 @@ def main() -> None:
     dec = [r["cost_enc_equiv"] for r in rows if r["arm"] == "actor-decoded"]
     T += ["", "## What imagination buys, and whether it is worth buying", ""]
     if lat and dec:
+        fl = [r["true_fitness"] for r in rows if r["arm"] == "actor-latent"]
+        fd = [r["true_fitness"] for r in rows if r["arm"] == "actor-decoded"]
+        gap = np.mean(fl) - np.mean(fd)
         T.append(f"Imagined training costs {np.mean(dec) / np.mean(lat):.0f}x less than "
                  "re-encoded training "
                  f"({np.mean(lat):,.0f} against {np.mean(dec):,.0f} encoder-equivalents) "
-                 "and reaches a policy of the same quality. The world model delivers "
-                 "exactly what it promises.")
+                 f"and gives up {abs(gap):.3f} true fitness for it "
+                 f"({np.mean(fl):+.3f} against {np.mean(fd):+.3f}), which is "
+                 f"{abs(gap) / max(np.std(fl + fd), 1e-9):.2f} of the spread across these "
+                 "arms and seeds. So the world model does deliver its promise: nearly the "
+                 "same policy, for a small fraction of the compute.")
     g = [r["true_fitness"] for r in rows if r["arm"] == "search-greedy-direct"]
     ba = max((np.mean([r["true_fitness"] for r in rows if r["arm"] == a])
               for a in ORDER if a.startswith("actor")

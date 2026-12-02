@@ -914,8 +914,8 @@ phases:
     - id: wm_planning
       name: Cost-quality frontier over exact and latent search, plus rollout fidelity vs horizon
     outputs:
+    - results/wm_planning.md
     - results/wm_planning_d128.md
-    - results/wm_planning_d256.md
   - id: '10.3'
     name: An actor trained inside the latent model
     size: M
@@ -926,6 +926,7 @@ phases:
     - id: wm_rl
       name: actor-latent vs actor-decoded vs actor-direct, against exact search and random screening
     outputs:
+    - results/wm_rl.md
     - results/wm_rl_d64.md
     - results/wm_rl_d128.md
   - id: '10.4'
@@ -938,7 +939,7 @@ phases:
     - id: wm_real
       name: The five arms on HIS3, 171 positions, against additive ridge and factorised rank-32
     outputs:
-    - results/wm_real_d128_s0.md
+    - results/wm_real.md
 - id: '11'
   name: Re-pricing published methods (added 2026-12-02)
   why: 'MLDE and directed-evolution baselines are not compared in the same currency. MLDE spends its

@@ -45,7 +45,10 @@ def cell(rows, **where):
     sub = [r for r in rows if all(r[k] == v for k, v in where.items())]
     if not sub:
         return None
-    rnd = [r["precision_at_100"] for r in sub if r["method"] == "random-screen"]
+    fair = [r["precision_at_100"] for r in sub
+            if r["method"] == "random-screen-fair"]
+    rnd = fair if fair else [r["precision_at_100"] for r in sub
+                             if r["method"] == "random-screen"]
     best = max((np.mean([r["precision_at_100"] for r in sub
                          if r["method"] == m and r["model"] == o])
                 for m in MODELLED for o in ("order1", "order2")

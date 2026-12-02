@@ -103,6 +103,16 @@ def run_methods(S, y, B, rng, orders=(1, 2)) -> list[dict]:
     out.append({"method": "random-screen", "model": "—", "rho": float("nan"),
                 **grade(nom, B, True)})
 
+    # Random screening given the model's TOTAL read cost. A model nominates 100 unmeasured
+    # variants, so delivering a protein costs it B + 100 reads while screening's
+    # nominations are already measured. Comparing at B alone quietly favours the model,
+    # and at B = 96 it hides a doubling of its true cost. This arm is the honest
+    # denominator: screening with exactly the reads the model really spends.
+    idx2 = rng.permutation(n)[:B + TOPN]
+    nom2 = idx2[np.argsort(-y[idx2])[:TOPN]]
+    out.append({"method": "random-screen-fair", "model": "—", "rho": float("nan"),
+                **grade(nom2, B + TOPN, True)})
+
     # one-shot: one random training set, shared by both model classes so they are paired
     tr = rng.permutation(n)[:B]
     Mcol = matches(S, S[tr])
