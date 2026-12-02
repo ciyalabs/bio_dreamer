@@ -240,3 +240,121 @@ every source with its licence and hashes; `data/` itself is gitignored and rebui
 `scripts/audit_landscapes.py`. GPU work ran on rented A40s — `RENTAL_PLAN.md`.
 
 `STUDY_GUIDE.md` is the ordered reading list for understanding the project in depth.
+
+---
+
+## 10. The reward-model investigation (2026-12-01/02)
+
+Eleven experiments run after the report above was written, prompted by one instruction:
+*fix the reward model, it is the weak part.* They cost **$1.72 + ~$1** of rented GPU and
+changed what the project's central negative result means. Everything below cites a file in
+`results/`; `STUDY_GUIDE.md` Tier 2b lists them in reading order.
+
+### 10.1 The project was scored on the wrong quantity
+
+H1's gate is **global Spearman**. A planner only ever reads the **top** of the list. These
+are not the same, and choosing between models on the first one *inverts* the answer:
+
+| GB1, same data | global ρ | precision@100 |
+|---|---:|---:|
+| additive | **0.495** | 0.077 |
+| pairwise | 0.299 | **0.227** |
+
+Reproduced four times: on GB1/TrpB4 (`reward_precision.md`), across six feature sets
+(`representation_precision.md`), on 6 of 9 real-landscape cells
+(`real_landscape_factorisation.md`), and most starkly on HIS3, where ρ = 0.83 came with
+precision **at chance** (`his3_mlp.md`). **That single substitution explains how H1 passed
+at 0.574 while `surrogate_exact` found nothing.** They were measuring different things.
+
+### 10.2 What accuracy planning needs, and what it costs
+
+`surrogate_fidelity.md` dialled a synthetic surrogate's quality and found that a model
+whose top-100 contains **5–10** of the true top-100 beats both greedy and the additive
+null. The planner's own GP sat at **0.047**. A pairwise interaction model — no neural
+network — reaches **0.227** on GB1 and **0.503** at 8,000 measurements.
+
+`dimension_sweep.md` then found planning only pays once the variable region is large
+enough: greedy costs `n × 19` reads per step, so a 2,000-read budget buys 26 steps at four
+sites and **one** at sixty-four. Translated into the right currency by
+`precision_translation.md`, planning needs **precision@100 ≈ 0.35**, which GB1 and TrpB4
+exceed.
+
+### 10.3 The encoder is not carrying the reward model
+
+Adding the frozen 1280-d SaProt embedding to pairwise one-hot moves precision@100 by
+**exactly zero** (0.227 → 0.227). The registered MSA-Transformer prior — the strongest
+single component Phase 2 found, worth +0.096 on H1 — scores **0.000** at the top.
+Cross-protein transfer scores **0.002** with *negative* ρ on three of seven assays.
+
+### 10.4 The real ceiling is combinatorial, and nothing architectural moves it
+
+HIS3's top-100 carry **5–9 simultaneous mutations** across 171 positions. There are
+**7.5 × 10¹¹** order-7 position combinations against **32,000** measurements. An MLP that
+can represent interactions of any order reaches ρ = 0.83 and finds the top 100 at about
+**three times chance** — the same as an additive model. Not the encoder, not the model
+class, not the data budget: **random sampling cannot cover the interaction space.**
+
+This also explains the four-site successes rather than contradicting them. GB1 has 2,400
+pairwise terms against 8,000 samples, so its interaction space is *fully observable*. The
+small landscapes were never evidence that the approach scales.
+
+### 10.5 What does work: choosing what to measure
+
+160 campaigns on HIS3, 10 seeds (`his3_active_full.md`). Measured as how many of 496,137
+variants beat the best one found — lower is better:
+
+| budget | random | exploit | ucb-1 |
+|---:|---:|---:|---:|
+| 2,000 | 165 | 122 | 66 |
+| 4,000 | 90 | **8** | 27 |
+| 8,000 | 33 | **6** | 13 |
+| 16,000 | 30 | **6** | 4 |
+
+Three results the earlier three-seed version could not give. Adaptive sampling needs a
+**minimum budget** — at 2,000 it wins on 5–6 of 10 seeds, a coin flip, and from 4,000 on
+it wins 8–9 of 10. **Pure exploitation beats information-seeking** at every budget but the
+largest, which is against the usual intuition and retires an earlier "UCB found the
+optimum" reading as variance. And **random barely improves with budget** (33 → 30 from
+8,000 to 16,000) while adaptive sits at 6.
+
+> **Ranking a landscape requires covering it. Finding a good variant does not** — each
+> round only has to be right about where to look next, and the next measurement corrects
+> the error. That is why a model whose precision@100 is near chance still drives a
+> campaign to the 6th-best variant out of half a million, and it is the first result in
+> this project that *supports* the proposal's architecture rather than narrowing it.
+
+### 10.6 What this changes in the paper
+
+**The claim is right and under-scoped.** "The planning advantage is bounded by surrogate
+accuracy, not by search" holds. The bound has a second term the paper does not state: the
+**size of the variable region**, which every landscape used holds at three or four. A
+negative result measured only there cannot distinguish *planning does not help* from
+*planning was not given anything to do*.
+
+**A methodological finding worth its own section.** Restricting evaluation to measured
+variants makes brute force artificially cheap: on HIS3 a greedy step costs 12 oracle reads
+on the benchmark and would cost 3,249 in a real campaign, because the neighbours would have
+to be synthesised. Published planner-versus-baseline comparisons are biased against the
+planner by construction.
+
+**And the train–propose–test–retrain loop stops being a convenience.** It is the mechanism
+that makes an uncoverable landscape searchable, and §10.5 prices it.
+
+### 10.7 Claims of mine that these experiments killed
+
+Recorded because the commits contain the wrong versions, and because the pattern is the
+point: five of the day's conclusions were mine and did not survive contact with the next
+measurement.
+
+| claim | what killed it |
+|---|---|
+| "Planning loses to greedy even in its own regime" | budgets were unspent; both walks stopped for unrelated reasons |
+| "No dataset is large enough" | HIS3: 496,137 variants, 171 positions, already in the repo |
+| "DHFR is a 9-position protein landscape" | nine *nucleotides*; `DATA_REGISTER.md` already said so |
+| "Low-rank factorisation is refuted" | Potts-specific; the gap vanishes on real proteins |
+| "The limit is model class" | an any-order MLP fails identically |
+
+Four bugs of mine also produced numbers that were reported before being caught: a noise
+model that inverted its own axis, a landscape loaded without its registered depth filter, an
+unbounded walk that spun for 16 minutes, and a greedy baseline that could not read its own
+measurements.
