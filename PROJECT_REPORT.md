@@ -810,12 +810,12 @@ reported beside it, labelled:
 | pool | tier | assays | cells won | variable positions |
 |---:|---|---:|---:|---|
 | 5,000 | **combinatorial (order > 2)** | 10 | **30/30** | 4 – 237 |
-| 20,000 | **combinatorial (order > 2)** | 8 | **19/20** | 4 – 237 |
+| 20,000 | **combinatorial (order > 2)** | 8 | **21/22** | 4 – 237 |
 | 5,000 | **double mutants (order = 2)** | 10 | **30/30** | 34 – 187 |
 | 20,000 | **double mutants (order = 2)** | 5 | **10/10** | 55 – 187 |
 | 5,000 | single mutants only (*not design*) | 48 | 129/144 | 266 – 1,368 |
 
-**Model-guided selection beats honest screening in 89 of the 90 multi-mutant cells**, across
+**Model-guided selection beats honest screening in 91 of the 92 multi-mutant cells**, across
 every one of the twenty assays ProteinGym contains at this size with more than one
 substitution per variant.
 
