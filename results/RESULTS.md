@@ -2,8 +2,8 @@
 
 _Generated from `plan.yaml` (`f95f9d4f9b01`). Do not edit by hand; regenerate with `bdtrack export`._
 
-- Steps complete: **23/39**
-- Runs recorded: **1793** (4 failed, 412 from a dirty tree)
+- Steps complete: **24/39**
+- Runs recorded: **1807** (5 failed, 412 from a dirty tree)
 - Gates open: **0** · steps missing pre-registration: **0**
 
 ## Phase 0 — Groundwork
@@ -320,11 +320,23 @@ _Generated from `plan.yaml` (`f95f9d4f9b01`). Do not edit by hand; regenerate wi
 
 ## Phase 2 — Reward head
 
-### 2.1 — Implement and train the reward head · `partial`
-- Pending: `trainability_screen`
+### 2.1 — Implement and train the reward head · `complete`
 
 | Run | Experiment | Variant | Metrics | Code |
 |---|---|---|---|---|
+| `a5ea4e81` | trainability_screen | model=gp_structure_kernel, role=H1 sensitivity, seed=0 | delta_from_exclusion=0.03851, n_assays_registered=11, n_assays_trainable=9, spearman_mean_registered_11=0.5741, spearman_mean_trainable_9=0.6127 | 22d451a |
+| `e0b84289` | trainability_screen | model=gp_zeroshot_mean, role=H1 sensitivity, seed=0 | delta_from_exclusion=0.05103, n_assays_registered=11, n_assays_trainable=9, spearman_mean_registered_11=0.5247, spearman_mean_trainable_9=0.5757 | 22d451a |
+| `6d98320a` | trainability_screen | assay=SPG1_STRSG_Wu_2016, seed=0 | n_train=300, oof_spearman=0.6804, train_score_sd=0.5587, trainable=1 | 22d451a |
+| `bc7a3a3e` | trainability_screen | assay=Q8WTC7_9CNID_Somermeyer_2022, seed=0 | n_train=300, oof_spearman=-0.01181, train_score_sd=3218, trainable=0 | 22d451a |
+| `3b4ce14b` | trainability_screen | assay=Q6WV12_9MAXI_Somermeyer_2022, seed=0 | n_train=300, oof_spearman=0.1309, train_score_sd=5682, trainable=1 | 22d451a |
+| `717e38a8` | trainability_screen | assay=PHOT_CHLRE_Chen_2023, seed=0 | n_train=300, oof_spearman=0.5359, train_score_sd=0.3313, trainable=1 | 22d451a |
+| `365f4988` | trainability_screen | assay=HIS7_YEAST_Pokusaeva_2019, seed=0 | n_train=300, oof_spearman=0.2686, train_score_sd=0.249, trainable=1 | 22d451a |
+| `23c5cda6` | trainability_screen | assay=GFP_AEQVI_Sarkisyan_2016, seed=0 | n_train=300, oof_spearman=0.2867, train_score_sd=0.6687, trainable=1 | 22d451a |
+| `3767d7af` | trainability_screen | assay=GCN4_YEAST_Staller_2018, seed=0 | n_train=88, oof_spearman=-0.1201, train_score_sd=0.3154, trainable=0 | 22d451a |
+| `b12509ca` | trainability_screen | assay=F7YBW8_MESOW_Ding_2023, seed=0 | n_train=166, oof_spearman=0.6394, train_score_sd=0.2823, trainable=1 | 22d451a |
+| `9f8c5ca8` | trainability_screen | assay=F7YBW8_MESOW_Aakre_2015, seed=0 | n_train=300, oof_spearman=0.8645, train_score_sd=0.3649, trainable=1 | 22d451a |
+| `14e2c720` | trainability_screen | assay=D7PM05_CLYGR_Somermeyer_2022, seed=0 | n_train=300, oof_spearman=0.1433, train_score_sd=1.198e+04, trainable=1 | 22d451a |
+| `54ba2bd7` | trainability_screen | assay=CAPSD_AAV2S_Sinai_2021, seed=0 | n_train=300, oof_spearman=0.5483, train_score_sd=3.224, trainable=1 | 22d451a |
 | `3b078aab` | fitness_training | backbone=westlake-repl/SaProt_650M_AF2, depth_aware=True, depth_transform=linear, equal_order_frac=0.0, instance=benchmark, seed=0, target=fitness | chance_spearman_max_abs=0.4948, chance_spearman_mean_abs=0.2913, depth_aware=1, depth_beta=0.6004, depth_beta_init=0.6931, epochs=300, equal_order_frac=0, final_loss=0.4437, frac_assays_positive=1, init_seed=0, n_assays=11, n_assays_above_chance=8, n_assays_beating_order_only=8, n_pairs_equal_order=3.531e+05, n_pairs_total=4.19e+05, n_test_variants=9.432e+05, n_train_rows=2954, order_only_spearman_max_abs=0.5046, order_only_spearman_mean_abs=0.3034, spearman_mean=0.3928, spearman_median=0.3927, spearman_min=0.00339, spearman_p10=0.1951, spearman_p90=0.5309, spearman_seq_only_mean=0.2765, within_order_mean=0.2129 | f38cf6c ⚠dirty |
 | `9f59b99d` | fitness_training | backbone=westlake-repl/SaProt_650M_AF2, depth_aware=True, depth_transform=log, equal_order_frac=0.0, instance=planning, seed=0, target=fitness | chance_spearman_max_abs=0.4544, chance_spearman_mean_abs=0.3015, depth_aware=1, depth_beta=0.7141, epochs=300, equal_order_frac=0, final_loss=0.4377, frac_assays_positive=0.8571, init_seed=0, n_assays=7, n_assays_above_chance=5, n_assays_beating_order_only=4, n_pairs_equal_order=2.298e+05, n_pairs_total=2.716e+05, n_test_variants=2.851e+05, n_train_rows=1888, order_only_spearman_max_abs=0.4639, order_only_spearman_mean_abs=0.3119, spearman_mean=0.2951, spearman_median=0.3893, spearman_min=-0.01022, spearman_p10=-4.334e-05, spearman_p90=0.4783, spearman_seq_only_mean=0.2412, within_order_mean=0.1597 | f38cf6c ⚠dirty |
 | `60107554` | fitness_training | backbone=westlake-repl/SaProt_650M_AF2, depth_aware=True, depth_transform=linear, equal_order_frac=0.0, instance=planning, seed=0, target=fitness | chance_spearman_max_abs=0.4544, chance_spearman_mean_abs=0.3015, depth_aware=1, depth_beta=0.6271, epochs=300, equal_order_frac=0, final_loss=0.4434, frac_assays_positive=1, init_seed=0, n_assays=7, n_assays_above_chance=5, n_assays_beating_order_only=5, n_pairs_equal_order=2.298e+05, n_pairs_total=2.716e+05, n_test_variants=2.851e+05, n_train_rows=1888, order_only_spearman_max_abs=0.4639, order_only_spearman_mean_abs=0.3119, spearman_mean=0.3836, spearman_median=0.4131, spearman_min=0.09878, spearman_p10=0.1481, spearman_p90=0.5889, spearman_seq_only_mean=0.2475, within_order_mean=0.161 | f38cf6c ⚠dirty |
