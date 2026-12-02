@@ -30,6 +30,11 @@ MODELLED = ("mlde", "active-16r")
 def load() -> list[dict]:
     rows = []
     for p in sorted((ROOT / "results").glob("crossover*.json")):
+        # `crossover_real*.json` matches this glob and holds REAL assays, not Potts. Left
+        # in, it silently fills the synthetic control's table with real proteins, which is
+        # the one thing this report exists to be separate from.
+        if p.stem.startswith("crossover_real"):
+            continue
         for r in json.load(p.open()):
             rows.append({**r, "pool": int(p.stem.split("pool")[1])
                          if "pool" in p.stem else 20000})
