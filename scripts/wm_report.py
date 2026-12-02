@@ -54,7 +54,12 @@ def load() -> list[dict]:
 
     logs = os.environ.get("BD_LOGS")
     for lp in sorted(Path(logs).glob("*.log")) if logs else []:
-        tag = lp.stem.replace("cap_", "").replace("abl_", "abl_")
+        # The log's own stem IS the shard key. Stripping a prefix off it would collide
+        # with a JSON shard of the same width -- `cap_d128.log` becoming `d128`, which is
+        # the first sweep's tag -- and silently pair an arm from one process against a
+        # baseline from another. When the shard later writes its JSON as
+        # `wm_thesis_cap_d128.json` the tag matches and the JSON row wins, as intended.
+        tag = lp.stem
         for m in LINE.finditer(lp.read_text(errors="replace")):
             d, seed, arm = int(m.group(1)), int(m.group(2)), m.group(3)
             if (tag, d, seed, arm) in have or arm not in LAMS:
