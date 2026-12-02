@@ -99,19 +99,20 @@ def main() -> None:
         except Exception as e:                            # noqa: BLE001
             print(f"  {name}: SKIPPED ({type(e).__name__}: {e})", flush=True)
             continue
-        if len(y) < POOL:
+        pool = min(POOL, len(y))
+        if pool < 2000:
             print(f"  {name}: SKIPPED (only {len(y):,} parseable variants)", flush=True)
             continue
-        print(f"  {name}: {len(y):,} variants, L={L} ({time.time() - t0:.0f}s to load)",
-              flush=True)
+        print(f"  {name}: {len(y):,} variants, L={L}, pool={pool:,} "
+              f"({time.time() - t0:.0f}s to load)", flush=True)
         for seed in SEEDS:
             rng = np.random.default_rng(seed)
-            take = rng.permutation(len(y))[:POOL]
+            take = rng.permutation(len(y))[:pool]
             Sp, yp = S[take], y[take]
             for B in BUDGETS:
                 for r in run_methods(Sp, yp, B, np.random.default_rng(seed * 97 + B)):
                     rows.append({"assay": name, "L": L, "n_total": int(len(y)),
-                                 "pool": POOL, "seed": seed, "budget": B, **r})
+                                 "pool": int(pool), "seed": seed, "budget": B, **r})
                 best = max(r["precision_at_100"] for r in rows
                            if r["assay"] == name and r["seed"] == seed
                            and r["budget"] == B and r["method"] != "random-screen")

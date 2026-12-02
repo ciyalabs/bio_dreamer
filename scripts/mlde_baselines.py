@@ -67,9 +67,12 @@ def get_landscape(name: str) -> dict:
     if name == "HIS3":
         import his3_scale_test as H
         S, y, L, R = H.load()
-        X = {"onehot": one_hot(S, R)}
+        X = {"onehot": one_hot(S, R)} if os.environ.get("BD_ONEHOT", "1") == "1" else {}
         if os.environ.get("BD_FACT", "1") == "1":
             X["fact32"] = None      # fitted, not precomputed; see `predict`
+        for k in ("kernel1", "kernel2"):
+            if os.environ.get("BD_KERNEL", "0") == "1":
+                X[k] = None         # kernel ridge; see `predict`
         return {"name": name, "S": S, "y": y, "L": L, "R": R, "X": X, "prior": None}
 
     from biodreamer.eval.campaign import load_campaign
@@ -85,9 +88,15 @@ def get_landscape(name: str) -> dict:
         # the registered zero-shot score with the widest spread, named in the output
         k = max(c.priors, key=lambda k: float(np.std(c.priors[k])))
         prior = (k, np.asarray(c.priors[k], dtype=np.float64))
+    X = {}
+    if os.environ.get("BD_ONEHOT", "1") == "1":
+        X["onehot"] = one_hot(S, len(alpha))
+        X["emb"] = c.emb.astype(np.float32)
+    for k in ("kernel1", "kernel2"):
+        if os.environ.get("BD_KERNEL", "0") == "1":
+            X[k] = None             # kernel ridge; see `predict`
     return {"name": name, "S": S, "y": y, "L": S.shape[1], "R": len(alpha),
-            "X": {"onehot": one_hot(S, len(alpha)), "emb": c.emb.astype(np.float32)},
-            "prior": prior}
+            "X": X, "prior": prior}
 
 
 # ---------------------------------------------------------------- regressor
@@ -116,6 +125,14 @@ def predict(land, feat, tr, rng) -> np.ndarray:
     against at most a few thousand measurements), so without this arm a reader could
     reasonably object that MLDE was handed a deliberately weak regressor.
     """
+    if feat in ("kernel1", "kernel2"):
+        # One-hot polynomial kernel ridge in closed form. This is the strongest model
+        # class available at HIS3 scale and the reason it is affordable at all: the Gram
+        # entries are m and m + m(m-1)/2 in the number of matching positions, so exact
+        # PAIRWISE ridge needs no design matrix. Building one would take 5,817,420 columns.
+        import crossover as C
+        M = C.matches(land["S"], land["S"][tr])
+        return C.krr_from(M[tr], M, land["y"][tr], 1 if feat == "kernel1" else 2)
     if feat == "fact32":
         import torch
 
@@ -329,7 +346,7 @@ def main() -> None:
     for name in LANDS:
         t0 = time.time()
         land = get_landscape(name)
-        feats = [f for f in ("emb", "onehot", "fact32")
+        feats = [f for f in ("emb", "onehot", "fact32", "kernel1", "kernel2")
                  if f in land["X"] and (not FEATS or f in FEATS)]
         land["_nb"] = neighbour_fn(land["S"], land["R"])
         pn = land["prior"][0] if land["prior"] else "none"
