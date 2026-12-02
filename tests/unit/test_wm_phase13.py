@@ -306,3 +306,25 @@ def test_the_extra_training_data_never_contains_a_test_double(rse_mod):
     assert len(kept) > 0
     assert ((kept != wt[None]).sum(1) > 2).all(), (
         "a variant at order <= 2 survived the filter and would leak into training")
+
+
+def test_local_extra_draws_stay_in_band_and_never_contain_a_test_double():
+    """BD_RSE_LOCAL draws the extra training data from the local neighbourhood. Two things
+    must hold: every draw sits in the declared band, and -- as at every other budget --
+    no draw is a double, since a double in the training set would void E2 entirely.
+    Here hd >= 3 holds by construction rather than by filtering."""
+    import numpy as np
+    L, R, LOCAL, N = 32, 20, 5, 400
+    rng = np.random.default_rng(0)
+    wt = rng.integers(0, R, size=L)
+    Xe = np.repeat(wt[None], N, axis=0)
+    for i, h in enumerate(rng.integers(3, LOCAL + 1, size=N)):
+        for pp in rng.choice(L, size=int(h), replace=False):
+            cand = [r for r in range(R) if r != wt[pp]]
+            Xe[i, pp] = cand[int(rng.integers(0, len(cand)))]
+    hd = (Xe != wt[None]).sum(1)
+    assert hd.min() >= 3, f"a draw at distance {hd.min()} would be a double or a single"
+    assert hd.max() <= LOCAL, f"draw at {hd.max()} is outside the declared band"
+    assert (hd == 2).sum() == 0
+    # and the band really is local: uniform draws would sit near L*(1-1/R) = 30.4
+    assert hd.mean() < 6 < L * (1 - 1 / R)

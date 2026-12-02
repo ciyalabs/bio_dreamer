@@ -226,6 +226,229 @@ def e2():
     (RES / "wm_rse.md").write_text("\n".join(out) + "\n")
 
 
+# ------------------------------------------------------------------ E1 addendum
+def _best_margin_per_seed(rows, base, exclude):
+    """Per seed: (best world-model mean rho) - (baseline mean rho), and which arm."""
+    arms = []
+    for r in rows:
+        if r["arm"] not in arms:
+            arms.append(r["arm"])
+    wm = [a for a in arms if a not in exclude]
+    out = {}
+    for sd in sorted({r["seed"] for r in rows}):
+        b = [r["spearman"] for r in rows if r["arm"] == base and r["seed"] == sd]
+        if not b:
+            continue
+        best, who = -9.0, None
+        for a in wm:
+            v = [r["spearman"] for r in rows if r["arm"] == a and r["seed"] == sd]
+            if v and float(np.mean(v)) > best:
+                best, who = float(np.mean(v)), a
+        out[sd] = (best - float(np.mean(b)), who)
+    return out
+
+
+def e1_steps():
+    """E1.4/E1.5 -- the step-matched HIS3 arms. Registered in the E1 addendum, committed
+    before these arms ran, together with the declared narrowing to d = 128."""
+    new = load("wm_order_his3st_s*.json", ("d", "seed", "arm", "order"))
+    if not new:
+        print("  (no step-matched E1 shards -- E1.4/E1.5 not scored)")
+        return
+    old = load("wm_order_his3_s*.json", ("d", "seed", "arm", "order"))
+    EXCL = ("additive", "additive+count", "kernel-order2")
+
+    margins = _best_margin_per_seed(new, "additive+count", EXCL)
+    wins = sum(1 for m, _ in margins.values() if m > 0.019)
+    d4 = (f"at 6,400 steps (d=128 only, as declared): best world-model arm beats "
+          f"`additive+count` by > +0.019 in {wins} of {len(margins)} seeds; per-seed margins "
+          + ", ".join(f"{m:+.3f}({w})" for m, w in margins.values()))
+    record("E1.4", "the negative survives equal optimiser steps",
+           wins <= len(margins) // 2, d4)
+
+    # E1.5 -- `direct` in absolute terms, 6,400 vs 2,800 steps. The step-matched arms are
+    # d = 128 only, so the honest comparison restricts the original to d = 128 too; the
+    # all-widths figure is reported beside it rather than used for the verdict.
+    def mean_direct(rows, only128):
+        v = [r["spearman"] for r in rows if r["arm"] == "direct"
+             and (not only128 or str(r.get("d")) == "128")]
+        return float(np.mean(v)) if v else float("nan")
+    hi = mean_direct(new, True)
+    lo128 = mean_direct(old, True)
+    loall = mean_direct(old, False)
+    d5 = (f"`direct` mean rho on order >= 3: {hi:+.4f} at 6,400 steps vs {lo128:+.4f} at "
+          f"2,800 steps (both d=128); the 2,800-step figure over both widths is {loall:+.4f}")
+    record("E1.5", "more steps help the arms in absolute terms", hi > lo128, d5)
+
+    arms = []
+    for r in new:
+        if r["arm"] not in arms:
+            arms.append(r["arm"])
+    sec = ["", "## Addendum — the step-matched arms (E1.4, E1.5)", "",
+           "E1 fixed *epochs*, not optimiser steps: HIS3's 1,643 order-<=2 variants give "
+           "2,800 steps where the Potts control gets 6,400, against closed-form baselines "
+           "that are not under-trained at all. The confound runs **toward** the registered "
+           "conclusion, so the original arms are kept and a step-matched set at "
+           "`BD_STEPS=6400` is reported beside them. Registered in the E1 addendum before "
+           "these arms ran, including the declared narrowing to **d = 128 only**.", "",
+           "| arm | " + " | ".join(f"order {s}" for s in ORDER_STRATA)
+           + " | mean rho (6,400 steps) | mean rho (2,800, d=128) |",
+           "|---|" + "---:|" * (len(ORDER_STRATA) + 2)]
+    for arm in arms:
+        cells, vals = [], []
+        for s in ORDER_STRATA:
+            v = [r["spearman"] for r in new if r["arm"] == arm and r["order"] == s]
+            cells.append(f"{np.mean(v):+.3f}" if v else "—")
+            if v:
+                vals.append(float(np.mean(v)))
+        o = [r["spearman"] for r in old if r["arm"] == arm and str(r.get("d")) == "128"]
+        sec.append(f"| `{arm}` | " + " | ".join(cells)
+                   + f" | {np.mean(vals):+.3f} | "
+                   + (f"{np.mean(o):+.3f} |" if o else "— |"))
+    sec += ["", d4, "", d5, ""]
+    f = RES / "wm_order.md"
+    if f.exists():
+        f.write_text(f.read_text() + "\n".join(sec) + "\n")
+
+
+# ------------------------------------------------------------------ E2 addendum
+def e2_big():
+    """E2.4/E2.5 -- the 4,000-read arms. Registered in the E2 addendum before they ran."""
+    new = load("wm_rse_big_s*.json", ("d", "seed", "arm"))
+    if not new:
+        print("  (no larger-budget E2 shards -- E2.4/E2.5 not scored)")
+        return
+    old = load("wm_rse_s*.json", ("d", "seed", "arm"))
+    M = "rse_recall_at_n"
+
+    arms = []
+    for r in new:
+        if r["arm"] not in arms:
+            arms.append(r["arm"])
+    wm = [a for a in arms if a not in ("additive", "additive+count")]
+    wins, per = 0, []
+    for sd in sorted({r["seed"] for r in new}):
+        b = [r[M] for r in new if r["arm"] in ("additive+count", "additive")
+             and r["seed"] == sd and r.get(M) is not None]
+        if not b:
+            continue
+        best, who = -9.0, None
+        for a in wm:
+            v = [r[M] for r in new if r["arm"] == a and r["seed"] == sd
+                 and r.get(M) is not None]
+            if v and float(np.mean(v)) > best:
+                best, who = float(np.mean(v)), a
+        per.append((best - float(np.mean(b)), who))
+        if best - float(np.mean(b)) > 0.05:
+            wins += 1
+    d4 = (f"at 4,000 reads: a world-model arm exceeds `additive` recall by > 0.05 in {wins} "
+          f"of {len(per)} seeds; per-seed margins "
+          + ", ".join(f"{m:+.3f}({w})" for m, w in per))
+    record("E2.4", "the negative survives a matched data budget", wins <= len(per) // 2, d4)
+
+    def mean_arm(rows, arm):
+        v = [r[M] for r in rows if r["arm"] == arm and r.get(M) is not None]
+        return float(np.mean(v)) if v else float("nan")
+    hi, lo = mean_arm(new, "direct"), mean_arm(old, "direct")
+    d5 = (f"`direct` RSE recall@N {hi:.3f} at 4,000 reads vs {lo:.3f} at 608 reads")
+    record("E2.5", "the extra data helps the arms in absolute terms", hi > lo, d5)
+
+    sec = ["", "## Addendum — the 4,000-read arms (E2.4, E2.5)", "",
+           "Training on singles only is what makes every test double unseen, but it leaves "
+           "the neural arms with **608 reads** — a regime where Phase 9 already established "
+           "that one-hot ridge wins on everything, so a loss there reads as data-starved as "
+           "much as representational. `BD_RSE_EXTRA=3392` appends labelled random sequences "
+           "for 4,000 reads total, the budget every other Phase 13 experiment uses. No "
+           "double is added at any budget; the guard filters draws at Hamming distance <= 2 "
+           "and a unit test enforces it. Registered before these arms ran.", "",
+           "| arm | RSE recall@N (4,000 reads) | (608 reads) | lift (4,000) | p@100 (4,000) |",
+           "|---|---:|---:|---:|---:|"]
+    for arm in arms:
+        g = lambda rows, a, k: (float(np.mean([r[k] for r in rows if r["arm"] == a
+                                               and r.get(k) is not None]))
+                                if any(r["arm"] == a and r.get(k) is not None for r in rows)
+                                else float("nan"))   # noqa: E731
+        sec.append(f"| `{arm}` | {g(new, arm, M):.3f} | {g(old, arm, M):.3f} | "
+                   f"{g(new, arm, 'rse_lift'):.2f} | {g(new, arm, 'precision_at_k'):.3f} |")
+    sec += ["", d4, "", d5, ""]
+    f = RES / "wm_rse.md"
+    if f.exists():
+        f.write_text(f.read_text() + "\n".join(sec) + "\n")
+
+
+# ------------------------------------------------------------------ E2 second addendum
+def e2_local():
+    """E2.6/E2.7 -- the local-neighbourhood 4,000-read arms. Registered, with this scoring
+    code, in the second E2 addendum before these arms ran."""
+    new = load("wm_rse_loc_s*.json", ("d", "seed", "arm"))
+    if not new:
+        print("  (no local-budget E2 shards -- E2.6/E2.7 not scored)")
+        return
+    old = load("wm_rse_s*.json", ("d", "seed", "arm"))
+    big = load("wm_rse_big_s*.json", ("d", "seed", "arm"))
+    M = "rse_recall_at_n"
+
+    def mean_arm(rows, arm):
+        v = [r[M] for r in rows if r["arm"] == arm and r.get(M) is not None]
+        return float(np.mean(v)) if v else float("nan")
+
+    a_sing, a_loc, a_big = (mean_arm(r, "additive") for r in (old, new, big))
+    gap = abs(a_loc - a_sing)
+    d6 = (f"`additive` RSE recall@N {a_loc:.3f} on 4,000 LOCAL reads vs {a_sing:.3f} on "
+          f"singles only (gap {gap:.3f}, bar 0.05); on 4,000 UNIFORM reads it was {a_big:.3f}")
+    record("E2.6", "the collapse is distributional, not volumetric", gap <= 0.05, d6)
+
+    arms = []
+    for r in new:
+        if r["arm"] not in arms:
+            arms.append(r["arm"])
+    wm = [a for a in arms if a not in ("additive", "additive+count")]
+    wins, per = 0, []
+    for sd in sorted({r["seed"] for r in new}):
+        b = [r[M] for r in new if r["arm"] in ("additive+count", "additive")
+             and r["seed"] == sd and r.get(M) is not None]
+        if not b:
+            continue
+        best, who = -9.0, None
+        for a in wm:
+            v = [r[M] for r in new if r["arm"] == a and r["seed"] == sd
+                 and r.get(M) is not None]
+            if v and float(np.mean(v)) > best:
+                best, who = float(np.mean(v)), a
+        per.append((best - float(np.mean(b)), who))
+        if best - float(np.mean(b)) > 0.05:
+            wins += 1
+    d7 = (f"at 4,000 local reads: a world-model arm exceeds `additive` recall by > 0.05 in "
+          f"{wins} of {len(per)} seeds; per-seed margins "
+          + ", ".join(f"{m:+.3f}({w})" for m, w in per))
+    record("E2.7", "the negative holds at a matched budget AND distribution",
+           wins <= len(per) // 2, d7)
+
+    sec = ["", "## Second addendum — local-neighbourhood data at the same budget "
+           "(E2.6, E2.7)", "",
+           "E2.4's threshold was crossed, but every arm's recall *fell* when 3,392 uniform "
+           "random sequences were added — `additive` by 0.208, the neural arms by 0.003 to "
+           "0.045 — so the crossing came from the baseline degrading, not from any arm "
+           "improving. Uniform draws sit at Hamming distance ~30 of 32, where this "
+           "landscape is largely floored, while the test set is doubles. These arms hold the "
+           "budget at 4,000 and draw from Hamming distance 3-5 instead, which separates "
+           "*volume* from *distribution*. Registered, with its scoring code, before the "
+           "arms ran.", "",
+           "| arm | recall@N (singles, 608) | (4,000 uniform) | (4,000 local) | lift (local) |",
+           "|---|---:|---:|---:|---:|"]
+    for arm in arms:
+        g = lambda rows, a, k: (float(np.mean([r[k] for r in rows if r["arm"] == a
+                                               and r.get(k) is not None]))
+                                if any(r["arm"] == a and r.get(k) is not None for r in rows)
+                                else float("nan"))   # noqa: E731
+        sec.append(f"| `{arm}` | {g(old, arm, M):.3f} | {g(big, arm, M):.3f} | "
+                   f"{g(new, arm, M):.3f} | {g(new, arm, 'rse_lift'):.2f} |")
+    sec += ["", d6, "", d7, ""]
+    f = RES / "wm_rse.md"
+    if f.exists():
+        f.write_text(f.read_text() + "\n".join(sec) + "\n")
+
+
 # ------------------------------------------------------------------ E3
 def e3():
     rows = load("wm_anticollapse_s*.json", ("d", "seed", "arm"))
@@ -442,7 +665,7 @@ def e5():
 
 
 def main() -> None:
-    for fn in (e1, e2, e3, e4, e5):
+    for fn in (e1, e1_steps, e2, e2_big, e2_local, e3, e4, e5):
         print(f"--- {fn.__name__.upper()} ---")
         try:
             fn()

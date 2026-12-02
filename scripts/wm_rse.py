@@ -65,6 +65,15 @@ COUPLING = float(os.environ.get("BD_COUPLING", "4.0"))
 # random sequences (labelled, uniform over the space, as wm_thesis trains) to the training
 # set. No double is ever added, so the test set stays unseen at any budget.
 EXTRA = int(os.environ.get("BD_RSE_EXTRA", "0"))
+# BD_RSE_LOCAL=k draws the extra sequences from the LOCAL neighbourhood instead -- Hamming
+# distance in [3, k] from the wild type -- which separates "more data" from "data from a
+# different part of the space". Uniform draws sit ~L*(1-1/R) mutations out, where a
+# strongly-coupled Potts landscape is mostly floored, and a one-hot ridge fit on them loses
+# the single-mutation resolution the RSE ranking depends on. hd >= 3 by construction here,
+# so no double can enter the training set -- no filtering step is needed.
+LOCAL = int(os.environ.get("BD_RSE_LOCAL", "0"))
+if LOCAL and LOCAL < 3:
+    raise SystemExit("BD_RSE_LOCAL must be >= 3: a draw at distance 2 is a test double")
 TOPK = 100
 
 ARMS = [
@@ -248,7 +257,14 @@ def run_cell(d: int, seed: int) -> list[dict]:
     if EXTRA:
         pl = B["pl"]
         alpha = list(pl.alphabet)
-        Xe = rng.integers(0, R, size=(EXTRA, L))
+        if LOCAL:
+            Xe = np.repeat(B["wt"][None], EXTRA, axis=0)
+            for i, h in enumerate(rng.integers(3, LOCAL + 1, size=EXTRA)):
+                for pp in rng.choice(L, size=int(h), replace=False):
+                    cand = [r for r in range(R) if r != B["wt"][pp]]
+                    Xe[i, pp] = cand[int(rng.integers(0, len(cand)))]
+        else:
+            Xe = rng.integers(0, R, size=(EXTRA, L))
         # guard: a drawn sequence at Hamming distance 2 from the wild type would put a
         # double in the training set and void the experiment
         hd = (Xe != B["wt"][None]).sum(1)
@@ -293,7 +309,7 @@ def run_cell(d: int, seed: int) -> list[dict]:
                     for k in range(0, len(Dt), 4096)]).numpy())
         sc = rse_metrics(pr[0], pr[1], B)
         rows.append({"d": d, "seed": seed, "arm": arm, "n_train": int(len(ytr)),
-                     "extra": EXTRA,
+                     "extra": EXTRA, "local": LOCAL,
                      "n_params": sum(q.numel() for q in m.parameters()), **sc})
         print(f"  d={d:4d} seed={seed} {arm:8} p@{TOPK}={sc['precision_at_k']:.3f} "
               f"rse_recall={sc.get('rse_recall_at_n', float('nan')):.3f} "

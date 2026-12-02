@@ -2519,3 +2519,49 @@ widths would not have finished inside the window available. d = 128 is the propo
 dimension and the one Phase 12 reported. **All five seeds are kept**, so E1.4's threshold — a
 majority of 5 seeds — is unchanged; only the per-seed mean is taken over one width instead of
 two. The original E1.1 arms keep both widths.
+
+### Second addendum to E2, registered 2026-12-02 before the local-neighbourhood arms run
+
+**E2.4 failed, and the registered consequence is that E2.2's negative is withdrawn. This
+addendum is registered to establish what replaces it, and it is registered before the arms
+run precisely because the obvious reading favours my own prior conclusion.**
+
+The measured facts, all from the committed shards: at 4,000 reads a world-model arm
+(`sig0.1` in four seeds, `dyn-pp` in one) exceeds `additive`'s RSE recall by +0.050 to +0.114
+in **5 of 5 seeds**, so E2.4's threshold is crossed. But **every arm's recall fell** when the
+extra data was added — `additive` 0.238 → 0.030, and the six world-model arms by 0.003 to
+0.045 — so the crossing is produced by the baseline degrading five times further than the
+worst neural arm, not by any arm improving. E2.5, registered at the same time as E2.4,
+predicted that more data would help `direct` in absolute terms; it fell 0.078 → 0.071, so the
+arms were not data-starved at 608 reads. The test set is identical between the two runs
+(`n_rse`, `rse_chance` and `epistatic_fraction` match per-seed to four decimals).
+
+That leaves exactly one thing undetermined: whether `additive`'s collapse is caused by the
+**volume** of extra data diluting the single-mutation coefficients, or by its **distribution**
+— uniform draws sit at Hamming distance ≈ L(1−1/R) ≈ 30 of 32, where a strongly-coupled Potts
+landscape is largely floored, while the RSE test set is doubles. `BD_RSE_LOCAL=5` draws the
+same 3,392 extra sequences from Hamming distance ∈ [3, 5] instead: same budget, same guard
+(no double can enter, by construction rather than by filtering), local distribution.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E2.6** | The collapse is distributional, not volumetric | with 4,000 **local** reads, `additive`'s RSE recall stays **within 0.05** of its singles-only 0.238 |
+| **E2.7** | At a matched budget *and* a matched distribution, the negative holds | still **no world-model arm** exceeds `additive`'s recall by **> 0.05** in a majority of 5 seeds |
+
+- **E2.6 and E2.7 both hold** → the 4,000-read flip is a distribution artifact. E2.2's
+  withdrawal is then **narrowed**: the negative stands at a matched budget and is withdrawn
+  only for uniform-random extra data, which is named as the condition.
+- **E2.6 fails** (`additive` collapses on local data too) → the dilution is volumetric, the
+  flip is not an artifact of where the data came from, and **E2.2's withdrawal stands in
+  full**.
+- **E2.7 fails** → a world model genuinely beats the additive baseline at a matched budget
+  and distribution on the one task an additive model structurally cannot do. That is a
+  **positive** result, it is the first in this line of work, and it becomes the headline of
+  E2 with the arm and per-seed margins named.
+
+**Recorded now so it cannot be claimed later as a prediction:** the budget-free statement
+that survives both of E2's addenda regardless of how E2.6/E2.7 land is that the best RSE
+recall reached by anything in E2 is `additive` on singles (0.238), and the best reached by any
+world model at any budget is `sig0.1` at 0.127. Whether that comparison is *admissible* —
+the two are trained on different data — is exactly what E2.7 decides, and it is not being
+asserted here.
