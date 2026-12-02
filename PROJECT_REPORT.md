@@ -834,16 +834,15 @@ two seeds give 1.0× and 8.0×, so the mean of ratios reads 4.5× and the ratio 
 reads 2.2×. I had the first number in this table before noticing.
 
 Over the whole set, a sign test rather than a tally: the best model-guided method beats
-honest screening in **225 of 244** (assay, pool, budget) cells, p = 3.5e-46.. The
-19 it does not win are named individually in `results/crossover_real.md`;
-all but two are single- or double-mutant assays, and the two in the combinatorial tier are
+honest screening in **225 of 244** (assay, pool, budget) cells, p = 3.5 × 10⁻⁴⁶. The 19 it
+does not win are named individually in `results/crossover_real.md`; all but two are
+single- or double-mutant assays, and the two in the combinatorial tier are
 the same protein at a pool of 80,000 or more, where both methods are on the floor and one
 cell is 0.000 against 0.000.
 
 A standardised regression of the log advantage ratio on all three candidate explanations at
-once (R² = 0.55) puts pool-to-budget at **+0.254**, the
-model's own ranking quality at **+0.210**, and the variable-position count at
-**-0.058** — the smallest of the three.
+once (R² = 0.55) puts pool-to-budget at **+0.254**, the model's own ranking quality at
+**+0.210**, and the variable-position count at **−0.058** — the smallest of the three.
 
 ## 12.4 So what was the HIS3 result?
 
