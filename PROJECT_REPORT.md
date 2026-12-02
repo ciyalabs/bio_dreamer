@@ -578,6 +578,46 @@ applies here: a negative RL result could be an under-training artefact, since RE
 over a 640-action space is sample-hungry. A 4× longer run (1,200 updates against 300) was
 launched for exactly that reason, and is reported with the rest.
 
+### 11.5 Does the verdict hold on a real protein?
+
+Everything above is measured on synthetic Potts landscapes, whose couplings are exactly
+pairwise. Real epistasis is not, and retiring a proposal's central idea on a synthetic
+landscape is too weak a test. So the arms run again on HIS3
+(`HIS7_YEAST_Pokusaeva_2019`): 496,137 measured variants over **171 positions**, mutation
+orders 1 to 28, held-out 20,000. Nothing about the objectives is synthetic — latent
+dynamics and the inverse anchor are self-supervised on (sequence, substitution,
+sequence′) triples and need no fitness label — so they transfer unchanged.
+
+Three seeds, d = 128, 8,000 measured variants, equal optimiser steps
+(`results/wm_real.md`):
+
+| arm | precision@100 | global ρ |
+|---|---:|---:|
+| additive-ridge (reference) | 0.010 | +0.797 |
+| factorised-r32 (reference) | 0.010 | +0.745 |
+| `direct` | 0.010 | +0.789 |
+| `inv` | **0.003** | **+0.469** |
+| `sig0.1` | **0.023** | +0.779 |
+
+**The synthetic verdict replicates, and the inverse anchor's damage is worse here than on
+Potts.** On the synthetic landscape it cost precision while leaving global Spearman roughly
+intact; on a real protein it collapses ρ from **+0.789 to +0.469** — the representation is
+degraded everywhere, not merely at the top. Three of three seeds are worse. That is the
+strongest single piece of evidence in Phase 10, because it is the one measured where the
+model class is genuinely misspecified against the true landscape.
+
+SIGReg at λ = 0.1 is the one arm that helps, and it helps more clearly here (0.010 → 0.023,
+three of three seeds) than it did synthetically, where it sat inside the noise. A weak
+isotropy penalty on a real, badly-conditioned landscape is doing something a synthetic
+pairwise landscape does not reward.
+
+Two cautions on reading the absolute numbers. They are small — 0.01 to 0.02 — because HIS3
+is hard: `results/his3_scale.md` puts additive and factorised models at 0.003 to 0.013
+against the 0.35 bar that `results/precision_translation.md` sets for planning to beat
+measuring. And the references come from one seed, since the later seeds were run without
+them to save GPU time while five experiments shared the card. The *comparisons* between arms
+are paired within seed and budget and do not depend on either.
+
 ### 11.6 Why the anchor hurts — not for the reason I gave
 
 §11.1 offered a mechanism: the anchor forces the encoder to retain which-residue-where

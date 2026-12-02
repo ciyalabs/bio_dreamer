@@ -11,6 +11,8 @@ synthetic verdicts are stated in the same currency and can be compared directly.
 from __future__ import annotations
 
 import json
+import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -23,16 +25,38 @@ REFS = ["additive-ridge", "factorised-r32"]
 
 
 def main() -> None:
-    rows = []
+    rows, have = [], set()
     for p in sorted((ROOT / "results").glob("wm_real_d*.json")):
-        rows += json.load(p.open())
+        for r in json.load(p.open()):
+            rows.append({**r, "source": "json"})
+            have.add((r["seed"], r["budget"], r["arm"]))
+
+    # `wm_real.py` writes its JSON after the whole budget loop, so a shard still fitting
+    # its last arm has nothing on disk. The printed lines carry the same numbers, and this
+    # phase has already lost work to exactly that pattern once.
+    logs = os.environ.get("BD_LOGS")
+    tf = re.compile(r"s=(\d+)\s+N=\s*(\d+)\s+(?:d=(\d+)\s+)?(\S+)\s+"
+                    r"p@\d+=([\d.]+)\s+rho=([-+][\d.]+)")
+    for lp in sorted(Path(logs).glob("wmreal_*.log")) if logs else []:
+        for m in tf.finditer(lp.read_text(errors="replace")):
+            seed, budget = int(m.group(1)), int(m.group(2))
+            d = int(m.group(3)) if m.group(3) else 0
+            arm = m.group(4)
+            if (seed, budget, arm) in have:
+                continue
+            rows.append({"seed": seed, "budget": budget, "d": d, "arm": arm,
+                         "precision_at_k": float(m.group(5)),
+                         "spearman": float(m.group(6)), "source": "log"})
+            have.add((seed, budget, arm))
     if not rows:
         print("  no wm_real shards yet")
         return
+    nlog = sum(1 for r in rows if r.get("source") == "log")
     budgets = sorted({r["budget"] for r in rows})
     seeds = sorted({r["seed"] for r in rows})
     dims = sorted({r["d"] for r in rows if r["d"]})
-    print(f"  {len(rows)} runs, seeds={seeds}, budgets={budgets}, dims={dims}")
+    print(f"  {len(rows)} runs ({nlog} from logs), seeds={seeds}, "
+          f"budgets={budgets}, dims={dims}")
 
     T = ["# Does the world-model verdict hold on a real protein?", "",
          "`results/wm_objectives.md` ablated the proposal's objectives on a synthetic "
@@ -78,6 +102,11 @@ def main() -> None:
         v = [r["spearman"] for r in rows if r["arm"] == k]
         if v:
             rho[k] = float(np.mean(v))
+    if nlog:
+        T += ["", f"{nlog} of the {len(rows)} runs were recovered from shard stdout rather "
+              "than a results file, because `wm_real.py` writes its JSON only after its "
+              "whole budget loop and the shards were still fitting their last arm. The "
+              "printed line carries the same numbers.", ""]
     T += ["", "Mean global Spearman over the same runs, for contrast with precision@100: "
           + ", ".join(f"`{k}` {v:+.3f}" for k, v in rho.items()) + ". This is the "
           "disagreement Phase 9 was about -- a model can rank the whole landscape well "
