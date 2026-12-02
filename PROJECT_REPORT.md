@@ -728,15 +728,18 @@ reported beside it, labelled:
 |---:|---|---:|---:|---|
 | 5,000 | **combinatorial (order > 2)** | 10 | **30/30** | 4 – 237 |
 | 20,000 | **combinatorial (order > 2)** | 8 | **19/19** | 4 – 237 |
-| 5,000 | double mutants (order = 2) | 8 | 24/24 | 34 – 187 |
-| 20,000 | double mutants (order = 2) | 5 | 10/10 | 55 – 187 |
-| 5,000 | single mutants only (*not design*) | 36 | 101/108 | 341 – 1,368 |
+| 5,000 | **double mutants (order = 2)** | 10 | **30/30** | 34 – 187 |
+| 20,000 | **double mutants (order = 2)** | 5 | **10/10** | 55 – 187 |
+| 5,000 | single mutants only (*not design*) | 45 | 122/135 | 287 – 1,368 |
 
-**Model-guided selection beats honest screening in all 49 combinatorial cells**, across
-every one of the ten genuinely combinatorial assays ProteinGym contains at this size. The
-singles-only tier is not a design task, but it carries the variable-position point much
-further than the design tiers can: those 36 assays vary **341 to 1,368 positions** and the
-model still wins 101 of 108 cells.
+**Model-guided selection beats honest screening in all 89 multi-mutant cells** — 49 of 49
+combinatorial, 40 of 40 double — across every one of the twenty assays ProteinGym contains
+at this size with more than one substitution per variant. Not one cell goes the other way.
+
+The singles-only tier is not a design task, but it carries the variable-position point far
+beyond where the design tiers can reach: those 45 assays vary **287 to 1,368 positions** and
+the model still wins 122 of 135. If position count governed the difficulty of using a model,
+that is where it would show.
 
 The per-assay numbers at a 20,000 pool, **combinatorial tier only**, with screening
 charged the model's true cost of B + 100 reads:

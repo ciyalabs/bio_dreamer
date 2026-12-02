@@ -506,12 +506,13 @@ The assays must be split by mutation order before any of it counts as evidence a
 design. Of the 68 with at least 5,000 variants, **48 contain single mutants only** — no
 epistasis to model, a pairwise kernel reduced to additive, and precision@100 that measures
 variant-effect ranking rather than design. Ten are doubles; **ten are genuinely
-combinatorial**. On the combinatorial tier, spanning **4 to 237 variable positions**,
-model-guided selection beats honest screening in **all 49 cells measured** (30/30 at a
-5,000 pool, 19/19 at 20,000) across all ten of them, and the advantage is uncorrelated with
-the position count. The single-mutant tier — 36 assays varying 341 to 1,368 positions,
-which is variant-effect ranking rather than design — goes the same way, 101 of 108.
-Spearman of absolute precision@100, over all cells:
+combinatorial**. Across every assay with more than one substitution per variant — the ten
+combinatorial and the ten double-mutant, spanning **4 to 237 variable positions** —
+model-guided selection beats honest screening in **all 89 cells measured** (49/49
+combinatorial, 40/40 double). Not one goes the other way, and the advantage is uncorrelated
+with the position count. The single-mutant tier, 45 assays varying 287 to 1,368 positions,
+is variant-effect ranking rather than design and goes the same way at 122 of 135. Spearman
+of absolute precision@100, over all cells:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|
