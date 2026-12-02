@@ -21,5 +21,21 @@ It is not worth buying. Exact greedy hill-climbing on the reward model alone rea
 
 **Random screening is under-credited here.** It is entitled to as many real measurements as the actors spent on training (~206,321 encoder-equivalents), but the reference sample holds only 20,000 variants, so in 6 of 6 cells the draw count is capped by the sample rather than the budget. Its number can therefore only improve, and it already beats the imagined actor.
 
+## Does the actor's stopping rule explain its loss?
+
+`exact_greedy` halts at a local optimum, so returning the actor's final state would charge it for any downhill move late in the rollout and the comparison would be measuring stopping rules. A re-run keeps the best state along the actor's trajectory by the model's own belief, which costs no oracle read:
+
+| arm | final-state deployment | best-along-trajectory |
+|---|---:|---:|
+| actor-latent | +4.829 | +4.829 |
+| actor-decoded | +5.042 | +5.042 |
+| actor-direct | +4.903 | +4.919 |
+| search-greedy-dyn | +5.953 | +5.953 |
+| search-greedy-direct | +5.482 | +5.482 |
+| random-screen | +5.098 | +5.098 |
+
+The best actor improves from +5.042 to +5.042 under the fairer rule, against +5.482 for exact greedy search. The conclusion does not change: greedy search still wins, so the actor's loss was not an artefact of its stopping rule.
+
+
 Reference: best of 20,000 random = +5.098; best measured variant every arm starts from = +4.757.
 

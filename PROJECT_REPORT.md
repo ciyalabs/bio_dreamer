@@ -573,10 +573,22 @@ So the honest summary is that the world model delivers its promise and the promi
 worth collecting. On a 32-site landscape the action space is small enough to evaluate
 exactly, and a policy that must be *trained* cannot beat a search that simply looks.
 
-One integrity check, because the same objection I raised against the first SIGReg sweep
-applies here: a negative RL result could be an under-training artefact, since REINFORCE
-over a 640-action space is sample-hungry. A 4× longer run (1,200 updates against 300) was
-launched for exactly that reason, and is reported with the rest.
+Two integrity checks, because the same objection I raised against the first SIGReg sweep
+applies to a negative RL result.
+
+**The stopping rule was not the cause.** `exact_greedy` halts at a local optimum while the
+actor was forced through all eight substitutions and judged on its final state, so any
+downhill move late in a rollout counted against it — an asymmetry running in the direction
+of my own conclusion. Re-run keeping the best state along the actor's trajectory by the
+model's own belief, which costs no oracle read, the numbers barely move: `actor-latent` and
+`actor-decoded` are identical to three decimals and `actor-direct` gains 0.016. The trained
+actors essentially never walk downhill after their best step, which is what they were
+optimised not to do. Greedy search still wins.
+
+**Under-training is the remaining candidate.** REINFORCE over a 640-action space is
+sample-hungry, so a 4× longer run (1,200 updates against 300) was launched for exactly that
+reason; it was still fitting when the GPU was released, and its first cell matches the
+300-update result.
 
 ### 11.5 Does the verdict hold on a real protein?
 
