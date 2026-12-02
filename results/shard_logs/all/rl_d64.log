@@ -1,0 +1,20 @@
+  Potts L=32, dims=(64,), seeds=[0, 1, 2], horizon=8, updates=300x128 episodes, dev=cuda
+  d=  64 s=0 actor-latent   f=  +4.704 popbest=  +4.704 pct=0.9998 cost=       3,614 (256.6s)
+  d=  64 s=0 actor-decoded  f=  +4.739 popbest=  +4.739 pct=0.9999 cost=     307,712 (88.6s)
+  d=  64 s=0 actor-direct   f=  +4.985 popbest=  +4.985 pct=1.0000 cost=     307,712 (93.2s)
+  d=  64 s=0 search-greedy-dyn f=  +5.888 pct=1.0000 cost=       4,873
+  d=  64 s=0 search-greedy-direct f=  +7.054 pct=1.0000 cost=       4,873
+  d=  64 s=0 random-screen  f=  +4.863 pct=1.0000 draws=20,000 (= the actors' own training cost, spent on measurement instead)
+  d=  64 s=1 actor-latent   f=  +4.131 popbest=  +4.890 pct=0.9988 cost=       3,614 (301.3s)
+  d=  64 s=1 actor-decoded  f=  +5.375 popbest=  +5.416 pct=1.0000 cost=     307,712 (103.1s)
+  d=  64 s=1 actor-direct   f=  +4.222 popbest=  +4.591 pct=0.9990 cost=     307,712 (93.1s)
+  d=  64 s=1 search-greedy-dyn f=  +5.360 pct=1.0000 cost=       4,873
+  d=  64 s=1 search-greedy-direct f=  +4.582 pct=0.9994 cost=       4,873
+  d=  64 s=1 random-screen  f=  +5.204 pct=1.0000 draws=20,000 (= the actors' own training cost, spent on measurement instead)
+  d=  64 s=2 actor-latent   f=  +5.650 popbest=  +5.650 pct=1.0000 cost=       3,614 (246.5s)
+  d=  64 s=2 actor-decoded  f=  +5.011 popbest=  +5.011 pct=1.0000 cost=     307,712 (99.8s)
+  d=  64 s=2 actor-direct   f=  +5.503 popbest=  +5.503 pct=1.0000 cost=     307,712 (95.4s)
+  d=  64 s=2 search-greedy-dyn f=  +6.611 pct=1.0000 cost=       4,873
+  d=  64 s=2 search-greedy-direct f=  +4.811 pct=1.0000 cost=       4,873
+  d=  64 s=2 random-screen  f=  +5.227 pct=1.0000 draws=20,000 (= the actors' own training cost, spent on measurement instead)
+wrote results/wm_rl_d64.md

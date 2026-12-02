@@ -102,7 +102,8 @@ def main() -> None:
           f"Four arms build no per-position module, so `manual_seed(seed)` then `System(d)` "
           f"consumes the same RNG stream as `wm_thesis.System(d)` and they must reproduce "
           f"the committed ablation to the digit. **{hn - hb} of {hn} cells reproduce "
-          f"exactly.**" + ("" if not hb else "  Mismatches: " + "; ".join(hl)), ""]
+          f"exactly.**" + ("" if not hb else "  Mismatches: " + "; ".join(hl[:6])
+           + (f" (+{len(hl) - 6} more)" if len(hl) > 6 else "")), ""]
     if hb:
         L += ["> ⚠️ The harness differs from the one that produced the result this "
               "experiment argues with. No conclusion below may be drawn.", ""]
@@ -122,7 +123,7 @@ def main() -> None:
                  f"{allm(a, 'inv_acc_res'):.4f} | {allm(a, 'position_probe'):.4f} |")
     ch_p = rows[0]["chance_pos"]
     ch_r = rows[0]["chance_res"]
-    L += [f"| chance | — | " + " | ".join("—" for _ in dims) +
+    L += ["| chance | " + " | ".join("—" for _ in dims) +
           f" | — | {ch_p:.4f} | {ch_r:.4f} | {ch_p:.4f} |", "",
           "`inv_acc` is **held-out** accuracy of whichever inverse head the arm trained, on "
           "single-substitution transitions built from test sequences, exactly as "
@@ -174,6 +175,70 @@ def main() -> None:
              "inverse anchor hurts when its head reads a mean-pooled latent'.")
     L += [v, ""]
 
+    # ---- is the pass on P2 real? --------------------------------------------
+    w21, n21, dm21 = paired(rows, "inv-pp", "inv")
+    try:
+        from scipy.stats import wilcoxon
+        by = defaultdict(dict)
+        for r in rows:
+            by[(r["d"], r["seed"])][r["arm"]] = r["precision_at_k"]
+        wl = wilcoxon([c["inv-pp"] - c["inv"] for c in by.values()
+                       if "inv-pp" in c and "inv" in c]).pvalue
+    except Exception:
+        wl = float("nan")
+    L += ["### P2 passes on the letter of the threshold only", "",
+          f"P2 was registered against the ablation's measured −0.057, and {dm3:+.3f} clears "
+          f"it. But the comparison P2 is a proxy for — `inv-pp` against `inv`, the same "
+          f"anchor with and without the fix — is **{dm21:+.4f}, {w21} of {n21} cells, "
+          f"sign test p = {sign(w21, n21):.3f}, Wilcoxon p = {wl:.3f}**. Making the "
+          "anchor's task learnable produced **no detectable change in the harm**. P2 should "
+          "be read as passing, and as carrying no evidence that the fix worked.", ""]
+
+    # ---- dose-response ------------------------------------------------------
+    L += ["### The harm scales with the weight even though the task is now solved", "",
+          "| λ_inv | held-out inverse acc (pos / res) | Δprecision@100 | cells won | p |",
+          "|---:|---:|---:|---:|---:|"]
+    for a, lam in [("inv-pp0.1", 0.1), ("inv-pp", 1.0), ("inv-pp10", 10.0)]:
+        w, n, dm = paired(rows, a, "direct")
+        L.append(f"| {lam} | {allm(a, 'inv_acc_pos'):.3f} / {allm(a, 'inv_acc_res'):.3f} | "
+                 f"{dm:+.3f} | {w}/{n} | {sign(w, n):.3f} |")
+    L += ["", "At λ = 0.1 the anchor is solved to 0.94 and is **approximately free** "
+          "(−0.007, 4/10, not significant). At λ = 1 it is still solved to 0.93 and now "
+          "costs 0.037. At λ = 10 it costs 0.101 and its own accuracy degrades, because the "
+          "reward loss and the anchor are competing. **There is no weight at which the "
+          "anchor helps**; the best available case is harmless.", ""]
+
+    # ---- what is now ruled out ----------------------------------------------
+    pr = {a: allm(a, "position_probe") for a in arms}
+    L += ["## Both proposed mechanisms are now ruled out", "",
+          "**Mechanism A — 'the anchor forces the encoder to retain which-residue-where, "
+          "competing with fitness structure'** (asserted in `PROJECT_REPORT.md` §11.1, "
+          "withdrawn after the probe). The position probe reads the mutated position off "
+          "the **pooled** latent, which is what the reward head sees. It sits at chance "
+          f"({ch_p:.4f}) in every arm: `direct` {pr.get('direct', float('nan')):.4f}, "
+          f"`inv` {pr.get('inv', float('nan')):.4f}, "
+          f"`inv-pp` {pr.get('inv-pp', float('nan')):.4f}, "
+          f"`inv-pp0.1` {pr.get('inv-pp0.1', float('nan')):.4f}. The per-position head "
+          "solves the inverse task *without the pooled latent ever encoding the position* — "
+          "it reads the uncollapsed latents directly and bypasses the mean. So the encoder "
+          "never spends pooled capacity on recording substitutions, in any arm, at any "
+          "weight. Mechanism A is refuted a second time and more strongly.", "",
+          "**Mechanism B — 'the task is unlearnable, so the anchor is gradient noise'** (the "
+          "probe's replacement, written into §11.1). It predicts that making the task "
+          f"learnable removes the harm. The task went from chance to "
+          f"{np.mean(acc):.3f} held-out accuracy and the harm did not move "
+          f"({dm21:+.4f}, p = {sign(w21, n21):.3f}). Mechanism B does not account for the "
+          "residual.", "",
+          "**What the data now constrains.** The harm is dose-dependent in λ and present at "
+          "weights where the auxiliary task is essentially solved, which is the signature of "
+          "a *competing objective* rather than of noise. That is a description of the "
+          "measurements, not a third mechanism, and this report does not assert one — the "
+          "two that were asserted are the reason this step exists. A test that would "
+          "separate it: hold the anchor's gradient off the encoder entirely (train the head "
+          "on detached latents at both ends) and see whether precision recovers. That "
+          "isolates 'the encoder is reshaped' from 'the optimiser is distracted', and it is "
+          "one arm.", ""]
+
     # ---- secondary ----------------------------------------------------------
     L += ["## Registered secondary comparisons", "",
           "| comparison | asks | cells won | mean Δ | p |", "|---|---|---:|---:|---:|"]
@@ -189,6 +254,16 @@ def main() -> None:
         if not n:
             continue
         L.append(f"| `{a}` vs `{b}` | {q} | {w}/{n} | {dm:+.3f} | {sign(w, n):.3f} |")
+    L += ["", "## Cross-hardware replication", "",
+          "The committed ablation ran on an L40S, and the four reproducing arms match it to "
+          "the digit **only on matching hardware**: the same code on a GTX 1650 returns "
+          "`direct` d=128 seed=0 as 0.130 against the recorded 0.140, which is "
+          "floating-point divergence across GPU architectures compounded over 6,400 "
+          "optimiser steps. One complete cell was run locally as a check and reproduces the "
+          "pattern rather than the digits — `direct` 0.130, `inv` 0.090, `inv-pp` 0.070, "
+          "with the per-position head at 0.940 held-out accuracy. Both anchor arms lose to "
+          "`direct` on both machines and the head learns its task on both. The conclusion "
+          "does not depend on the hardware; the digit-level harness check does.", ""]
     L += ["", f"{len(rows)} fits, {len(arms)} arms, "
           f"{sum(r['secs'] for r in rows) / 3600:.1f} GPU-hours.", ""]
 

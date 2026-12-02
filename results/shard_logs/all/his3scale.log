@@ -1,0 +1,12 @@
+  HIS3: 496,137 variants, 171 positions, 20 residues
+  parameters: additive 3,420, pairwise 5,817,420, factorised-r8 30,780, factorised-r32 112,860
+  seed=0 N=  2000 additive=p@100 0.000/rho +0.770  factorised-r8=p@100 0.010/rho +0.755  factorised-r32=p@100 0.020/rho +0.715
+  seed=0 N=  8000 additive=p@100 0.010/rho +0.797  factorised-r8=p@100 0.010/rho +0.785  factorised-r32=p@100 0.010/rho +0.745
+  seed=0 N= 32000 additive=p@100 0.010/rho +0.808  factorised-r8=p@100 0.020/rho +0.801  factorised-r32=p@100 0.010/rho +0.765
+  seed=1 N=  2000 additive=p@100 0.000/rho +0.771  factorised-r8=p@100 0.010/rho +0.722  factorised-r32=p@100 0.020/rho +0.716
+  seed=1 N=  8000 additive=p@100 0.020/rho +0.793  factorised-r8=p@100 0.010/rho +0.780  factorised-r32=p@100 0.020/rho +0.750
+  seed=1 N= 32000 additive=p@100 0.010/rho +0.807  factorised-r8=p@100 0.010/rho +0.799  factorised-r32=p@100 0.000/rho +0.774
+  seed=2 N=  2000 additive=p@100 0.010/rho +0.762  factorised-r8=p@100 0.000/rho +0.753  factorised-r32=p@100 0.000/rho +0.711
+  seed=2 N=  8000 additive=p@100 0.010/rho +0.790  factorised-r8=p@100 0.000/rho +0.780  factorised-r32=p@100 0.000/rho +0.746
+  seed=2 N= 32000 additive=p@100 0.000/rho +0.803  factorised-r8=p@100 0.000/rho +0.793  factorised-r32=p@100 0.010/rho +0.768
+wrote results/his3_scale.md

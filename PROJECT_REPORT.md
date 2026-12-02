@@ -239,11 +239,14 @@ The methodology is the contribution at least as much as the result.
    was dropped.
 
 **Open scientific questions, including three this phase created:**
-7. **The probe names a fix that is untested.** The inverse anchor fails because the reward
-   head reads a mean-pooled latent, so averaging over the sites destroys the positional
-   information the inverse task needs (§11.6). Giving the auxiliary heads **per-position**
-   latents should make the task learnable and might turn the anchor from noise into a
-   regulariser. One experiment, not run.
+7. ~~**The probe names a fix that is untested.**~~ **Closed 2026-12-02 by Phase 12.1
+   (§13), pre-registered.** Per-position latents make the anchor's task learnable — 0.031 →
+   **0.926** held-out accuracy — and do **not** turn it into a regulariser: it still loses to
+   the reward loss alone in 9 of 10 cells. The negative is now the strongest version of
+   itself, and *both* mechanisms the project proposed for it are ruled out. What remains open
+   is narrower and is one arm: detach the anchor's latents at both ends, so its gradient never
+   reaches the encoder, to separate "the encoder is reshaped" from "the optimiser is
+   distracted" (§13.3).
 8. **SIGReg at λ ≈ 0.1 helps on a real protein** (0.010 → 0.023, three of three seeds) and
    sits inside the noise synthetically. That is the one positive signal in Phase 10 and it
    has three seeds behind it on one protein at one budget.
@@ -454,7 +457,11 @@ the encoder to retain which-residue-where information, competing for the same di
 fitness structure. **That story is wrong**, and §11.6 reports the probe that refutes it:
 the anchor halves precision without making the mutated position any more decodable, because
 its own task is unlearnable once the latent is mean-pooled. The harm is gradient noise from
-an unsolvable objective, not competition for capacity.
+an unsolvable objective, not competition for capacity. **That replacement is also wrong**,
+and §13 reports the pre-registered experiment that refutes it: given per-position latents
+the head reaches 0.93 held-out accuracy and the harm does not move (+0.012, p = 0.754). The
+anchor hurts for a reason neither story captures; §13.3 says what the data still constrains
+and declines to assert a third.
 
 The full stack loses at **every** SIGReg weight across three decades, so the negative now
 survives the "you did not tune it" objection that made the first sweep unreportable. SIGReg
@@ -695,12 +702,24 @@ It names a fix: give the inverse head the per-position latents rather than the p
 vector. The proposal's formulation pools before the auxiliary heads, and that single choice
 is what makes its own anchor unlearnable.
 
+> **That fix was applied and measured — see §13.** It works on its own terms: the head goes
+> from chance to **0.926** held-out position accuracy. It does not recover the precision
+> (1 of 10 cells, p = 0.021), so the paragraph below is too clean and the account in this
+> section is incomplete. The pooled latent is what makes the anchor *unlearnable*; it is not
+> what makes the anchor *harmful*.
+
 And it explains the shape of the whole ablation. SIGReg and reconstruction have learnable
 targets, and they behave like regularisers — mildly positive at λ ≈ 0.1, harmful at λ ≥ 1.
 The inverse anchor has an unlearnable target, and it is harmful at **every** weight tested,
 0 of 6 cells positive. A learnable auxiliary task at a small weight is a regulariser; an
 unlearnable one is noise at any weight. That distinction is the actionable content of
 Phase 10, and it only became visible because the mechanism was measured instead of asserted.
+
+*Withdrawn 2026-12-02 by §13.* The generalisation in the preceding sentence does not hold.
+Made learnable, the anchor reaches 0.93 accuracy and is still harmful at λ = 1 (1/10 cells)
+and at λ = 10 (0/10), and only approximately free at λ = 0.1 — so learnability is not what
+separates a regulariser from a liability here. What survives is the measurement, not the
+rule drawn from it.
 
 ## 12. Re-pricing the methods, and what actually limits them (2026-12-02)
 
@@ -883,19 +902,21 @@ This matters for the project's central claim, which Addendum 2 of `results/claim
 amended to include "and by the size of the variable region". **That amendment is wrong and
 should be withdrawn.** The variable region is not what governs it.
 
-### 12.5 Seven claims of mine that Phases 10–11 killed
+### 12.5 Eight claims of mine that Phases 10–12 killed
 
 The same table §10.7 keeps, for the same reason: the order in which these fell is the most
-instructive thing in the two phases, and three of them were already written into a report
-before the measurement that refuted them.
+instructive thing in the three phases, and four of them were already written into a committed
+report before the measurement that refuted them. Two are successive explanations of the
+*same* finding, which is why §13 declines to offer a third.
 
 | I claimed | what killed it |
 |---|---|
 | "At 171 variable positions, random screening beats every model-guided method" (commit `cb4ac0b`) | the model class was additive; at a synthesisable pool the model wins, and at the full library *nothing* works so the ordering is noise |
-| the advantage is governed by the size of the variable region | 20 multi-mutant assays from 4 to 237 positions, all 89 cells favouring the model; standardised coefficient −0.058 |
+| the advantage is governed by the size of the variable region | 20 multi-mutant assays from 4 to 237 positions, 91 of 92 cells favouring the model; standardised coefficient −0.058 |
 | …so it must be governed by pool size instead | at fixed L the Potts ratio moves the *other* way, because an order-2 kernel is correctly specified there |
 | "variable positions carry no signal" | too strong: within the combinatorial tier they correlate −0.345 with absolute difficulty. They carry no signal for the *advantage*, which is a narrower claim |
 | the inverse anchor hurts by forcing the encoder to retain which-residue-where information | a linear probe: the position is no more decodable (0.032 → 0.030) while precision halves. Its own task is unlearnable under mean pooling |
+| …so the harm is gradient noise from an unsolvable objective (the replacement story, §11.6, written into a committed report) | a pre-registered fix made the task solvable — 0.031 → **0.926** held-out accuracy — and the harm did not move (+0.012, 6/10, p = 0.754). Both mechanisms the project proposed are now ruled out (§13.3) |
 | on TrpB4 a zero-shot prior with no measurements beats every method given 96 | true with additive one-hot, false with the pairwise kernel, where `ftmlde` reaches 0.174 |
 | HIS3's advantage is 4.5× at B = 384 | a mean of ratios over two seeds, one with a 0.010 denominator. Ratio of means: 2.2× |
 
@@ -905,3 +926,117 @@ returned `beam` copies of one move and so reported "extra search buys nothing"; 
 regression that looked up each cell's position count *by pool size* rather than by assay,
 scrambling the one coefficient the finding turns on; and an `ARMS` tuple grown from four
 elements to five, which crashed every arm of the real-protein run.
+
+## 13. The fix the probe named, applied and measured (2026-12-02)
+
+Phase 10's negative turned on one term: the inverse-dynamics anchor, 0 of 6 cells positive,
+p = 0.031. §11.6 then refuted the mechanism §11.1 had asserted for it and replaced it with
+a measurement — the anchor's head never learns its own task, because it reads a mean-pooled
+latent and averaging over 32 sites destroys the positional information the task needs. That
+left the negative resting on a plumbing defect, and a reader was entitled to say that the
+proposal's own idea had never been given a head able to express it. **A negative result has
+to survive the strongest version of the thing it is negating.** This is that test.
+
+**It is pre-registered**, unlike Phases 10 and 11. P1–P3 and the reading of every outcome
+are in `PREREGISTRATION.md` Amendment 2026-12-02 (b), committed in `dacf0d6`, which contains
+no results. The commit order is the evidence, and it is the first phase since the early ones
+to carry `honesty: PRE-REGISTERED`.
+
+**The intervention.** The encoder already emits `(batch, sites, d)` and every auxiliary head
+collapses it with `.mean(1)` first. The per-position inverse head reads the uncollapsed
+latent, emits one position logit per site and pools the residue readout by position
+attention; the per-position dynamics head produces a delta *per position* instead of one
+delta broadcast to all 32, which is what made the pooled version unable to represent *which*
+position changed. The reward head keeps its mean pooling, so precision@100 is measured on
+exactly the quantity Phase 10 measured. The per-position inverse head is **smaller** than
+the pooled one it replaces, 71,189 parameters against 79,156 at d = 128, so a gain could not
+be bought with capacity. 12 arms × {d = 64, 128} × 5 seeds = 120 fits.
+
+**The harness check passed, and it was pre-committed.** Four arms construct no extra module,
+so `manual_seed(seed)` then `System(d)` consumes an RNG stream identical to
+`wm_thesis.System(d)`; **24 of 24 cells reproduce the committed ablation to the digit.**
+That check is only meaningful on matching hardware — the same code on a GTX 1650 returns
+`direct` d=128 seed=0 as 0.130 against the L40S's recorded 0.140, floating-point divergence
+compounded over 6,400 optimiser steps — which is why the grid was re-run on an L40S rather
+than locally.
+
+### 13.1 The task becomes solvable, and nothing else changes
+
+| | held-out inverse accuracy (pos / res) | Δprecision@100 vs `direct` | cells |
+|---|---:|---:|---:|
+| `inv` (pooled, Phase 10) | 0.032 / 0.057 — **chance** | −0.049 | 0/10, p = 0.002 |
+| `inv-pp` (per-position) | **0.926 / 0.901** | −0.037 | 1/10, p = 0.021 |
+
+**P1 passes decisively**: the anchor's own task goes from chance to 0.93 held-out accuracy
+in 10 of 10 cells. The head can now express exactly what the proposal asked of it.
+
+**P3 fails**: `inv-pp` still loses to the reward loss alone in 9 of 10 cells.
+
+**P2 passes on the letter of its threshold and should be read as carrying no evidence.** It
+was registered against the measured −0.057 and −0.037 clears it, but the comparison it is a
+proxy for — the same anchor with and without the fix — is **+0.012, 6 of 10 cells, sign test
+p = 0.754, Wilcoxon p = 0.262**. Making the anchor's task learnable produced no detectable
+change in the harm.
+
+This is the registered reading of P1-holds-P3-fails, written down before the run: **the
+strongest available form of the negative.** The fix this project's own diagnostic named has
+been applied, it worked on its own terms, and the result did not move.
+
+### 13.2 The harm is dose-dependent at weights where the task is solved
+
+| λ_inv | inverse accuracy (pos / res) | Δprecision@100 | cells won | p |
+|---:|---:|---:|---:|---:|
+| 0.1 | 0.943 / 0.944 | −0.007 | 4/10 | 0.754 |
+| 1.0 | 0.926 / 0.901 | −0.037 | 1/10 | 0.021 |
+| 10.0 | 0.763 / 0.398 | −0.101 | 0/10 | 0.002 |
+
+At λ = 0.1 the anchor is solved to 0.94 and is approximately free. At λ = 10 it costs 0.101
+and its own accuracy degrades, because the two objectives are competing. **There is no
+weight at which the anchor helps**; the best available case is harmless.
+
+### 13.3 Both proposed mechanisms are now ruled out
+
+**Mechanism A** — *the anchor forces the encoder to retain which-residue-where, competing
+with fitness structure* (asserted in §11.1, withdrawn in §11.6) — is refuted a second time
+and more strongly. The position probe sits at chance in **every** arm: `direct` 0.0319,
+`inv` 0.0293, `inv-pp` 0.0313, `inv-pp0.1` 0.0321, against chance 0.0312. The per-position
+head solves the inverse task *without the pooled latent ever encoding the position*, because
+it reads the uncollapsed latents and bypasses the mean. The encoder never spends pooled
+capacity on recording substitutions, at any weight, in any arm.
+
+**Mechanism B** — *the task is unlearnable, so the anchor is gradient noise* (§11.6's
+replacement) — predicts that making the task learnable removes the harm. The task went from
+chance to 0.93 and the harm did not move. **Mechanism B does not account for the residual**,
+and §11.6's closing generalisation — "a learnable auxiliary task at a small weight is a
+regulariser; an unlearnable one is noise at any weight" — is too clean: the per-position
+anchor is learnable at λ = 1 and harmful there anyway.
+
+**What the data constrains, without a third story.** The harm is monotone in λ and present
+at weights where the auxiliary task is essentially solved, which is the signature of a
+competing objective rather than of noise. That is a description of the measurements. This
+report does not assert a mechanism, because the two that were asserted are the reason this
+step exists. One arm would separate what remains: train the head on latents detached at
+*both* ends, so the anchor's gradient never reaches the encoder, and see whether precision
+recovers — that distinguishes "the encoder is reshaped" from "the optimiser is distracted".
+
+### 13.4 The secondary comparisons, all registered
+
+| comparison | result | reading |
+|---|---:|---|
+| `dyn-pp` vs `dyn` | +0.012, 7/10, p = 0.344 | the dynamics head has the same defect; `dyn-pp` is the **only** arm in the grid with a positive mean against `direct` (+0.008), and it is not significant (4/10). No effect is claimed |
+| `direct-attn` vs `direct` | −0.017, 3/10, p = 0.344 | attention pooling in the **reward** head does not help and is weakly harmful, so the reward head's mean is not what gates the anchor's value |
+| `inv-pp-attn` vs `direct-attn` | −0.031, 0/10, p = 0.002 | a per-position anchor loses **even when the reward head can read positions**. This 2 × 2 closes the last escape route |
+| `inv-pp-grad` vs `inv-pp` | +0.019, 6/10, p = 0.754 | detaching the target latent is not a second culprit either |
+
+### 13.5 What this changes
+
+Nothing in Phase 10's verdict, and that is the point. The inverse-dynamics anchor costs
+precision; the correction is to the *explanation*, for the second time, and §11.1 and §11.6
+are annotated accordingly. What Phase 10 may now claim is stronger than before: not "the
+anchor hurts", which invited the plumbing objection, but **"the anchor hurts, and it hurts
+when its head can read the substitution at 93% accuracy, at every weight tested, with and
+without a detached target, and whether or not the reward head pools by mean or by
+attention."**
+
+For the paper this is the difference between a result that can be dismissed as an
+implementation artifact and one that cannot. It cost 120 fits and 1.1 pod-hours.

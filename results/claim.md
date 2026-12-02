@@ -571,9 +571,9 @@ and compares itself to a directed-evolution baseline that was never charged hone
 ## A3.3 The claim, restated
 
 > At equal oracle reads — screening charged the model's own cost of confirming its
-> nominations — model-guided selection beats random screening in **89 of 89 cells** across
+> nominations — model-guided selection beats random screening in **91 of the 92 cells** across
 > every ProteinGym assay with more than one substitution per variant, from 4 to 237
-> variable positions, and the advantage is **largest at the smallest budgets**, which is
+> variable positions — the single loss locating the crossover at pool/budget ≈ 3.3 — and the advantage is **largest at the smallest budgets**, which is
 > the regime a real campaign is in. What bounds it is the ratio of candidate-pool size to
 > measurement budget, the mutation-order composition of the library, and the model class —
 > **not** the size of the variable region, which predicts absolute difficulty weakly and

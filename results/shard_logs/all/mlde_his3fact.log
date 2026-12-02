@@ -1,0 +1,16 @@
+
+HIS3: 496,137 variants, L=171, R=20, features=['fact32'], prior=none (7s to load)
+  B=   96 fact32  mlde                best=  +1.160 pct=0.9678 p@100=0.000 reads=96(+100)
+  B=   96 fact32  active-4r           best=  +1.217 pct=0.9746 p@100=0.002 reads=96(+100)
+  B=   96 fact32  active-16r          best=  +1.168 pct=0.9876 p@100=0.000 reads=96(+100)
+  B=  384 fact32  mlde                best=  +1.030 pct=0.8778 p@100=0.000 reads=384(+100)
+  B=  384 fact32  active-4r           best=  +1.294 pct=0.9915 p@100=0.002 reads=384(+100)
+  B=  384 fact32  active-16r          best=  +1.191 pct=0.9762 p@100=0.000 reads=384(+100)
+  B= 1536 fact32  mlde                best=  +1.185 pct=0.9898 p@100=0.000 reads=1536(+100)
+  B= 1536 fact32  active-4r           best=  +1.270 pct=0.9972 p@100=0.000 reads=1536(+100)
+  B= 1536 fact32  active-16r          best=  +1.239 pct=0.9961 p@100=0.000 reads=1536(+100)
+  B= 6144 fact32  mlde                best=  +1.188 pct=0.9837 p@100=0.000 reads=6144(+100)
+  B= 6144 fact32  active-4r           best=  +1.307 pct=0.9942 p@100=0.002 reads=6144(+100)
+  B= 6144 fact32  active-16r          best=  +1.400 pct=0.9889 p@100=0.002 reads=6144(+100)
+
+wrote results/mlde_baselines_his3fact.md

@@ -1,0 +1,9 @@
+  1 assays, pool=20,000, budgets=(384, 1536), seeds=[0, 1, 2]
+  SPG1_STRSG_Olson_2014: 536,962 variants, L=55, pool=20,000 (6s to load)
+    s=0 B=  384 random=0.000 best-model=0.680 ratio=infx
+    s=0 B= 1536 random=0.040 best-model=0.850 ratio=21.2x
+    s=1 B=  384 random=0.020 best-model=0.390 ratio=19.5x
+    s=1 B= 1536 random=0.080 best-model=0.810 ratio=10.1x
+    s=2 B=  384 random=0.020 best-model=0.130 ratio=6.5x
+    s=2 B= 1536 random=0.140 best-model=0.840 ratio=6.0x
+wrote results/crossover_real_olsonpool20000.md

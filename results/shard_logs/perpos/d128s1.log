@@ -1,0 +1,25 @@
+  d=128 s=1 direct       p@100=0.150 rho=+0.494 inv_pos=0.0327 inv_res=0.0510 probe=0.0310 par=623,561 (173.5s)
+  d=128 s=1 inv          p@100=0.100 rho=+0.429 inv_pos=0.0340 inv_res=0.0583 probe=0.0337 par=623,561 (395.1s)
+  d=128 s=1 inv-pp       p@100=0.080 rho=+0.437 inv_pos=0.9363 inv_res=0.9150 probe=0.0337 par=694,750 (415.9s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d=128 s=1 inv-pp0.1    p@100=0.160 rho=+0.497 inv_pos=0.9405 inv_res=0.9407 probe=0.0300 par=694,750 (371.7s)
+  d=128 s=1 inv-pp10     p@100=0.020 rho=+0.017 inv_pos=0.6333 inv_res=0.0867 probe=0.0330 par=694,750 (278.5s)
+  d=128 s=1 inv-pp-grad  p@100=0.170 rho=+0.482 inv_pos=0.9428 inv_res=0.9453 probe=0.0330 par=694,750 (356.1s)
+  d=128 s=1 dyn          p@100=0.130 rho=+0.484 inv_pos=0.0305 inv_res=0.0510 probe=0.0350 par=623,561 (328.5s)
+  d=128 s=1 dyn-pp       p@100=0.150 rho=+0.515 inv_pos=0.0310 inv_res=0.0505 probe=0.0273 par=722,249 (343.8s)
+  d=128 s=1 both         p@100=0.040 rho=+0.425 inv_pos=0.0332 inv_res=0.0708 probe=0.0327 par=623,561 (427.9s)
+  d=128 s=1 both-pp      p@100=0.000 rho=+0.233 inv_pos=0.6445 inv_res=0.0923 probe=0.0337 par=793,438 (236.0s)
+  d=128 s=1 direct-attn  p@100=0.110 rho=+0.476 inv_pos=0.0302 inv_res=0.0548 probe=0.0283 par=623,690 (88.6s)
+  d=128 s=1 inv-pp-attn  p@100=0.130 rho=+0.417 inv_pos=0.9367 inv_res=0.9200 probe=0.0277 par=694,879 (208.6s)
+
+harness check against the committed ablation:
+  0 reproducing cells checked, 0 mismatched
+wrote results/wm_perpos_d128s1.json

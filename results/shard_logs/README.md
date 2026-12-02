@@ -13,6 +13,11 @@ while its shards were mid-flight; all three finished and it now reads entirely f
 The files are kept here because the pod they were produced on has been terminated, and a
 number whose only source is a deleted machine is not a provenance record.
 
+They are committed with `git add -f`: the repository's `.gitignore` carries a `*.log` rule
+inherited from a Django template, which silently excluded all 43 of them until 2026-12-02 —
+so for a while this README claimed a provenance the repository did not actually carry. Any
+log added here in future needs the same `-f`.
+
 The dedup matters as much as the recovery. `fit()` seeds per arm, so re-running a
 (width, seed, arm) configuration returns the identical number — and the capacity sweep
 re-ran the ablation's own configurations at d = 64 and d = 128. Keying the dedup on the
@@ -31,3 +36,14 @@ Reproduce the merged reports with:
 
     BD_LOGS=results/shard_logs python -I scripts/wm_report.py
     BD_LOGS=results/shard_logs python -I scripts/wm_real_report.py
+
+## `perpos/` — Phase 12.1, complete shards
+
+`perpos/` holds the stdout of all ten `wm_perpos.py` shards (two widths × five seeds). Unlike
+the Phase 10 logs above, **nothing here is log-recovered**: every shard ran to completion and
+wrote its JSON, and all ten `results/wm_perpos_d*s*.json` were md5-verified against the pod
+copies before the pod was stopped. The logs are kept for the per-fit wall-clock and because
+the machine that produced them has been terminated.
+
+`wm_perpos_report.py` reads only the JSON shards, and dedups on (width, seed, arm) so that
+re-running a shard replaces rather than doubles its rows.

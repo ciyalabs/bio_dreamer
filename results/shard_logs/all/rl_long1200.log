@@ -1,0 +1,13 @@
+  Potts L=32, dims=(128,), seeds=[0, 1, 2], horizon=8, updates=1200x128 episodes, dev=cuda
+  d= 128 s=0 actor-latent   f=  +4.753 popbest=  +4.753 pct=0.9999 cost=      12,321 (940.3s)
+  d= 128 s=0 actor-decoded  f=  +5.032 popbest=  +5.032 pct=1.0000 cost=   1,229,312 (338.6s)
+  d= 128 s=0 actor-direct   f=  +5.032 popbest=  +5.032 pct=1.0000 cost=   1,229,312 (305.5s)
+  d= 128 s=0 search-greedy-dyn f=  +3.974 pct=0.9982 cost=       4,873
+  d= 128 s=0 search-greedy-direct f=  +6.450 pct=1.0000 cost=       4,873
+  d= 128 s=0 random-screen  f=  +4.863 pct=1.0000 draws=20,000 (= the actors' own training cost, spent on measurement instead)
+  d= 128 s=1 actor-latent   f=  +5.112 popbest=  +5.112 pct=0.9999 cost=      12,321 (434.9s)
+  d= 128 s=1 actor-decoded  f=  +5.112 popbest=  +5.112 pct=0.9999 cost=   1,229,312 (153.6s)
+  d= 128 s=1 actor-direct   f=  +4.670 popbest=  +5.029 pct=0.9994 cost=   1,229,312 (161.4s)
+  d= 128 s=1 search-greedy-dyn f=  +4.730 pct=0.9995 cost=       4,873
+  d= 128 s=1 search-greedy-direct f=  +5.048 pct=0.9999 cost=       4,873
+  d= 128 s=1 random-screen  f=  +5.204 pct=1.0000 draws=20,000 (= the actors' own training cost, spent on measurement instead)

@@ -1,0 +1,52 @@
+  d=128 s=2 direct       p@100=0.070 rho=+0.481 inv_pos=0.0312 inv_res=0.0495 probe=0.0330 par=623,561 (173.4s)
+  d=128 s=2 inv          p@100=0.060 rho=+0.383 inv_pos=0.0300 inv_res=0.0597 probe=0.0307 par=623,561 (395.7s)
+  d=128 s=2 inv-pp       p@100=0.040 rho=+0.436 inv_pos=0.9472 inv_res=0.9325 probe=0.0350 par=694,750 (415.4s)
+  d=128 s=2 inv-pp0.1    p@100=0.080 rho=+0.476 inv_pos=0.9495 inv_res=0.9490 probe=0.0303 par=694,750 (371.2s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d=128 s=2 inv-pp10     p@100=0.010 rho=+0.082 inv_pos=0.6832 inv_res=0.1183 probe=0.0327 par=694,750 (278.3s)
+  d=128 s=2 inv-pp-grad  p@100=0.050 rho=+0.457 inv_pos=0.9547 inv_res=0.9543 probe=0.0347 par=694,750 (356.1s)
+  d=128 s=2 dyn          p@100=0.070 rho=+0.455 inv_pos=0.0335 inv_res=0.0475 probe=0.0303 par=623,561 (328.6s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d=128 s=2 dyn-pp       p@100=0.130 rho=+0.484 inv_pos=0.0290 inv_res=0.0520 probe=0.0350 par=722,249 (343.6s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d=128 s=2 both         p@100=0.060 rho=+0.379 inv_pos=0.0305 inv_res=0.0642 probe=0.0297 par=623,561 (429.3s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d=128 s=2 both-pp      p@100=0.090 rho=+0.475 inv_pos=0.9368 inv_res=0.9187 probe=0.0323 par=793,438 (235.6s)
+  d=128 s=2 direct-attn  p@100=0.100 rho=+0.472 inv_pos=0.0295 inv_res=0.0488 probe=0.0337 par=623,690 (88.5s)
+  d=128 s=2 inv-pp-attn  p@100=0.070 rho=+0.424 inv_pos=0.9423 inv_res=0.9312 probe=0.0300 par=694,879 (209.0s)
+
+harness check against the committed ablation:
+  0 reproducing cells checked, 0 mismatched
+wrote results/wm_perpos_d128s2.json

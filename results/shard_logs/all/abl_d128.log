@@ -1,0 +1,32 @@
+  Potts L=32, 20 residues, N_train=4000, dev=cuda
+  d= 128 seed=0 direct  p@100=0.140 rho=+0.538 params=620,981
+  d= 128 seed=0 dyn     p@100=0.130 rho=+0.499 params=620,981
+  d= 128 seed=0 inv     p@100=0.050 rho=+0.425 params=620,981
+  d= 128 seed=0 sig0.1  p@100=0.160 rho=+0.537 params=620,981
+  d= 128 seed=0 sig1    p@100=0.130 rho=+0.539 params=620,981
+  d= 128 seed=0 sig10   p@100=0.110 rho=+0.495 params=620,981
+  d= 128 seed=0 dyn+inv p@100=0.150 rho=+0.447 params=620,981
+  d= 128 seed=0 all-sig0.1 p@100=0.100 rho=+0.429 params=620,981
+  d= 128 seed=0 all-sig1 p@100=0.070 rho=+0.446 params=620,981
+  d= 128 seed=0 all-sig10 p@100=0.040 rho=+0.434 params=620,981
+  d= 128 seed=1 direct  p@100=0.150 rho=+0.494 params=620,981
+  d= 128 seed=1 dyn     p@100=0.130 rho=+0.484 params=620,981
+  d= 128 seed=1 inv     p@100=0.100 rho=+0.429 params=620,981
+  d= 128 seed=1 sig0.1  p@100=0.170 rho=+0.520 params=620,981
+  d= 128 seed=1 sig1    p@100=0.130 rho=+0.518 params=620,981
+  d= 128 seed=1 sig10   p@100=0.110 rho=+0.472 params=620,981
+  d= 128 seed=1 dyn+inv p@100=0.040 rho=+0.425 params=620,981
+  d= 128 seed=1 all-sig0.1 p@100=0.090 rho=+0.435 params=620,981
+  d= 128 seed=1 all-sig1 p@100=0.080 rho=+0.442 params=620,981
+  d= 128 seed=1 all-sig10 p@100=0.080 rho=+0.399 params=620,981
+  d= 128 seed=2 direct  p@100=0.070 rho=+0.481 params=620,981
+  d= 128 seed=2 dyn     p@100=0.070 rho=+0.455 params=620,981
+  d= 128 seed=2 inv     p@100=0.060 rho=+0.383 params=620,981
+  d= 128 seed=2 sig0.1  p@100=0.140 rho=+0.511 params=620,981
+  d= 128 seed=2 sig1    p@100=0.100 rho=+0.507 params=620,981
+  d= 128 seed=2 sig10   p@100=0.100 rho=+0.488 params=620,981
+  d= 128 seed=2 dyn+inv p@100=0.060 rho=+0.379 params=620,981
+  d= 128 seed=2 all-sig0.1 p@100=0.060 rho=+0.375 params=620,981
+  d= 128 seed=2 all-sig1 p@100=0.080 rho=+0.401 params=620,981
+  d= 128 seed=2 all-sig10 p@100=0.050 rho=+0.392 params=620,981
+wrote results/wm_thesis_abl_d128.md

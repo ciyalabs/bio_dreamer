@@ -334,8 +334,13 @@ def main() -> None:
         for s in SEEDS:
             rows.extend(run_cell(d, s))
     OUT_JSON.write_text(json.dumps(rows, indent=2) + "\n")
-    print("\n".join(["", "harness check against the committed ablation:"] + verify(rows)))
+    lines = verify(rows)
+    print("\n".join(["", "harness check against the committed ablation:"] + lines))
     print(f"wrote {OUT_JSON.relative_to(ROOT)}")
+    if "--verify" in sys.argv and any(l.startswith("  FAIL") for l in lines):
+        # PREREGISTRATION.md says --verify ASSERTS the reproduction, so it has to fail loudly.
+        raise SystemExit("harness check failed: the reproducing arms do not match the "
+                         "committed ablation, so no conclusion may be drawn")
 
 
 if __name__ == "__main__":

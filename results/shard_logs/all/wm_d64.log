@@ -1,0 +1,8 @@
+  Potts L=32, 20 residues, N_train=4000, dev=cuda
+  d=  64 seed=0 direct  p@100=0.110 rho=+0.500 params=163,061
+  d=  64 seed=0 wm      p@100=0.060 rho=+0.393 params=163,061
+  d=  64 seed=1 direct  p@100=0.150 rho=+0.513 params=163,061
+  d=  64 seed=1 wm      p@100=0.090 rho=+0.360 params=163,061
+  d=  64 seed=2 direct  p@100=0.080 rho=+0.473 params=163,061
+  d=  64 seed=2 wm      p@100=0.060 rho=+0.348 params=163,061
+wrote results/wm_thesis_d64.md

@@ -1,0 +1,8 @@
+  Potts, L=(32, 128), pool=80,000, budgets=(384, 1536), seeds=[0, 1, 2]
+  L=  32 s=0 best p@100  random=0.020 active-16r=0.260  (61s)
+  L=  32 s=1 best p@100  random=0.030 active-16r=0.340  (40s)
+  L=  32 s=2 best p@100  random=0.030 active-16r=0.370  (42s)
+  L= 128 s=0 best p@100  random=0.010 active-16r=0.130  (154s)
+  L= 128 s=1 best p@100  random=0.010 active-16r=0.170  (136s)
+  L= 128 s=2 best p@100  random=0.010 active-16r=0.130  (133s)
+wrote results/crossover_pool80000.md

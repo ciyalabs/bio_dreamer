@@ -1,0 +1,11 @@
+
+HIS3: 496,137 variants, L=171, R=20, features=['kernel1', 'kernel2'], prior=none (9s to load)
+  B=  384 kernel1 mlde                best=  +1.219 pct=0.9929 p@100=0.000 reads=384(+100)
+  B=  384 kernel1 active-4r           best=  +1.270 pct=0.9978 p@100=0.000 reads=384(+100)
+  B=  384 kernel1 active-16r          best=  +1.331 pct=0.9986 p@100=0.000 reads=384(+100)
+  B=  384 kernel2 mlde                best=  +1.192 pct=0.9817 p@100=0.000 reads=384(+100)
+  B=  384 kernel2 active-4r           best=  +1.183 pct=0.9920 p@100=0.000 reads=384(+100)
+  B=  384 kernel2 active-16r          best=  +1.306 pct=0.9990 p@100=0.000 reads=384(+100)
+  B= 1536 kernel1 mlde                best=  +1.129 pct=0.9838 p@100=0.000 reads=1536(+100)
+  B= 1536 kernel1 active-4r           best=  +1.196 pct=0.9826 p@100=0.000 reads=1536(+100)
+  B= 1536 kernel1 active-16r          best=  +1.472 pct=0.9995 p@100=0.005 reads=1536(+100)

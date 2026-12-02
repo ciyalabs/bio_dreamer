@@ -1,0 +1,8 @@
+  Potts L=32, dims=(256,), seeds=[0, 1, 2, 3, 4], steps=8, dev=cuda
+  d= 256 s=0 direct exact-greedy   f=  +4.813 pct=1.0000 cost=      4873 (0.4s)
+  d= 256 s=0 direct exact-beam8    f=  +5.232 pct=1.0000 cost=     34038 (2.4s)
+  d= 256 s=0 dyn    exact-greedy   f=  +5.511 pct=1.0000 cost=      4873 (0.4s)
+  d= 256 s=0 dyn    latent-greedy  f=  +5.200 pct=1.0000 cost=        64 (1.3s)
+  d= 256 s=0 dyn    latent-look2   f=  +5.200 pct=1.0000 cost=      1598 (1.6s)
+  d= 256 s=0 dyn    latent-beam8   f=  +4.733 pct=0.9998 cost=     12784 (2.3s)
+  d= 256 s=0 fidelity h1:r=+0.944 h2:r=+0.888 h3:r=+0.860 h5:r=+0.783 h8:r=+0.639  enc/dyn cost ratio=107

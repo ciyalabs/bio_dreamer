@@ -1,0 +1,25 @@
+  d= 64 s=2 direct       p@100=0.080 rho=+0.473 inv_pos=0.0347 inv_res=0.0495 probe=0.0290 par=164,361 (92.1s)
+  d= 64 s=2 inv          p@100=0.050 rho=+0.373 inv_pos=0.0330 inv_res=0.0598 probe=0.0263 par=164,361 (217.1s)
+  d= 64 s=2 inv-pp       p@100=0.080 rho=+0.457 inv_pos=0.9427 inv_res=0.9373 probe=0.0300 par=183,582 (224.0s)
+  d= 64 s=2 inv-pp0.1    p@100=0.100 rho=+0.477 inv_pos=0.9428 inv_res=0.9407 probe=0.0353 par=183,582 (223.1s)
+/usr/local/lib/python3.12/dist-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 300 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=300).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+  d= 64 s=2 inv-pp10     p@100=0.010 rho=+0.115 inv_pos=0.8828 inv_res=0.7582 probe=0.0307 par=183,582 (224.3s)
+  d= 64 s=2 inv-pp-grad  p@100=0.080 rho=+0.448 inv_pos=0.9427 inv_res=0.9447 probe=0.0340 par=183,582 (282.4s)
+  d= 64 s=2 dyn          p@100=0.100 rho=+0.449 inv_pos=0.0330 inv_res=0.0465 probe=0.0260 par=164,361 (474.9s)
+  d= 64 s=2 dyn-pp       p@100=0.060 rho=+0.463 inv_pos=0.0338 inv_res=0.0540 probe=0.0313 par=189,129 (403.9s)
+  d= 64 s=2 both         p@100=0.070 rho=+0.358 inv_pos=0.0360 inv_res=0.0630 probe=0.0327 par=164,361 (329.8s)
+  d= 64 s=2 both-pp      p@100=0.060 rho=+0.430 inv_pos=0.9312 inv_res=0.9317 probe=0.0323 par=208,350 (340.0s)
+  d= 64 s=2 direct-attn  p@100=0.170 rho=+0.437 inv_pos=0.0318 inv_res=0.0557 probe=0.0357 par=164,426 (69.8s)
+  d= 64 s=2 inv-pp-attn  p@100=0.060 rho=+0.437 inv_pos=0.8995 inv_res=0.8968 probe=0.0307 par=183,647 (168.1s)
+
+harness check against the committed ablation:
+  0 reproducing cells checked, 0 mismatched
+wrote results/wm_perpos_d64s2.json

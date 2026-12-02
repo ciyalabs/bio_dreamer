@@ -2250,3 +2250,47 @@ stream identical to `wm_thesis.System(d)`. They must reproduce the committed abl
 numbers **to the digit**; `scripts/wm_perpos.py --verify` asserts it and the report prints
 the table. If they do not reproduce, this experiment is not arguing with the result it
 claims to be arguing with, and no conclusion above may be drawn.
+
+### ✅/❌ OUTCOME, 2026-12-02 — Phase 12.1 scored
+
+Run after `dacf0d6`, on an L40S, 12 arms × {d = 64, 128} × 5 seeds = 120 fits. No threshold
+was edited. Full report: `results/wm_perpos.md`; narrative in `PROJECT_REPORT.md` §13.
+
+**Harness check: 24 of 24 reproducing cells match the committed ablation to the digit**, so
+the conclusions below are admissible. (The check is hardware-dependent: the same code on a
+GTX 1650 returns `direct` d=128 seed=0 as 0.130 against the L40S's 0.140. The grid was
+therefore run on matching hardware, and a separate local cell confirms the *pattern* rather
+than the digits.)
+
+| # | threshold | measured | verdict |
+|---|---|---|---|
+| **P1** | held-out position accuracy > 0.10 in a majority of 10 cells | **0.926** mean, **10/10** cells | ✅ **PASS** |
+| **P2** | mean Δprecision@100 > −0.057 | **−0.037** | ✅ **PASS**, on the letter only — see below |
+| **P3** | `inv-pp` > `direct` in a majority of 10 cells | **1/10**, p = 0.021 | ❌ **FAIL** |
+
+**P2's pass carries no evidence.** It was registered against the ablation's measured −0.057
+and −0.037 clears it, but the comparison it stands proxy for — the same anchor with and
+without the fix — is +0.012, 6 of 10 cells, sign test p = 0.754, Wilcoxon p = 0.262. Making
+the task learnable produced no detectable change in the harm. Recording this rather than
+banking the pass is the point of writing the threshold down beforehand: a threshold can be
+cleared by a null result, and P2's wording did not guard against that. **No edit is being
+made** — the rule since 2026-10-27 is that a threshold is never changed after seeing results
+— but any future restatement of this prediction should compare against the *unfixed arm*,
+not against a number carried over from another grid.
+
+**The registered reading of P1-holds-P3-fails applies, verbatim:** the anchor's task becomes
+learnable and still does not pay, which is the strongest available form of the negative,
+because the fix this project's own diagnostic named has been applied and measured. Phase 10's
+conclusion stands; its *mechanism* is corrected for the second time, and §13.3 declines to
+assert a third.
+
+**Secondary comparisons, all registered, all reported:** `dyn-pp` vs `dyn` +0.012 (7/10,
+p = 0.344) — the only arm in the grid with a positive mean against `direct`, and not
+significant; `inv-pp-grad` vs `inv-pp` +0.019 (6/10, p = 0.754) — the detached target is not
+a second culprit; `direct-attn` vs `direct` −0.017 (3/10) — attention pooling in the reward
+head does not help; `inv-pp-attn` vs `direct-attn` −0.031 (**0/10**, p = 0.002) — the anchor
+loses even when the reward head can read positions.
+
+**Predictions registered before their runs now stand at:** three failed in Phase 9 (tabulated
+in `results/claim.md` §A2.4), and here one failed (P3) and two passed (P1, P2), with P2's
+pass annotated above as uninformative.

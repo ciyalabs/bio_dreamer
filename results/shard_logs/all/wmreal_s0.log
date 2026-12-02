@@ -1,0 +1,9 @@
+  HIS3: 496,137 variants, 171 positions, 20 residues, dev=cuda
+  arms: ['direct', 'inv', 'sig0.1', 'all-sig0.1']  dims=(128,)  budgets=(8000,)
+  s=0 N=  8000 additive-ridge p@100=0.010 rho=+0.797
+  s=0 N=  8000 factorised-r32 p@100=0.010 rho=+0.745
+  s=0 N=  8000 d=128 direct         p@100=0.010 rho=+0.789 (705s)
+  s=0 N=  8000 d=128 inv            p@100=0.000 rho=+0.593 (1436s)
+  s=0 N=  8000 d=128 sig0.1         p@100=0.020 rho=+0.775 (506s)
+  s=0 N=  8000 d=128 all-sig0.1     p@100=0.010 rho=+0.713 (845s)
+wrote results/wm_real_d128_s0.md

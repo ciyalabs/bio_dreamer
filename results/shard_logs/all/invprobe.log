@@ -1,0 +1,7 @@
+  d=128 s=0 direct p@100=0.140 inv_acc(pos)=0.031 inv_acc(res)=0.053 position_probe=0.032 (chance 0.031) (134.7s)
+  d=128 s=0 inv    p@100=0.050 inv_acc(pos)=0.034 inv_acc(res)=0.054 position_probe=0.026 (chance 0.031) (292.3s)
+  d=128 s=1 direct p@100=0.150 inv_acc(pos)=0.033 inv_acc(res)=0.051 position_probe=0.031 (chance 0.031) (122.4s)
+  d=128 s=1 inv    p@100=0.100 inv_acc(pos)=0.034 inv_acc(res)=0.058 position_probe=0.034 (chance 0.031) (254.2s)
+  d=128 s=2 direct p@100=0.070 inv_acc(pos)=0.031 inv_acc(res)=0.050 position_probe=0.033 (chance 0.031) (107.3s)
+  d=128 s=2 inv    p@100=0.060 inv_acc(pos)=0.030 inv_acc(res)=0.060 position_probe=0.030 (chance 0.031) (246.5s)
+wrote results/wm_inv_probe_d128.md

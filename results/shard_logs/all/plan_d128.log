@@ -1,0 +1,37 @@
+  Potts L=32, dims=(128,), seeds=[0, 1, 2, 3, 4], steps=8, dev=cuda
+  d= 128 s=0 direct exact-greedy   f=  +6.450 pct=1.0000 cost=      4873 (0.2s)
+  d= 128 s=0 direct exact-beam8    f=  +6.231 pct=1.0000 cost=     33975 (1.0s)
+  d= 128 s=0 dyn    exact-greedy   f=  +3.974 pct=0.9982 cost=      4873 (0.3s)
+  d= 128 s=0 dyn    latent-greedy  f=  +4.753 pct=0.9999 cost=        65 (1.1s)
+  d= 128 s=0 dyn    latent-look2   f=  +4.753 pct=0.9999 cost=      1640 (1.4s)
+  d= 128 s=0 dyn    latent-beam8   f=  +5.471 pct=1.0000 cost=     13118 (1.7s)
+  d= 128 s=0 fidelity h1:r=+0.943 h2:r=+0.886 h3:r=+0.845 h5:r=+0.749 h8:r=+0.623  enc/dyn cost ratio=104
+  d= 128 s=1 direct exact-greedy   f=  +5.048 pct=0.9999 cost=      4873 (0.2s)
+  d= 128 s=1 direct exact-beam8    f=  +3.974 pct=0.9984 cost=     33966 (1.0s)
+  d= 128 s=1 dyn    exact-greedy   f=  +4.730 pct=0.9995 cost=      4873 (0.2s)
+  d= 128 s=1 dyn    latent-greedy  f=  +4.250 pct=0.9990 cost=        65 (1.2s)
+  d= 128 s=1 dyn    latent-look2   f=  +4.250 pct=0.9990 cost=      1640 (1.4s)
+  d= 128 s=1 dyn    latent-beam8   f=  +4.222 pct=0.9990 cost=     13118 (1.8s)
+  d= 128 s=1 fidelity h1:r=+0.942 h2:r=+0.898 h3:r=+0.842 h5:r=+0.765 h8:r=+0.681  enc/dyn cost ratio=104
+  d= 128 s=2 direct exact-greedy   f=  +3.295 pct=0.9954 cost=      4873 (0.2s)
+  d= 128 s=2 direct exact-beam8    f=  +2.106 pct=0.9617 cost=     34122 (1.0s)
+  d= 128 s=2 dyn    exact-greedy   f=  +3.148 pct=0.9937 cost=      4873 (0.2s)
+  d= 128 s=2 dyn    latent-greedy  f=  +4.529 pct=0.9998 cost=        65 (1.0s)
+  d= 128 s=2 dyn    latent-look2   f=  +4.529 pct=0.9998 cost=      1640 (1.3s)
+  d= 128 s=2 dyn    latent-beam8   f=  +4.869 pct=1.0000 cost=     13118 (1.6s)
+  d= 128 s=2 fidelity h1:r=+0.942 h2:r=+0.901 h3:r=+0.858 h5:r=+0.765 h8:r=+0.634  enc/dyn cost ratio=104
+  d= 128 s=3 direct exact-greedy   f=  +5.795 pct=1.0000 cost=      4873 (0.2s)
+  d= 128 s=3 direct exact-beam8    f=  +5.489 pct=1.0000 cost=     34202 (0.9s)
+  d= 128 s=3 dyn    exact-greedy   f=  +5.522 pct=1.0000 cost=      4873 (0.2s)
+  d= 128 s=3 dyn    latent-greedy  f=  +5.663 pct=1.0000 cost=        65 (0.8s)
+  d= 128 s=3 dyn    latent-look2   f=  +5.663 pct=1.0000 cost=      1640 (1.1s)
+  d= 128 s=3 dyn    latent-beam8   f=  +5.417 pct=0.9999 cost=     13118 (1.2s)
+  d= 128 s=3 fidelity h1:r=+0.951 h2:r=+0.893 h3:r=+0.845 h5:r=+0.742 h8:r=+0.659  enc/dyn cost ratio=104
+  d= 128 s=4 direct exact-greedy   f=  +4.601 pct=0.9994 cost=      4873 (0.2s)
+  d= 128 s=4 direct exact-beam8    f=  +4.198 pct=0.9982 cost=     33979 (0.9s)
+  d= 128 s=4 dyn    exact-greedy   f=  +6.004 pct=0.9999 cost=      4873 (0.2s)
+  d= 128 s=4 dyn    latent-greedy  f=  +5.062 pct=0.9998 cost=        65 (1.0s)
+  d= 128 s=4 dyn    latent-look2   f=  +5.062 pct=0.9998 cost=      1640 (1.2s)
+  d= 128 s=4 dyn    latent-beam8   f=  +4.963 pct=0.9997 cost=     13118 (1.5s)
+  d= 128 s=4 fidelity h1:r=+0.956 h2:r=+0.917 h3:r=+0.883 h5:r=+0.792 h8:r=+0.711  enc/dyn cost ratio=104
+wrote results/wm_planning_d128.md

@@ -1,0 +1,16 @@
+  d=128 s=3 direct       p@100=0.110 rho=+0.519 inv_pos=0.0332 inv_res=0.0477 probe=0.0340 par=623,561 (172.6s)
+  d=128 s=3 inv          p@100=0.110 rho=+0.419 inv_pos=0.0310 inv_res=0.0593 probe=0.0270 par=623,561 (394.5s)
+  d=128 s=3 inv-pp       p@100=0.050 rho=+0.431 inv_pos=0.9330 inv_res=0.9113 probe=0.0283 par=694,750 (414.9s)
+  d=128 s=3 inv-pp0.1    p@100=0.080 rho=+0.530 inv_pos=0.9477 inv_res=0.9493 probe=0.0333 par=694,750 (371.8s)
+  d=128 s=3 inv-pp10     p@100=0.000 rho=+0.019 inv_pos=0.7345 inv_res=0.1815 probe=0.0297 par=694,750 (278.1s)
+  d=128 s=3 inv-pp-grad  p@100=0.050 rho=+0.446 inv_pos=0.9518 inv_res=0.9535 probe=0.0280 par=694,750 (356.4s)
+  d=128 s=3 dyn          p@100=0.090 rho=+0.510 inv_pos=0.0277 inv_res=0.0520 probe=0.0333 par=623,561 (328.8s)
+  d=128 s=3 dyn-pp       p@100=0.110 rho=+0.523 inv_pos=0.0283 inv_res=0.0538 probe=0.0333 par=722,249 (342.9s)
+  d=128 s=3 both         p@100=0.020 rho=+0.434 inv_pos=0.0343 inv_res=0.0583 probe=0.0320 par=623,561 (429.8s)
+  d=128 s=3 both-pp      p@100=0.020 rho=+0.367 inv_pos=0.7772 inv_res=0.1613 probe=0.0367 par=793,438 (234.5s)
+  d=128 s=3 direct-attn  p@100=0.050 rho=+0.481 inv_pos=0.0327 inv_res=0.0530 probe=0.0370 par=623,690 (87.8s)
+  d=128 s=3 inv-pp-attn  p@100=0.060 rho=+0.422 inv_pos=0.9432 inv_res=0.9292 probe=0.0280 par=694,879 (210.4s)
+
+harness check against the committed ablation:
+  0 reproducing cells checked, 0 mismatched
+wrote results/wm_perpos_d128s3.json

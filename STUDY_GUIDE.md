@@ -115,7 +115,7 @@ run specifically to test it:
 | claimed | refuted by |
 |---|---|
 | "at 171 variable positions, random screening beats every model-guided method" (cb4ac0b) | the model class was additive; the pairwise kernel reverses it |
-| the advantage is governed by the size of the variable region | 68 assays, 4 to 237 positions, ρ ≈ 0 |
+| the advantage is governed by the size of the variable region | 20 multi-mutant assays, 4 to 237 positions, 91 of 92 cells favouring the model; standardised coefficient −0.058 |
 | the advantage is governed by pool size | at fixed L the Potts ratio moves the *other* way |
 
 The scripts are `scripts/wm_thesis.py`, `wm_planning.py`, `wm_rl.py`, `wm_real.py`,
@@ -124,6 +124,33 @@ The scripts are `scripts/wm_thesis.py`, `wm_planning.py`, `wm_rl.py`, `wm_real.p
 `crossover_real_report.py`. Two of them record a bug that changed a conclusion before it
 was published: the degenerate latent beam in `wm_planning.py`, and the `crossover*.json`
 glob that was folding real assays into the synthetic control's table.
+
+## Tier 2d — the fix the probe named (Phase 12.1, pre-registered)
+
+**Read `results/wm_perpos.md`, then `PROJECT_REPORT.md` §13.** This is the shortest route
+into how the project handles a mechanism it got wrong twice, and the only phase since the
+early ones that is genuinely pre-registered — the predictions are in commit `dacf0d6`, which
+contains no results.
+
+Phase 10's negative rested on the inverse-dynamics anchor, and §11.6's probe had traced it to
+a plumbing defect: the anchor's head reads a mean-pooled latent, so its own task is
+unlearnable. That left the negative open to the objection that the proposal's idea was never
+given a head able to express it. Step 12.1 gives the auxiliary heads per-position latents and
+changes nothing else.
+
+| what to notice | |
+|---|---|
+| the anchor's task becomes solvable | held-out accuracy 0.031 → **0.926**, 10/10 cells |
+| and it still does not pay | `inv-pp` loses to `direct` in **9 of 10** cells, p = 0.021 |
+| the harm scales with λ while the task stays solved | −0.007 at λ=0.1, −0.037 at λ=1, −0.101 at λ=10 |
+| the pre-committed harness check | **24 of 24** reproducing cells match the ablation to the digit — and only on matching hardware |
+| a threshold cleared by a null result | P2 passed; the comparison it stood proxy for is p = 0.754. The pre-registration says so rather than banking the pass |
+
+Both mechanisms the project proposed for this finding are now ruled out, and §13.3 declines
+to assert a third — it names the one arm that would separate what remains. The scripts are
+`scripts/wm_perpos.py` and the merger `wm_perpos_report.py`, with the premise itself pinned
+as a unit test in `tests/unit/test_wm_perpos.py`: on frozen latents the per-position head
+recovers the mutated position perfectly and the pooled head stays at chance.
 
 ---
 

@@ -1,0 +1,9 @@
+  1 assays, pool=20,000, budgets=(384, 1536), seeds=[0, 1, 2]
+  HIS7_YEAST_Pokusaeva_2019: 496,137 variants, L=171 (6s to load)
+    s=0 B=  384 random=0.020 best-model=0.050 ratio=2.5x
+    s=0 B= 1536 random=0.060 best-model=0.090 ratio=1.5x
+    s=1 B=  384 random=0.010 best-model=0.080 ratio=8.0x
+    s=1 B= 1536 random=0.090 best-model=0.100 ratio=1.1x
+    s=2 B=  384 random=0.000 best-model=0.030 ratio=infx
+    s=2 B= 1536 random=0.060 best-model=0.140 ratio=2.3x
+wrote results/crossover_real_his3pool20000.md

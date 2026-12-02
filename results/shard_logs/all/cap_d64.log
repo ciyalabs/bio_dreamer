@@ -1,0 +1,17 @@
+  Potts L=32, 20 residues, N_train=4000, dev=cuda
+  d=  64 seed=0 direct  p@100=0.110 rho=+0.500 params=163,061
+  d=  64 seed=0 dyn     p@100=0.100 rho=+0.467 params=163,061
+  d=  64 seed=0 inv     p@100=0.030 rho=+0.383 params=163,061
+  d=  64 seed=0 sig0.1  p@100=0.100 rho=+0.495 params=163,061
+  d=  64 seed=0 all-sig0.1 p@100=0.030 rho=+0.376 params=163,061
+  d=  64 seed=1 direct  p@100=0.150 rho=+0.513 params=163,061
+  d=  64 seed=1 dyn     p@100=0.110 rho=+0.484 params=163,061
+  d=  64 seed=1 inv     p@100=0.070 rho=+0.405 params=163,061
+  d=  64 seed=1 sig0.1  p@100=0.100 rho=+0.515 params=163,061
+  d=  64 seed=1 all-sig0.1 p@100=0.100 rho=+0.400 params=163,061
+  d=  64 seed=2 direct  p@100=0.080 rho=+0.473 params=163,061
+  d=  64 seed=2 dyn     p@100=0.100 rho=+0.449 params=163,061
+  d=  64 seed=2 inv     p@100=0.050 rho=+0.373 params=163,061
+  d=  64 seed=2 sig0.1  p@100=0.130 rho=+0.496 params=163,061
+  d=  64 seed=2 all-sig0.1 p@100=0.100 rho=+0.370 params=163,061
+  d=  64 seed=3 direct  p@100=0.120 rho=+0.494 params=163,061
