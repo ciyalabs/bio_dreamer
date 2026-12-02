@@ -540,6 +540,47 @@ applies here: a negative RL result could be an under-training artefact, since RE
 over a 640-action space is sample-hungry. A 4× longer run (1,200 updates against 300) was
 launched for exactly that reason, and is reported with the rest.
 
+### 11.6 Why the anchor hurts — not for the reason I gave
+
+§11.1 offered a mechanism: the anchor forces the encoder to retain which-residue-where
+information, competing with fitness structure for the same dimensions. It was plausible,
+it was written down, and it is wrong. `results/wm_inv_probe.md` fits two models per seed,
+identical but for λ_inv, and reads three quantities off **held-out** single-substitution
+transitions:
+
+| arm | precision@100 | inverse-head accuracy (position) | position probe |
+|---|---:|---:|---:|
+| `direct` | 0.120 | 0.032 | 0.032 |
+| `inv` | **0.070** | 0.033 | 0.030 |
+| chance | — | 0.031 | 0.031 |
+
+Two things are true at once. Precision halves — and the mutated position is **no more
+decodable** from the latent than it was without the anchor, by a linear probe that is the
+standard way to ask what a representation encodes. The anchor is not crowding anything out,
+because it never put anything in.
+
+The same table says why. **The inverse head never learns its own task**: its accuracy on
+held-out transitions sits at chance for both the position and the residue. That is not
+under-training, it is structural. The reward head reads a *mean-pooled* latent, so the
+encoder is optimised to produce one, and averaging over 32 positions destroys exactly the
+positional information the inverse task needs — the head is asked to recover which position
+changed from two averages that differ by one thirty-second of one row.
+
+So the anchor contributes gradient noise from an objective that cannot be solved in this
+architecture, and the noise is what costs precision. That is a more useful finding than the
+story it replaces, for two reasons.
+
+It names a fix: give the inverse head the per-position latents rather than the pooled
+vector. The proposal's formulation pools before the auxiliary heads, and that single choice
+is what makes its own anchor unlearnable.
+
+And it explains the shape of the whole ablation. SIGReg and reconstruction have learnable
+targets, and they behave like regularisers — mildly positive at λ ≈ 0.1, harmful at λ ≥ 1.
+The inverse anchor has an unlearnable target, and it is harmful at **every** weight tested,
+0 of 15 cells positive. A learnable auxiliary task at a small weight is a regulariser; an
+unlearnable one is noise at any weight. That distinction is the actionable content of
+Phase 10, and it only became visible because the mechanism was measured instead of asserted.
+
 ## 12. Re-pricing the methods, and what actually limits them (2026-12-02)
 
 Phase 11 of `plan.yaml`. Prompted by the one item on the earlier remaining-work list that
