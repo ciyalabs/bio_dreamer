@@ -1,0 +1,110 @@
+[
+  {
+    "d": 128,
+    "seed": 0,
+    "arm": "direct",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "n_params": 623561,
+    "precision_at_k": 0.14,
+    "spearman": 0.5383371977193429
+  },
+  {
+    "d": 128,
+    "seed": 0,
+    "arm": "rec0.1",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.1,
+    "n_params": 623561,
+    "precision_at_k": 0.13,
+    "spearman": 0.5159798860106106
+  },
+  {
+    "d": 128,
+    "seed": 0,
+    "arm": "rec10",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 10.0,
+    "n_params": 623561,
+    "precision_at_k": 0.12,
+    "spearman": 0.4990036310766333
+  },
+  {
+    "d": 128,
+    "seed": 1,
+    "arm": "direct",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "n_params": 623561,
+    "precision_at_k": 0.15,
+    "spearman": 0.4944648707401621
+  },
+  {
+    "d": 128,
+    "seed": 1,
+    "arm": "rec0.1",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.1,
+    "n_params": 623561,
+    "precision_at_k": 0.17,
+    "spearman": 0.5107911082928609
+  },
+  {
+    "d": 128,
+    "seed": 1,
+    "arm": "rec10",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 10.0,
+    "n_params": 623561,
+    "precision_at_k": 0.14,
+    "spearman": 0.4945869326502092
+  },
+  {
+    "d": 128,
+    "seed": 2,
+    "arm": "direct",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "n_params": 623561,
+    "precision_at_k": 0.07,
+    "spearman": 0.4813813703492449
+  },
+  {
+    "d": 128,
+    "seed": 2,
+    "arm": "rec0.1",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.1,
+    "n_params": 623561,
+    "precision_at_k": 0.11,
+    "spearman": 0.5138279577913407
+  },
+  {
+    "d": 128,
+    "seed": 2,
+    "arm": "rec10",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 10.0,
+    "n_params": 623561,
+    "precision_at_k": 0.08,
+    "spearman": 0.5032433885891083
+  }
+]
