@@ -28,8 +28,5 @@ Paired against `direct`, the reward loss alone, within each (seed, budget) cell:
 So on a real protein the inverse anchor costs **0.32 of global Spearman** and the full stack about 0.09, while the isotropy penalty alone costs nothing and gains precision. On the synthetic landscape the anchor left Spearman roughly intact and cost only the top of the list; here it degrades the ranking everywhere. That is the clearest evidence in Phase 10, and it is only visible on data whose epistasis the model class cannot represent.
 
 
-6 of the 14 runs were recovered from shard stdout rather than a results file, because `wm_real.py` writes its JSON only after its whole budget loop and the shards were still fitting their last arm. The printed line carries the same numbers.
-
-
 Reference rows for contrast: `additive-ridge` +0.797, `factorised-r32` +0.745. A model can rank the whole landscape well and still put nothing from the true top 100 in its own top 100, which is the disagreement Phase 9 was about.
 

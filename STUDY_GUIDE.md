@@ -95,7 +95,7 @@ pre-registered** — the steps were written alongside the runs — so read them 
 
 | file | the finding |
 |---|---|
-| ⭐ `results/wm_objectives.md` | **The inverse-dynamics anchor is what hurts.** −0.053 precision@100, 0 of 15 cells positive, p = 0.001. The full objective stack loses at every SIGReg weight across three decades, so the negative survives the "you did not tune it" objection. Capacity does not rescue it at d = 32…256. |
+| ⭐ `results/wm_objectives.md` | **The inverse-dynamics anchor is what hurts.** −0.057 precision@100, 0 of 6 independent cells positive, p = 0.031. The full objective stack loses at every SIGReg weight across three decades, so the negative survives the "you did not tune it" objection. Capacity does not rescue it at d = 32…256. |
 | ⭐ `results/wm_rl.md` | **Imagination works; the thing it makes cheap is not worth doing.** An actor trained on imagined latent rollouts matches one trained on re-encoded states at a fraction of the compute — and loses to exact greedy hill-climbing, which is cheaper still. Random screening given the actors' own training budget beats the imagined actor. |
 | ⭐ `results/wm_planning.md` | **No planning arm improves on the variant it started from** (+5.038 against +5.089), and none comes near the best of a fresh 20,000-variant draw (+5.461) — yet every arm reports `pct of ref` ≥ 0.998, which is the figure a paper would quote. Also: latent rollout beats exact search on the same model at 1/75 the cost, and **beam-8 is worse than greedy** at 7× the cost, 0 of 5 seeds positive — Goodhart's law with a number on it. |
 | `results/wm_real.md` | The same arms on HIS3, because retiring a proposal's central idea on a synthetic Potts landscape is too weak a test. |

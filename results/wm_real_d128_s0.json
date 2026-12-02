@@ -1,0 +1,76 @@
+[
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 0,
+    "arm": "additive-ridge",
+    "n_params": 3420,
+    "precision_at_k": 0.01,
+    "spearman": 0.7969068332146841
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 0,
+    "arm": "factorised-r32",
+    "n_params": 112860,
+    "precision_at_k": 0.01,
+    "spearman": 0.7454208038084656
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 128,
+    "arm": "direct",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.01,
+    "spearman": 0.7894562013820557
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 128,
+    "arm": "inv",
+    "lam_dyn": 0.0,
+    "lam_inv": 1.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.0,
+    "spearman": 0.5934639605449767
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 128,
+    "arm": "sig0.1",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.1,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.02,
+    "spearman": 0.7749548090140466
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "d": 128,
+    "arm": "all-sig0.1",
+    "lam_dyn": 1.0,
+    "lam_inv": 1.0,
+    "lam_sig": 0.1,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.01,
+    "spearman": 0.7126256540707775
+  }
+]

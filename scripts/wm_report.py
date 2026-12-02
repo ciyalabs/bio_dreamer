@@ -59,6 +59,15 @@ def load() -> list[dict]:
             rows.append({**r, "shard": tag, "source": "json"})
             have.add((tag, r["d"], r["seed"], r["arm"]))
 
+    # Guard against a log re-adding runs a JSON already holds under a DIFFERENT shard tag
+    # -- `wm_d32.log` against `wm_thesis_d32.json`, which would count the first sweep twice.
+    # Keying on (width, seed, arm) alone would be too strong: two shards legitimately ran
+    # the same configuration (`abl_d128` and `cap_d128` both did d=128 seed 0 `direct`) and
+    # both are real measurements. Including the measured value separates the two cases --
+    # a duplicate matches exactly, a repeat almost never does.
+    seen_run = {(r["d"], r["seed"], r["arm"], round(r["precision_at_k"], 6))
+                for r in rows}
+
     logs = os.environ.get("BD_LOGS")
     for lp in sorted(Path(logs).glob("*.log")) if logs else []:
         # The log's own stem IS the shard key. Stripping a prefix off it would collide
@@ -71,6 +80,8 @@ def load() -> list[dict]:
             d, seed, arm = int(m.group(1)), int(m.group(2)), m.group(3)
             if (tag, d, seed, arm) in have or arm not in LAMS:
                 continue
+            if (d, seed, arm, round(float(m.group(4)), 6)) in seen_run:
+                continue            # identical row already in a JSON shard, any tag
             ld, li, ls = LAMS[arm]
             rows.append({"d": d, "seed": seed, "arm": arm, "lam_dyn": ld, "lam_inv": li,
                          "lam_sig": ls, "n_params": int(m.group(6).replace(",", "")),

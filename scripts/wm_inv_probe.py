@@ -1,7 +1,7 @@
 """Why does the inverse-dynamics anchor cost precision? Measure the mechanism, don't assert it.
 
 `results/wm_objectives.md` finds the inverse anchor is the one objective that hurts at every
-weight tested -- 0 of 15 cells positive, p = 0.001 -- and offers a mechanism: making the
+weight tested -- 0 of 6 independent cells positive, p = 0.031 -- and offers a mechanism: making the
 substitution decodable from a latent pair forces the encoder to retain which-residue-where
 information, which competes for the same dimensions as fitness structure. That is a story.
 This measures it.

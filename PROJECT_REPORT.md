@@ -426,19 +426,28 @@ swept across three decades (`results/wm_objectives.md`):
 
 | arm | λ_dyn | λ_inv | λ_sig | mean Δ p@100 | cells > 0 | Wilcoxon p |
 |---|---:|---:|---:|---:|---:|---:|
-| `inv` | 0 | 1 | 0 | **−0.053** | 0/15 | **0.001** |
+| `inv` | 0 | 1 | 0 | **−0.057** | 0/6 | **0.031** |
 | `all-sig10` | 1 | 1 | 10 | −0.053 | 0/6 | 0.031 |
 | `all-sig1` | 1 | 1 | 1 | −0.048 | 1/6 | 0.062 |
 | `dyn+inv` | 1 | 1 | 0 | −0.042 | 1/6 | 0.062 |
-| `all-sig0.1` | 1 | 1 | 0.1 | −0.039 | 1/13 | **0.002** |
+| `all-sig0.1` | 1 | 1 | 0.1 | −0.037 | 1/6 | 0.094 |
 | `wm` (the original weighting) | 1 | 1 | 10 | −0.024 | 3/13 | 0.035 |
-| `dyn` | 1 | 0 | 0 | −0.011 | 4/16 | 0.171 |
-| `sig0.1` | 0 | 0 | 0.1 | +0.014 | 10/15 | 0.172 |
+| `dyn` | 1 | 0 | 0 | −0.010 | 1/6 | 0.438 |
+| `sig0.1` | 0 | 0 | 0.1 | +0.017 | 4/6 | 0.312 |
 | `sig1` | 0 | 0 | 1 | +0.010 | 3/6 | 0.438 |
 | `sig10` | 0 | 0 | 10 | −0.008 | 2/6 | 0.656 |
 
+**These cell counts were larger until the duplicates were found.** `fit()` seeds per arm,
+so re-running a (width, seed, arm) configuration is deterministic and returns the identical
+number. The capacity sweep re-ran the ablation's own configurations at d = 64 and d = 128,
+and the merger — keying its dedup on the shard tag — counted each of those twice. `inv`
+read 0 of **15** at p = **0.001** that way; the honest figure over independent cells is 0 of
+6 at p = 0.031. The merger now keys on (width, seed, arm, measured value), which separates
+a duplicate from a legitimate repeat, and the capacity sweep's genuine contribution turns
+out to be only its d = 32 and d = 256 columns.
+
 **The inverse-dynamics anchor is responsible.** It is the largest single effect, it never
-helps in 15 cells, and p = 0.001.
+helps in 6 independent cells, and p = 0.031.
 
 The obvious mechanism is that making the substitution decodable from a latent pair forces
 the encoder to retain which-residue-where information, competing for the same dimensions as
@@ -689,7 +698,7 @@ is what makes its own anchor unlearnable.
 And it explains the shape of the whole ablation. SIGReg and reconstruction have learnable
 targets, and they behave like regularisers — mildly positive at λ ≈ 0.1, harmful at λ ≥ 1.
 The inverse anchor has an unlearnable target, and it is harmful at **every** weight tested,
-0 of 15 cells positive. A learnable auxiliary task at a small weight is a regulariser; an
+0 of 6 cells positive. A learnable auxiliary task at a small weight is a regulariser; an
 unlearnable one is noise at any weight. That distinction is the actionable content of
 Phase 10, and it only became visible because the mechanism was measured instead of asserted.
 
