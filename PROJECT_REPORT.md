@@ -544,7 +544,7 @@ launched for exactly that reason, and is reported with the rest.
 
 §11.1 offered a mechanism: the anchor forces the encoder to retain which-residue-where
 information, competing with fitness structure for the same dimensions. It was plausible,
-it was written down, and it is wrong. `results/wm_inv_probe.md` fits two models per seed,
+it was written down, and it is wrong. `results/wm_inv_probe_d128.md` fits two models per seed,
 identical but for λ_inv, and reads three quantities off **held-out** single-substitution
 transitions:
 

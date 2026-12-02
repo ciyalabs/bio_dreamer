@@ -938,8 +938,11 @@ phases:
     experiments:
     - id: wm_real
       name: The five arms on HIS3, 171 positions, against additive ridge and factorised rank-32
+    - id: wm_inv_probe
+      name: 'A linear probe on the mechanism: is the mutated position decodable from the latent?'
     outputs:
     - results/wm_real.md
+    - results/wm_inv_probe_d128.md
 - id: '11'
   name: Re-pricing published methods (added 2026-12-02)
   why: 'MLDE and directed-evolution baselines are not compared in the same currency. MLDE spends its
