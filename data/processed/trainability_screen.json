@@ -41,7 +41,7 @@
     "HIS7_YEAST_Pokusaeva_2019": {
       "n_train": 300,
       "train_score_sd": 0.2490035773862419,
-      "within_train_oof_spearman": 0.2685872973241489,
+      "within_train_oof_spearman": 0.26857818582225096,
       "trainable": true
     },
     "PHOT_CHLRE_Chen_2023": {
