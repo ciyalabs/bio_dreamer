@@ -25,7 +25,8 @@ METRIC = "precision_at_k"
 # "wm" is the first sweep's arm: the proposal's own weighting, picked before the
 # ablation existed. It is λ_dyn=1, λ_inv=1, λ_sig=10 -- identical to "all-sig10".
 ORDER = ["direct", "dyn", "inv", "dyn+inv", "sig0.1", "sig1", "sig10",
-         "all-sig0.1", "all-sig1", "all-sig10", "wm"]
+         "all-sig0.1", "all-sig1", "all-sig10", "wm",
+         "rec0.1", "rec", "rec10", "dyn+rec", "all+rec"]
 
 
 LINE = re.compile(r"d=\s*(\d+)\s+seed=(\d+)\s+(\S+)\s+p@\d+=([\d.]+)\s+"
@@ -34,7 +35,13 @@ LAMS = {"direct": (0.0, 0.0, 0.0), "dyn": (1.0, 0.0, 0.0), "inv": (0.0, 1.0, 0.0
         "dyn+inv": (1.0, 1.0, 0.0), "sig0.1": (0.0, 0.0, 0.1), "sig1": (0.0, 0.0, 1.0),
         "sig10": (0.0, 0.0, 10.0), "all-sig0.1": (1.0, 1.0, 0.1),
         "all-sig1": (1.0, 1.0, 1.0), "all-sig10": (1.0, 1.0, 10.0),
-        "wm": (1.0, 1.0, 10.0)}
+        "wm": (1.0, 1.0, 10.0),
+        # the reconstruction arms carry a fourth weight, so the three-tuple here is only
+        # the dyn/inv/sig part; lam_rec is read from the JSON row where present
+        "rec0.1": (0.0, 0.0, 0.0), "rec": (0.0, 0.0, 0.0),
+        "rec10": (0.0, 0.0, 0.0), "dyn+rec": (1.0, 0.0, 0.0),
+        "all+rec": (1.0, 1.0, 0.1)}
+REC_LAM = {"rec0.1": 0.1, "rec": 1.0, "rec10": 10.0, "dyn+rec": 1.0, "all+rec": 1.0}
 
 
 def load() -> list[dict]:
@@ -106,8 +113,8 @@ def main() -> None:
          "## Which objective is responsible?", "",
          "Δ is paired within each (shard, width, seed) cell, so every number compares two "
          "runs that differ only in the loss.", "",
-         "| arm | λ_dyn | λ_inv | λ_sig | mean Δ p@100 | cells > 0 | Wilcoxon p |",
-         "|---|---:|---:|---:|---:|---:|---:|"]
+         "| arm | λ_dyn | λ_inv | λ_sig | λ_rec | mean Δ p@100 | cells > 0 | Wilcoxon p |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|"]
     # the first sweep's JSON predates the lambda columns, so fall back to the table
     lam = {}
     for r in rows:
@@ -116,7 +123,7 @@ def main() -> None:
     for a in arms:
         if a == "direct":
             n = len([r for r in rows if r["arm"] == "direct"])
-            L.append(f"| direct (baseline) | 0 | 0 | 0 | — | — | n={n} |")
+            L.append(f"| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n={n} |")
             continue
         d = paired(rows, a)
         if not d:
@@ -124,11 +131,21 @@ def main() -> None:
         p = wilcoxon(d).pvalue if len(d) >= 6 and any(x != 0 for x in d) else float("nan")
         ld, li, ls = lam[a]
         flag = "**" if np.mean(d) > 0 else ""
-        L.append(f"| {a} | {ld:g} | {li:g} | {ls:g} | {flag}{np.mean(d):+.4f}{flag} | "
+        lr = REC_LAM.get(a, 0.0)
+        L.append(f"| {a} | {ld:g} | {li:g} | {ls:g} | {lr:g} | "
+                 f"{flag}{np.mean(d):+.4f}{flag} | "
                  f"{sum(x > 0 for x in d)}/{len(d)} | "
                  f"{p:.3f}" + (" |" if p == p else " (n/a) |"))
 
-    L += ["", "## Does capacity change the verdict?", "",
+    L += ["", "**How tightly paired each arm is.** `sigreg` draws its random projection "
+          "directions from the same generator as the epoch's `randperm`, so a SIGReg arm's "
+          "batch ordering diverges from `direct`'s after its first batch. The `dyn`, "
+          "`inv` and reconstruction arms consume no randomness at all (dropout is 0), so "
+          "they share `direct`'s batch ordering exactly and differ only in the loss. The "
+          "harmful finding rests on `inv` and `dyn+inv`, which are the strictly paired "
+          "ones; `all-sig*` carries the extra ordering difference, and is corroborated by "
+          "`dyn+inv`, which does not.", "",
+          "## Does capacity change the verdict?", "",
           "The proposal fixed d=128 from one measurement on a frozen encoder. If the "
           "auxiliary objectives are a regulariser that a small encoder needs and a large "
           "one does not, the penalty should shrink with width.", "",

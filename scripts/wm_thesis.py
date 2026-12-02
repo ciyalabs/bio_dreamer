@@ -85,6 +85,10 @@ ARMS = [
     ("rec", 0.0, 0.0, 0.0, 1.0),
     ("dyn+rec", 1.0, 0.0, 0.0, 1.0),
     ("all+rec", 1.0, 1.0, 0.1, 1.0),
+    # the decoder weight gets the same three-decade sweep the SIGReg weight got, because
+    # one arbitrary weight is exactly what made the first sweep unreportable
+    ("rec0.1", 0.0, 0.0, 0.0, 0.1),
+    ("rec10", 0.0, 0.0, 0.0, 10.0),
 ]
 _wa = os.environ.get("BD_ARMS")
 if _wa:

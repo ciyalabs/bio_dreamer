@@ -183,7 +183,26 @@ def main() -> None:
               f"| random screening's p@100 | {spearmanr(aL, arnd).statistic:+.3f} | "
               f"{spearmanr(apb, arnd).statistic:+.3f} |", "",
               "The number of variable positions is the field's usual proxy for "
-              "difficulty, and it carries essentially no signal.", ""]
+              "difficulty, and it carries essentially no signal.", "",
+              "## The account these tables support", "",
+              "Three factors, and the one the field reaches for is not among them.", "",
+              "1. **Variable positions: no signal.** Across twelve assays from 4 to 237 "
+              "positions at a fixed pool, the advantage is uncorrelated with the count "
+              "and every assay favours the model.", "",
+              "2. **Pool against budget: governs the decline within a protein.** Both "
+              "methods fall as the pool grows, random screening far faster, so the "
+              "model's relative advantage grows while both absolute numbers shrink. On "
+              "GB1-Olson the model still wins 137x at a pool 208 times its budget.", "",
+              "3. **Library composition: sets the ceiling between proteins.** At an "
+              "identical pool of 80,000 and budget of 1,536, Olson's model reaches 0.673 "
+              "and HIS3's 0.017 -- a 40x gap at matched pool and budget. Olson's library "
+              "is mostly singles and doubles over 55 positions and its global rho holds "
+              "near +0.90 at every pool size; HIS3 spans mutation orders 1 to 28 and sits "
+              "at +0.76. The model is not failing because the space is large, it is "
+              "failing because a pairwise model cannot reach order-28 epistasis.", "",
+              "So HIS3's apparent 'nothing works' is the **conjunction** of a hard "
+              "composition and an enormous pool. Neither alone produces it: Olson has the "
+              "same pool sizes and wins throughout, and HIS3 at a 20,000 pool wins too.", ""]
         if span < 8:
             T += [f"**The pool/budget row is underpowered as it stands.** These cells span "
                   f"only a {span:.0f}x range of pool/budget, because most of them hold the "

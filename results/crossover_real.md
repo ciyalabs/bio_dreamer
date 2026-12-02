@@ -48,23 +48,36 @@ Sorted by the number of variable positions. The ratios are not ordered by it, an
 | 5,000 | 13 / 3 | 0.640 | 0.943 | 0.083 | 0.313 | +0.826 | +0.922 |
 | 20,000 | 52 / 13 | 0.403 | 0.833 | 0.013 | 0.087 | +0.823 | +0.909 |
 | 80,000 | 208 / 52 | 0.203 | 0.673 | 0.010 | 0.010 | +0.819 | +0.899 |
+| 320,000 | 833 / 208 | 0.127 | 0.410 | 0.003 | 0.003 | +0.827 | +0.899 |
 
 ## Which variable predicts the advantage?
 
-Spearman over the 32 cells where the ratio is defined:
+Spearman over the 34 cells where the ratio is defined:
 
 | predictor | ρ with the model/random ratio |
 |---|---:|
-| variable positions | -0.087 |
-| pool / budget | +0.171 |
-| the model's own global ρ | +0.012 |
+| variable positions | -0.159 |
+| pool / budget | +0.262 |
+| the model's own global ρ | +0.098 |
 
-The ratio is undefined wherever random screening scores zero, which drops the hardest cells. Over all 32 cells, correlating absolute precision@100 instead:
+The ratio is undefined wherever random screening scores zero, which drops the hardest cells. Over all 34 cells, correlating absolute precision@100 instead:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|
-| the model's p@100 | -0.205 | -0.619 |
-| random screening's p@100 | -0.097 | -0.888 |
+| the model's p@100 | -0.200 | -0.580 |
+| random screening's p@100 | +0.002 | -0.907 |
 
 The number of variable positions is the field's usual proxy for difficulty, and it carries essentially no signal.
+
+## The account these tables support
+
+Three factors, and the one the field reaches for is not among them.
+
+1. **Variable positions: no signal.** Across twelve assays from 4 to 237 positions at a fixed pool, the advantage is uncorrelated with the count and every assay favours the model.
+
+2. **Pool against budget: governs the decline within a protein.** Both methods fall as the pool grows, random screening far faster, so the model's relative advantage grows while both absolute numbers shrink. On GB1-Olson the model still wins 137x at a pool 208 times its budget.
+
+3. **Library composition: sets the ceiling between proteins.** At an identical pool of 80,000 and budget of 1,536, Olson's model reaches 0.673 and HIS3's 0.017 -- a 40x gap at matched pool and budget. Olson's library is mostly singles and doubles over 55 positions and its global rho holds near +0.90 at every pool size; HIS3 spans mutation orders 1 to 28 and sits at +0.76. The model is not failing because the space is large, it is failing because a pairwise model cannot reach order-28 epistasis.
+
+So HIS3's apparent 'nothing works' is the **conjunction** of a hard composition and an enormous pool. Neither alone produces it: Olson has the same pool sizes and wins throughout, and HIS3 at a 20,000 pool wins too.
 

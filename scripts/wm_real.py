@@ -114,16 +114,16 @@ def main() -> None:
                       f"rho={rows[-1]['spearman']:+.3f}", flush=True)
 
             for d in DIMS:
-                for arm, ld, li, ls in ARMS:
+                for arm, ld, li, ls, lr in ARMS:
                     t0 = time.time()
                     m = W.fit(ld, li, ls, d, Str, ytr, t(Str_np), t(Sb_np),
-                              t(pos), t(res), seed)
+                              t(pos), t(res), seed, lam_rec=lr)
                     with torch.no_grad():
                         p = torch.cat([m.predict_reward(Ste[k:k + 2048]).cpu()
                                        for k in range(0, len(Ste), 2048)]).numpy()
                     rows.append({"seed": seed, "budget": budget, "d": d, "arm": arm,
                                  "lam_dyn": ld, "lam_inv": li, "lam_sig": ls,
-                                 "epochs": W.EPOCHS,
+                                 "lam_rec": lr, "epochs": W.EPOCHS,
                                  "n_params": sum(q.numel() for q in m.parameters()),
                                  **score(p, yte)})
                     print(f"  s={seed} N={budget:6d} d={d} {arm:14s} "

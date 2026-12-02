@@ -10,19 +10,21 @@ Scored on precision@100 -- what a planner reads, and what Phase 9 showed ranks m
 
 Δ is paired within each (shard, width, seed) cell, so every number compares two runs that differ only in the loss.
 
-| arm | λ_dyn | λ_inv | λ_sig | mean Δ p@100 | cells > 0 | Wilcoxon p |
-|---|---:|---:|---:|---:|---:|---:|
-| direct (baseline) | 0 | 0 | 0 | — | — | n=30 |
-| dyn | 1 | 0 | 0 | -0.0106 | 4/16 | 0.171 |
-| inv | 0 | 1 | 0 | -0.0533 | 0/15 | 0.001 |
-| dyn+inv | 1 | 1 | 0 | -0.0417 | 1/6 | 0.062 |
-| sig0.1 | 0 | 0 | 0.1 | **+0.0140** | 10/15 | 0.172 |
-| sig1 | 0 | 0 | 1 | **+0.0100** | 3/6 | 0.438 |
-| sig10 | 0 | 0 | 10 | -0.0083 | 2/6 | 0.656 |
-| all-sig0.1 | 1 | 1 | 0.1 | -0.0392 | 1/13 | 0.002 |
-| all-sig1 | 1 | 1 | 1 | -0.0483 | 1/6 | 0.062 |
-| all-sig10 | 1 | 1 | 10 | -0.0533 | 0/6 | 0.031 |
-| wm | 1 | 1 | 10 | -0.0238 | 3/13 | 0.035 |
+| arm | λ_dyn | λ_inv | λ_sig | λ_rec | mean Δ p@100 | cells > 0 | Wilcoxon p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n=30 |
+| dyn | 1 | 0 | 0 | 0 | -0.0106 | 4/16 | 0.171 |
+| inv | 0 | 1 | 0 | 0 | -0.0533 | 0/15 | 0.001 |
+| dyn+inv | 1 | 1 | 0 | 0 | -0.0417 | 1/6 | 0.062 |
+| sig0.1 | 0 | 0 | 0.1 | 0 | **+0.0140** | 10/15 | 0.172 |
+| sig1 | 0 | 0 | 1 | 0 | **+0.0100** | 3/6 | 0.438 |
+| sig10 | 0 | 0 | 10 | 0 | -0.0083 | 2/6 | 0.656 |
+| all-sig0.1 | 1 | 1 | 0.1 | 0 | -0.0392 | 1/13 | 0.002 |
+| all-sig1 | 1 | 1 | 1 | 0 | -0.0483 | 1/6 | 0.062 |
+| all-sig10 | 1 | 1 | 10 | 0 | -0.0533 | 0/6 | 0.031 |
+| wm | 1 | 1 | 10 | 0 | -0.0238 | 3/13 | 0.035 |
+
+**How tightly paired each arm is.** `sigreg` draws its random projection directions from the same generator as the epoch's `randperm`, so a SIGReg arm's batch ordering diverges from `direct`'s after its first batch. The `dyn`, `inv` and reconstruction arms consume no randomness at all (dropout is 0), so they share `direct`'s batch ordering exactly and differ only in the loss. The harmful finding rests on `inv` and `dyn+inv`, which are the strictly paired ones; `all-sig*` carries the extra ordering difference, and is corroborated by `dyn+inv`, which does not.
 
 ## Does capacity change the verdict?
 
