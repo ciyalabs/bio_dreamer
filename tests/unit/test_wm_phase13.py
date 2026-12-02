@@ -264,3 +264,30 @@ def test_the_five_detach_arms_span_the_gradient_channel(det_mod):
     assert all(a[4] == 1 for a in det_mod.ARMS), (
         "every arm must keep the dynamics/inverse TARGET detached, as Phases 10 and 12 "
         "did, or this is not a comparison with them")
+
+
+def test_the_extra_head_does_not_perturb_the_encoders_initialisation(det_mod):
+    """Why E5's detached arms come back NUMERICALLY IDENTICAL to `direct` rather than
+    merely close. `W.System.__init__` builds the encoder and reward head first and the
+    subclass adds its extra head after `super().__init__()`, so the encoder's draws are
+    taken from the same point in the RNG stream either way; the training loop consumes no
+    extra randomness. With the anchor's gradient cut, the encoder's whole trajectory is
+    therefore identical, which is what makes the encoder gradient demonstrably the ONLY
+    channel by which the anchor can move precision.
+
+    The pre-registration predicted these arms need NOT match to the digit. They do, and
+    this test is why -- recorded because the prediction was the weaker claim."""
+    import torch
+    m = det_mod
+    d = 32
+    torch.manual_seed(7)
+    plain = m.W.System(d)
+    torch.manual_seed(7)
+    with_head = m.P.System(d, pp_inv=True)
+    for name, (a, b) in enumerate(zip(plain.enc.state_dict().values(),
+                                      with_head.enc.state_dict().values())):
+        assert torch.equal(a, b), f"encoder tensor {name} differs once a head is added"
+    for a, b in zip(plain.reward.state_dict().values(),
+                    with_head.reward.state_dict().values()):
+        assert torch.equal(a, b), "the reward head's init moved"
+    assert hasattr(with_head, "inv_pp") and not hasattr(plain, "inv_pp")

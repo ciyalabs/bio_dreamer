@@ -46,11 +46,16 @@ def paired(rows, arm_a, arm_b, metric, cell=("d", "seed")):
 
 
 def sign_p(deltas):
-    n = len(deltas)
-    w = sum(1 for x in deltas if x > 0)
-    if n == 0:
-        return float("nan"), 0, 0
-    return binomtest(w, n, 0.5).pvalue, w, n
+    """Sign test, EXCLUDING exact ties -- the standard convention, and here a correctness
+    issue rather than a nicety. E5's detached arms are numerically identical to `direct`
+    in every cell, so counting ties as losses reported `0/10, p = 0.002`: a significant
+    DEFEAT, when the truth is perfect identity. Returns (p, wins, n_non_tied, n_tied)."""
+    nz = [x for x in deltas if x != 0]
+    ties = len(deltas) - len(nz)
+    w = sum(1 for x in nz if x > 0)
+    if not nz:
+        return float("nan"), 0, 0, ties
+    return binomtest(w, len(nz), 0.5).pvalue, w, len(nz), ties
 
 
 def wilcox_p(deltas):
@@ -261,8 +266,9 @@ def e3():
         if a == "direct":
             continue
         d, _ = paired(rows, a, "direct", "precision_at_k")
-        p, w, n = sign_p(d)
-        detail.append(f"`{a}` {np.mean(d):+.3f} ({w}/{n}, p={fmt_p(p)})")
+        p, w, n, ties = sign_p(d)
+        tie_note = f", {ties} exact ties" if ties else ""
+        detail.append(f"`{a}` {np.mean(d):+.3f} ({w}/{n}{tie_note}, p={fmt_p(p)})")
         if n and w > n / 2:
             wins_any += 1
     record("E3.3", "no mechanism pays for itself on precision", wins_any == 0,
@@ -361,8 +367,9 @@ def e5():
             out.append(f"| `{a}` | — | {p100:.3f} | — | — | — | {ap:.4f} / {ar:.4f} |")
             continue
         d, ks = paired(rows, a, "direct", "precision_at_k")
-        p, w, n = sign_p(d)
-        out.append(f"| `{a}` | {grad} | {p100:.3f} | {np.mean(d):+.3f} | {w}/{n} | "
+        p, w, n, ties = sign_p(d)
+        cells = f"{w}/{n}" if n else f"0/0 ({ties} identical)"
+        out.append(f"| `{a}` | {grad} | {p100:.3f} | {np.mean(d):+.3f} | {cells} | "
                    f"{fmt_p(p)} | {ap:.4f} / {ar:.4f} |")
     out += ["", f"chance for the inverse head: {1/32:.4f} position, {1/20:.4f} residue", ""]
 
@@ -372,10 +379,13 @@ def e5():
         if arm in arms:
             d, _ = paired(rows, arm, "direct", "precision_at_k")
             m = float(np.mean(d))
-            p, w, n = sign_p(d)
+            p, w, n, ties = sign_p(d)
+            how = (f"{ties} of {len(d)} cells are NUMERICALLY IDENTICAL to `direct`"
+                   if ties == len(d) else
+                   f"{w} of {n} non-tied cells won, sign p={fmt_p(p)}, "
+                   f"Wilcoxon {fmt_p(wilcox_p(d))}, {ties} ties")
             record(tag, claim, m > -0.010,
-                   f"`{arm}` − `direct` = {m:+.4f} over {n} cells "
-                   f"({w} won, sign p={fmt_p(p)}, Wilcoxon {fmt_p(wilcox_p(d))}) "
+                   f"`{arm}` − `direct` = {m:+.4f} over {len(d)} cells; {how}; "
                    f"against the registered bar of −0.010")
     if "inv-pp-detach" in arms:
         acc = float(np.mean([r["inv_acc_pos"] for r in rows
@@ -386,6 +396,45 @@ def e5():
     out += ["## Registered predictions", ""] + \
            [f"- **{t}** — {'✅ PASS' if p else '❌ FAIL'}: {d}" for t, _, p, d in VERDICTS
             if t.startswith("E5")] + [""]
+
+    # --- an observation that was NOT registered, reported as a measurement ---
+    g = lambda a, k: [r[k] for r in rows if r["arm"] == a]                   # noqa: E731
+    if {"inv", "inv-detach"} <= set(arms):
+        ia, id_ = g("inv", "inv_acc_res"), g("inv-detach", "inv_acc_res")
+        pa, pd = g("inv", "inv_acc_pos"), g("inv-detach", "inv_acc_pos")
+        above = sum(1 for x in id_ if x > 0.15)
+        out += ["## Not registered: the anchor's gradient degrades the anchor's own task",
+                "",
+                "This was not one of the three predictions and is reported as a "
+                "measurement, not a claim about mechanism. Holding the head architecture, "
+                "the data and the pooling fixed, and varying **only** whether the anchor's "
+                "gradient reaches the encoder:", "",
+                "| pooled inverse head | position accuracy | residue accuracy |",
+                "|---|---:|---:|",
+                f"| `inv` — gradient reaches the encoder | {np.mean(pa):.4f} | "
+                f"{np.mean(ia):.4f} |",
+                f"| `inv-detach` — gradient cut | {np.mean(pd):.4f} | {np.mean(id_):.4f} |",
+                f"| chance | {1/32:.4f} | {1/20:.4f} |", "",
+                f"The residue half goes from chance to {np.mean(id_):.3f} in "
+                f"{above} of {len(id_)} cells (range {min(id_):.2f}–{max(id_):.2f}) when "
+                "the gradient is cut. **Letting the anchor reshape the encoder is what "
+                "makes the anchor's own residue task unlearnable**, not the mean pooling.",
+                "",
+                "This refines Step 10.4's account rather than contradicting it, and splits "
+                "it in two:", "",
+                "- **Position** is unlearnable from the pooled latent either way "
+                f"({np.mean(pa):.4f} attached, {np.mean(pd):.4f} cut, chance {1/32:.4f}). "
+                "Averaging over the sites destroys it, exactly as the probe said.",
+                "- **Residue** is learnable from the pooled latent — but only when the "
+                "anchor is not allowed to reshape the encoder. Pooling was not what "
+                "stopped it.", "",
+                "The same direction appears in the per-position pair, smaller: "
+                f"`inv-pp-detach` {np.mean(g('inv-pp-detach','inv_acc_res')):.4f} against "
+                f"`inv-pp` {np.mean(g('inv-pp','inv_acc_res')):.4f} on residue, and "
+                f"{np.mean(g('inv-pp-detach','inv_acc_pos')):.4f} against "
+                f"{np.mean(g('inv-pp','inv_acc_pos')):.4f} on position. In both head types "
+                "cutting the gradient **improves the anchor's own task**, which is a "
+                "self-defeating dynamic and is the one thing here worth following up.", ""]
     (RES / "wm_detach.md").write_text("\n".join(out) + "\n")
 
 

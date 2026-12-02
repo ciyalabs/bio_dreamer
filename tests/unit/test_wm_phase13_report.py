@@ -158,3 +158,16 @@ def test_the_dedup_separates_a_duplicate_from_a_legitimate_repeat(tmp_path):
         [{"d": 64, "seed": 0, "arm": "direct", "precision_at_k": 0.14}]))
     got = m.load("wm_detach_s*.json", ("d", "seed", "arm", "precision_at_k"))
     assert len(got) == 2, f"expected the duplicate collapsed and the repeat kept, got {got}"
+
+
+def test_exact_ties_are_not_counted_as_losses_by_the_sign_test(tmp_path):
+    """E5's detached arms came back numerically identical to `direct` in every cell. The
+    first version counted those ties as losses and printed `0/10, p = 0.002` -- a
+    significant DEFEAT for a result that is perfect identity. Ties are excluded, which is
+    both the standard convention and the only honest reading."""
+    m = _load(tmp_path)
+    p, w, n, ties = m.sign_p([0.0] * 10)
+    assert (w, n, ties) == (0, 0, 10) and p != p, (
+        "ten exact ties must yield no testable cells and an undefined p, not a verdict")
+    p, w, n, ties = m.sign_p([0.0, 0.0, 0.01, -0.01, 0.01])
+    assert (w, n, ties) == (2, 3, 2), "ties must be dropped and the rest tested"
