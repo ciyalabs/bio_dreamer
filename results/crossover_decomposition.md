@@ -4,6 +4,8 @@ At four variable sites, adaptive model-guided selection beats random screening b
 
 Every number is the ratio of the best model-guided method to random screening at the same count of distinct oracle reads. Above 1, modelling pays. A dagger marks a cell where random screening scored below 0.01, so the ratio is a small-denominator artefact and the absolute numbers below are what to read.
 
+**These cells predate the `random-screen-fair` arm**, so their denominator is screening at B reads rather than at B + 100 — it does not charge the model for confirming its 100 unmeasured nominations. `results/crossover_real.md` does charge it, so the two tables are not directly comparable and the ratios here run slightly generous to the model. They are kept as they were run rather than re-estimated, because this table exists only to show that no Potts cell reproduces the real-data inversion, and a more generous denominator can only strengthen that.
+
 ## Budget 96 reads
 
 | L \ pool | 20,000 | 80,000 | 320,000 |
