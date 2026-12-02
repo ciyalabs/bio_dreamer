@@ -404,9 +404,10 @@ helps in 15 cells, and p = 0.001.
 
 The obvious mechanism is that making the substitution decodable from a latent pair forces
 the encoder to retain which-residue-where information, competing for the same dimensions as
-fitness structure. That is a story, not a measurement, so §11.6 tests it with a linear
-probe rather than leaving it asserted. In the reward-only encoder the mutated position sits
-at chance (0.032 against 1/32), so there is room for the anchor to move it.
+fitness structure. **That story is wrong**, and §11.6 reports the probe that refutes it:
+the anchor halves precision without making the mutated position any more decodable, because
+its own task is unlearnable once the latent is mean-pooled. The harm is gradient noise from
+an unsolvable objective, not competition for capacity.
 
 The full stack loses at **every** SIGReg weight across three decades, so the negative now
 survives the "you did not tune it" objection that made the first sweep unreportable. SIGReg
