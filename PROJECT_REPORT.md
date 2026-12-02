@@ -444,6 +444,102 @@ informative in the original formulation is a decoder, and the proposal names dyn
 inverse and SIGReg but not that. Its weight is swept across three decades for the same
 reason the SIGReg weight was.
 
+### 11.3 Does the dynamics model buy search breadth?
+
+The ablation asks whether the objectives improve the reward head. That is not the only
+thing a world model could be for. The other claim is that latent dynamics lets you
+**plan** — roll candidates forward in latent space instead of encoding each one.
+
+The thing to notice before measuring is that latent rollout **cannot win on information**.
+The dynamics head approximates what the encoder computes exactly, so reading
+`reward(dyn(z, a))` is strictly worse-informed than reading `reward(enc(S'))`. Its only
+possible advantage is compute: a dynamics step costs about **1/104** of an encoder pass at
+d = 128, counted from module parameter shapes. So the question is whether rollout error
+compounds faster than the extra breadth pays, and the answer is a frontier, not a number
+(`results/wm_planning.md`).
+
+Rollout fidelity decays gracefully — Pearson between the reward a rollout predicts and the
+reward the encoder assigns the sequence actually reached falls from **0.94 at one
+substitution to 0.62 at eight**. Three things follow from the frontier.
+
+**Latent search beats exact search on the same model, at 1/75 the cost.** Given a
+dynamics-trained encoder, rolling forward in latent space produces better designs than
+encoding every neighbour exactly. That is the proposal's compute argument working as
+advertised, and it is the one place in Phase 10 where the world model is straightforwardly
+the right tool.
+
+**But nothing here beats doing nothing.** Every arm starts from the best of the 4,000
+measured variants, whose true fitness averages **+5.089**. The best arm returns **+5.038**.
+*No planning arm improves on the variant it started from*, and none comes within 0.42 of
+the best of a fresh 20,000-variant random sample (+5.461).
+
+Every arm still lands in the top 0.1% of that reference sample — `pct of ref` ≥ 0.998 for
+all of them — which is the figure a paper would normally report, and which is exactly why
+it is the wrong figure. At this scale the whole top sliver is reachable by accident;
+"beats 99.9% of a random sample" describes the sliver, not the method. I had first written
+this section around which arm won, which is reporting the ordering inside a set of arms
+that all lose to leaving the library alone.
+
+Rollout fidelity was never the binding constraint: the latent model tracks the encoder
+closely enough to plan with. The constraint is that there is nothing to plan *for* once a
+4,000-variant draw has already found a variant in the top sliver.
+
+**And searching harder makes designs worse.** Beam-8 on the exact model is *consistently*
+worse than greedy at seven times the cost. The beam finds sequences the model scores higher
+and the landscape scores lower. That is Goodhart's law with a number on it, and it is a
+practical warning for anyone scaling search against a learned reward: with an imperfect
+model, search strength is not free, and the cheap shallow search was also the better one.
+
+One bug is worth recording because it changed a conclusion before it was published. The
+latent beam was initially degenerate — every member starts from the same seed sequence, so
+taking the top `beam` scores returned `beam` copies of one move and the arm silently
+reduced to greedy at eight times the cost. The broken version reported `latent-greedy`,
+`latent-look2` and `latent-beam8` returning numerically identical designs on every seed,
+which reads exactly like "extra latent search buys nothing". Selection now deduplicates on
+the resulting sequence, and the shards were re-run from the fixed file.
+
+### 11.4 An actor trained inside the latent model
+
+This is the thing the proposal actually names and the project had never built: a
+Dreamer-style agent whose policy is trained on **imagined** rollouts — latent trajectories
+produced by the dynamics model, never decoded to sequences, never scored by the oracle.
+
+Isolating imagination means comparing that actor against the same actor trained on
+re-encoded real states, with everything else held fixed and **deployment decoded in both
+arms**, so only training differs. Start latents are cached once in both arms, as a replay
+buffer would hold them; charging the start encode per update would hide the effect behind a
+constant both arms pay. Three seeds at d = 64 (`results/wm_rl.md`):
+
+| arm | true fitness | cost (encoder-equivalents) |
+|---|---:|---:|
+| `actor-latent` (imagined) | +4.829 | **3,614** |
+| `actor-decoded` (re-encoded) | +5.042 | 307,712 |
+| `actor-direct` (reward-only model) | +4.903 | 307,712 |
+| `search-greedy-dyn` | **+5.953** | 4,873 |
+| `search-greedy-direct` | +5.482 | 4,873 |
+| `random-screen` | +5.098 | 20,000 |
+
+**The proposal's mechanism works.** Imagined training costs 85× less than re-encoded
+training and gives up 0.213 true fitness — 0.43 of the spread across these arms and seeds.
+Nearly the same policy for a fraction of the compute is exactly what a world model is for,
+and that is a positive result for the architecture.
+
+**And it is not worth having.** Exact greedy hill-climbing on the reward model reaches
++5.482 at 4,873 encoder-equivalents — better *and* cheaper than any actor. Worse for the
+RL framing, random screening given the actors' own training budget reaches +5.098 and beats
+all three, while being *under-credited*: it is entitled to ~206,000 draws and the reference
+sample holds only 20,000, so the cap binds in every cell and its true number can only be
+higher.
+
+So the honest summary is that the world model delivers its promise and the promise is not
+worth collecting. On a 32-site landscape the action space is small enough to evaluate
+exactly, and a policy that must be *trained* cannot beat a search that simply looks.
+
+One integrity check, because the same objection I raised against the first SIGReg sweep
+applies here: a negative RL result could be an under-training artefact, since REINFORCE
+over a 640-action space is sample-hungry. A 4× longer run (1,200 updates against 300) was
+launched for exactly that reason, and is reported with the rest.
+
 ## 12. Re-pricing the methods, and what actually limits them (2026-12-02)
 
 Phase 11 of `plan.yaml`. Prompted by the one item on the earlier remaining-work list that
