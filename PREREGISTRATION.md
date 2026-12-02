@@ -2153,3 +2153,42 @@ revisions only because Step 1.1 is itself the first step of Phase 1.
 | 2026-10-27 | Negative-control condition added to H4 | A planner winning on near-additive controls indicates reward exploitation |
 | 2026-10-27 | H4 seeds 3 → 5 | Consistency with H3 |
 | 2026-10-27 | Step 1.1 aggregates `all` → `max`/`min` | The gate is existential: one landscape with headroom suffices |
+
+---
+
+## Amendment 2026-12-02 — Phase 9 and the metric it exposes
+
+Phase 9 was added to `plan.yaml` **after** Phase 8 concluded. It is an addition rather than
+a revision: no registered threshold was edited, H1–H4 are untouched, and every verdict
+recorded before this date stands as recorded. It is logged here because one of its findings
+bears directly on how the pre-registered gates should be read.
+
+**What was added.** Five steps, seventeen experiments, 1,237 recorded runs, prompted by the
+instruction to fix the reward model. Verdicts: 9.1 `go`, 9.2 `go`, 9.3 `rescope`,
+9.4 `rescope`, 9.5 `go`.
+
+**The finding that bears on this file.** H1's gate is **global Spearman**. Phase 9 measured
+that global Spearman *selects the wrong model class* for design: on GB1 the additive model
+wins on ρ by 0.196 and loses on precision@100 by 3×, reproduced on 6 of 9 real-landscape
+cells, and at its most extreme on HIS3 where ρ = 0.83 coincides with precision at chance.
+
+**This is not a reason to change H1's threshold, and it has not been changed.** A threshold
+edited after seeing results is a rationalisation, and that rule has held since 2026-10-27.
+H1 remains scored exactly as registered, and its `rescope` verdict stands.
+
+What is recorded instead is a **reading instruction**: H1's pass at 0.574 and H4's failure
+are not in tension, because they measure different quantities. Any future gate on a quantity
+a planner consumes should be stated in **precision@k**, and Phase 9 supplies the conversion —
+ρ 0.50 ≈ precision@100 0.11, ρ 0.80 ≈ 0.35, ρ 0.95 ≈ 0.67, near-invariant in the number of
+sites (`results/precision_translation.md`).
+
+**A second reading instruction, about the landscapes rather than the metric.** Every
+combinatorially complete landscape registered here varies at most four protein positions,
+and `results/dimension_sweep.md` locates the crossover where planning starts to pay at about
+**eight**. H4's negative result is therefore scoped more narrowly than this file originally
+implied: it is evidence that planning does not help *at four variable positions under this
+oracle accounting*, which is not the same claim as planning not helping. The registered H4
+outcome is unchanged; its interpretation is bounded.
+
+**Predictions registered before their runs and scored afterwards**, including the three that
+failed, are tabulated in `results/claim.md` §A2.4.

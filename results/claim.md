@@ -380,3 +380,99 @@ better latent in World Model B does not reach the result that would need to chan
 This addendum was written after the sweep; everything above it was written before, and
 committed before, the last 15 cells existed. The claim did not move. The bullet that moved
 is named, and the prediction that failed is recorded as failed.
+
+---
+
+# Addendum 2 — Phase 9, the evaluation methodology (2026-12-02)
+
+**Written after seventeen experiments run on 2026-12-01/02, registered in `plan.yaml` as
+Phase 9 and recorded in the ledger as 1,237 runs.** They were prompted by one instruction —
+*fix the reward model* — and they did not fix it so much as establish that the project, and
+the benchmarks it inherited, were measuring the wrong quantity and cannot measure the right
+one. Everything below names the file it came from.
+
+## A2.1 What changes in the claim
+
+**§1.2 stands, and gains a second clause.** *The planning advantage is bounded by surrogate
+fitness accuracy, not by search* is correct and **under-scoped**. The bound has a second
+term the claim does not state: the **size of the variable region**. Planning only pays from
+about **eight variable positions** (`dimension_sweep.md`), because a greedy step costs
+`n × 19` oracle reads — a 2,000-read budget buys 26 steps at four sites and **one** at
+sixty-four. Every combinatorially complete landscape this project holds varies at most
+**four**. A negative result measured only there cannot distinguish *planning does not help*
+from *planning was not given anything to do*.
+
+**§1.4's contribution list gains one, and it is the strongest.** The field's benchmarks are
+biased against the planner by construction. Restricting evaluation to variants somebody
+already measured flatters the naive baseline, and it does so **four separate ways**:
+
+| | what the restriction does | evidence |
+|---|---|---|
+| 1 | makes brute-force greedy cheap (12 reads/step on HIS3 where a real campaign pays 3,249) | `path_constrained.md` |
+| 2 | holds the variable region at 3–4 sites, where planning has nothing to sell | `dimension_sweep.md` |
+| 3 | makes random *selection* competitive | `his3_active_full.md` |
+| 4 | makes random *generation* competitive — a 2× effect reported as exactly zero | `potts_proposal.md` |
+
+The fourth is the cleanest demonstration: the same question gives **1.7–2.2×** on Potts,
+where any sequence can be evaluated, and **nothing** on HIS3, where candidates must come
+from a measured list. Only the evaluation changed.
+
+**§1.5 gains a line.** Global Spearman — the quantity H1 was gated on — **selects the wrong
+model class**. On GB1 the additive model wins on ρ by 0.196 and loses on precision@100 by
+**3×** (`reward_precision.md`), reproduced on 6 of 9 real-landscape cells
+(`real_landscape_factorisation.md`), and at its most extreme on HIS3 where ρ = 0.83 comes
+with precision **at chance** (`his3_mlp.md`). **This is how H1 passes at 0.574 while
+`surrogate_exact` finds nothing** — they are different quantities, and the paper should say
+so rather than treating the gap as a puzzle.
+
+## A2.2 What does not change
+
+**The H4 result.** `surrogate_exact` still bounds any planner inside the GP and still clears
+neither bar. Phase 9 explains *why that was inevitable* on these landscapes; it does not
+overturn it.
+
+**The rescope.** This is still not a positive-result paper about a world model. The one
+clearly positive finding — adaptive sampling reaching the 6th-best variant of 496,137 where
+random reaches the 83rd (`his3_active_full.md`) — is about **choosing what to measure**, not
+about a latent world model, and it is demonstrated with an MLP rather than the proposal's
+architecture.
+
+**No wet-lab validation**, and the positive results are on synthetic landscapes —
+necessarily, since their unmeasurability on real benchmarks is the argument.
+
+## A2.3 What the paper should now claim
+
+The amended one-sentence claim:
+
+> On real combinatorial protein landscapes the planning advantage is bounded by surrogate
+> accuracy **and by the size of the variable region** — and the benchmarks the field uses
+> hold the second at a value where the first cannot be tested, while scoring the first with
+> a metric that ranks models backwards for design.
+
+That is a stronger paper than the original negative result, because it generalises past this
+project's models: the metric critique and the four-way baseline flattery apply to anyone
+publishing planner-versus-baseline comparisons on ProteinGym-style data.
+
+**What would make it main-track rather than workshop.** Re-evaluate two or three *published*
+MLDE methods under honest oracle accounting. The artefact is currently demonstrated with
+this project's own baselines, which a reviewer may read as a broken benchmark rather than a
+field-level finding. Showing a published advantage shrink or invert is the difference.
+
+## A2.4 Predictions registered and scored
+
+Recorded because three of the five failed, and because the failures moved the conclusion
+more than the successes did.
+
+| registered | outcome |
+|---|---|
+| Raising λ costs one-step accuracy ~1.7×/1.9× | ✅ 1.66× / 1.95× |
+| Reward correlation falls at λ = 30 on ≥4 of 6 assays | ❌ 1 of 6; the mean does not move |
+| Step 3.4's ratio is flat in k *because the baseline degrades* | ✅ including the stated reason |
+| Epistasis transfers where fitness does not (affine-invariant) | ❌ +0.028 against a +0.414 ceiling |
+| No λ gives both readable rank and λ = 1's accuracy | ❌ λ = 10 gives both |
+
+And four claims made *during* Phase 9 that its own later experiments killed: planning loses
+to greedy (unspent budgets), no dataset is large enough (HIS3 is 171 positions and was
+already in the repository), DHFR is a nine-position protein landscape (nine *nucleotides*,
+as `DATA_REGISTER.md` already warned), and the limit is model class (an any-order MLP fails
+identically).
