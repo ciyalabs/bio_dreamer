@@ -358,3 +358,236 @@ Four bugs of mine also produced numbers that were reported before being caught: 
 model that inverted its own axis, a landscape loaded without its registered depth filter, an
 unbounded walk that spun for 16 minutes, and a greedy baseline that could not read its own
 measurements.
+
+## 11. The world model, finally tested (2026-12-02)
+
+Phase 10 of `plan.yaml`, and the gap the user named: *"one thing which i did not saw in you
+plan is training a full model (world model with reinforcement learning to generate
+proteins) ... thats actually was the main idea behind the initial proposal."* It was a fair
+charge. Phases 1–9 never tested the proposal's own architecture, because every experiment
+used a **frozen** encoder — so the representation could not improve — or no encoder at all.
+
+**Not pre-registered.** These steps were written on 2026-12-02 alongside the runs, some
+results were read before the phase was recorded, and no threshold was set in advance.
+Nothing in §11 may be cited as a confirmatory test. `PREREGISTRATION.md` is untouched.
+
+The encoder is a transformer by necessity. With a per-residue lookup table the next latent
+is the current one with a single row swapped, so dynamics prediction is trivial and the
+inverse anchor has nothing to learn — the test would pass vacuously. A transformer makes a
+substitution change the representation globally, which is the regime the proposal's frozen
+PLM is in and the only one where a dynamics head has a job.
+
+### 11.1 Which objective is responsible
+
+A first sweep ran the proposal's own weighting (λ_dyn = 1, λ_inv = 1, λ_sig = 10) and the
+world-model arm lost by 0.027 precision@100, Wilcoxon p = 0.038. **That was not
+reportable.** Phase 3's central finding was that a registered SIGReg weight had been 30×
+too small, so concluding from one untuned weighting would have repeated this project's own
+mistake at full volume. So the objectives were ablated separately and the SIGReg weight
+swept across three decades (`results/wm_objectives.md`):
+
+| arm | λ_dyn | λ_inv | λ_sig | mean Δ p@100 | cells > 0 | Wilcoxon p |
+|---|---:|---:|---:|---:|---:|---:|
+| `inv` | 0 | 1 | 0 | **−0.053** | 0/15 | **0.001** |
+| `all-sig10` | 1 | 1 | 10 | −0.053 | 0/6 | 0.031 |
+| `all-sig1` | 1 | 1 | 1 | −0.048 | 1/6 | 0.062 |
+| `dyn+inv` | 1 | 1 | 0 | −0.042 | 1/6 | 0.062 |
+| `all-sig0.1` | 1 | 1 | 0.1 | −0.039 | 1/13 | **0.002** |
+| `wm` (the original weighting) | 1 | 1 | 10 | −0.024 | 3/13 | 0.035 |
+| `dyn` | 1 | 0 | 0 | −0.011 | 4/16 | 0.171 |
+| `sig0.1` | 0 | 0 | 0.1 | +0.014 | 10/15 | 0.172 |
+| `sig1` | 0 | 0 | 1 | +0.010 | 3/6 | 0.438 |
+| `sig10` | 0 | 0 | 10 | −0.008 | 2/6 | 0.656 |
+
+**The inverse-dynamics anchor is responsible.** It is the largest single effect, it never
+helps in 15 cells, and p = 0.001. The mechanism is visible in the objective: making the
+substitution decodable from a latent pair forces the encoder to retain which-residue-where
+information, which competes for the same dimensions as fitness structure.
+
+The full stack loses at **every** SIGReg weight across three decades, so the negative now
+survives the "you did not tune it" objection that made the first sweep unreportable. SIGReg
+alone is a non-significant positive and is not claimed either way.
+
+Two honesty notes. Deltas are paired within each (shard, width, seed) cell, so every number
+compares two runs differing only in the loss. And `sigreg` draws its projection directions
+from the same generator as the epoch's `randperm`, so a SIGReg arm's batch ordering diverges
+from `direct`'s after its first batch; `dyn`, `inv` and the reconstruction arms consume no
+randomness and share `direct`'s ordering exactly. The harmful finding rests on `inv` and
+`dyn+inv`, which are the strictly paired arms.
+
+### 11.2 Capacity does not rescue them
+
+The proposal fixed d = 128 from a single measurement on a frozen encoder. If the auxiliary
+objectives were a regulariser that a small encoder needs and a large one does not, the
+penalty should shrink with width. It does not:
+
+| arm | d=32 | d=64 | d=128 | d=256 |
+|---|---:|---:|---:|---:|
+| `direct` (absolute) | 0.070 | 0.113 | 0.120 | 0.076 |
+| `inv` (Δ) | −0.043 | −0.063 | −0.058 | +0.000 |
+| `dyn` (Δ) | −0.017 | −0.010 | −0.012 | +0.000 |
+| `all-sig0.1` (Δ) | −0.010 | −0.048 | −0.042 | −0.040 |
+| `sig0.1` (Δ) | +0.007 | −0.003 | +0.030 | +0.060 |
+
+The inverse anchor and the full stack cost precision at every width tested. SIGReg alone
+trends positive as the encoder widens, reaching +0.060 at d = 256, but that column rests on
+one or two cells and is not claimed. A d = 512 sweep was launched and abandoned: it was
+consuming a third of the GPU for the least informative cells.
+
+A reconstruction-decoder arm was added afterwards, because what makes a Dreamer latent
+informative in the original formulation is a decoder, and the proposal names dynamics,
+inverse and SIGReg but not that. Its weight is swept across three decades for the same
+reason the SIGReg weight was.
+
+## 12. Re-pricing the methods, and what actually limits them (2026-12-02)
+
+Phase 11 of `plan.yaml`. Prompted by the one item on the earlier remaining-work list that
+would move this from workshop to main track: re-evaluate published methods under honest
+oracle accounting. It ended somewhere else — overturning a conclusion of mine from earlier
+the same night, twice.
+
+### 12.1 Equal reads changes the ranking
+
+MLDE papers and directed-evolution baselines are not compared in the same currency. MLDE
+spends its budget on one training set and then ranks the full library for free. One greedy
+DE step on a four-site library over 20 residues measures 76 neighbours, so a DE baseline
+"given 100 evaluations" has taken one step and a bit. `CountingOracle` was written for this
+in Step 1.1 and had never been pointed at the literature.
+
+Every method now gets the same hard budget of **distinct** reads, nominates 100 variants,
+and is scored on what those 100 are worth. Nominating is not free either: a method
+returning unmeasured candidates needs 100 more reads to deliver a protein, and that is
+charged. GB1 and TrpB4, 5 seeds, precision@100 at B = 1,536
+(`results/mlde_baselines_small.md`):
+
+| method | features | GB1 | TrpB4 |
+|---|---|---:|---:|
+| active-16r | onehot | **0.320** | **0.444** |
+| active-16r | emb | 0.124 | 0.112 |
+| ftmlde | onehot | 0.172 | 0.288 |
+| mlde (the published one-shot protocol) | onehot | 0.088 | 0.068 |
+| mlde | emb | 0.106 | 0.046 |
+| directed evolution, honestly charged | — | 0.174 | 0.182 |
+| random screening | — | 0.010 | 0.006 |
+| the zero-shot prior, **zero reads** | — | 0.000 | 0.100 |
+
+Three findings, none of them kind to the published protocol. **One-hot beats PLM
+embeddings by 3–6×** — at four sites one-hot pairwise has 2,480 parameters and is simply
+the better model class, which this project found three times before. **Adaptive rounds beat
+one shot by 3.7×** at identical total reads; the published protocol spends everything
+before it has learned anything. And on TrpB4 **the zero-shot prior with no measurements at
+all** scores 0.100, higher than every method given 96 measurements — though that last one
+does not survive a better model class: `ftmlde` with the exact pairwise kernel reaches
+0.174 at B = 96. So "a prior beats measurement" was an artefact of the additive one-hot
+regressor, not a property of the benchmark, and it is reported here as a refinement of my
+own first reading rather than as a finding.
+
+`pct of library` saturates above 0.99 for every method at every budget. At four sites
+"beats 99% of the library" is trivial, so a paper reporting it is reporting that its
+library is small. Only precision@100 separates anything.
+
+Adding the exact pairwise kernel raises the ceiling sharply. On GB1 at B = 1,536
+(`results/mlde_baselines_kern.md`):
+
+| method | additive one-hot | order-1 kernel | order-2 kernel |
+|---|---:|---:|---:|
+| active-16r | 0.320 | 0.270 | **0.710** |
+| active-4r | 0.152 | 0.202 | 0.558 |
+| ftmlde | 0.172 | 0.182 | 0.228 |
+| mlde (one-shot) | 0.088 | 0.080 | 0.146 |
+
+So the published protocol's ceiling was understated more than twice over, and the
+adaptive-beats-one-shot gap widens to **4.9×** (0.710 against 0.146) once both are given
+the better model class. The pairwise kernel is affordable only in the dual: for one-hot
+sequences the Gram entries are *m* and *m* + *m*(*m*−1)/2 in the number of matching
+positions, so pairwise needs no design matrix. Building one at 171 positions would take
+5,817,420 columns.
+
+### 12.2 A conclusion of mine, and two refutations of it
+
+On HIS3 — 171 positions, 496,137 variants — the same protocol put random screening ahead
+of every model-guided method, and I committed that as a headline. It does not survive.
+
+I first assumed the driver was **the number of variable positions**. The Potts sweep in
+`results/crossover_decomposition.md` runs L = 4 to 256 with the pool held at 20,000: the
+advantage declines, 11.6× → 13.0× → 16.0× → 8.8× → 6.8× → 3.1× → 2.4×, and never crosses
+1. Variable-region size alone does not reproduce the inversion.
+
+I then assumed the driver was **pool size**, since a larger library makes the top 100 a
+rarer target. At fixed L the ratio moves the *other* way: at L = 32, B = 1,536 it goes 8.8×
+→ 12.0× → 73.0× as the pool grows 20k → 80k → 320k. Not because the model improves — it
+falls 0.584 → 0.320 → 0.243 — but because random screening falls faster, 0.066 → 0.027 →
+0.003. The 73× rests on a denominator of 0.003 and is flagged as the artefact it is.
+
+So no Potts cell reproduces the inversion. That is not surprising once stated plainly:
+**Potts couplings are exactly pairwise, so the order-2 kernel is a correctly specified
+model of the true landscape**, and a synthetic benchmark whose generative process matches
+the model class cannot measure what happens when it does not.
+
+### 12.3 What actually predicts the advantage
+
+So the measurement had to be made on real assays. `results/crossover_real.md` runs the
+equal-read protocol on every ProteinGym substitution assay with at least 20,000 measured
+variants — thirteen qualify — with the pool fixed at 20,000 so the scoring task is
+identically sized in every row, and one-hot kernel ridge as the model class throughout.
+
+**Model-guided selection beats random screening in every cell, at every budget**, from 4
+variable positions to 237:
+
+| assay | positions | ratio at B=384 | model's global ρ |
+|---|---:|---:|---:|
+| `SPG1_STRSG_Wu_2016` | 4 | 41.7× | +0.44 |
+| `CAPSD_AAV2S_Sinai_2021` | 28 | 11.0× | +0.66 |
+| `SPG1_STRSG_Olson_2014` | 55 | 19.5× | +0.83 |
+| `GRB2_HUMAN_Faure_2021` | 56 | 4.7× | +0.71 |
+| `PABP_YEAST_Melamed_2013` | 75 | 5.0× | +0.73 |
+| `PHOT_CHLRE_Chen_2023` | 118 | 30.0× | +0.94 |
+| `HIS7_YEAST_Pokusaeva_2019` | 171 | 5.2× | +0.69 |
+| `RASK_HUMAN_Weng_2022_binding-DARPin_K55` | 187 | 18.0× | +0.81 |
+| `RASK_HUMAN_Weng_2022_abundance` | 187 | 9.2× | +0.64 |
+| `Q6WV12_9MAXI_Somermeyer_2022` | 221 | 14.1× | +0.63 |
+| `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.0× | +0.55 |
+| `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 21.1× | +0.51 |
+
+Over all cells, Spearman of **absolute** precision@100 against each candidate explanation
+— absolute rather than the ratio, because the ratio is undefined wherever random screening
+scores zero and those are precisely the hardest cells:
+
+| | vs variable positions | vs pool/budget |
+|---|---:|---:|
+| the model's p@100 | −0.095 | **−0.606** |
+| random screening's p@100 | −0.031 | **−0.877** |
+
+The number of variable positions — the field's usual proxy for how hard a design problem
+is, and what I assumed was driving everything — carries essentially no signal for either
+method. Pool size against budget drives both, and drives screening down nearly twice as
+fast.
+
+GB1-Olson's pool sweep separates the last factor. 55 positions, 536,962 variants:
+
+| pool | pool/budget | model p@100 | random p@100 | model's global ρ |
+|---:|---:|---:|---:|---:|
+| 5,000 | 3 | 0.943 | 0.313 | +0.922 |
+| 20,000 | 13 | 0.833 | 0.087 | +0.909 |
+| 80,000 | 52 | 0.673 | 0.010 | +0.899 |
+
+The model degrades gracefully while screening collapses 31×, and the model's ranking
+quality barely moves — so it is not getting worse at the landscape, the target is getting
+rarer and screening cannot track it. HIS3's model falls much faster over the same range
+(0.110 → 0.017) and its global ρ is +0.77 against Olson's +0.91, because Olson's library is
+mostly singles and doubles while HIS3 spans mutation orders 1 to 28. **Library composition
+sets the ceiling; pool-to-budget sets how fast screening falls away from it.**
+
+### 12.4 So what was the HIS3 result?
+
+A measurement of the wrong regime. Scoring against 496,137 variants asks a model to rank
+half a million candidates from 1,536 measurements; at that pool/budget nothing works, the
+model reaching 0.01 and screening 0.000. The earlier "random screening wins" was a
+comparison between two methods that both found nothing. But no campaign has that task: you
+rank a library you can synthesise, not every variant someone once measured. Hold HIS3's
+pool at a synthesisable 20,000 and it behaves like every other assay, the model winning
+5.2×.
+
+This matters for the project's central claim, which Addendum 2 of `results/claim.md`
+amended to include "and by the size of the variable region". **That amendment is wrong and
+should be withdrawn.** The variable region is not what governs it.

@@ -476,3 +476,100 @@ to greedy (unspent budgets), no dataset is large enough (HIS3 is 171 positions a
 already in the repository), DHFR is a nine-position protein landscape (nine *nucleotides*,
 as `DATA_REGISTER.md` already warned), and the limit is model class (an any-order MLP fails
 identically).
+
+---
+
+# Addendum 3 — Phases 10 and 11, read 2026-12-02
+
+Two things happened overnight. The item A2.3 named as *"what would make it main-track
+rather than workshop"* was done. And the claim A2.3 amended is wrong in the clause it
+added, which this addendum withdraws.
+
+## A3.1 Withdrawal: "and by the size of the variable region"
+
+A2.3 amended the claim to:
+
+> On real combinatorial protein landscapes the planning advantage is bounded by surrogate
+> accuracy **and by the size of the variable region** — [...]
+
+**The bolded clause is withdrawn.** It rested on `dimension_sweep.md`, where planning's
+advantage grew with the number of variable sites on Potts landscapes, and on the
+observation that every public benchmark holds that number at 3–4. Both are still true. The
+inference that variable-region size *governs* the advantage is not.
+
+`results/crossover_real.md` runs the equal-read protocol on every ProteinGym substitution
+assay with at least 20,000 measured variants — thirteen qualify, spanning **4 to 237
+variable positions** — with the candidate pool fixed at 20,000 so the scoring task is
+identically sized in every row. Model-guided selection beats random screening in every
+cell at every budget, and the advantage is uncorrelated with the position count. Spearman
+of absolute precision@100, over all cells:
+
+| | vs variable positions | vs pool/budget |
+|---|---:|---:|
+| the model's p@100 | −0.095 | **−0.606** |
+| random screening's p@100 | −0.031 | **−0.877** |
+
+What governs it is the **ratio of candidate-pool size to measurement budget**, which
+degrades both methods and degrades screening nearly twice as fast; the **mutation-order
+composition of the library**, which sets the ceiling the model can reach at all; and the
+**model class**, which is what the original HIS3 reading actually turned on. At HIS3's full
+496,137-variant library and B = 1,536 the additive one-hot model scores 0.000 and loses to
+random screening, while the exact pairwise kernel scores 0.015 and beats it — both are
+near-useless in absolute terms, but the ordering that produced "random screening wins"
+reverses once the model class is the strongest affordable one. GB1-Olson
+(55 positions) holds global ρ at +0.92 → +0.90 while its pool grows 16× and its
+precision only falls 0.943 → 0.673; HIS3 (171 positions, orders 1–28) sits at ρ +0.77 and
+falls 0.110 → 0.017 over the same range.
+
+I reached for the variable-region explanation twice and the measurement refused it twice.
+The second refusal mattered more: having assumed pool size was the driver instead, I found
+the Potts sweep moving it the *other* way, because Potts couplings are exactly pairwise and
+so an order-2 kernel is a correctly specified model that wins at every size tested. **A
+synthetic benchmark whose generative process matches the model class cannot measure
+misspecification**, which is worth saying plainly about synthetic benchmarks.
+
+## A3.2 The main-track item, and what it found
+
+A2.3's condition was to re-evaluate published methods under honest oracle accounting. Done
+in `results/mlde_baselines_small.md`, `_his3.md` and `_kern.md`, with every method given
+the same budget of **distinct** reads, charged 100 extra reads when its nominations are
+unmeasured, and directed evolution charged for every neighbour it evaluates.
+
+The published advantage did not shrink. It **grew**, and the ranking changed:
+
+- one-hot beats PLM embeddings 3–6× on precision@100;
+- adaptive rounds beat the one-shot protocol **4.9×** at identical total reads (0.710
+  against 0.146 on GB1 at B = 1,536, exact pairwise kernel);
+- the exact pairwise kernel more than doubles the additive one-hot ceiling (0.710 vs 0.320);
+- on TrpB4 the zero-shot prior with **zero measurements** beats every method given
+  96 *when they use additive one-hot* (0.100 against at best 0.072) — but not when
+  they use the pairwise kernel, where `ftmlde` reaches 0.174. The prior-beats-
+  measurement reading was a property of the weak regressor, and is withdrawn;
+- honestly charged directed evolution reaches 0.931 `pct` at B = 96 on GB1 — one 76-read
+  step and a bit — against the 0.99+ every model-based method reaches.
+
+So the field-level finding is not "published methods are worse than claimed". It is that
+**the published protocol is mispriced and leaves a large margin on the table**: it spends
+its whole budget before learning anything, prefers embeddings to the better model class,
+and compares itself to a directed-evolution baseline that was never charged honestly.
+
+## A3.3 The claim, restated
+
+> At equal oracle reads, model-guided selection beats random screening on every real
+> combinatorial protein landscape large enough to test it, from 4 to 237 variable
+> positions. What bounds the advantage is the ratio of candidate-pool size to measurement
+> budget and the mutation-order composition of the library — not the size of the variable
+> region, and not the architecture. The benchmarks the field uses obscure all of this three
+> times over: by scoring with a metric that ranks model classes backwards for design, by
+> charging methods unequally for the reads they consume, and by scoring against entire
+> measured libraries rather than the synthesisable ones a campaign actually ranks.
+
+## A3.4 What Phase 10 did to the proposal's own architecture
+
+Separately, and for the first time, the proposal's world model was tested rather than
+assumed. See `results/wm_objectives.md`, `wm_planning.md`, `wm_rl.md` and `wm_real.md`.
+Those results are reported in `PROJECT_REPORT.md` §11; the short version is that the
+inverse-dynamics anchor costs precision, the full objective stack loses at every SIGReg
+weight across three decades, and an actor trained on imagined latent rollouts reaches the
+same policy as one trained on re-encoded states at a fraction of the compute — but loses to
+exact greedy hill-climbing, which is cheaper still.

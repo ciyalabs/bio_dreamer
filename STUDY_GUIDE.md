@@ -85,6 +85,45 @@ The scripts that produced them are `scripts/surrogate_fidelity_sweep.py`,
 `path_constrained_design.py` and `dimension_sweep.py`. Each docstring states what it
 refuses to infer, and several record a wrong first version rather than deleting it.
 
+## Tier 2c — the 2026-12-02 overnight work: the world model, and re-pricing the field
+
+Two phases run in one night on one rented L40S. Phase 10 tests the proposal's own
+architecture for the first time; Phase 11 re-prices published methods and ends by
+overturning two conclusions reached earlier the same night. **Neither phase is
+pre-registered** — the steps were written alongside the runs — so read them as exploratory.
+`plan.yaml` says so in each phase's `honesty:` field.
+
+| file | the finding |
+|---|---|
+| ⭐ `results/wm_objectives.md` | **The inverse-dynamics anchor is what hurts.** −0.053 precision@100, 0 of 15 cells positive, p = 0.001. The full objective stack loses at every SIGReg weight across three decades, so the negative survives the "you did not tune it" objection. Capacity does not rescue it at d = 32…256. |
+| ⭐ `results/wm_rl.md` | **Imagination works; the thing it makes cheap is not worth doing.** An actor trained on imagined latent rollouts matches one trained on re-encoded states at a fraction of the compute — and loses to exact greedy hill-climbing, which is cheaper still. Random screening given the actors' own training budget beats the imagined actor. |
+| `results/wm_planning.md` | Latent rollout is ~100× cheaper per step and fidelity decays r = 0.94 → 0.62 over 8 substitutions. Also: **beam-8 on the exact model is worse than greedy**, at 7× the cost — Goodhart's law with a number on it. |
+| `results/wm_real.md` | The same arms on HIS3, because retiring a proposal's central idea on a synthetic Potts landscape is too weak a test. |
+| ⭐ `results/mlde_baselines_small.md` · `_kern.md` | **Equal reads changes the ranking.** One-hot beats PLM embeddings 3–6×; adaptive rounds beat the published one-shot protocol **4.9×** at identical total reads; honestly charged directed evolution needs ~400 reads to take one step. |
+| `results/mlde_baselines_his3.md` · `_his3fact.md` | The same at 171 positions, where the additive and factorised model classes both fail. |
+| ⭐⭐ `results/crossover_real.md` | **The headline.** Model-guided selection beats random screening on every real assay large enough to test it, 4 to 237 variable positions. Variable-region size — the field's usual proxy for difficulty — carries no signal (ρ = −0.20 / +0.00). What governs it is pool-to-budget, library composition, and model class. |
+| `results/crossover_decomposition.md` | The synthetic control, and why it cannot answer the question: Potts couplings are exactly pairwise, so an order-2 kernel is a *correctly specified* model and wins at every size tested. |
+
+> Read `crossover_real.md` first — it is the strongest single document in the repository —
+> then `wm_objectives.md`, then `claim.md` Addendum 3, which withdraws the amendment
+> Addendum 2 had made to the project's central claim.
+
+**Three of my own conclusions were overturned in this one night**, each by a measurement
+run specifically to test it:
+
+| claimed | refuted by |
+|---|---|
+| "at 171 variable positions, random screening beats every model-guided method" (cb4ac0b) | the model class was additive; the pairwise kernel reverses it |
+| the advantage is governed by the size of the variable region | 68 assays, 4 to 237 positions, ρ ≈ 0 |
+| the advantage is governed by pool size | at fixed L the Potts ratio moves the *other* way |
+
+The scripts are `scripts/wm_thesis.py`, `wm_planning.py`, `wm_rl.py`, `wm_real.py`,
+`mlde_baselines.py`, `crossover.py` and `crossover_real.py`, with mergers `wm_report.py`,
+`wm_planning_report.py`, `wm_rl_report.py`, `crossover_report.py` and
+`crossover_real_report.py`. Two of them record a bug that changed a conclusion before it
+was published: the degenerate latent beam in `wm_planning.py`, and the `crossover*.json`
+glob that was folding real assays into the synthetic control's table.
+
 ---
 
 ## Tier 3 — the code
