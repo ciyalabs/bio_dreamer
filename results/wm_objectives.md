@@ -22,6 +22,7 @@ Scored on precision@100 -- what a planner reads, and what Phase 9 showed ranks m
 | all-sig0.1 | 1 | 1 | 0.1 | -0.0367 | 1/6 | 0.094 |
 | all-sig1 | 1 | 1 | 1 | -0.0483 | 1/6 | 0.062 |
 | all-sig10 | 1 | 1 | 10 | -0.0533 | 0/6 | 0.031 |
+| wm | 1 | 1 | 10 | -0.0238 | 3/13 | 0.035 |
 
 ## Does capacity change the verdict?
 
@@ -39,6 +40,7 @@ The proposal fixed d=128 from one measurement on a frozen encoder. If the auxili
 | all-sig0.1 (Δ) | — | -0.037 | -0.037 | — |
 | all-sig1 (Δ) | — | -0.053 | -0.043 | — |
 | all-sig10 (Δ) | — | -0.043 | -0.063 | — |
+| wm (Δ) | -0.013 | -0.043 | -0.063 | +0.020 |
 
 Cells per width: d=32: 4, d=64: 6, d=128: 6, d=256: 3. Total runs: 86.
 

@@ -170,13 +170,23 @@ def latent_search(m, S0, steps, depth=1, beam=1):
             sc2 = latent_reward(m, z2).reshape(len(top), L * R).max(1).values
             sc = sc.clone()
             sc[top] = torch.maximum(sc[top], sc2)
-        order = torch.argsort(-sc)[:beam].cpu().numpy()
-        nxt = np.empty_like(pop)
-        for i, o in enumerate(order):
+        # The beam must hold DISTINCT sequences. Every member starts from the same seed
+        # sequence, so taking the top `beam` scores returns `beam` copies of one move and
+        # the beam never diversifies -- it silently degenerates to greedy at `beam` times
+        # the cost. Deduplicate on the resulting sequence instead.
+        chosen, seen_seq = [], set()
+        for o in torch.argsort(-sc).tolist():
             src, act = divmod(int(o), L * R)
-            nxt[i] = pop[src]
-            nxt[i, act // R] = act % R
-        pop = nxt
+            cand = pop[src].copy()
+            cand[act // R] = act % R
+            k = cand.tobytes()
+            if k in seen_seq:
+                continue
+            seen_seq.add(k)
+            chosen.append(cand)
+            if len(chosen) == beam:
+                break
+        pop = np.stack(chosen)
         # the model's own belief about the new population, read exactly
         ex = enc_reward(m, pop)
         n_enc += len(pop)

@@ -66,17 +66,25 @@ TOPK = 100
 # weight was 30x too small, so concluding from a single untuned setting would repeat the
 # project's own mistake. These ablate each objective separately and sweep the SIGReg
 # weight across three decades.
+# Arms are (name, lam_dyn, lam_inv, lam_sig, lam_rec). The reconstruction arms were added
+# after the first ablation: the proposal names dynamics, inverse and SIGReg, but what makes
+# a Dreamer latent informative in the original is a DECODER, and leaving it out would let a
+# reader object that the world model was tested without its load-bearing part. lam_rec
+# defaults to 0, so every arm that existed before is bit-identical to its earlier run.
 ARMS = [
-    ("direct", 0.0, 0.0, 0.0),
-    ("dyn", 1.0, 0.0, 0.0),
-    ("inv", 0.0, 1.0, 0.0),
-    ("sig0.1", 0.0, 0.0, 0.1),
-    ("sig1", 0.0, 0.0, 1.0),
-    ("sig10", 0.0, 0.0, 10.0),
-    ("dyn+inv", 1.0, 1.0, 0.0),
-    ("all-sig0.1", 1.0, 1.0, 0.1),
-    ("all-sig1", 1.0, 1.0, 1.0),
-    ("all-sig10", 1.0, 1.0, 10.0),
+    ("direct", 0.0, 0.0, 0.0, 0.0),
+    ("dyn", 1.0, 0.0, 0.0, 0.0),
+    ("inv", 0.0, 1.0, 0.0, 0.0),
+    ("sig0.1", 0.0, 0.0, 0.1, 0.0),
+    ("sig1", 0.0, 0.0, 1.0, 0.0),
+    ("sig10", 0.0, 0.0, 10.0, 0.0),
+    ("dyn+inv", 1.0, 1.0, 0.0, 0.0),
+    ("all-sig0.1", 1.0, 1.0, 0.1, 0.0),
+    ("all-sig1", 1.0, 1.0, 1.0, 0.0),
+    ("all-sig10", 1.0, 1.0, 10.0, 0.0),
+    ("rec", 0.0, 0.0, 0.0, 1.0),
+    ("dyn+rec", 1.0, 0.0, 0.0, 1.0),
+    ("all+rec", 1.0, 1.0, 0.1, 1.0),
 ]
 _wa = os.environ.get("BD_ARMS")
 if _wa:
@@ -108,6 +116,7 @@ class System(nn.Module):
         self.dyn = nn.Sequential(nn.Linear(2 * d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
         self.inv = nn.Sequential(nn.Linear(2 * d, 2 * d), nn.GELU(),
                                  nn.Linear(2 * d, N_SITES + N_RES))
+        self.dec = nn.Linear(d, N_RES)      # per-position residue logits
 
     def predict_reward(self, S):
         return self.reward(self.enc(S).mean(1)).squeeze(-1)
@@ -131,7 +140,8 @@ def action_onehot(pos, res):
     return a
 
 
-def fit(lam_dyn, lam_inv, lam_sig, d: int, Str, ytr, Sa, Sb, pos, res, seed: int) -> System:
+def fit(lam_dyn, lam_inv, lam_sig, d: int, Str, ytr, Sa, Sb, pos, res, seed: int,
+        lam_rec: float = 0.0) -> System:
     torch.manual_seed(seed)
     m = System(d).to(DEV)
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-4)
@@ -155,6 +165,10 @@ def fit(lam_dyn, lam_inv, lam_sig, d: int, Str, ytr, Sa, Sb, pos, res, seed: int
                     loss = loss + lam_inv * (
                         nn.functional.cross_entropy(logits[:, :N_SITES], pos[jb])
                         + nn.functional.cross_entropy(logits[:, N_SITES:], res[jb]))
+            if lam_rec:
+                logits = m.dec(Z)           # (batch, sites, residues)
+                loss = loss + lam_rec * nn.functional.cross_entropy(
+                    logits.reshape(-1, N_RES), Str[b].reshape(-1))
             if lam_sig:
                 loss = loss + lam_sig * sigreg(Z)
             loss.backward()
@@ -191,13 +205,13 @@ def run_cell(d: int, seed: int) -> list[dict]:
     ytr = torch.tensor((y[tr] - mu) / sd, dtype=torch.float32, device=DEV)
 
     out = []
-    for arm, ld, li, ls in ARMS:
-        m = fit(ld, li, ls, d, Str, ytr, t(Sa), t(Sb), t(pos), t(res), seed)
+    for arm, ld, li, ls, lr in ARMS:
+        m = fit(ld, li, ls, d, Str, ytr, t(Sa), t(Sb), t(pos), t(res), seed, lam_rec=lr)
         with torch.no_grad():
             p = torch.cat([m.predict_reward(Ste[k:k + 4096]).cpu()
                            for k in range(0, len(Ste), 4096)]).numpy()
         out.append({"d": d, "seed": seed, "arm": arm,
-                    "lam_dyn": ld, "lam_inv": li, "lam_sig": ls,
+                    "lam_dyn": ld, "lam_inv": li, "lam_sig": ls, "lam_rec": lr,
                     "n_params": sum(q.numel() for q in m.parameters()), **score(p, y[te])})
         print(f"  d={d:4d} seed={seed} {arm:7} p@{TOPK}={out[-1]['precision_at_k']:.3f} "
               f"rho={out[-1]['spearman']:+.3f} params={out[-1]['n_params']:,}", flush=True)

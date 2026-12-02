@@ -11,6 +11,8 @@ arm in a cell shares that cell's landscape, split, seed and initialisation.
 from __future__ import annotations
 
 import json
+import os
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -26,12 +28,43 @@ ORDER = ["direct", "dyn", "inv", "dyn+inv", "sig0.1", "sig1", "sig10",
          "all-sig0.1", "all-sig1", "all-sig10", "wm"]
 
 
+LINE = re.compile(r"d=\s*(\d+)\s+seed=(\d+)\s+(\S+)\s+p@\d+=([\d.]+)\s+"
+                  r"rho=([-+][\d.]+)\s+params=([\d,]+)")
+LAMS = {"direct": (0.0, 0.0, 0.0), "dyn": (1.0, 0.0, 0.0), "inv": (0.0, 1.0, 0.0),
+        "dyn+inv": (1.0, 1.0, 0.0), "sig0.1": (0.0, 0.0, 0.1), "sig1": (0.0, 0.0, 1.0),
+        "sig10": (0.0, 0.0, 10.0), "all-sig0.1": (1.0, 1.0, 0.1),
+        "all-sig1": (1.0, 1.0, 1.0), "all-sig10": (1.0, 1.0, 10.0),
+        "wm": (1.0, 1.0, 10.0)}
+
+
 def load() -> list[dict]:
-    rows = []
+    """Every shard's JSON, plus any completed run that exists only in a log.
+
+    `wm_thesis.py` writes its JSON after the last cell, so a shard stopped partway leaves
+    nothing behind but stdout. This project has already lost 160 finished campaigns to
+    exactly that, so the printed lines are treated as a recoverable record: a run already
+    present in a JSON wins, and a log-only run is marked so it can be told apart.
+    """
+    rows, have = [], set()
     for p in sorted((ROOT / "results").glob("wm_thesis*.json")):
         tag = p.stem.replace("wm_thesis", "").lstrip("_") or "base"
         for r in json.load(p.open()):
-            rows.append({**r, "shard": tag})
+            rows.append({**r, "shard": tag, "source": "json"})
+            have.add((tag, r["d"], r["seed"], r["arm"]))
+
+    logs = os.environ.get("BD_LOGS")
+    for lp in sorted(Path(logs).glob("*.log")) if logs else []:
+        tag = lp.stem.replace("cap_", "").replace("abl_", "abl_")
+        for m in LINE.finditer(lp.read_text(errors="replace")):
+            d, seed, arm = int(m.group(1)), int(m.group(2)), m.group(3)
+            if (tag, d, seed, arm) in have or arm not in LAMS:
+                continue
+            ld, li, ls = LAMS[arm]
+            rows.append({"d": d, "seed": seed, "arm": arm, "lam_dyn": ld, "lam_inv": li,
+                         "lam_sig": ls, "n_params": int(m.group(6).replace(",", "")),
+                         "precision_at_k": float(m.group(4)),
+                         "spearman": float(m.group(5)), "shard": tag, "source": "log"})
+            have.add((tag, d, seed, arm))
     return rows
 
 
@@ -48,7 +81,8 @@ def main() -> None:
     rows = load()
     shards = sorted({r["shard"] for r in rows})
     dims = sorted({r["d"] for r in rows})
-    print(f"  {len(rows)} runs, shards={shards}, dims={dims}")
+    nlog = sum(1 for r in rows if r.get("source") == "log")
+    print(f"  {len(rows)} runs ({nlog} recovered from logs), shards={shards}, dims={dims}")
 
     arms = [a for a in ORDER if any(r["arm"] == a for r in rows)]
     L = ["# Do the proposal's world-model objectives earn their place?", "",
@@ -69,8 +103,11 @@ def main() -> None:
          "runs that differ only in the loss.", "",
          "| arm | λ_dyn | λ_inv | λ_sig | mean Δ p@100 | cells > 0 | Wilcoxon p |",
          "|---|---:|---:|---:|---:|---:|---:|"]
-    lam = {r["arm"]: (r.get("lam_dyn"), r.get("lam_inv"), r.get("lam_sig"))
-           for r in rows}
+    # the first sweep's JSON predates the lambda columns, so fall back to the table
+    lam = {}
+    for r in rows:
+        v = (r.get("lam_dyn"), r.get("lam_inv"), r.get("lam_sig"))
+        lam[r["arm"]] = v if None not in v else LAMS.get(r["arm"], (0.0, 0.0, 0.0))
     for a in arms:
         if a == "direct":
             n = len([r for r in rows if r["arm"] == "direct"])
@@ -113,6 +150,11 @@ def main() -> None:
     nseed = defaultdict(set)
     for r in rows:
         nseed[r["d"]].add((r["shard"], r["seed"]))
+    if nlog:
+        L += ["", f"{nlog} of the {len(rows):,} runs were recovered from shard stdout "
+              "rather than a results file, because `wm_thesis.py` writes its JSON only "
+              "after its last cell and those shards were stopped early. The printed line "
+              "carries the same numbers.", ""]
     L += ["", "Cells per width: " + ", ".join(f"d={d}: {len(nseed[d])}" for d in dims)
           + f". Total runs: {len(rows):,}.", ""]
     OUT.write_text("\n".join(L) + "\n")
