@@ -12,14 +12,14 @@ Scored on precision@100 -- what a planner reads, and what Phase 9 showed ranks m
 
 | arm | λ_dyn | λ_inv | λ_sig | λ_rec | mean Δ p@100 | cells > 0 | Wilcoxon p |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n=30 |
+| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n=32 |
 | dyn | 1 | 0 | 0 | 0 | -0.0106 | 4/16 | 0.171 |
 | inv | 0 | 1 | 0 | 0 | -0.0533 | 0/15 | 0.001 |
 | dyn+inv | 1 | 1 | 0 | 0 | -0.0417 | 1/6 | 0.062 |
 | sig0.1 | 0 | 0 | 0.1 | 0 | **+0.0140** | 10/15 | 0.172 |
 | sig1 | 0 | 0 | 1 | 0 | **+0.0100** | 3/6 | 0.438 |
 | sig10 | 0 | 0 | 10 | 0 | -0.0083 | 2/6 | 0.656 |
-| all-sig0.1 | 1 | 1 | 0.1 | 0 | -0.0392 | 1/13 | 0.002 |
+| all-sig0.1 | 1 | 1 | 0.1 | 0 | -0.0347 | 2/15 | 0.004 |
 | all-sig1 | 1 | 1 | 1 | 0 | -0.0483 | 1/6 | 0.062 |
 | all-sig10 | 1 | 1 | 10 | 0 | -0.0533 | 0/6 | 0.031 |
 | wm | 1 | 1 | 10 | 0 | -0.0238 | 3/13 | 0.035 |
@@ -32,20 +32,20 @@ The proposal fixed d=128 from one measurement on a frozen encoder. If the auxili
 
 | arm | d=32 | d=64 | d=128 | d=256 |
 |---|---:|---:|---:|---:|
-| direct (absolute) | 0.070 | 0.113 | 0.120 | 0.076 |
+| direct (absolute) | 0.066 | 0.114 | 0.120 | 0.076 |
 | dyn (Δ) | -0.017 | -0.010 | -0.012 | +0.000 |
 | inv (Δ) | -0.043 | -0.063 | -0.058 | +0.000 |
 | dyn+inv (Δ) | — | -0.047 | -0.037 | — |
 | sig0.1 (Δ) | +0.007 | -0.003 | +0.030 | +0.060 |
 | sig1 (Δ) | — | +0.020 | +0.000 | — |
 | sig10 (Δ) | — | -0.003 | -0.013 | — |
-| all-sig0.1 (Δ) | -0.010 | -0.048 | -0.042 | -0.040 |
+| all-sig0.1 (Δ) | -0.017 | -0.037 | -0.042 | -0.040 |
 | all-sig1 (Δ) | — | -0.053 | -0.043 | — |
 | all-sig10 (Δ) | — | -0.043 | -0.063 | — |
 | wm (Δ) | -0.013 | -0.043 | -0.063 | +0.020 |
 
-46 of the 132 runs were recovered from shard stdout rather than a results file, because `wm_thesis.py` writes its JSON only after its last cell and those shards were stopped early. The printed line carries the same numbers.
+50 of the 136 runs were recovered from shard stdout rather than a results file, because `wm_thesis.py` writes its JSON only after its last cell and those shards were stopped early. The printed line carries the same numbers.
 
 
-Cells per width: d=32: 7, d=64: 9, d=128: 9, d=256: 5. Total runs: 132.
+Cells per width: d=32: 8, d=64: 10, d=128: 9, d=256: 5. Total runs: 136.
 

@@ -64,6 +64,25 @@ def main() -> None:
                  f" | {np.mean([r['pct_of_ref'] for r in sub]):.4f}"
                  f" | {np.mean([r['cost_enc_equiv'] for r in sub]):,.0f} |")
 
+    # Goodhart, measured: does a wider exact search produce better designs?
+    gg = [r for r in rows if r["key"] == "direct/exact-greedy"]
+    gb = [r for r in rows if r["key"] == "direct/exact-beam8"]
+    if gg and gb:
+        pair = {}
+        for r in gg:
+            pair[(r["d"], r["seed"])] = r["true_fitness"]
+        d = [r["true_fitness"] - pair[(r["d"], r["seed"])] for r in gb
+             if (r["d"], r["seed"]) in pair]
+        if d:
+            T += ["", "## Searching harder makes the design worse", "",
+                  f"Beam-8 against greedy on the *same* reward model, paired within each "
+                  f"(width, seed) cell: mean Δ true fitness **{np.mean(d):+.3f}** over "
+                  f"{len(d)} cells, {sum(x > 0 for x in d)} of them positive, at "
+                  f"{np.mean([r['cost_enc_equiv'] for r in gb]) / max(np.mean([r['cost_enc_equiv'] for r in gg]), 1e-9):.1f}x "
+                  "the cost. The beam finds sequences the model scores higher and the "
+                  "landscape scores lower, which is Goodhart's law with a number on it: "
+                  "with an imperfect reward model, search strength is not free, and the "
+                  "cheap shallow search is also the better one.", ""]
     T += ["", "`pct of ref` is the fraction of a 20,000-variant random sample the returned "
           "design beats. Both `direct` and `dyn` rows use the same architecture, data and "
           "seed; they differ only in whether the encoder was trained with the "

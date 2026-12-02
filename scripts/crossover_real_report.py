@@ -60,8 +60,9 @@ def agg(sub) -> dict | None:
         out["ratios"].append(max(mod) / rnd[0] if rnd[0] > 0 else np.nan)
     if not out["best"]:
         return None
+    finite = [x for x in out["ratios"] if x == x]
     return {"random": float(np.mean(out["rnd"])), "best": float(np.mean(out["best"])),
-            "ratio": float(np.nanmean(out["ratios"])) if out["ratios"] else np.nan,
+            "ratio": float(np.mean(finite)) if finite else np.nan,
             "rho": float(np.mean(out["rho"])) if out["rho"] else np.nan,
             "n": len(out["best"])}
 
@@ -103,13 +104,19 @@ def main() -> None:
          "a small-denominator artefact; read the absolute numbers instead.", ""]
 
     # ---- the fixed-pool sweep across assays: learnability, effect (b)
-    fixed = [r for r in rows if r["pool"] == 20000]
-    if fixed:
+    # one table per pool size that spans enough assays to say anything
+    by_pool = {}
+    for r in rows:
+        by_pool.setdefault(r["pool"], set()).add(r["assay"])
+    for pool_v in sorted(p_ for p_, a_ in by_pool.items() if len(a_) >= 5):
+        fixed = [r for r in rows if r["pool"] == pool_v]
         assays = sorted({r["assay"] for r in fixed},
                         key=lambda a: next(r["L"] for r in fixed if r["assay"] == a))
-        T += ["## Pool fixed at 20,000, across assays", "",
-              "Sorted by the number of variable positions. The ratios are not ordered by "
-              "it, and every one of them is above 1.", "",
+        n_win = 0
+        n_tot = 0
+        T += [f"## Pool fixed at {pool_v:,}, across {len(assays)} assays", "",
+              "Sorted by the number of variable positions. The scoring task is the same "
+              "size in every row, so nothing here is target rarity.", "",
               "| assay | positions | library | " +
               " | ".join(f"B={b} ratio" for b in budgets) + " | " +
               " | ".join(f"B={b} ρ" for b in budgets) + " |",
@@ -117,11 +124,19 @@ def main() -> None:
         for a in assays:
             sub = [r for r in fixed if r["assay"] == a]
             cells = [agg([r for r in sub if r["budget"] == b]) for b in budgets]
+            for c in cells:
+                if c and c["best"] > 0:
+                    n_tot += 1
+                    if c["ratio"] != c["ratio"] or c["ratio"] >= 1:
+                        n_win += 1
             T.append(f"| `{a}` | {sub[0]['L']} | {sub[0]['n_total']:,} | "
                      + " | ".join(fmt_ratio(c) for c in cells) + " | "
                      + " | ".join("—" if not c or c["rho"] != c["rho"]
                                   else f"{c['rho']:+.3f}" for c in cells) + " |")
-        T.append("")
+        T += ["", f"**Model-guided selection wins {n_win} of {n_tot} cells** at this pool "
+              f"size, across {len(assays)} assays spanning "
+              f"{min(r['L'] for r in fixed)} to {max(r['L'] for r in fixed)} variable "
+              "positions.", ""]
 
     # ---- the pool sweeps: target rarity, effect (a)
     swept = sorted({r["assay"] for r in rows
