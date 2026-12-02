@@ -171,3 +171,13 @@ def test_exact_ties_are_not_counted_as_losses_by_the_sign_test(tmp_path):
         "ten exact ties must yield no testable cells and an undefined p, not a verdict")
     p, w, n, ties = m.sign_p([0.0, 0.0, 0.01, -0.01, 0.01])
     assert (w, n, ties) == (2, 3, 2), "ties must be dropped and the rest tested"
+
+
+def test_no_document_is_written_for_an_experiment_with_no_data(tmp_path):
+    """A header-only document in results/ reads as a finished experiment with nothing in
+    it. E1's was committed that way once; the reporter now declines to write one."""
+    m = _load(tmp_path)
+    m.main()
+    for doc in ("wm_order.md", "wm_rse.md", "wm_anticollapse.md", "wm_length.md",
+                "wm_detach.md"):
+        assert not (tmp_path / doc).exists(), f"{doc} written with no shards at all"

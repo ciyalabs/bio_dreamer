@@ -159,7 +159,10 @@ def e1():
             d = f"`dyn-pp` {rho['dyn-pp']:+.3f} vs `dyn` {rho['dyn']:+.3f}"
             record("E1.3", "the per-position dynamics head is no worse", ok, d)
             out += ["### E1.3 — per-position versus broadcast dynamics", "", d, ""]
-    (RES / "wm_order.md").write_text("\n".join(out) + "\n")
+    if any(l.startswith("## ") for l in out):
+        (RES / "wm_order.md").write_text("\n".join(out) + "\n")
+    else:
+        print("  (no E1 shards yet -- wm_order.md not written)")
 
 
 # ------------------------------------------------------------------ E2
