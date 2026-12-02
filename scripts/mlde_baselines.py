@@ -67,8 +67,10 @@ def get_landscape(name: str) -> dict:
     if name == "HIS3":
         import his3_scale_test as H
         S, y, L, R = H.load()
-        return {"name": name, "S": S, "y": y, "L": L, "R": R,
-                "X": {"onehot": one_hot(S, R)}, "prior": None}
+        X = {"onehot": one_hot(S, R)}
+        if os.environ.get("BD_FACT", "1") == "1":
+            X["fact32"] = None      # fitted, not precomputed; see `predict`
+        return {"name": name, "S": S, "y": y, "L": L, "R": R, "X": X, "prior": None}
 
     from biodreamer.eval.campaign import load_campaign
     c = load_campaign(name)
@@ -101,6 +103,35 @@ def ridge_fit_predict(Xtr, ytr, Xall, lam=LAM) -> np.ndarray:
         w = A.T @ np.linalg.solve(A @ A.T + lam * np.eye(n), yc)
     # cast the WEIGHTS, not the library: HIS3 one-hot in float64 is 13.6 GB
     return Xall @ w.astype(Xall.dtype, copy=False) + ym
+
+
+def predict(land, feat, tr, rng) -> np.ndarray:
+    """Model-class dispatcher.
+
+    `fact32` is the rank-32 factorised interaction model from `his3_scale_test.py`, which
+    `results/real_landscape_factorisation.md` found loses nothing to one-hot pairwise on a
+    real protein and is this project's best model class at HIS3 scale. It is here so the
+    HIS3 comparison is against the strongest model available rather than against additive
+    one-hot: one-hot PAIRWISE is not an option at 171 positions (5,817,420 parameters
+    against at most a few thousand measurements), so without this arm a reader could
+    reasonably object that MLDE was handed a deliberately weak regressor.
+    """
+    if feat == "fact32":
+        import torch
+
+        import his3_scale_test as H
+        H.DEV = os.environ.get("BD_DEVICE", "cpu")
+        H.EPOCHS = int(os.environ.get("BD_FACT_EPOCHS", "1500"))
+        m = H.fit_factorised(land["S"][tr], land["y"][tr], land["L"], land["R"], 32,
+                             int(rng.integers(0, 2 ** 31)))
+        out = []
+        with torch.no_grad():
+            for k in range(0, len(land["S"]), 65536):
+                out.append(m(torch.tensor(land["S"][k:k + 65536],
+                                          device=H.DEV)).cpu().numpy())
+        return np.concatenate(out)
+    X = land["X"][feat]
+    return ensemble_predict(X[tr], land["y"][tr], X, rng)
 
 
 def ensemble_predict(Xtr, ytr, Xall, rng, n_models=5) -> np.ndarray:
@@ -188,8 +219,7 @@ def m_mlde(land, B, rng, feat):
     """Random training set, ensemble regressor, rank the whole library."""
     rd = Reads(land["y"], B)
     tr = rd.take(rng.permutation(len(land["y"]))[:B])
-    X = land["X"][feat]
-    p = ensemble_predict(X[tr], land["y"][tr], X, rng)
+    p = predict(land, feat, tr, rng)
     return np.argsort(-p)[:TOPN], rd.n, False
 
 
@@ -201,8 +231,7 @@ def m_ftmlde(land, B, rng, feat):
     pool = np.argsort(-pr)[:max(2 * B, B + 1)]
     rd = Reads(land["y"], B)
     tr = rd.take(rng.permutation(pool)[:B])
-    X = land["X"][feat]
-    p = ensemble_predict(X[tr], land["y"][tr], X, rng)
+    p = predict(land, feat, tr, rng)
     return np.argsort(-p)[:TOPN], rd.n, False
 
 
@@ -245,19 +274,18 @@ def m_directed_evolution(land, B, rng, feat):
 def _active(land, B, rng, feat, rounds):
     """Fit, measure the most promising unmeasured variants, repeat."""
     rd = Reads(land["y"], B)
-    X = land["X"][feat]
     per = max(1, B // rounds)
     rd.take(rng.permutation(len(land["y"]))[:per])
     p = None
     while rd.n < B:
         m = rd.measured
-        p = ensemble_predict(X[m], land["y"][m], X, rng)
+        p = predict(land, feat, m, rng)
         p2 = p.copy()
         p2[m] = -np.inf
         rd.take(np.argsort(-p2)[:per])
     m = rd.measured
     if p is None:
-        p = ensemble_predict(X[m], land["y"][m], X, rng)
+        p = predict(land, feat, rd.measured, rng)
     return np.argsort(-p)[:TOPN], rd.n, False
 
 
@@ -270,6 +298,8 @@ def m_active16(land, B, rng, feat):
 
 
 MODEL_FREE = {"random-screen", "directed-evolution", "prior-only"}
+WANT = set(x for x in os.environ.get("BD_METHODS", "").split(",") if x)
+FEATS = set(x for x in os.environ.get("BD_FEATS", "").split(",") if x)
 METHODS = [
     ("random-screen", m_random_screen),
     ("prior-only", m_prior_only),
@@ -299,7 +329,8 @@ def main() -> None:
     for name in LANDS:
         t0 = time.time()
         land = get_landscape(name)
-        feats = [f for f in ("emb", "onehot") if f in land["X"]]
+        feats = [f for f in ("emb", "onehot", "fact32")
+                 if f in land["X"] and (not FEATS or f in FEATS)]
         land["_nb"] = neighbour_fn(land["S"], land["R"])
         pn = land["prior"][0] if land["prior"] else "none"
         print(f"\n{name}: {len(land['y']):,} variants, L={land['L']}, R={land['R']}, "
@@ -307,6 +338,8 @@ def main() -> None:
         for B in BUDGETS:
             for feat in feats:
                 for mname, fn in METHODS:
+                    if WANT and mname not in WANT:
+                        continue
                     if mname in MODEL_FREE and feat != feats[0]:
                         continue  # model-free: feature set is irrelevant, run once
                     vals = []

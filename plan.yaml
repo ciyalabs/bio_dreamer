@@ -878,6 +878,89 @@ phases:
     - results/his3_active_full.md
     - results/his3_proposal.md
     - results/potts_proposal.md
+- id: '10'
+  name: The world model itself (added 2026-12-02)
+  why: 'The proposal''s title idea is a world model trained with latent-dynamics prediction, an
+    inverse-dynamics anchor and SIGReg, with a policy trained inside it. Phases 1-9 never tested it:
+    every experiment used a FROZEN encoder, so the representation could not improve, or no encoder
+    at all. This phase varies the objective and holds architecture, parameter budget, data budget,
+    optimiser and seed fixed.'
+  honesty: 'NOT pre-registered. These steps were written on 2026-12-02 alongside the runs, and some
+    results were read before the phase was recorded. They are exploratory and must be read as such:
+    no threshold here was set in advance, and nothing in Phase 10 may be cited as a confirmatory
+    test. The pre-registered claims are unchanged and remain in PREREGISTRATION.md.'
+  steps:
+  - id: '10.1'
+    name: Do the objectives build a better representation than the reward loss alone?
+    size: M
+    why: 'The first sweep ran the proposal''s own weighting and the world-model arm lost by 0.027
+      precision@100. That was not reportable: Phase 3 established that a registered SIGReg weight
+      was 30x too small, so one untuned weighting proves nothing. Ablate each objective and sweep
+      the SIGReg weight across three decades instead.'
+    experiments:
+    - id: wm_ablation
+      name: Ten arms isolating each objective, two widths, paired within cell
+    - id: wm_capacity
+      name: The same arms at d = 32, 64, 128, 256, eight seeds
+    outputs:
+    - results/wm_objectives.md
+  - id: '10.2'
+    name: Does the dynamics model buy search breadth?
+    size: M
+    why: 'Latent rollout cannot win on information -- the dynamics head approximates what the encoder
+      computes exactly. The only possible advantage is compute: a dynamics step is ~78x cheaper than
+      an encoder pass. So the question is whether rollout error compounds faster than breadth pays.'
+    experiments:
+    - id: wm_planning
+      name: Cost-quality frontier over exact and latent search, plus rollout fidelity vs horizon
+    outputs:
+    - results/wm_planning_d128.md
+    - results/wm_planning_d256.md
+  - id: '10.3'
+    name: An actor trained inside the latent model
+    size: M
+    why: The proposal asks for a policy trained on imagined rollouts. Isolating imagination means
+      comparing an actor trained on latent trajectories against the same actor trained on re-encoded
+      real states, with deployment decoded in both arms so only training differs.
+    experiments:
+    - id: wm_rl
+      name: actor-latent vs actor-decoded vs actor-direct, against exact search and random screening
+    outputs:
+    - results/wm_rl_d64.md
+    - results/wm_rl_d128.md
+  - id: '10.4'
+    name: Does the verdict survive on a real protein?
+    size: M
+    why: Retiring a proposal's central idea on a synthetic Potts landscape is too weak a test, because
+      Potts couplings are exactly pairwise and real epistasis is not. The objectives are self-supervised
+      on single-substitution pairs, so they transfer to HIS3 unchanged.
+    experiments:
+    - id: wm_real
+      name: The five arms on HIS3, 171 positions, against additive ridge and factorised rank-32
+    outputs:
+    - results/wm_real_d128_s0.md
+- id: '11'
+  name: Re-pricing published methods (added 2026-12-02)
+  why: 'MLDE and directed-evolution baselines are not compared in the same currency. MLDE spends its
+    budget on one training set then ranks the library for free; one directed-evolution step on a
+    four-site library over 20 residues measures 76 neighbours. CountingOracle was written for this
+    discrepancy in Step 1.1 and had not been pointed at the literature.'
+  honesty: NOT pre-registered; written 2026-12-02 alongside the runs. Exploratory, as Phase 10.
+  steps:
+  - id: '11.1'
+    name: Every method at equal distinct oracle reads
+    size: M
+    why: A method that returns unmeasured nominations has not delivered a protein, so confirmation
+      is charged too. Library size is the second axis, because this project's own finding is that the
+      value of modelling over screening depends on the size of the variable region.
+    experiments:
+    - id: mlde_small
+      name: GB1 and TrpB4, four sites, one-hot vs PLM embeddings vs zero-shot prior alone
+    - id: mlde_his3
+      name: HIS3, 171 positions, with the factorised rank-32 regressor so the comparison is fair
+    outputs:
+    - results/mlde_baselines_small.md
+    - results/mlde_baselines_his3.md
 reminders:
 - id: leakage
   text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
