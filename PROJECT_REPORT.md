@@ -21,8 +21,16 @@ ledger reads `19/34 steps complete`, which is neither.
 | **The paper itself** | ❌ **not written** |
 | **Open gates** | ✅ **0** |
 
-So there is no scientific question left hanging and no gate blocking anything. What is left
-is writing, plus a short tail of bookkeeping and genuinely-skipped work (§8).
+So there is no *registered* question left hanging and no gate blocking anything. What is
+left is writing, plus a tail of bookkeeping and genuinely-skipped work (§8).
+
+**That paragraph was written before Phases 9, 10 and 11, and it is now too comfortable.**
+Three phases have been added since, none of them pre-registered, and between them they
+changed what the project's central claim should say (§10, §12), tested the proposal's own
+architecture for the first time and found against it (§11), and opened new questions
+including a one-experiment fix that has not been run (§8, items 7–9). The registered
+ledger is closed; the research is not finished in any stronger sense than that. The venue
+row above also needs revisiting — see §8, item 2.
 
 **Why 19/34 and not 34/34.** Three different reasons, and only the third is a gap:
 
@@ -32,10 +40,10 @@ is writing, plus a short tail of bookkeeping and genuinely-skipped work (§8).
    written. The substitution is dated and registered in `plan.yaml`.
 2. **Steps that failed or re-scoped and are closed.** 2.4, 2.5, 4.1, 4.2, 6.2, 6.3 carry
    recorded verdicts. A `no-go` is a completed step, not an unfinished one.
-3. **Actual gaps.** Step 2.1's `trainability_screen` was never run. Step 3.1 shows **0 runs**
-   although World Model B plainly exists and was trained 18 times on 2026-12-01 — that is a
-   ledger gap, not missing work, and it is the one number in the tracker that currently
-   misrepresents reality.
+3. **Actual gaps.** Step 3.1 shows **0 runs** although World Model B plainly exists and was
+   trained 18 times on 2026-12-01 — that is a ledger gap, not missing work, and it is the
+   one number in the tracker that currently misrepresents reality. (Step 2.1's
+   `trainability_screen`, listed here as never run, was run in 51e8382.)
 
 ---
 
