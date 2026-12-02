@@ -1,0 +1,218 @@
+[
+  {
+    "seed": 0,
+    "budget": 2000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7695227483705613,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 0,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7551540955494661,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 0,
+    "budget": 2000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7148940293100079,
+    "precision_at_k": 0.02
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7969068332146841,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7846220868804967,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 0,
+    "budget": 8000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7454208038084656,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 0,
+    "budget": 32000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.8082908914819468,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 0,
+    "budget": 32000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.8006944804051911,
+    "precision_at_k": 0.02
+  },
+  {
+    "seed": 0,
+    "budget": 32000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7654440466368868,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 1,
+    "budget": 2000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7709711216661519,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 1,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7216983474061188,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 1,
+    "budget": 2000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7160486562491968,
+    "precision_at_k": 0.02
+  },
+  {
+    "seed": 1,
+    "budget": 8000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7928751953591666,
+    "precision_at_k": 0.02
+  },
+  {
+    "seed": 1,
+    "budget": 8000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7802608672508583,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 1,
+    "budget": 8000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7495259531863032,
+    "precision_at_k": 0.02
+  },
+  {
+    "seed": 1,
+    "budget": 32000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.8067115300723496,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 1,
+    "budget": 32000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.798904880519437,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 1,
+    "budget": 32000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7743524295798655,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 2000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7621195776851047,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 2,
+    "budget": 2000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7534293321296119,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 2000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7105191207332124,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.7899344193733042,
+    "precision_at_k": 0.01
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7803637978081052,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7456175784733077,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 32000,
+    "model": "additive",
+    "n_params": 3420,
+    "rho": 0.8028508605006299,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 32000,
+    "model": "factorised-r8",
+    "n_params": 30780,
+    "rho": 0.7934655577240965,
+    "precision_at_k": 0.0
+  },
+  {
+    "seed": 2,
+    "budget": 32000,
+    "model": "factorised-r32",
+    "n_params": 112860,
+    "rho": 0.7683010014608329,
+    "precision_at_k": 0.01
+  }
+]

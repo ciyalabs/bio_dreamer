@@ -658,20 +658,35 @@ further than the design tiers can: those assays vary 851 to 934 positions and th
 still wins 11 of 12.
 
 The per-assay numbers at a 20,000 pool, **combinatorial tier only**, with screening
-charged the model's true cost:
+charged the model's true cost of B + 100 reads:
 
-| assay | positions | order mean/max | B=384 ratio | B=1536 ratio |
+| assay | positions | order mean/max | B=384 | B=1536 |
 |---|---:|---:|---:|---:|
-| `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 56.2× | 10.2× |
-| `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 6.1× | 6.8× |
-| `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 36.0× | 7.0× |
-| `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 4.5× | 1.8× |
+| `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 49.3× | 9.9× |
+| `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 6.0× | 6.7× |
+| `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 78.0×† | 6.8× |
+| `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 2.2× | 1.5× |
+| `Q6WV12_9MAXI_Somermeyer_2022` | 221 | 2.7/13 | 6.7× | 7.0× |
 | `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.9/15 | 1.9× | 3.1× |
-| `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 3.1/43 | 18.2× | 9.0× |
+| `D7PM05_CLYGR_Somermeyer_2022` | 234 | 3.0/23 | 7.0× | 4.3× |
+| `Q8WTC7_9CNID_Somermeyer_2022` | 237 | 3.1/43 | 19.4× | 9.0× |
 
-Four variable positions to 237, mutation orders reaching 43, and every cell above 1. The
-double-mutant tier — GB1-Olson, GRB2, PABP and the two RASK assays, 55 to 187 positions —
-is in `results/crossover_real.md` and behaves the same way.
+Four variable positions to 237, mutation orders reaching 43, and all 18 cells above 1. The
+dagger marks a cell whose denominator is under 0.01, where the ratio is a
+small-denominator artefact and the absolute numbers are what to read.
+
+Each ratio is a **ratio of means**, not a mean of ratios. With a handful of seeds, one cell
+whose denominator lands on 0.010 — a single variant in a hundred — dominates an average of
+ratios and reports an effect that is not there. HIS3 at B = 384 is exactly that case: its
+two seeds give 1.0× and 8.0×, so the mean of ratios reads 4.5× and the ratio of means
+reads 2.2×. I had the first number in this table before noticing.
+
+Over the whole set, a sign test rather than a tally: the best model-guided method beats
+honest screening in **182 of 191** (assay, pool, budget) cells, p = 2.6 × 10⁻⁴³. And a
+standardised regression of the log advantage ratio on all three candidate explanations at
+once (R² = 0.56) puts pool-to-budget at **+0.233**, the model's own ranking quality at
+**+0.176**, and the variable-position count at **−0.089** — the smallest of the three, and
+negative.
 
 Over all cells, Spearman of **absolute** precision@100 against each candidate explanation
 — absolute rather than the ratio, because the ratio is undefined wherever random screening

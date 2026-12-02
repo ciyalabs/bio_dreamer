@@ -161,8 +161,15 @@ def main() -> None:
                    "**The mechanism does not hold as stated.** The anchor costs precision "
                    f"({pc_d:.3f} → {pc_i:.3f}) without making the position materially more "
                    f"decodable ({pr_d:.3f} → {pr_i:.3f}), so the harm comes from somewhere "
-                   "else and the explanation written in `wm_objectives.md` should be "
-                   "withdrawn.")
+                   "else. The explanation stood in `PROJECT_REPORT.md` §11.1 and has been "
+                   "withdrawn there. What the table points to instead is that the inverse "
+                   "head never learns its own task: its held-out accuracy is at chance for "
+                   "both position and residue, because the reward head reads a mean-pooled "
+                   "latent and averaging over the sites destroys the positional "
+                   "information the inverse task needs. The anchor contributes gradient "
+                   "noise from an unsolvable objective, which also explains why it hurts "
+                   "at every weight while SIGReg and reconstruction -- both with learnable "
+                   "targets -- only hurt above about λ = 1.")
         T += ["", verdict, ""]
     OUT_MD.write_text("\n".join(T) + "\n")
     print(f"wrote {OUT_MD.relative_to(ROOT)}")

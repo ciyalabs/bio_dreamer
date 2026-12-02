@@ -64,8 +64,17 @@ def agg(sub) -> dict | None:
     """One (assay, pool, budget) cell, averaged over seeds."""
     if not sub:
         return None
+    # Some seeds predate the `random-screen-fair` arm. Falling back to the plain
+    # denominator for those would average fair and unfair ratios inside one cell, which
+    # inflates the result -- on HIS3 at a 20,000 pool it reads 4.5x mixed against 1.2x
+    # fair. So when ANY seed in the cell carries the fair arm, only those seeds are used,
+    # and the cell reports how many that is.
+    seeds_all = sorted({r["seed"] for r in sub})
+    seeds_fair = sorted({r["seed"] for r in sub
+                         if r["method"] == "random-screen-fair"})
+    use = seeds_fair if seeds_fair else seeds_all
     out = {"ratios": [], "rnd": [], "rndf": [], "best": [], "rho": []}
-    for seed in sorted({r["seed"] for r in sub}):
+    for seed in use:
         c = [r for r in sub if r["seed"] == seed]
         rnd = [r["precision_at_100"] for r in c if r["method"] == "random-screen"]
         rndf = [r["precision_at_100"] for r in c
@@ -82,18 +91,25 @@ def agg(sub) -> dict | None:
         out["best"].append(max(mod))
         if rho:
             out["rho"].append(max(rho))
-        # the honest denominator where it exists: screening given the model's TOTAL reads
+        # kept per seed only for diagnostics; the reported ratio is a ratio of MEANS,
+        # computed below -- see the note there
         den = rndf[0] if rndf else rnd[0]
         out["ratios"].append(max(mod) / den if den > 0 else np.nan)
     if not out["best"]:
         return None
-    finite = [x for x in out["ratios"] if x == x]
+    # RATIO OF MEANS, not mean of ratios. With a handful of seeds, one cell whose
+    # denominator lands on 0.010 -- a single variant in a hundred -- dominates the average
+    # and reports an effect that is not there: HIS3 at a 20,000 pool and B=384 reads 4.5x
+    # as a mean of ratios (its two seeds give 1.0x and 8.0x) and 2.2x as a ratio of means.
+    # The per-seed ratios are kept in the JSON for anyone who wants the spread.
+    mb = float(np.mean(out["best"]))
+    md = float(np.mean(out["rndf"])) if out["rndf"] else float(np.mean(out["rnd"]))
     return {"random": float(np.mean(out["rnd"])),
             "random_fair": float(np.mean(out["rndf"])) if out["rndf"] else np.nan,
-            "best": float(np.mean(out["best"])),
-            "ratio": float(np.mean(finite)) if finite else np.nan,
+            "best": mb,
+            "ratio": (mb / md) if md > 0 else np.nan,
             "rho": float(np.mean(out["rho"])) if out["rho"] else np.nan,
-            "n": len(out["best"])}
+            "n": len(out["best"]), "fair": bool(seeds_fair)}
 
 
 def fmt_ratio(c) -> str:
@@ -102,7 +118,7 @@ def fmt_ratio(c) -> str:
     if c["ratio"] != c["ratio"]:
         return "n/a†" if c["best"] > 0 else "—"
     den = c["random_fair"] if c["random_fair"] == c["random_fair"] else c["random"]
-    s = f"{c['ratio']:.1f}x" + ("†" if den < 0.01 else "")
+    s = f"{c['ratio']:.1f}x" + ("†" if den < 0.01 else "") + ("" if c["fair"] else "‡")
     return f"**{s}**" if c["ratio"] >= 1 else s
 
 
@@ -135,7 +151,9 @@ def main() -> None:
          "unmeasured nominations are confirmed. Comparing at B alone quietly favours the "
          "model, and at B = 96 it hides a doubling of its true cost. A dagger marks a "
          "cell where the denominator fell below 0.01, so the ratio is a small-denominator "
-         "artefact and the absolute numbers are what to read.", ""]
+         "artefact and the absolute numbers are what to read. A double dagger marks a "
+         "cell with no fair arm at all, whose denominator is therefore screening at B and "
+         "runs generous to the model.", ""]
 
     # ---- the fixed-pool sweep across assays: learnability, effect (b)
     # one table per pool size that spans enough assays to say anything
