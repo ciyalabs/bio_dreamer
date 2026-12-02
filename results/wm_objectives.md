@@ -12,8 +12,8 @@ Scored on precision@100 -- what a planner reads, and what Phase 9 showed ranks m
 
 | arm | λ_dyn | λ_inv | λ_sig | λ_rec | mean Δ p@100 | cells > 0 | Wilcoxon p |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n=35 |
-| dyn | 1 | 0 | 0 | 0 | -0.0106 | 4/16 | 0.171 |
+| direct (baseline) | 0 | 0 | 0 | 0 | — | — | n=38 |
+| dyn | 1 | 0 | 0 | 0 | -0.0100 | 4/17 | 0.171 |
 | inv | 0 | 1 | 0 | 0 | -0.0533 | 0/15 | 0.001 |
 | dyn+inv | 1 | 1 | 0 | 0 | -0.0417 | 1/6 | 0.062 |
 | sig0.1 | 0 | 0 | 0.1 | 0 | **+0.0140** | 10/15 | 0.172 |
@@ -24,7 +24,10 @@ Scored on precision@100 -- what a planner reads, and what Phase 9 showed ranks m
 | all-sig10 | 1 | 1 | 10 | 0 | -0.0533 | 0/6 | 0.031 |
 | wm | 1 | 1 | 10 | 0 | -0.0238 | 3/13 | 0.035 |
 | rec0.1 | 0 | 0 | 0 | 0.1 | **+0.0167** | 2/3 | nan (n/a) |
+| rec | 0 | 0 | 0 | 1 | -0.0100 | 1/3 | nan (n/a) |
 | rec10 | 0 | 0 | 0 | 10 | -0.0067 | 1/3 | nan (n/a) |
+| dyn+rec | 1 | 0 | 0 | 1 | -0.0100 | 0/3 | nan (n/a) |
+| all+rec | 1 | 1 | 0.1 | 1 | -0.0367 | 0/3 | nan (n/a) |
 
 **How tightly paired each arm is.** `sigreg` draws its random projection directions from the same generator as the epoch's `randperm`, so a SIGReg arm's batch ordering diverges from `direct`'s after its first batch. The `dyn`, `inv` and reconstruction arms consume no randomness at all (dropout is 0), so they share `direct`'s batch ordering exactly and differ only in the loss. The harmful finding rests on `inv` and `dyn+inv`, which are the strictly paired ones; `all-sig*` carries the extra ordering difference, and is corroborated by `dyn+inv`, which does not.
 
@@ -35,7 +38,7 @@ The proposal fixed d=128 from one measurement on a frozen encoder. If the auxili
 | arm | d=32 | d=64 | d=128 | d=256 |
 |---|---:|---:|---:|---:|
 | direct (absolute) | 0.066 | 0.114 | 0.120 | 0.076 |
-| dyn (Δ) | -0.017 | -0.010 | -0.012 | +0.000 |
+| dyn (Δ) | -0.017 | -0.010 | -0.010 | +0.000 |
 | inv (Δ) | -0.043 | -0.063 | -0.058 | +0.000 |
 | dyn+inv (Δ) | — | -0.047 | -0.037 | — |
 | sig0.1 (Δ) | +0.007 | -0.003 | +0.030 | +0.060 |
@@ -46,10 +49,13 @@ The proposal fixed d=128 from one measurement on a frozen encoder. If the auxili
 | all-sig10 (Δ) | — | -0.043 | -0.063 | — |
 | wm (Δ) | -0.013 | -0.043 | -0.063 | +0.020 |
 | rec0.1 (Δ) | — | — | +0.017 | — |
+| rec (Δ) | — | — | -0.010 | — |
 | rec10 (Δ) | — | — | -0.007 | — |
+| dyn+rec (Δ) | — | — | -0.010 | — |
+| all+rec (Δ) | — | — | -0.037 | — |
 
-50 of the 145 runs were recovered from shard stdout rather than a results file, because `wm_thesis.py` writes its JSON only after its last cell and those shards were stopped early. The printed line carries the same numbers.
+63 of the 158 runs were recovered from shard stdout rather than a results file, because `wm_thesis.py` writes its JSON only after its last cell and those shards were stopped early. The printed line carries the same numbers.
 
 
-Cells per width: d=32: 8, d=64: 10, d=128: 12, d=256: 5. Total runs: 145.
+Cells per width: d=32: 8, d=64: 10, d=128: 15, d=256: 5. Total runs: 158.
 
