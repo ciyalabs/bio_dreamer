@@ -2294,3 +2294,163 @@ loses even when the reward head can read positions.
 **Predictions registered before their runs now stand at:** three failed in Phase 9 (tabulated
 in `results/claim.md` §A2.4), and here one failed (P3) and two passed (P1, P2), with P2's
 pass annotated above as uninformative.
+
+---
+
+## Amendment 2026-12-02 (c) — Phase 13, five experiments registered before any of them runs
+
+Phase 12 established the pattern this amendment follows: predictions committed in a commit
+that contains **no results**, with the reading of every outcome fixed in advance so it cannot
+be chosen afterwards. `git log --diff-filter=A` on the five result files will show them first
+appearing in a **later** commit than this one. Nothing in H1–H4 is touched.
+
+**Why these five and not the plan's six stages.** The user's `extensive_research.md` proposes
+a six-stage re-investigation of the proposal's main idea. Audited against the record, four of
+its six stages are already answered — mean pooling versus per-residue latents by Phase 12
+(pre-registered), the latent dimension sweep and the frozen-feature question by Phases 9 and
+10, precision@K over global ρ by Step 9.2, and its own final success criterion by Step 10.3.
+Re-running those would spend compute to re-derive conclusions the project already holds. What
+survives the audit are five questions the project **named and did not answer**. Those are
+registered here. The scripts are committed alongside this amendment; only tiny smoke runs
+(1–2 epochs, CPU, degenerate sizes) have been executed, and those cannot inform any
+prediction below.
+
+**One shared honesty note.** Potts couplings are exactly pairwise, so an order-2 kernel is a
+**correctly specified** model of a Potts landscape. Step 11.2 established that a synthetic
+benchmark of this kind cannot measure misspecification. Potts therefore appears below only as
+a **control or a ceiling**, never as the primary evidence for a claim about real proteins, and
+E1 carries a real-protein arm for exactly that reason.
+
+### E1 — Does a mutation-conditioned latent model generalise to unseen mutation orders?
+
+`results/claim.md` row 11 already names this as the one experiment that would change the
+project's answer: *"a surrogate that beats ridge+count by more than +0.019 on held-out
+order ≥ 3"*. Training sees orders 1–2 only; the test is stratified by order so no arm can be
+credited for interpolating. **HIS3 is primary** (168 singles + 1,475 doubles to train on,
+order 3–28 to predict — the real regime, and real misspecification); Potts is the control.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E1.1** | No world-model arm clears the bar the project set for itself | **no arm** beats `additive+count` by **> +0.019** in Spearman on held-out order ≥ 3 on HIS3, in a majority of 5 seeds |
+| **E1.2** | Composed latent transitions degrade with order | rollout error against the **fixed** wild-type reference **increases monotonically** across the order strata 3, 4, 5–6, 7–8, 9+ |
+| **E1.3** | The per-position dynamics head is no worse than the broadcast one | `dyn-pp` ≥ `dyn` in mean Spearman on order ≥ 3 |
+
+- **E1.1 holds** → the project's own stated decisive experiment returns a negative, on a real
+  protein, pre-registered. That is the strongest statement the project can make about its
+  central idea, and it supersedes row 11 of `claim.md` with a measurement.
+- **E1.1 fails** (some arm clears +0.019) → **the single most important result in the
+  project**, and it reopens H1. The claim must be rewritten: latent dynamics buy high-order
+  generalisation that ridge+count does not. Report the arm, the margin and the seed count
+  prominently, and re-run at 10 seeds before claiming it.
+- **E1.2 fails** (error flat or falling in order) → the transition model is not compounding
+  error, which would make rollout depth cheap and contradicts Step 10.2's frontier. Diagnose
+  before reporting: a flat curve is more likely a normalisation bug than a finding.
+
+### E2 — Does the reward model recognise reciprocal sign epistasis?
+
+Steps 5.1/5.2 showed the **planner** crosses reciprocal sign epistasis. Nothing ever asked
+whether the **reward model** ranks such combinations correctly, and that is the mechanism by
+which a world model could beat an additive one. Every arm trains on singles only. The metric
+is recall of true RSE doubles at N = the true count, inside a set where **every** member has
+both singles deleterious by construction.
+
+**Correction made before running, from the test suite.** It was tempting to register that an
+additive model scores zero here by construction. It does not: among both-deleterious pairs it
+ranks the mildest singles highest and RSE doubles are enriched there, which
+`test_the_additive_baseline_is_a_real_competitor_on_the_rse_metric` pins. The metric therefore
+measures **lift over additive**, not lift over zero.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E2.1** | Every arm beats chance on RSE recall | `rse_lift` **> 1.5** for `direct` and for `additive`, confirming the metric is readable |
+| **E2.2** | No world-model arm beats the additive baseline | **no arm** exceeds `additive+count`'s RSE recall by **> 0.05** in a majority of 5 seeds |
+| **E2.3** | The anchor does not help here either | `inv-pp` ≤ `direct` on RSE recall, consistent with Phases 10 and 12 |
+
+- **E2.1 fails** → the metric is unreadable at this landscape's RSE prevalence and **no E2
+  conclusion may be drawn**. Report it as a failed measurement, raise `BD_COUPLING`, re-run.
+- **E2.2 holds** → the world model does not buy the one thing an additive model structurally
+  cannot do, which is the sharpest negative available about its representation.
+- **E2.2 fails** → a genuine positive, and the first mechanism-level advantage found for the
+  proposal's objectives. It must be replicated at 10 seeds and on a second landscape before
+  it is claimed.
+
+### E3 — Which anti-collapse mechanism, judged on prediction and rollout rather than rank?
+
+SIGReg was never run against its alternatives under matched architecture, data, compute and
+seeds. Step 7.1 measured an EMA target **once**, at +0.0893 on `rank_preserved_vs_input` —
+and `results/ablations.md` flags that run as one seed, one assay, recorded in prose. Rank is
+also the wrong criterion: it is the metric whose ratio form is unbounded above and that
+Step 3.2 had to be re-scoped around.
+
+**Selection rule, fixed now.** A mechanism is preferred only if it improves **one-step latent
+error and rollout** and does **not** cost precision@100. Effective rank and latent variance
+are diagnostics and are **explicitly not** selection criteria.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E3.1** | The `none` arm collapses | `effective_rank_ratio` for `none` **< 0.5**, the Step 3.2 gate's own bar |
+| **E3.2** | Stop-gradient alone is sufficient for rollout | `sg` within **0.10** of the best arm on `rollout_k8_vs_fixed_ref` |
+| **E3.3** | No mechanism pays for itself on precision | **no arm** beats `direct` on precision@100 in a majority of 10 cells |
+
+- **E3.1 fails** (`none` does not collapse) → the anti-collapse machinery is unnecessary **in
+  this architecture**, which would be a real simplification and must be stated as such rather
+  than buried. Note the scope: 32 sites, 4,000 reads.
+- **E3.2 fails** → one mechanism genuinely beats stop-gradient on rollout. Name it, and note
+  that the proposal specified SIGReg without testing the alternatives.
+- **E3.3 fails** → an anti-collapse mechanism improves the quantity a planner reads, the
+  first such result in the project. Replicate before claiming.
+
+### E4 — Does rollout fidelity decay with sequence length, holding everything else fixed?
+
+`RESEARCH_PLAN` "What remains" item 11: nine-step rollout holds on a 118-residue protein and
+collapses on a 735-residue one, at every SIGReg weight, and **not** through memorisation —
+the collapsing one had 89% of its chain edges in training and the holding one 5%. Two real
+proteins differ in everything at once; a synthetic sweep varies only L. The `fixed-per-site`
+arm scales the training budget with L, to separate "longer" from "fewer reads per position".
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E4.1** | Length alone reproduces the collapse | `reward_corr_rollout_vs_encoder` at k = 9 **falls monotonically** in L over {32, 64, 128, 256} under `fixed-budget` |
+| **E4.2** | Reads per site is part of it | the fall in E4.1 is **smaller** under `fixed-per-site` than under `fixed-budget` |
+| **E4.3** | One step stays accurate at every length | k = 1 correlation **> 0.9** at every L, so any decay is compounding and not a broken single step |
+
+- **E4.1 holds** → length is sufficient to produce the real-protein observation, and item 11
+  closes with a mechanism. State the scope: synthetic, pairwise couplings.
+- **E4.1 fails** → length is **not** the mechanism, and the CAPSD/PHOT gap is about something
+  else — alphabet usage, coupling structure, or assay noise. Item 11 stays open, re-pointed,
+  and the "length is the obvious suspect" line in the plan must be withdrawn.
+- **E4.2 fails** (the fall is the same or worse per-site) → length matters beyond data
+  density, which is a stronger and more surprising version of E4.1.
+
+### E5 — Is the anchor's harm carried by the encoder gradient?
+
+Phase 12 ruled out both mechanisms this project proposed and named exactly one arm that would
+separate what remains: train the inverse head on latents detached at **both** ends, so the
+anchor's gradient never reaches the encoder. `test_detaching_both_ends_denies_the_encoder_the_anchors_gradient`
+verifies the intervention does what it claims, for both the pooled and per-position heads.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **E5.1** | Precision recovers when the gradient is cut | `inv-pp-detach` − `direct` **> −0.010** in mean precision@100 over 10 cells |
+| **E5.2** | The head still learns with both ends detached | `inv-pp-detach` held-out position accuracy **> 0.5** (chance 0.031) |
+| **E5.3** | The pooled detached arm also recovers | `inv-detach` − `direct` **> −0.010** |
+
+- **E5.1 holds** → the harm travels through the encoder gradient. The anchor **reshapes the
+  representation**, and "the optimiser is distracted" is refuted — AdamW is per-parameter, so
+  a head receiving gradient cannot perturb the encoder's own update. Phase 12's open question
+  closes, and the project can finally state a mechanism it has tested rather than asserted.
+- **E5.1 fails** → the harm does **not** travel through the encoder gradient, which would be
+  genuinely surprising and would leave only shared-optimiser or capacity explanations. Do not
+  assert a third mechanism; report the measurement and say what it rules out. This is the
+  third mechanism question in a row, and the discipline of Step 12.1 applies: describe what
+  the data constrains, name the next separating arm, and stop.
+- **E5.2 fails** → the arm is `direct` with extra parameters rather than an anchor with no
+  encoder path, and **E5 is void**. Report as a failed experiment, not as evidence.
+
+### What is held fixed across all five
+
+Architecture, parameter budget, data budget, optimiser, learning rate, epoch count and seeds
+are fixed within each experiment; only the named factor varies. Deltas are paired within
+`(d, seed)` or `(L, seed)` cells. Significance on paired cells is a **sign test** (`binomtest`)
+with Wilcoxon reported beside it, as in Phases 10–12. Five seeds per cell unless a threshold
+above says otherwise, and any positive result is re-run at 10 before it is claimed.

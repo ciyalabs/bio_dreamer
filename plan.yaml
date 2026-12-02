@@ -1029,6 +1029,87 @@ phases:
         digit; the check is pre-committed and printed in the report'
     outputs:
     - results/wm_perpos.md
+- id: '13'
+  name: The proposal's main idea, re-investigated (added 2026-12-02)
+  why: 'The user asked for a deep re-investigation of the proposal''s central idea and supplied a
+    six-stage plan (extensive_research.md). Audited against the record, four of its six stages are
+    already answered -- mean pooling vs per-residue latents by Phase 12, the dimension sweep and the
+    frozen-feature question by Phases 9 and 10, precision@K over global rho by Step 9.2, and its own
+    final success criterion by Step 10.3. What survived the audit are five questions this project
+    NAMED and did not answer, and those are this phase. Potts appears only as a control or a
+    ceiling, never as primary evidence about real proteins, because Step 11.2 established that a
+    benchmark whose generative process matches the model class cannot measure misspecification.'
+  honesty: 'PRE-REGISTERED, as Phase 12 was and Phases 9-11 were not. Predictions and the reading of
+    every outcome are in PREREGISTRATION.md Amendment 2026-12-02 (c), committed before any result
+    file exists; git log --diff-filter=A on the five result files is the evidence. Only 1-2 epoch
+    CPU smoke runs preceded the amendment and cannot inform any prediction.'
+  steps:
+  - id: '13.1'
+    name: Order generalisation -- train on orders 1-2, predict order >= 3
+    size: M
+    why: 'results/claim.md row 11 names this as the one experiment that would change the project''s
+      answer: a surrogate that beats ridge+count by more than +0.019 on held-out order >= 3. It has
+      never been run. rollout_B.md measures error over k steps on the same assay''s variants, which
+      is rollout error, not order generalisation. HIS3 is primary because only 168 singles and 1,475
+      doubles exist to train on, which is exactly the regime the question is about.'
+    experiments:
+    - id: wm_order_his3
+      name: HIS3, train order <= 2, test strata 3 / 4 / 5-6 / 7-8 / 9+, vs additive, additive+count
+        and an order-2 kernel
+    - id: wm_order_potts
+      name: The same on Potts as the correctly-specified control
+    outputs:
+    - results/wm_order.md
+  - id: '13.2'
+    name: Does the reward model recognise reciprocal sign epistasis?
+    size: M
+    why: 'Steps 5.1/5.2 showed the PLANNER crosses reciprocal sign epistasis. Nothing asked whether
+      the REWARD MODEL ranks such combinations correctly, and that is the mechanism by which a world
+      model could beat an additive one. Every arm trains on singles only, so no model has seen any
+      double.'
+    experiments:
+    - id: wm_rse
+      name: Recall of true RSE doubles at N inside a set where every member has both singles
+        deleterious by construction
+    outputs:
+    - results/wm_rse.md
+  - id: '13.3'
+    name: Anti-collapse mechanisms, head to head on prediction and rollout
+    size: M
+    why: 'SIGReg was never run against its alternatives under matched compute. Step 7.1 measured an
+      EMA target once, at +0.0893 on rank -- and ablations.md flags that run as one seed, one assay,
+      in prose. Rank is the wrong criterion: it is the unbounded ratio Step 3.2 was re-scoped around.
+      Selection rule fixed in advance: prediction and rollout must improve and precision must not
+      fall; effective rank is a diagnostic and explicitly not a criterion.'
+    experiments:
+    - id: wm_anticollapse
+      name: none / stop-grad / stop-grad+SIGReg / EMA / EMA+varcov, five seeds, two widths
+    outputs:
+    - results/wm_anticollapse.md
+  - id: '13.4'
+    name: Does rollout fidelity decay with sequence length?
+    size: S
+    why: 'Nine-step rollout holds on a 118-residue protein and collapses on a 735-residue one at
+      every SIGReg weight, and not through memorisation. Two real proteins differ in everything at
+      once; a synthetic sweep varies only L. A fixed-per-site arm separates length from reads per
+      position.'
+    experiments:
+    - id: wm_length
+      name: L in 32,64,128,256 at fixed budget and at fixed reads-per-site, rollout to k=9
+    outputs:
+    - results/wm_length.md
+  - id: '13.5'
+    name: Is the anchor's harm carried by the encoder gradient?
+    size: S
+    why: 'Phase 12 ruled out both mechanisms this project proposed for the inverse anchor''s cost and
+      named exactly one arm that would separate what remains: detach the latents at BOTH ends so the
+      anchor''s gradient never reaches the encoder. A unit test verifies the intervention does what it
+      claims before any number is read from it.'
+    experiments:
+    - id: wm_detach
+      name: direct / inv / inv-pp / inv-detach / inv-pp-detach, five seeds, two widths
+    outputs:
+    - results/wm_detach.md
 reminders:
 - id: leakage
   text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.
