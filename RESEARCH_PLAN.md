@@ -32,7 +32,7 @@ Two rules that govern the whole plan:
 
 ---
 
-## Where the project stands (revised 2026-12-02, after Phases 9–12)
+## Where the project stands (revised 2026-12-02, after Phases 9–13)
 
 **The research is done. The paper is not written.** Those are different things, and the ledger
 reads `19/34 steps complete`, which is neither.
@@ -47,11 +47,18 @@ reads `19/34 steps complete`, which is neither.
 | **The paper itself** | ❌ **not written** |
 | **Open gates** | ✅ **0** |
 
-So no *registered* question is left hanging and no gate blocks anything. **Four phases were added
-after Phase 8 closed**, none of them pre-registered except Phase 12, and between them they changed
-what the central claim should say (Phases 9 and 11), tested the proposal's own architecture for the
-first time and found against it (Phase 10), and then gave that negative its strongest form
-(Phase 12). The registered ledger is closed; the research is not finished in any stronger sense.
+So no *registered* question is left hanging and no gate blocks anything. **Five phases were added
+after Phase 8 closed**, pre-registered from Phase 12 onward, and between them they changed what the
+central claim should say (Phases 9 and 11), tested the proposal's own architecture for the first time
+and found against it (Phase 10), gave that negative its strongest form (Phase 12), and then ran the
+one experiment the project had itself written down as decisive (Phase 13). The registered ledger is
+closed; the research is not finished in any stronger sense.
+
+**Phase 13 is the one to read first if you read only one.** `results/claim.md` row 11 named the
+result that would change the answer — a surrogate beating ridge+count by more than +0.019 on
+held-out order ≥ 3. It was pre-registered, run on HIS3, and the best world-model arm finished
+**0.072 behind** the baseline it had to beat by 0.019, in 0 of 5 seeds, and 0 of 5 again at matched
+optimiser steps. The project's own decisive test has been run and it returned a negative.
 
 **Why 19/34 and not 34/34.** Three reasons, and only the third is a gap:
 
@@ -4049,7 +4056,7 @@ a second real landscape and the write-up must say so.
 
 ---
 
-# What remains (revised 2026-12-02, after Phases 9–12)
+# What remains (revised 2026-12-02, after Phases 9–13)
 
 **To publish:**
 
@@ -4139,9 +4146,10 @@ and Step 3.1's ledger gap was backfilled.
 
 # Claims the measurements killed
 
-Kept because the order in which these fell is the most instructive thing in Phases 9–12, and because
+Kept because the order in which these fell is the most instructive thing in Phases 9–13, and because
 several were written into a committed document before the measurement that refuted them. Two are
-successive explanations of the *same* finding, which is why Phase 12 declines to offer a third.
+successive explanations of the *same* finding, which is why Phase 12 declines to offer a third — and
+Phase 13 supplies the third as a *measurement*, which is the difference the method is for.
 
 | I claimed | what killed it |
 |---|---|
@@ -4158,6 +4166,11 @@ successive explanations of the *same* finding, which is why Phase 12 declines to
 | …so the harm is gradient noise from an unsolvable objective (the replacement story, written into a committed report) | a **pre-registered** fix made the task solvable — 0.031 → **0.926** held-out accuracy — and the harm did not move (+0.012, 6/10, p = 0.754). Both mechanisms this project proposed are now ruled out |
 | on TrpB4 a zero-shot prior with no measurements beats every method given 96 | true with additive one-hot, false with the pairwise kernel, where `ftmlde` reaches 0.174 |
 | HIS3's advantage is 4.5× at B = 384 | a mean of ratios over two seeds, one with a 0.010 denominator. Ratio of means: **2.2×** |
+| …so what remains is a *competing objective* rather than noise, and no third mechanism is asserted (Phase 12) | Phase 13's E5 measures it: the harm travels **entirely** through the encoder gradient. Cut it and precision is identical to `direct` in 10 of 10 cells. The anchor reshapes the encoder |
+| "length is the obvious suspect" for the 735-residue rollout collapse (item 11, in this plan) | a **pre-registered** sweep over L ∈ {32, 64, 128, 256}: nine-step correlation **rises** 0.63 → 0.91, under both scaling arms. The prediction failed in the opposite direction |
+| the anti-collapse machinery is load-bearing (the proposal specifies SIGReg; Step 3.2 gated on rank) | the do-nothing arm does not collapse — rank ratio 0.598 against Step 3.2's own 0.5 bar — and stop-gradient alone is within 0.10 of the best arm on rollout |
+| Phase 12's per-position head is the general remedy for an auxiliary head on a pooled latent | it rescued the *inverse* head and makes the *dynamics* head **worse** on order generalisation, at both step budgets (E1.3) |
+| the mean pooling is what makes the inverse anchor's own task unlearnable (Step 10.4's probe) | half right. Position is unlearnable from the pooled latent either way; **residue** goes from chance 0.054 to **0.624** when the anchor's gradient is cut. The gradient, not the pooling |
 
 **Eight bugs also produced numbers that were reported before being caught:** a noise model that
 inverted its own axis; a landscape loaded without its registered depth filter; an unbounded walk that
@@ -4244,14 +4257,23 @@ The checklist to re-read at the start of every phase.
                                         │                 │                  (main-track piece)
                                         │                 ▼
                                         └──► 12.1 THE FIX THE PROBE NAMED  ◄── pre-registered
-                                                             (task solved; verdict unchanged)
+                                                  │          (task solved; verdict unchanged)
+                                                  ▼
+                              13.x THE PROPOSAL'S OWN IDEAS  ◄── pre-registered, 21 predictions
+                                   13.1 order generalisation ──► claim.md row 11: NO
+                                   13.5 the gradient channel ──► closes 12.1's open question
 ```
 
 **Three hard gates:** the firewall (0.3), the epistasis audit (1.1), and H1 (2.2).
 Each can stop or redirect the project, and each is cheap relative to what it protects.
 
-**Phases 9–12 have no gates.** They were added after the registered ledger closed, so nothing in
+**Phases 9–13 have no gates.** They were added after the registered ledger closed, so nothing in
 them can stop the project — they change what the paper argues. Phase 9 moved the claim onto the
 right metric, Phase 10 tested the proposal's architecture for the first time, Phase 11 produced the
-piece that stands independent of this project's models, and Phase 12 gave Phase 10's negative the
-form a referee cannot dismiss. Phase 12 is the only one of the four that was pre-registered.
+piece that stands independent of this project's models, Phase 12 gave Phase 10's negative the form a
+referee cannot dismiss, and Phase 13 ran the test the project had itself named as decisive. Phases 12
+and 13 are pre-registered; 9, 10 and 11 are not.
+
+**Phase 13 is where the critical path ends, and it ends on the project's own terms.** Row 11 of
+`results/claim.md` named the one result that would change the answer. It was run and it did not
+arrive. What remains is to write the paper that says so.

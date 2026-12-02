@@ -152,6 +152,38 @@ to assert a third — it names the one arm that would separate what remains. The
 as a unit test in `tests/unit/test_wm_perpos.py`: on frozen latents the per-position head
 recovers the mutated position perfectly and the pooled head stays at chance.
 
+**That one arm was run — see Tier 2e.**
+
+## Tier 2e — the proposal's own ideas, tested directly (Phase 13, pre-registered)
+
+**Read `RESEARCH_PLAN.md` Phase 13, then `results/wm_order.md` and `results/wm_detach.md`.**
+Phases 9–12 priced the project's methods against honest baselines. Phase 13 tests the
+proposal's central ideas on the terms the proposal set, in five experiments with
+**twenty-one** predictions registered in `PREREGISTRATION.md` Amendment 2026-12-02 (c) and
+its three addenda — each committed before the arms it governs ran.
+
+| what to notice | |
+|---|---|
+| **the project's own decisive test, answered** | `claim.md` row 11 asked for +0.019 over ridge+count on held-out order ≥ 3. Best arm lands **0.072 behind**, 0 of 5 seeds, and 0 of 5 again at matched optimiser steps |
+| the anchor's harm is located exactly | cut its gradient to the encoder and precision is **numerically identical** to `direct` in 10 of 10 cells. Not reduced — identical |
+| a prediction failed in the opposite direction | rollout correlation **rises** with sequence length, 0.63 → 0.91. "Length is the obvious suspect" is withdrawn |
+| the anti-collapse machinery is unnecessary here | the do-nothing arm does not collapse (0.598 against Step 3.2's own 0.5 bar) |
+| **a vacuous pass refused** | E4.2 compares the size of a fall that did not happen; the scoring code labels it `VACUOUS` instead of banking it |
+| **two addenda registered against the registered conclusion** | E1 and E2 each carried a confound that made their negative *easier*. Both were corrected, re-registered before the new arms ran, and reported side by side |
+| **a registered threshold that broke** | E2.4 failed. A third addendum was registered to establish what replaces it rather than to explain it away |
+
+The five scripts are `wm_order.py`, `wm_rse.py`, `wm_anticollapse.py`, `wm_length.py` and
+`wm_detach.py`, merged by `wm_phase13_report.py`, with 15 unit tests in
+`tests/unit/test_wm_phase13.py` pinning the premises — that the test strata are disjoint from
+the training orders, that every RSE-set member has both singles deleterious, that detaching
+both ends really denies the encoder the gradient, and that the extra training data never
+contains a test double at any budget.
+
+**If you read one thing in Phase 13**, read the structural reading at its end: in sequence
+design the transition function is known exactly and costs nothing, so a learned latent
+transition approximates something already free — and composing it nine times is **worse than
+not moving the latent at all**.
+
 ---
 
 ## Tier 3 — the code
