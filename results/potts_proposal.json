@@ -1,0 +1,86 @@
+[
+  {
+    "n_sites": 16,
+    "source": "random",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 6.128147394510039
+  },
+  {
+    "n_sites": 16,
+    "source": "local",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 11.383945159950029
+  },
+  {
+    "n_sites": 16,
+    "source": "mixed",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 11.45307998720857
+  },
+  {
+    "n_sites": 16,
+    "source": "random",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 6.036859234899398
+  },
+  {
+    "n_sites": 16,
+    "source": "local",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 11.131476525901416
+  },
+  {
+    "n_sites": 16,
+    "source": "mixed",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 11.658200585234106
+  },
+  {
+    "n_sites": 32,
+    "source": "random",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 6.387371402748344
+  },
+  {
+    "n_sites": 32,
+    "source": "local",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 13.413443482941286
+  },
+  {
+    "n_sites": 32,
+    "source": "mixed",
+    "seed": 0,
+    "budget": 8000,
+    "best_found": 13.967206392921835
+  },
+  {
+    "n_sites": 32,
+    "source": "random",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 5.88669554863329
+  },
+  {
+    "n_sites": 32,
+    "source": "local",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 14.41182044768727
+  },
+  {
+    "n_sites": 32,
+    "source": "mixed",
+    "seed": 1,
+    "budget": 8000,
+    "best_found": 13.659760199156622
+  }
+]
