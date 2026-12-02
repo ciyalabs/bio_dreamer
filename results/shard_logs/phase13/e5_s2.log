@@ -1,0 +1,14 @@
+=== START e5_s2 : BD_TAG=_s2 BD_SEED_LIST=2 BD_DIMS=64,128 wm_detach.py : 2026-12-02T14:56:24Z ===
+  E5 detach both ends: Potts L=32, N_train=4000, epochs=400, dev=cuda
+  d=  64 seed=2 direct         p@100=0.080 inv_acc=0.0300/0.0557 rho=+0.473
+  d=  64 seed=2 inv            p@100=0.050 inv_acc=0.0271/0.0503 rho=+0.373
+  d=  64 seed=2 inv-pp         p@100=0.080 inv_acc=0.9434/0.9360 rho=+0.457
+  d=  64 seed=2 inv-detach     p@100=0.080 inv_acc=0.0332/0.6038 rho=+0.473
+  d=  64 seed=2 inv-pp-detach  p@100=0.080 inv_acc=0.9280/0.9141 rho=+0.473
+  d= 128 seed=2 direct         p@100=0.070 inv_acc=0.0393/0.0447 rho=+0.481
+  d= 128 seed=2 inv            p@100=0.060 inv_acc=0.0342/0.0500 rho=+0.383
+  d= 128 seed=2 inv-pp         p@100=0.040 inv_acc=0.9492/0.9346 rho=+0.436
+  d= 128 seed=2 inv-detach     p@100=0.070 inv_acc=0.0396/0.4705 rho=+0.481
+  d= 128 seed=2 inv-pp-detach  p@100=0.070 inv_acc=0.9414/0.9377 rho=+0.481
+wrote results/wm_detach_s2.json  (10 rows)
+=== END e5_s2 rc=0 : 2026-12-02T15:27:35Z ===

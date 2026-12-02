@@ -1039,10 +1039,15 @@ phases:
     NAMED and did not answer, and those are this phase. Potts appears only as a control or a
     ceiling, never as primary evidence about real proteins, because Step 11.2 established that a
     benchmark whose generative process matches the model class cannot measure misspecification.'
-  honesty: 'PRE-REGISTERED, as Phase 12 was and Phases 9-11 were not. Predictions and the reading of
-    every outcome are in PREREGISTRATION.md Amendment 2026-12-02 (c), committed before any result
-    file exists; git log --diff-filter=A on the five result files is the evidence. Only 1-2 epoch
-    CPU smoke runs preceded the amendment and cannot inform any prediction.'
+  honesty: 'PRE-REGISTERED, as Phase 12 was and Phases 9-11 were not. Twenty-one predictions and the
+    reading of every outcome are in PREREGISTRATION.md Amendment 2026-12-02 (c) and its three
+    addenda, each committed before the arms it governs ran: ea87268 (predictions, scripts, tests, no
+    results), 5481b8d (scoring code, no results), 02d3c87 (E1 step-matching), c769826 (E2 data
+    budget), f2f7cac (declared narrowing of E1.4 to d=128), 394ef8a (E2 local-distribution control).
+    git log --diff-filter=A on every result file is the evidence. Only 1-2 epoch CPU smoke runs
+    preceded the amendment and cannot inform any prediction. TWO addenda were registered against the
+    registered conclusion, after finding confounds that made that conclusion easier to obtain; E2.4
+    then broke its threshold and a third addendum was registered to establish what replaces it.'
   steps:
   - id: '13.1'
     name: Order generalisation -- train on orders 1-2, predict order >= 3
@@ -1060,6 +1065,17 @@ phases:
       name: The same on Potts as the correctly-specified control
     outputs:
     - results/wm_order.md
+    verdict: 'NEGATIVE, pre-registered, and it is the project''s own decisive test. E1.1 PASS: on
+      HIS3 the best world-model arm (sig0.1, +0.437 mean rho on order >= 3) finishes 0.072 BEHIND
+      additive+count (+0.509) and clears the +0.019 bar in 0 of 5 seeds. E1.4 PASS: still 0 of 5 at
+      matched optimiser steps (BD_STEPS=6400, d=128 declared in advance); best arm becomes dyn at
+      +0.452, closest seed +0.016. E1.5 FAIL: more steps help the dynamics arms and hurt direct
+      (+0.252 vs +0.352), so convergence is arm-dependent -- the negative holds at both budgets.
+      E1.2 FAIL on strict monotonicity (order 3 -> 4 goes the wrong way) but rollout error reaches
+      1.118 at order >= 9, worse than not moving the latent at all. E1.3 FAIL: dyn-pp < dyn at both
+      budgets, so Phase 12''s per-position fix does not transfer to the dynamics head. Limitation:
+      on Potts the additive fit is within 0.008 of the correctly-specified order-2 ceiling, so Potts
+      cannot show a model the benefit of representing couplings and is reported second.'
   - id: '13.2'
     name: Does the reward model recognise reciprocal sign epistasis?
     size: M
@@ -1086,6 +1102,16 @@ phases:
       name: none / stop-grad / stop-grad+SIGReg / EMA / EMA+varcov, five seeds, two widths
     outputs:
     - results/wm_anticollapse.md
+    verdict: 'The machinery is unnecessary here. E3.1 FAIL: the do-nothing arm does NOT collapse
+      (effective rank ratio 0.598 against Step 3.2''s own 0.5 bar), so SIGReg, EMA targets and
+      varcov are machinery this architecture does not need -- scope 32 sites, 4,000 reads, reward
+      loss training the encoder throughout. E3.2 PASS: stop-gradient alone is within 0.10 of the
+      best arm on rollout (0.971 vs 0.944). E3.3 FAIL as registered: sg+sigreg wins 7 of 10 cells
+      (+0.014) and ema 5 of 7 non-tied (+0.013), but both are inside noise (p=0.344, 0.453) and the
+      registered reading says replicate before claiming, so it is recorded as a signal and not a
+      result. The pre-registered refusal to select on effective rank is vindicated: ema+varcov has
+      the highest rank ratio (0.988) and the worst one-step latent MSE (0.0561) with -0.001 on
+      precision.'
   - id: '13.4'
     name: Does rollout fidelity decay with sequence length?
     size: S
@@ -1098,6 +1124,17 @@ phases:
       name: L in 32,64,128,256 at fixed budget and at fixed reads-per-site, rollout to k=9
     outputs:
     - results/wm_length.md
+    verdict: 'REFUTED, in the opposite direction to the prediction. E4.1 FAIL: nine-step rollout
+      correlation RISES monotonically with length, 0.6306 at L=32 to 0.9102 at L=256 under fixed
+      budget and to 0.9330 under fixed reads-per-site. Length is not the mechanism; What remains item
+      11 is re-pointed at alphabet usage, coupling structure and assay noise, and the "length is the
+      obvious suspect" line in RESEARCH_PLAN.md is withdrawn. E4.2 VACUOUS, not banked as a pass: it
+      compares the magnitude of E4.1''s fall and there is no fall under either arm, so the arithmetic
+      resolves only because a rise registers as a negative fall -- the scoring code labels it. E4.3
+      PASS: k=1 correlation > 0.9 at every L (min 0.9454), so any decay compounds rather than
+      breaking a single step. Unregistered caveat: at larger L one substitution is a smaller fraction
+      of the sequence, so this metric may improve mechanically and may be the wrong instrument for
+      item 11 at any length.'
   - id: '13.5'
     name: Is the anchor's harm carried by the encoder gradient?
     size: S
@@ -1110,6 +1147,17 @@ phases:
       name: direct / inv / inv-pp / inv-detach / inv-pp-detach, five seeds, two widths
     outputs:
     - results/wm_detach.md
+    verdict: 'POSITIVE and exact -- closes Phase 12''s open question. All three predictions pass.
+      Cutting the anchor''s gradient to the encoder does not shrink the harm, it removes it: both
+      inv-detach and inv-pp-detach equal direct at 0.114 to every digit in 10 of 10 cells, against
+      inv at 0.065 and inv-pp at 0.077, while the per-position head still solves its own task at
+      0.9327 held-out position accuracy (chance 0.0312). The anchor RESHAPES THE ENCODER, and that is
+      the whole of the cost. The exact identity has a reason now pinned by a test: AdamW is
+      per-parameter, and W.System.__init__ builds encoder and reward head before any subclass adds
+      heads, so the init draws match. Unregistered: the pooled anchor''s own RESIDUE accuracy goes
+      from chance 0.0542 to 0.6241 when its gradient is cut, so letting the anchor reshape the
+      encoder is what made its own task unlearnable -- splitting Step 10.4''s account into position
+      (pooling) and residue (the gradient).'
 reminders:
 - id: leakage
   text: Leakage firewall and the two-instance rule - GB1 is both training data and benchmark.

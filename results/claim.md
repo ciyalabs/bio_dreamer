@@ -148,7 +148,7 @@ and **failed**. The registered primary, `gp_zeroshot_mean`, reaches 0.5247 and m
 | 8 | **Does planning help?** Synthetic ✓ (5.1/5.2), real ✗ (6.2 ρ 0.2443 vs 0.5; 6.3 margins 0.00; 6.4 **0 of 24** horizon cells) | `results/phase5_*.json`, `results/phase6_*.json`, `results/longer_horizon.md` |
 | 9 | **The decomposition**: `surrogate_exact` clears neither bar either | `results/phase6_h4.json` |
 | 10 | Threats to validity — §1.5 in full, plus the pooled-vs-residue batch-size confound (512 vs 24–128, forced by memory) and the 334 dirty-tree runs | `results/pooled_vs_residue_gate.md`, `RELEASE.md` |
-| 11 | What would change the answer: a surrogate that beats ridge+count by more than +0.019 on held-out order ≥ 3 | — |
+| 11 | What would change the answer: a surrogate that beats ridge+count by more than +0.019 on held-out order ≥ 3 — **run 2026-12-02, pre-registered, and the answer is no.** Best world-model arm is **0.072 behind** `additive+count` on HIS3 (+0.437 vs +0.509), clearing the bar in **0 of 5 seeds**; still 0 of 5 at matched optimiser steps, closest seed +0.016 | `results/wm_order.md`, `PREREGISTRATION.md` Amendment (c) + E1 addendum |
 
 **Literature re-check, discharged 2026-12-01** (cross-cutting item 16, which this project
 records as having cost it two of its four original contributions):

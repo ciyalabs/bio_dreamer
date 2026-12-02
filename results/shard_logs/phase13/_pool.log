@@ -1,0 +1,4 @@
+cgroup quota=1360000 period=100000 -> cpus=13 ; concurrency=12 ; nproc says 128
+NVIDIA L40S, 46068 MiB
+2026-12-02T14:56:24Z
+ALL JOBS DONE 2026-12-02T20:53:22Z

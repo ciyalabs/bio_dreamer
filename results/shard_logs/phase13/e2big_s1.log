@@ -1,0 +1,18 @@
+=== START e2big_s1 : BD_RSE_EXTRA=3392 BD_TAG=_big_s1 BD_SEED_LIST=1 BD_DIMS=64,128 wm_rse.py : 2026-12-02T22:22:55Z ===
+  E2 reciprocal sign epistasis: Potts L=32, train = singles only (608 reads), test = 20,000 unseen doubles, dev=cuda
+  seed=1 additive        p@100=0.050 rse_recall=0.058 (chance 0.012, n_rse=395)
+  seed=1 additive+count  p@100=0.050 rse_recall=0.058 (chance 0.012, n_rse=395)
+  d=  64 seed=1 direct   p@100=0.500 rse_recall=0.084 lift=7.20
+  d=  64 seed=1 dyn      p@100=0.450 rse_recall=0.119 lift=10.25
+  d=  64 seed=1 dyn-pp   p@100=0.480 rse_recall=0.091 lift=7.85
+  d=  64 seed=1 inv-pp   p@100=0.030 rse_recall=0.041 lift=3.49
+  d=  64 seed=1 sig0.1   p@100=0.600 rse_recall=0.116 lift=10.03
+  d=  64 seed=1 all-pp   p@100=0.190 rse_recall=0.043 lift=3.71
+  d= 128 seed=1 direct   p@100=0.460 rse_recall=0.111 lift=9.60
+  d= 128 seed=1 dyn      p@100=0.540 rse_recall=0.084 lift=7.20
+  d= 128 seed=1 dyn-pp   p@100=0.530 rse_recall=0.142 lift=12.22
+  d= 128 seed=1 inv-pp   p@100=0.350 rse_recall=0.056 lift=4.80
+  d= 128 seed=1 sig0.1   p@100=0.630 rse_recall=0.106 lift=9.16
+  d= 128 seed=1 all-pp   p@100=0.380 rse_recall=0.073 lift=6.33
+wrote results/wm_rse_big_s1.json  (14 rows)
+=== END e2big_s1 rc=0 : 2026-12-02T22:49:49Z ===

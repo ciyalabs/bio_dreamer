@@ -1,0 +1,49 @@
+=== START e1his3st_s1 : BD_LANDSCAPE=his3 BD_STEPS=6400 BD_TAG=_his3st_s1 BD_SEED_LIST=1 BD_DIMS=128 wm_order.py : 2026-12-02T20:53:48Z ===
+  E1 order generalisation on his3: L=32, test order >= 3, steps=6400, dev=cuda
+  seed=1 additive        order=3    p@100=0.000 rho=+0.488
+  seed=1 additive        order=4    p@100=0.000 rho=+0.550
+  seed=1 additive        order=5-6  p@100=0.020 rho=+0.569
+  seed=1 additive        order=7-8  p@100=0.000 rho=+0.483
+  seed=1 additive        order=9-28 p@100=0.010 rho=+0.409
+  seed=1 additive+count  order=3    p@100=0.000 rho=+0.492
+  seed=1 additive+count  order=4    p@100=0.000 rho=+0.554
+  seed=1 additive+count  order=5-6  p@100=0.020 rho=+0.577
+  seed=1 additive+count  order=7-8  p@100=0.000 rho=+0.497
+  seed=1 additive+count  order=9-28 p@100=0.010 rho=+0.437
+  seed=1 kernel-order2   order=3    p@100=0.050 rho=+0.428
+  seed=1 kernel-order2   order=4    p@100=0.030 rho=+0.467
+  seed=1 kernel-order2   order=5-6  p@100=0.030 rho=+0.407
+  seed=1 kernel-order2   order=7-8  p@100=0.010 rho=+0.377
+  seed=1 kernel-order2   order=9-28 p@100=0.030 rho=+0.301
+  d= 128 seed=1 direct   order=3    p@100=0.010 rho=+0.254
+  d= 128 seed=1 direct   order=4    p@100=0.000 rho=+0.280
+  d= 128 seed=1 direct   order=5-6  p@100=0.020 rho=+0.237
+  d= 128 seed=1 direct   order=7-8  p@100=0.020 rho=+0.201
+  d= 128 seed=1 direct   order=9-28 p@100=0.060 rho=+0.296
+  d= 128 seed=1 dyn      order=3    p@100=0.000 rho=+0.421 roll=2.908
+  d= 128 seed=1 dyn      order=4    p@100=0.000 rho=+0.462 roll=21.173
+  d= 128 seed=1 dyn      order=5-6  p@100=0.000 rho=+0.524 roll=3136.026
+  d= 128 seed=1 dyn      order=7-8  p@100=0.050 rho=+0.484 roll=0.697
+  d= 128 seed=1 dyn      order=9-28 p@100=0.070 rho=+0.473 roll=0.726
+  d= 128 seed=1 dyn-pp   order=3    p@100=0.030 rho=+0.308 roll=0.969
+  d= 128 seed=1 dyn-pp   order=4    p@100=0.020 rho=+0.351 roll=0.968
+  d= 128 seed=1 dyn-pp   order=5-6  p@100=0.010 rho=+0.297 roll=0.986
+  d= 128 seed=1 dyn-pp   order=7-8  p@100=0.030 rho=+0.257 roll=0.977
+  d= 128 seed=1 dyn-pp   order=9-28 p@100=0.030 rho=+0.294 roll=0.969
+  d= 128 seed=1 inv-pp   order=3    p@100=0.070 rho=-0.058
+  d= 128 seed=1 inv-pp   order=4    p@100=0.020 rho=-0.058
+  d= 128 seed=1 inv-pp   order=5-6  p@100=0.060 rho=-0.036
+  d= 128 seed=1 inv-pp   order=7-8  p@100=0.050 rho=-0.026
+  d= 128 seed=1 inv-pp   order=9-28 p@100=0.020 rho=+0.028
+  d= 128 seed=1 sig0.1   order=3    p@100=0.040 rho=+0.454
+  d= 128 seed=1 sig0.1   order=4    p@100=0.050 rho=+0.504
+  d= 128 seed=1 sig0.1   order=5-6  p@100=0.030 rho=+0.554
+  d= 128 seed=1 sig0.1   order=7-8  p@100=0.030 rho=+0.545
+  d= 128 seed=1 sig0.1   order=9-28 p@100=0.060 rho=+0.578
+  d= 128 seed=1 all-pp   order=3    p@100=0.060 rho=+0.371 roll=1.750
+  d= 128 seed=1 all-pp   order=4    p@100=0.040 rho=+0.397 roll=9.126
+  d= 128 seed=1 all-pp   order=5-6  p@100=0.020 rho=+0.313 roll=85.322
+  d= 128 seed=1 all-pp   order=7-8  p@100=0.050 rho=+0.242 roll=18833.499
+  d= 128 seed=1 all-pp   order=9-28 p@100=0.040 rho=+0.151 roll=134302829.831
+wrote results/wm_order_his3st_s1.json  (45 rows)
+=== END e1his3st_s1 rc=0 : 2026-12-02T22:22:55Z ===

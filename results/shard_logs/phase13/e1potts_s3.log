@@ -1,0 +1,79 @@
+=== START e1potts_s3 : BD_TAG=_potts_s3 BD_SEED_LIST=3 BD_DIMS=64,128 wm_order.py : 2026-12-02T16:20:16Z ===
+  E1 order generalisation on potts: L=32, test order >= 3, epochs=400, dev=cuda
+  seed=3 additive        order=3    p@100=0.790 rho=+0.969
+  seed=3 additive        order=4    p@100=0.730 rho=+0.951
+  seed=3 additive        order=5-6  p@100=0.700 rho=+0.928
+  seed=3 additive        order=7-8  p@100=0.580 rho=+0.897
+  seed=3 additive        order=9-28 p@100=0.340 rho=+0.687
+  seed=3 additive+count  order=3    p@100=0.790 rho=+0.969
+  seed=3 additive+count  order=4    p@100=0.730 rho=+0.951
+  seed=3 additive+count  order=5-6  p@100=0.700 rho=+0.928
+  seed=3 additive+count  order=7-8  p@100=0.580 rho=+0.897
+  seed=3 additive+count  order=9-28 p@100=0.340 rho=+0.687
+  seed=3 kernel-order2   order=3    p@100=0.820 rho=+0.976
+  seed=3 kernel-order2   order=4    p@100=0.770 rho=+0.961
+  seed=3 kernel-order2   order=5-6  p@100=0.720 rho=+0.943
+  seed=3 kernel-order2   order=7-8  p@100=0.590 rho=+0.917
+  seed=3 kernel-order2   order=9-28 p@100=0.350 rho=+0.704
+  d=  64 seed=3 direct   order=3    p@100=0.620 rho=+0.939
+  d=  64 seed=3 direct   order=4    p@100=0.670 rho=+0.905
+  d=  64 seed=3 direct   order=5-6  p@100=0.570 rho=+0.861
+  d=  64 seed=3 direct   order=7-8  p@100=0.430 rho=+0.801
+  d=  64 seed=3 direct   order=9-28 p@100=0.180 rho=+0.505
+  d=  64 seed=3 dyn      order=3    p@100=0.710 rho=+0.946 roll=0.574
+  d=  64 seed=3 dyn      order=4    p@100=0.650 rho=+0.916 roll=0.567
+  d=  64 seed=3 dyn      order=5-6  p@100=0.560 rho=+0.882 roll=0.606
+  d=  64 seed=3 dyn      order=7-8  p@100=0.460 rho=+0.826 roll=0.609
+  d=  64 seed=3 dyn      order=9-28 p@100=0.230 rho=+0.540 roll=0.603
+  d=  64 seed=3 dyn-pp   order=3    p@100=0.700 rho=+0.943 roll=0.377
+  d=  64 seed=3 dyn-pp   order=4    p@100=0.630 rho=+0.911 roll=0.369
+  d=  64 seed=3 dyn-pp   order=5-6  p@100=0.590 rho=+0.873 roll=0.399
+  d=  64 seed=3 dyn-pp   order=7-8  p@100=0.460 rho=+0.816 roll=0.395
+  d=  64 seed=3 dyn-pp   order=9-28 p@100=0.270 rho=+0.520 roll=0.421
+  d=  64 seed=3 inv-pp   order=3    p@100=0.470 rho=+0.746
+  d=  64 seed=3 inv-pp   order=4    p@100=0.280 rho=+0.684
+  d=  64 seed=3 inv-pp   order=5-6  p@100=0.280 rho=+0.619
+  d=  64 seed=3 inv-pp   order=7-8  p@100=0.320 rho=+0.549
+  d=  64 seed=3 inv-pp   order=9-28 p@100=0.140 rho=+0.331
+  d=  64 seed=3 sig0.1   order=3    p@100=0.660 rho=+0.942
+  d=  64 seed=3 sig0.1   order=4    p@100=0.590 rho=+0.914
+  d=  64 seed=3 sig0.1   order=5-6  p@100=0.580 rho=+0.871
+  d=  64 seed=3 sig0.1   order=7-8  p@100=0.440 rho=+0.816
+  d=  64 seed=3 sig0.1   order=9-28 p@100=0.230 rho=+0.527
+  d=  64 seed=3 all-pp   order=3    p@100=0.330 rho=+0.733 roll=0.625
+  d=  64 seed=3 all-pp   order=4    p@100=0.230 rho=+0.664 roll=0.652
+  d=  64 seed=3 all-pp   order=5-6  p@100=0.300 rho=+0.615 roll=0.690
+  d=  64 seed=3 all-pp   order=7-8  p@100=0.170 rho=+0.518 roll=0.704
+  d=  64 seed=3 all-pp   order=9-28 p@100=0.130 rho=+0.305 roll=0.739
+  d= 128 seed=3 direct   order=3    p@100=0.710 rho=+0.938
+  d= 128 seed=3 direct   order=4    p@100=0.590 rho=+0.904
+  d= 128 seed=3 direct   order=5-6  p@100=0.560 rho=+0.872
+  d= 128 seed=3 direct   order=7-8  p@100=0.460 rho=+0.814
+  d= 128 seed=3 direct   order=9-28 p@100=0.330 rho=+0.537
+  d= 128 seed=3 dyn      order=3    p@100=0.710 rho=+0.944 roll=0.548
+  d= 128 seed=3 dyn      order=4    p@100=0.640 rho=+0.914 roll=0.565
+  d= 128 seed=3 dyn      order=5-6  p@100=0.540 rho=+0.880 roll=0.611
+  d= 128 seed=3 dyn      order=7-8  p@100=0.470 rho=+0.823 roll=0.617
+  d= 128 seed=3 dyn      order=9-28 p@100=0.200 rho=+0.523 roll=0.665
+  d= 128 seed=3 dyn-pp   order=3    p@100=0.690 rho=+0.945 roll=0.270
+  d= 128 seed=3 dyn-pp   order=4    p@100=0.650 rho=+0.916 roll=0.272
+  d= 128 seed=3 dyn-pp   order=5-6  p@100=0.610 rho=+0.881 roll=0.312
+  d= 128 seed=3 dyn-pp   order=7-8  p@100=0.480 rho=+0.824 roll=0.345
+  d= 128 seed=3 dyn-pp   order=9-28 p@100=0.250 rho=+0.540 roll=0.371
+  d= 128 seed=3 inv-pp   order=3    p@100=0.250 rho=+0.649
+  d= 128 seed=3 inv-pp   order=4    p@100=0.220 rho=+0.609
+  d= 128 seed=3 inv-pp   order=5-6  p@100=0.280 rho=+0.558
+  d= 128 seed=3 inv-pp   order=7-8  p@100=0.150 rho=+0.499
+  d= 128 seed=3 inv-pp   order=9-28 p@100=0.120 rho=+0.310
+  d= 128 seed=3 sig0.1   order=3    p@100=0.730 rho=+0.948
+  d= 128 seed=3 sig0.1   order=4    p@100=0.660 rho=+0.919
+  d= 128 seed=3 sig0.1   order=5-6  p@100=0.580 rho=+0.887
+  d= 128 seed=3 sig0.1   order=7-8  p@100=0.440 rho=+0.835
+  d= 128 seed=3 sig0.1   order=9-28 p@100=0.210 rho=+0.561
+  d= 128 seed=3 all-pp   order=3    p@100=0.050 rho=+0.213 roll=0.723
+  d= 128 seed=3 all-pp   order=4    p@100=0.050 rho=+0.269 roll=0.709
+  d= 128 seed=3 all-pp   order=5-6  p@100=0.030 rho=+0.171 roll=0.773
+  d= 128 seed=3 all-pp   order=7-8  p@100=0.030 rho=+0.158 roll=0.838
+  d= 128 seed=3 all-pp   order=9-28 p@100=0.040 rho=+0.069 roll=0.875
+wrote results/wm_order_potts_s3.json  (75 rows)
+=== END e1potts_s3 rc=0 : 2026-12-02T17:50:19Z ===

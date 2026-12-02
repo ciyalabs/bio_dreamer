@@ -1,0 +1,12 @@
+=== START e4_s2 : BD_TAG=_s2 BD_SEED_LIST=2 wm_length.py : 2026-12-02T17:14:04Z ===
+  E4 length sweep: Potts, lengths=(32, 64, 128, 256), d=128, epochs=400, dev=cuda
+  L=  32 seed=2 fixed-budget    reads/site= 125.0 p@100=0.090 k1_corr=0.9313 k9_corr=0.6047 k9_rel=0.980 (365.3s)
+  L=  64 seed=2 fixed-budget    reads/site=  62.5 p@100=0.090 k1_corr=0.9654 k9_corr=0.7544 k9_rel=1.078 (407.6s)
+  L= 128 seed=2 fixed-budget    reads/site=  31.2 p@100=0.100 k1_corr=0.9787 k9_corr=0.8141 k9_rel=1.031 (736.4s)
+  L= 256 seed=2 fixed-budget    reads/site=  15.6 p@100=0.040 k1_corr=0.9891 k9_corr=0.9194 k9_rel=1.051 (1145.3s)
+  L=  32 seed=2 fixed-per-site  reads/site= 125.0 p@100=0.090 k1_corr=0.9313 k9_corr=0.6047 k9_rel=0.980 (189.4s)
+  L=  64 seed=2 fixed-per-site  reads/site= 125.0 p@100=0.140 k1_corr=0.9702 k9_corr=0.7741 k9_rel=1.005 (462.3s)
+  L= 128 seed=2 fixed-per-site  reads/site= 125.0 p@100=0.070 k1_corr=0.9861 k9_corr=0.8839 k9_rel=0.996 (1859.4s)
+  L= 256 seed=2 fixed-per-site  reads/site= 125.0 p@100=0.120 k1_corr=0.9920 k9_corr=0.9299 k9_rel=1.002 (7963.2s)
+wrote results/wm_length_s2.json  (40 rows)
+=== END e4_s2 rc=0 : 2026-12-02T20:53:22Z ===

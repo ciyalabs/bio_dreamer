@@ -1,0 +1,28 @@
+e5_s0|BD_TAG=_s0 BD_SEED_LIST=0 BD_DIMS=64,128|wm_detach.py
+e5_s1|BD_TAG=_s1 BD_SEED_LIST=1 BD_DIMS=64,128|wm_detach.py
+e5_s2|BD_TAG=_s2 BD_SEED_LIST=2 BD_DIMS=64,128|wm_detach.py
+e5_s3|BD_TAG=_s3 BD_SEED_LIST=3 BD_DIMS=64,128|wm_detach.py
+e5_s4|BD_TAG=_s4 BD_SEED_LIST=4 BD_DIMS=64,128|wm_detach.py
+e1his3_s0|BD_LANDSCAPE=his3 BD_TAG=_his3_s0 BD_SEED_LIST=0 BD_DIMS=64,128|wm_order.py
+e1his3_s1|BD_LANDSCAPE=his3 BD_TAG=_his3_s1 BD_SEED_LIST=1 BD_DIMS=64,128|wm_order.py
+e1his3_s2|BD_LANDSCAPE=his3 BD_TAG=_his3_s2 BD_SEED_LIST=2 BD_DIMS=64,128|wm_order.py
+e1his3_s3|BD_LANDSCAPE=his3 BD_TAG=_his3_s3 BD_SEED_LIST=3 BD_DIMS=64,128|wm_order.py
+e1his3_s4|BD_LANDSCAPE=his3 BD_TAG=_his3_s4 BD_SEED_LIST=4 BD_DIMS=64,128|wm_order.py
+e3_s0|BD_TAG=_s0 BD_SEED_LIST=0 BD_DIMS=64,128|wm_anticollapse.py
+e3_s1|BD_TAG=_s1 BD_SEED_LIST=1 BD_DIMS=64,128|wm_anticollapse.py
+e3_s2|BD_TAG=_s2 BD_SEED_LIST=2 BD_DIMS=64,128|wm_anticollapse.py
+e3_s3|BD_TAG=_s3 BD_SEED_LIST=3 BD_DIMS=64,128|wm_anticollapse.py
+e3_s4|BD_TAG=_s4 BD_SEED_LIST=4 BD_DIMS=64,128|wm_anticollapse.py
+e2_s0|BD_TAG=_s0 BD_SEED_LIST=0 BD_DIMS=64,128|wm_rse.py
+e2_s1|BD_TAG=_s1 BD_SEED_LIST=1 BD_DIMS=64,128|wm_rse.py
+e2_s2|BD_TAG=_s2 BD_SEED_LIST=2 BD_DIMS=64,128|wm_rse.py
+e2_s3|BD_TAG=_s3 BD_SEED_LIST=3 BD_DIMS=64,128|wm_rse.py
+e2_s4|BD_TAG=_s4 BD_SEED_LIST=4 BD_DIMS=64,128|wm_rse.py
+e1potts_s0|BD_TAG=_potts_s0 BD_SEED_LIST=0 BD_DIMS=64,128|wm_order.py
+e1potts_s1|BD_TAG=_potts_s1 BD_SEED_LIST=1 BD_DIMS=64,128|wm_order.py
+e1potts_s2|BD_TAG=_potts_s2 BD_SEED_LIST=2 BD_DIMS=64,128|wm_order.py
+e1potts_s3|BD_TAG=_potts_s3 BD_SEED_LIST=3 BD_DIMS=64,128|wm_order.py
+e1potts_s4|BD_TAG=_potts_s4 BD_SEED_LIST=4 BD_DIMS=64,128|wm_order.py
+e4_s0|BD_TAG=_s0 BD_SEED_LIST=0|wm_length.py
+e4_s1|BD_TAG=_s1 BD_SEED_LIST=1|wm_length.py
+e4_s2|BD_TAG=_s2 BD_SEED_LIST=2|wm_length.py

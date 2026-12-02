@@ -1,0 +1,16 @@
+=== START e3_s1 : BD_TAG=_s1 BD_SEED_LIST=1 BD_DIMS=64,128 wm_anticollapse.py : 2026-12-02T14:56:24Z ===
+  E3 anti-collapse head-to-head: Potts L=32, N_train=4000, EMA=0.996, dev=cuda
+  d=  64 seed=1 direct      p@100=0.150 1step=0.0872 (rel 1.044) k8=1.664 effrank=0.737
+  d=  64 seed=1 none        p@100=0.100 1step=0.0005 (rel 1.001) k8=0.974 effrank=0.658
+  d=  64 seed=1 sg          p@100=0.110 1step=0.0012 (rel 0.990) k8=0.959 effrank=0.694
+  d=  64 seed=1 sg+sigreg   p@100=0.160 1step=0.0068 (rel 0.992) k8=0.990 effrank=0.675
+  d=  64 seed=1 ema         p@100=0.110 1step=0.0111 (rel 0.990) k8=1.024 effrank=0.768
+  d=  64 seed=1 ema+varcov  p@100=0.120 1step=0.0423 (rel 0.963) k8=0.973 effrank=0.984
+  d= 128 seed=1 direct      p@100=0.150 1step=0.1223 (rel 1.032) k8=1.428 effrank=0.628
+  d= 128 seed=1 none        p@100=0.070 1step=0.0004 (rel 0.975) k8=0.972 effrank=0.546
+  d= 128 seed=1 sg          p@100=0.130 1step=0.0013 (rel 0.993) k8=0.981 effrank=0.567
+  d= 128 seed=1 sg+sigreg   p@100=0.140 1step=0.0025 (rel 1.020) k8=1.093 effrank=0.384
+  d= 128 seed=1 ema         p@100=0.150 1step=0.0097 (rel 1.012) k8=1.138 effrank=0.563
+  d= 128 seed=1 ema+varcov  p@100=0.120 1step=0.0704 (rel 1.008) k8=1.068 effrank=0.991
+wrote results/wm_anticollapse_s1.json  (12 rows)
+=== END e3_s1 rc=0 : 2026-12-02T16:20:16Z ===

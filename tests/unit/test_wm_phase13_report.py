@@ -181,3 +181,20 @@ def test_no_document_is_written_for_an_experiment_with_no_data(tmp_path):
     for doc in ("wm_order.md", "wm_rse.md", "wm_anticollapse.md", "wm_length.md",
                 "wm_detach.md"):
         assert not (tmp_path / doc).exists(), f"{doc} written with no shards at all"
+
+
+def test_a_stray_tag_does_not_merge_into_a_seed_shard_glob(tmp_path, monkeypatch):
+    """A smoke run wrote `wm_rse_smoke.json` on the pod, and the loose `wm_rse_s*.json`
+    glob would have merged it into E2's 608-read baseline without a word. Seed shards are
+    always `_s<digit>`, so the glob says so."""
+    import json
+    import scripts.wm_phase13_report as R
+    monkeypatch.setattr(R, "RES", tmp_path)
+    (tmp_path / "wm_rse_s0.json").write_text(json.dumps(
+        [{"d": 64, "seed": 0, "arm": "additive", "rse_recall_at_n": 0.25}]))
+    (tmp_path / "wm_rse_smoke.json").write_text(json.dumps(
+        [{"d": 64, "seed": 9, "arm": "additive", "rse_recall_at_n": 0.99}]))
+    rows = R.load("wm_rse_s[0-9].json", ("d", "seed", "arm"))
+    assert len(rows) == 1, f"the stray tag leaked in: {rows}"
+    assert all(r["seed"] != 9 for r in rows)
+    assert len(R.load("wm_rse_s*.json", ("d", "seed", "arm"))) == 2  # the defect, pinned

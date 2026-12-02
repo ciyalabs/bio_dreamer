@@ -1,0 +1,18 @@
+=== START e2_s3 : BD_TAG=_s3 BD_SEED_LIST=3 BD_DIMS=64,128 wm_rse.py : 2026-12-02T15:35:09Z ===
+  E2 reciprocal sign epistasis: Potts L=32, train = singles only (608 reads), test = 20,000 unseen doubles, dev=cuda
+  seed=3 additive        p@100=0.750 rse_recall=0.322 (chance 0.012, n_rse=450)
+  seed=3 additive+count  p@100=0.750 rse_recall=0.322 (chance 0.012, n_rse=450)
+  d=  64 seed=3 direct   p@100=0.310 rse_recall=0.107 lift=9.27
+  d=  64 seed=3 dyn      p@100=0.310 rse_recall=0.082 lift=7.15
+  d=  64 seed=3 dyn-pp   p@100=0.390 rse_recall=0.122 lift=10.62
+  d=  64 seed=3 inv-pp   p@100=0.290 rse_recall=0.062 lift=5.41
+  d=  64 seed=3 sig0.1   p@100=0.530 rse_recall=0.173 lift=15.06
+  d=  64 seed=3 all-pp   p@100=0.200 rse_recall=0.060 lift=5.21
+  d= 128 seed=3 direct   p@100=0.500 rse_recall=0.111 lift=9.66
+  d= 128 seed=3 dyn      p@100=0.510 rse_recall=0.173 lift=15.06
+  d= 128 seed=3 dyn-pp   p@100=0.550 rse_recall=0.153 lift=13.33
+  d= 128 seed=3 inv-pp   p@100=0.100 rse_recall=0.036 lift=3.09
+  d= 128 seed=3 sig0.1   p@100=0.580 rse_recall=0.227 lift=19.70
+  d= 128 seed=3 all-pp   p@100=0.080 rse_recall=0.004 lift=0.39
+wrote results/wm_rse_s3.json  (14 rows)
+=== END e2_s3 rc=0 : 2026-12-02T15:48:18Z ===

@@ -88,9 +88,9 @@ def e1():
            "`results/claim.md` row 11 named this as the one experiment that would change "
            "the project's answer: *a surrogate that beats ridge+count by more than +0.019 "
            "on held-out order ≥ 3*. Training sees orders 1–2 only.", ""]
-    for land, pat in (("HIS3 (primary — real misspecification)", "wm_order_his3_s*.json"),
+    for land, pat in (("HIS3 (primary — real misspecification)", "wm_order_his3_s[0-9].json"),
                       ("Potts (control — an order-2 kernel is correctly specified here)",
-                       "wm_order_potts_s*.json")):
+                       "wm_order_potts_s[0-9].json")):
         rows = load(pat, ("d", "seed", "arm", "order"))
         if not rows:
             continue
@@ -167,7 +167,7 @@ def e1():
 
 # ------------------------------------------------------------------ E2
 def e2():
-    rows = load("wm_rse_s*.json", ("d", "seed", "arm"))
+    rows = load("wm_rse_s[0-9].json", ("d", "seed", "arm"))
     if not rows:
         return
     out = ["# E2 — does the reward model recognise reciprocal sign epistasis?", "",
@@ -251,11 +251,11 @@ def _best_margin_per_seed(rows, base, exclude):
 def e1_steps():
     """E1.4/E1.5 -- the step-matched HIS3 arms. Registered in the E1 addendum, committed
     before these arms ran, together with the declared narrowing to d = 128."""
-    new = load("wm_order_his3st_s*.json", ("d", "seed", "arm", "order"))
+    new = load("wm_order_his3st_s[0-9].json", ("d", "seed", "arm", "order"))
     if not new:
         print("  (no step-matched E1 shards -- E1.4/E1.5 not scored)")
         return
-    old = load("wm_order_his3_s*.json", ("d", "seed", "arm", "order"))
+    old = load("wm_order_his3_s[0-9].json", ("d", "seed", "arm", "order"))
     EXCL = ("additive", "additive+count", "kernel-order2")
 
     margins = _best_margin_per_seed(new, "additive+count", EXCL)
@@ -314,11 +314,11 @@ def e1_steps():
 # ------------------------------------------------------------------ E2 addendum
 def e2_big():
     """E2.4/E2.5 -- the 4,000-read arms. Registered in the E2 addendum before they ran."""
-    new = load("wm_rse_big_s*.json", ("d", "seed", "arm"))
+    new = load("wm_rse_big_s[0-9].json", ("d", "seed", "arm"))
     if not new:
         print("  (no larger-budget E2 shards -- E2.4/E2.5 not scored)")
         return
-    old = load("wm_rse_s*.json", ("d", "seed", "arm"))
+    old = load("wm_rse_s[0-9].json", ("d", "seed", "arm"))
     M = "rse_recall_at_n"
 
     arms = []
@@ -380,12 +380,12 @@ def e2_big():
 def e2_local():
     """E2.6/E2.7 -- the local-neighbourhood 4,000-read arms. Registered, with this scoring
     code, in the second E2 addendum before these arms ran."""
-    new = load("wm_rse_loc_s*.json", ("d", "seed", "arm"))
+    new = load("wm_rse_loc_s[0-9].json", ("d", "seed", "arm"))
     if not new:
         print("  (no local-budget E2 shards -- E2.6/E2.7 not scored)")
         return
-    old = load("wm_rse_s*.json", ("d", "seed", "arm"))
-    big = load("wm_rse_big_s*.json", ("d", "seed", "arm"))
+    old = load("wm_rse_s[0-9].json", ("d", "seed", "arm"))
+    big = load("wm_rse_big_s[0-9].json", ("d", "seed", "arm"))
     M = "rse_recall_at_n"
 
     def mean_arm(rows, arm):
@@ -451,7 +451,7 @@ def e2_local():
 
 # ------------------------------------------------------------------ E3
 def e3():
-    rows = load("wm_anticollapse_s*.json", ("d", "seed", "arm"))
+    rows = load("wm_anticollapse_s[0-9].json", ("d", "seed", "arm"))
     if not rows:
         return
     arms = []
@@ -508,7 +508,7 @@ def e3():
 
 # ------------------------------------------------------------------ E4
 def e4():
-    rows = load("wm_length_s*.json", ("L", "seed", "scale", "horizon"))
+    rows = load("wm_length_s[0-9].json", ("L", "seed", "scale", "horizon"))
     if not rows:
         return
     Ls = sorted({r["L"] for r in rows})
@@ -550,8 +550,18 @@ def e4():
         ps = [x for x in ps if x is not None]
         if len(ps) > 1:
             d_fb, d_ps = fb[0] - fb[-1], ps[0] - ps[-1]
-            record("E4.2", "reads per site is part of it", d_ps < d_fb,
-                   f"fall from L={Ls[0]} to L={Ls[-1]}: fixed-budget {d_fb:+.4f}, "
+            # E4.2 compares the MAGNITUDE of E4.1's fall between the two scaling arms.
+            # If neither arm falls, there is no magnitude to compare and the comparison is
+            # void -- it must not be banked as a pass just because the arithmetic resolves.
+            vac = (d_fb <= 0 and d_ps <= 0)
+            record("E4.2", "reads per site is part of it"
+                   + (" [VACUOUS: no fall under either arm]" if vac else ""),
+                   d_ps < d_fb,
+                   ("VACUOUS -- E4.2 compares the size of E4.1's fall, and the correlation "
+                    "RISES in L under both arms, so there is no fall to compare. The "
+                    "arithmetic resolves only because a rise registers as a negative fall. "
+                    "This is not evidence about reads per site. " if vac else "")
+                   + f"fall from L={Ls[0]} to L={Ls[-1]}: fixed-budget {d_fb:+.4f}, "
                    f"fixed-per-site {d_ps:+.4f}")
     k1 = [corr.get((sc, L, 1)) for sc in scales for L in Ls]
     k1 = [x for x in k1 if x is not None]
@@ -565,7 +575,7 @@ def e4():
 
 # ------------------------------------------------------------------ E5
 def e5():
-    rows = load("wm_detach_s*.json", ("d", "seed", "arm"))
+    rows = load("wm_detach_s[0-9].json", ("d", "seed", "arm"))
     if not rows:
         return
     arms = []

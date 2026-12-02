@@ -3721,6 +3721,334 @@ artifact and one that cannot. **It cost 120 fits, 9.3 GPU-hours and 1.1 pod-hour
 
 ---
 
+# Phase 13 — The proposal's own ideas, tested directly *(added 2026-12-02)*
+
+Phases 9–12 priced the project's methods against honest baselines and found the advantage absent
+or explained. What they did **not** do is test the proposal's central ideas on the terms the
+proposal set. `extensive_research.md` asks for six stages; four were already answered by Phases
+9–12, and the five experiments here are what was genuinely left.
+
+Each asks a question whose answer was not already implied by a committed measurement, and each was
+chosen because a specific claim in this plan or in `results/claim.md` depends on it.
+
+> ✅ **PRE-REGISTERED**, like Phase 12 and unlike Phases 9–11. Twenty-one predictions and the reading
+> of every outcome are in `PREREGISTRATION.md` Amendment 2026-12-02 (c) and its three addenda. The
+> commit order is the evidence: `ea87268` carries the predictions, the five scripts and the tests
+> and **contains no results**; `5481b8d` adds the scoring code, also with no results; `02d3c87`,
+> `c769826`, `f2f7cac` and `394ef8a` register the addenda, each before the arms it governs ran.
+> `git log --diff-filter=A` on every result file shows it first appearing after the commit that
+> predicted it.
+
+> **Two addenda were registered against my own conclusion.** E1 and E2 each turned out to carry a
+> confound that made their registered negative *easier* to obtain — E1 fixed epochs rather than
+> optimiser steps, E2 trained on 608 reads. Both were found while the grid was still running. In
+> both cases the original arms were kept, a corrected set was added, a new prediction was registered
+> **before** the corrected arms ran, and both are reported side by side. In E2's case the corrected
+> arms **broke** the registered threshold, and a third addendum was registered to establish what
+> replaces it rather than to explain it away. That sequence is the point of the method.
+
+**Scope, stated once.** 38 shards, 48 fits per shard for the Potts arms, one L40S, about 8 GPU-hours
+and 1.1 pod-hours. Every synthetic result is Potts, L = 32, 20 residues, 4,000 reads unless named
+otherwise; HIS3 is the one real landscape here. Five seeds everywhere, d ∈ {64, 128} except where a
+narrowing was declared in advance.
+
+---
+
+## Step 13.1 — Does a mutation-conditioned latent model generalise to unseen mutation orders? `M`
+
+**Why.** `results/claim.md` row 11 names this as the one experiment that would change the project's
+answer: *a surrogate that beats ridge+count by more than +0.019 on held-out order ≥ 3*. It had never
+been run. Training sees orders 1–2 only; the test strata are orders 3, 4, 5–6, 7–8 and 9–28, and
+`test_the_potts_test_strata_are_disjoint_from_the_training_orders` pins the disjointness.
+
+Results in `results/wm_order.md`.
+
+### ❌ Verdict 2026-12-02 — the project's own decisive experiment returns a negative
+
+On HIS3, mean Spearman on held-out order ≥ 3:
+
+| | mean ρ |
+|---|---:|
+| `additive+count` — the baseline row 11 names | **+0.509** |
+| `additive` | +0.497 |
+| `sig0.1` — best world-model arm | +0.437 |
+| `direct` | +0.397 |
+| `kernel-order2` | +0.394 |
+| `dyn` | +0.393 |
+| `all-pp` | +0.381 |
+| `dyn-pp` | +0.349 |
+| `inv-pp` | +0.293 |
+
+**E1.1 passes: no arm clears +0.019 in any of 5 seeds** (margins −0.012, −0.053, −0.053, −0.059,
+−0.075). The best world-model arm is 0.072 *behind* the baseline it had to beat by 0.019. Row 11 is
+answered, and the answer is no.
+
+**The step-matched arms do not change it (E1.4).** HIS3's 1,643 order-≤2 variants gave the neural
+arms 2,800 optimiser steps against the Potts control's 6,400, while the baselines are closed-form and
+not under-trained at all — a confound running *toward* this verdict, which is why it was corrected.
+At `BD_STEPS=6400` (d = 128, narrowing declared in `f2f7cac` before the arms ran) the bar is still
+cleared in **0 of 5 seeds**. The best arm changes identity — `dyn` rises to +0.452 — and is still
+0.057 behind `additive+count`. One seed reached **+0.016**, just under the +0.019 bar; that is the
+closest anything in this project has come to row 11, and it is one seed out of five.
+
+**E1.5 fails, and the failure is informative.** More steps did not help `direct` in absolute terms:
++0.252 at 6,400 steps against +0.352 at 2,800. But `dyn` improved (+0.452 against +0.332) and so did
+`dyn-pp`. So the arms were not uniformly converged at 2,800 steps — the effect of more training is
+**arm-dependent**, helping the dynamics arms and hurting the plain one. Either route disposes of the
+confound: the negative holds at both budgets, at the per-arm best of both.
+
+**E1.2 fails as registered, and the substance survives.** Rollout error against the fixed wild-type
+reference by order: 0.729, 0.703, 0.709, 0.891, **1.118**. The registered prediction was strict
+monotonicity, and order 3 → 4 goes the wrong way, so it fails. What the numbers show is a clear
+degradation from order 4 onward ending **above 1.0** — at order ≥ 9, composing the learned transition
+is *worse than not moving the latent at all*. That is the stronger statement and it is what the
+write-up should use, flagged as a post-hoc reading of a failed prediction.
+
+**E1.3 fails: the per-position fix does not transfer.** `dyn-pp` +0.349 against `dyn` +0.393, and
++0.338 against +0.452 at matched steps. Phase 12 showed that moving the *inverse* head off the pooled
+latent takes its own task from chance to 0.93. Doing the same to the *dynamics* head makes order
+generalisation worse, at both step budgets. The two heads are not fixed by the same thing.
+
+### 🔬 The Potts control says something the control was not asked for
+
+| | mean ρ, order ≥ 3 |
+|---|---:|
+| `kernel-order2` — correctly specified here, the ceiling | +0.906 |
+| `additive+count` / `additive` | +0.898 |
+| `sig0.1` / `dyn-pp` — best world-model arms | +0.840 / +0.839 |
+| `direct` | +0.768 |
+
+Even on the landscape whose couplings are *exactly* the pairwise form an order-2 kernel represents,
+the world-model arms lose to a plain additive fit on order generalisation. **And the additive fit is
+within 0.008 of the correctly-specified ceiling** (+0.898 against +0.906), which says that
+order-generalisation rank on this Potts instance is almost entirely carried by its additive part.
+That weakens Potts as a control for this question — a landscape where the additive model is nearly
+optimal cannot show a model the benefit of representing couplings — and it is the reason HIS3 is the
+primary here and Potts is reported second. Stated as a limitation, not a result.
+
+---
+
+## Step 13.3 — Which anti-collapse mechanism, judged on prediction and rollout? `M`
+
+**Why.** The proposal specifies SIGReg. Step 3.2 had to be re-scoped once already because it selected
+on effective rank, which a degenerate representation can satisfy. This step fixes the selection rule
+**in advance**: a mechanism is preferred only if it improves one-step latent error *and* rollout and
+does not cost precision@100. Effective rank and latent variance are diagnostics and explicitly
+**not** selection criteria.
+
+Results in `results/wm_anticollapse.md`.
+
+### ❌ Verdict 2026-12-02 — the do-nothing arm does not collapse, so the machinery is unnecessary here
+
+| arm | p@100 | one-step latent MSE | rollout k=8 | eff. rank ratio |
+|---|---:|---:|---:|---:|
+| `direct` | 0.114 | 0.1013 | 1.552 | 0.675 |
+| `none` | 0.090 | 0.0005 | **0.944** | 0.598 |
+| `sg` | 0.110 | 0.0013 | 0.971 | 0.636 |
+| `sg+sigreg` | **0.128** | 0.0047 | 1.025 | 0.534 |
+| `ema` | 0.127 | 0.0104 | 1.115 | 0.660 |
+| `ema+varcov` | 0.113 | 0.0561 | 1.022 | 0.988 |
+
+**E3.1 fails: `none` sits at effective rank ratio 0.598, above Step 3.2's own 0.5 bar.** With no
+anti-collapse mechanism at all, the representation does not collapse. The registered reading is that
+**the anti-collapse machinery is unnecessary in this architecture**, and that this is a real
+simplification which must be stated rather than buried. Scope, as registered: 32 sites, 4,000 reads,
+and a reward loss training the encoder throughout — which is the most likely reason nothing collapses.
+
+**E3.2 passes: stop-gradient alone is enough for rollout.** `sg` 0.971 against the best arm's 0.944,
+inside the registered 0.10 tolerance. Nothing in the sweep beats a stop-gradient by a margin worth
+the extra machinery.
+
+**E3.3 fails, and must not be claimed.** The registered prediction was that no mechanism beats
+`direct` on precision@100 in a majority of 10 cells. Two do: `sg+sigreg` +0.014 in 7 of 10 cells and
+`ema` +0.013 in 5 of 7 non-tied cells. **Both are inside noise** — p = 0.344 and p = 0.453. The
+registered reading says "replicate before claiming", so it is recorded as the first positive signal
+on the quantity a planner actually reads, at five seeds and two widths, and not as a result.
+
+### 🔬 The registered refusal to select on rank earns its keep
+
+`ema+varcov` has by far the highest effective rank ratio — 0.988 against 0.534–0.675 for everything
+else — which is exactly what variance-covariance regularisation is built to produce. Its precision@100
+is **−0.001 against `direct`** (4 of 9 cells, p = 1.000) and its one-step latent MSE is the worst in
+the sweep at 0.0561. Selecting on rank, as Step 3.2 originally did, would have picked the arm that
+does nothing for either quantity the project cares about. The pre-registered decision to treat rank as
+a diagnostic is vindicated by the data it was registered against.
+
+---
+
+## Step 13.4 — Does rollout fidelity decay with sequence length? `M`
+
+**Why.** "What remains" item 11: nine-step rollout holds on a 118-residue protein and collapses on a
+735-residue one, at every SIGReg weight, and not through memorisation. Two real proteins differ in
+everything at once. Here only L varies, over {32, 64, 128, 256}, and a `fixed-per-site` arm scales
+the training budget with L to separate *longer* from *fewer reads per position*.
+
+Results in `results/wm_length.md`.
+
+### ❌ Verdict 2026-12-02 — length is not the mechanism, and it goes the other way
+
+`reward_corr_rollout_vs_encoder` at k = 9:
+
+| L | reads/site | fixed-budget | fixed-per-site |
+|---:|---:|---:|---:|
+| 32 | 125.0 | 0.6306 | 0.6306 |
+| 64 | 62.5 / 125 | 0.7323 | 0.7945 |
+| 128 | 31.2 / 125 | 0.8318 | 0.8800 |
+| 256 | 15.6 / 125 | **0.9102** | **0.9330** |
+
+**E4.1 fails, in the opposite direction to the prediction.** The correlation does not fall with
+length; it **rises monotonically**, from 0.63 at L = 32 to 0.91 at L = 256, and rises under both
+scaling arms. The registered reading applies in full: **length is not the mechanism**, the CAPSD/PHOT
+gap is about something else — alphabet usage, coupling structure or assay noise — item 11 stays open
+and re-pointed, and *the "length is the obvious suspect" line in this plan is withdrawn.*
+
+**E4.2 is vacuous and is not banked as a pass.** It was registered as a comparison of the *magnitude*
+of E4.1's fall between the two arms. There is no fall under either arm, so there is no magnitude to
+compare; the arithmetic resolves only because a rise registers as a negative fall. The scoring code
+labels it `[VACUOUS: no fall under either arm]` rather than reporting a pass. **A prediction
+conditioned on another prediction's premise is unreadable when that premise fails**, and that is a
+defect in how it was registered, not a finding.
+
+**E4.3 passes: one step stays accurate at every length** — minimum k = 1 correlation 0.9454, so any
+decay is compounding rather than a broken single step. This holds at all four lengths.
+
+### 🔬 Two things worth following, neither registered
+
+**The metric may be length-confounded, which would make it the wrong instrument for item 11.** At
+larger L a single substitution is a smaller fraction of the sequence, so the latent moves less
+relative to the representation's total variance and a correlation metric improves mechanically. If
+that is what is happening, this design cannot answer the CAPSD/PHOT question at any length, and item
+11 needs an instrument normalised per-mutation rather than per-sequence. This is a candidate
+explanation, not a measurement; it is stated because it would invalidate the step's own design.
+
+**Reads per site does drive precision, just not the rollout correlation.** precision@100 falls
+0.160 → 0.043 across L under `fixed-budget` and only 0.160 → 0.117 under `fixed-per-site`. That is the
+honest version of what E4.2 was reaching for: holding reads per site constant protects the quantity a
+planner reads, while the rollout correlation it was registered against was never falling to begin
+with. Unregistered, and reported as a measurement.
+
+---
+
+## Step 13.5 — Is the anchor's harm carried by the encoder gradient? `M`
+
+**Why.** Phase 12 ruled out both mechanisms this project proposed for the inverse anchor's cost and
+named exactly one arm that would separate what remains: train the head on latents detached at **both**
+ends, so the anchor's gradient never reaches the encoder. That isolates "the encoder is reshaped" from
+"the optimiser is distracted". `test_detaching_both_ends_denies_the_encoder_the_anchors_gradient`
+verifies the intervention does what it claims, for both head types.
+
+Results in `results/wm_detach.md`.
+
+### ✅ Verdict 2026-12-02 — the harm travels entirely through the encoder gradient
+
+| arm | encoder sees anchor gradient | p@100 | Δ vs `direct` | cells won | sign p |
+|---|---|---:|---:|---:|---:|
+| `direct` | — | 0.114 | — | — | — |
+| `inv` | yes | 0.065 | −0.049 | 0/9 | 0.004 |
+| `inv-pp` | yes | 0.077 | −0.037 | 1/9 | 0.039 |
+| `inv-detach` | no | 0.114 | **+0.000** | 10 identical | — |
+| `inv-pp-detach` | no | 0.114 | **+0.000** | 10 identical | — |
+
+**All three predictions pass.** Cut the gradient and the harm does not shrink — it vanishes, to every
+digit, in 10 of 10 cells, while the per-position head still solves its own task at 0.9327 held-out
+position accuracy against chance 0.0312. The identity is exact for a reason worth recording: AdamW is
+per-parameter, and a head that receives gradient but emits none into the encoder cannot perturb the
+encoder's own update; `W.System.__init__` builds the encoder and reward head before any subclass adds
+heads, so the initialisation draws match and the training loop consumes no extra randomness. The
+pre-registration **under-predicted its own control** here — it registered a −0.010 tolerance where the
+answer is exactly 0.000 — and that gap is now a committed test rather than a lucky observation.
+
+Phase 12's open question is closed: the anchor **reshapes the encoder**, and that is the whole of the
+cost. The optimiser is not merely distracted.
+
+### 🔬 Not registered: the anchor's gradient degrades the anchor's own task
+
+Holding the head, the data and the pooling fixed and varying only whether the anchor's gradient reaches
+the encoder:
+
+| pooled inverse head | position accuracy | residue accuracy |
+|---|---:|---:|
+| `inv` — gradient reaches the encoder | 0.0307 | 0.0542 |
+| `inv-detach` — gradient cut | 0.0369 | **0.6241** |
+| chance | 0.0312 | 0.0500 |
+
+The residue half goes from chance to 0.624 in 10 of 10 cells (range 0.47–0.78) when the gradient is
+cut. **Letting the anchor reshape the encoder is what makes the anchor's own residue task
+unlearnable** — not the mean pooling. This refines Step 10.4's account and splits it in two: position
+is unlearnable from the pooled latent either way, exactly as the probe said, while residue is
+learnable from it but only when the anchor is not allowed to reshape the encoder. The same direction
+appears in the per-position pair, smaller (0.9252 against 0.8994 on residue). In both head types
+cutting the gradient **improves the anchor's own task**, which is self-defeating and is the one thing
+here worth following up.
+
+### 🧾 What Phase 13 changes
+
+**`results/claim.md` row 11 is answered, and the answer is no.** The project had written down, in
+advance, the one result that would change its conclusion: a surrogate beating ridge+count by more
+than +0.019 on held-out order ≥ 3. Step 13.1 ran it, pre-registered, on the one real landscape large
+enough to ask, and the best world-model arm finished **0.072 behind** the baseline it had to beat by
+0.019 — clearing the bar in 0 of 5 seeds at the original budget and 0 of 5 again at matched optimiser
+steps. This is the most important single outcome in Phases 9–13, because it is the project's own
+test, chosen before the answer was known.
+
+**Phase 12's open question is closed.** The inverse anchor's cost travels entirely through the
+encoder gradient (Step 13.5), exactly, in 10 of 10 cells. Three phases asserted three different
+mechanisms for this one effect; the third is measured rather than argued.
+
+**One simplification, stated rather than buried.** Nothing collapses without any anti-collapse
+mechanism (Step 13.3, effective rank ratio 0.598 against Step 3.2's own 0.5 bar). In this
+architecture — 32 sites, 4,000 reads, a reward loss training the encoder throughout — SIGReg, EMA
+targets and variance-covariance regularisation are machinery the model does not need.
+
+**One plan item refuted and re-pointed.** Length is not why nine-step rollout collapses on a
+735-residue protein (Step 13.4); rollout correlation *rises* with length. "What remains" item 11 is
+re-pointed at alphabet usage, coupling structure and assay noise, and carries a caveat that the
+instrument itself may be length-confounded.
+
+**One fix that does not generalise.** Moving an auxiliary head off the pooled latent rescued the
+*inverse* head's own task in Phase 12 (chance → 0.93). Doing the same to the *dynamics* head makes
+order generalisation worse, at both step budgets (Step 13.1, E1.3). The two heads are not fixed by
+the same thing, and the Phase 12 result should not be cited as a general remedy.
+
+### ⚖️ The structural reading — there may be nothing here for a world model to learn
+
+This is an **argument from the measurements, not a measurement.** It is recorded here because it
+reorganises every negative above into one statement, and because it is the form the paper should
+probably take.
+
+A world model earns its place when the environment's transition function is **unknown** — physics,
+game rules, pixels. In sequence design the transition is **known exactly and costs nothing**:
+applying "site *p* → residue *r*" to a sequence is a deterministic, closed-form operation. So a
+learned latent transition is an approximation to something already available for free, and the
+project's measurements are what that approximation costs:
+
+| measurement | reading |
+|---|---|
+| Step 13.1, E1.2 — rollout error at order ≥ 9 is **1.118** against a fixed reference | composing the learned transition nine times is **worse than not moving the latent at all**, where applying nine mutations in sequence space is exact |
+| Step 13.3 — the dynamics-loss arms reach one-step latent MSE **0.0005** against `direct`'s 0.1013 | a 200× more accurate transition model that buys **nothing** on precision@100 |
+| Step 13.1, E1.1 — `additive+count` +0.509 against the best world-model arm's +0.437 | a sequence-level model with no latent and no learned dynamics wins the project's own decisive test |
+| Step 10.2 | latent search beats exact search at 1/75 the cost, and **no arm beats the best of the 4,000 variants already measured** |
+| Steps 9.3 and 2.4 | the representation is not the bottleneck either: a frozen SaProt embedding adds **exactly 0.000** to pairwise one-hot, and unfreezing the whole encoder adds **+0.003** |
+
+Two consequences follow, and they are the reason this is recorded as a reading rather than a result.
+
+**"Train the world model on sequences instead of latents" collapses into "do not train a world
+model."** In sequence space the dynamics are free and exact, so nothing remains to learn but the
+fitness function — a surrogate-and-acquisition problem. That is precisely where this project's one
+positive result already lives: Step 9.5, *choosing what to measure is the lever*.
+
+**The encoder is not the suspect, and that was tested from both ends.** Phases 10, 12 and 13 use an
+encoder trained **from scratch** — `nn.Embedding(residue) + nn.Embedding(position)`, full gradient
+access, no pretrained weights — so none of the world-model negatives can be attributed to a frozen
+PLM. The frozen and fine-tuned PLM were measured separately, on the reward model, and bought 0.000
+and +0.003. Both halves of "maybe a better encoder fixes it" have been run.
+
+**Scope, stated plainly.** The empirical backing is Potts at L = 32 and HIS3. The structural argument
+does not depend on the landscape, which is what makes it worth stating, but it has not been tested on
+a second real landscape and the write-up must say so.
+
+---
+
 # What remains (revised 2026-12-02, after Phases 9–12)
 
 **To publish:**
@@ -3787,7 +4115,17 @@ artifact and one that cannot. **It cost 120 fits, 9.3 GPU-hours and 1.1 pod-hour
     a 5,000 pool — the only singles tier that was run. The report's numbers are not reproducible and
     are dropped.)*
 11. **Why does nine-step rollout hold on a 118-residue protein and collapse on a 735-residue one**, at
-    every SIGReg weight (Step 3.4)? Length is the obvious suspect and is untested.
+    every SIGReg weight (Step 3.4)? ~~Length is the obvious suspect and is untested.~~
+    **Length is tested and refuted — Step 13.4, pre-registered.** Holding everything else fixed and
+    sweeping L over {32, 64, 128, 256}, nine-step rollout correlation *rises* monotonically with
+    length, 0.63 → 0.91, under both a fixed total budget and fixed reads per site. It goes the
+    opposite way to the prediction. The registered reading applies: **length is not the mechanism**,
+    and the gap is about something else — alphabet usage, coupling structure or assay noise. The item
+    stays open and is re-pointed at those three. One caveat on the instrument: at larger L a single
+    substitution is a smaller fraction of the sequence, so a correlation metric may improve
+    mechanically, in which case this design cannot answer the question at any length and the item
+    needs a per-mutation normalised metric. Stated in Step 13.4 as a candidate explanation, not a
+    measurement.
 12. **Both Phase 3 metrics share one defect** — a ratio against a baseline that moves
     (`rank_preserved_vs_input` unbounded above; `latent_vs_identity` normalised by a baseline that
     grows with k). A collapse metric without that property is worth designing before the next world
