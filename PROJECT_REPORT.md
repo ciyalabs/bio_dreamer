@@ -619,20 +619,26 @@ sequence′) triples and need no fitness label — so they transfer unchanged.
 Three seeds, d = 128, 8,000 measured variants, equal optimiser steps
 (`results/wm_real.md`):
 
-| arm | precision@100 | global ρ |
-|---|---:|---:|
-| additive-ridge (reference) | 0.010 | +0.797 |
-| factorised-r32 (reference) | 0.010 | +0.745 |
-| `direct` | 0.010 | +0.789 |
-| `inv` | **0.003** | **+0.469** |
-| `sig0.1` | **0.023** | +0.779 |
+| arm | precision@100 | global ρ | Δρ vs `direct` | cells > 0 |
+|---|---:|---:|---:|---:|
+| additive-ridge (reference) | 0.010 | +0.797 | — | — |
+| factorised-r32 (reference) | 0.010 | +0.745 | — | — |
+| `direct` | 0.010 | +0.789 | — | — |
+| `inv` | **0.003** | **+0.469** | **−0.319** | 0/3 |
+| `sig0.1` | **0.023** | +0.779 | −0.010 | 1/3 |
+| `all-sig0.1` | 0.010 | +0.703 | −0.086 | 0/3 |
+
+**Read ρ here, not precision.** precision@100 is quantised at 0.01 on this landscape — one
+variant in a hundred — so with three seeds a paired delta can only land on a multiple of
+0.01 and anything smaller is invisible. Global Spearman has no such floor.
 
 **The synthetic verdict replicates, and the inverse anchor's damage is worse here than on
 Potts.** On the synthetic landscape it cost precision while leaving global Spearman roughly
-intact; on a real protein it collapses ρ from **+0.789 to +0.469** — the representation is
-degraded everywhere, not merely at the top. Three of three seeds are worse. That is the
-strongest single piece of evidence in Phase 10, because it is the one measured where the
-model class is genuinely misspecified against the true landscape.
+intact; on a real protein it costs **0.32 of ρ**, collapsing it from +0.789 to +0.469 — the
+representation is degraded everywhere, not merely at the top. Three of three seeds. The full
+stack costs 0.086 of ρ, also 3/3. That is the strongest single piece of evidence in Phase
+10, because it is the one measured where the model class is genuinely misspecified against
+the true landscape — which is exactly what a Potts benchmark cannot provide.
 
 SIGReg at λ = 0.1 is the one arm that helps, and it helps more clearly here (0.010 → 0.023,
 three of three seeds) than it did synthetically, where it sat inside the noise. A weak

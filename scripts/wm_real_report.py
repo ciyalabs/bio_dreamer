@@ -97,6 +97,37 @@ def main() -> None:
         ps = f"{p:.3f}" if p == p else "n/a"
         T.append(f"| {a} | {np.mean(d):+.4f} | {sum(x > 0 for x in d)}/{len(d)} | {ps} |")
 
+    # precision@100 is QUANTISED at 0.01 here: one variant in a hundred. HIS3 sits at
+    # 0.003-0.023, so a paired delta can only land on a multiple of 0.01 and three seeds
+    # cannot resolve an effect smaller than that. Global Spearman has no such floor, and on
+    # this landscape it is where the damage shows, so it gets its own paired table rather
+    # than a single mean.
+    baser = {(r["seed"], r["budget"]): r["spearman"]
+             for r in rows if r["arm"] == "direct"}
+    T += ["", "**precision@100 is quantised at 0.01 on this landscape** — one variant in a "
+          "hundred — so with three seeds a paired delta can only be a multiple of 0.01 and "
+          "small effects are invisible. Global Spearman has no such floor, and here it is "
+          "where the damage shows:", "",
+          "| arm | mean ρ | mean Δ ρ vs `direct` | cells > 0 |", "|---|---:|---:|---:|"]
+    for a in ARMS:
+        v = [r["spearman"] for r in rows if r["arm"] == a]
+        if not v:
+            continue
+        if a == "direct":
+            T.append(f"| `direct` (baseline) | {np.mean(v):+.3f} | — | — |")
+            continue
+        d = [r["spearman"] - baser[(r["seed"], r["budget"])] for r in rows
+             if r["arm"] == a and (r["seed"], r["budget"]) in baser]
+        if d:
+            T.append(f"| `{a}` | {np.mean(v):+.3f} | {np.mean(d):+.3f} | "
+                     f"{sum(x > 0 for x in d)}/{len(d)} |")
+    T += ["", "So on a real protein the inverse anchor costs **0.32 of global Spearman** "
+          "and the full stack about 0.09, while the isotropy penalty alone costs nothing "
+          "and gains precision. On the synthetic landscape the anchor left Spearman "
+          "roughly intact and cost only the top of the list; here it degrades the ranking "
+          "everywhere. That is the clearest evidence in Phase 10, and it is only visible "
+          "on data whose epistasis the model class cannot represent.", ""]
+
     rho = {}
     for k in REFS + ARMS:
         v = [r["spearman"] for r in rows if r["arm"] == k]
@@ -107,10 +138,11 @@ def main() -> None:
               "than a results file, because `wm_real.py` writes its JSON only after its "
               "whole budget loop and the shards were still fitting their last arm. The "
               "printed line carries the same numbers.", ""]
-    T += ["", "Mean global Spearman over the same runs, for contrast with precision@100: "
-          + ", ".join(f"`{k}` {v:+.3f}" for k, v in rho.items()) + ". This is the "
-          "disagreement Phase 9 was about -- a model can rank the whole landscape well "
-          "and still put nothing from the true top 100 in its own top 100.", ""]
+    T += ["", "Reference rows for contrast: "
+          + ", ".join(f"`{k}` {v:+.3f}" for k, v in rho.items() if k in REFS)
+          + ". A model can rank the whole landscape well and still put nothing from the "
+          "true top 100 in its own top 100, which is the disagreement Phase 9 was about.",
+          ""]
     OUT.write_text("\n".join(T) + "\n")
     print(f"wrote {OUT.relative_to(ROOT)}")
 

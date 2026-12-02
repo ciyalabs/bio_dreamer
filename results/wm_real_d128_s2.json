@@ -1,0 +1,58 @@
+[
+  {
+    "seed": 2,
+    "budget": 8000,
+    "d": 128,
+    "arm": "direct",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.01,
+    "spearman": 0.782600461275688
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "d": 128,
+    "arm": "inv",
+    "lam_dyn": 0.0,
+    "lam_inv": 1.0,
+    "lam_sig": 0.0,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.01,
+    "spearman": 0.5290884944299237
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "d": 128,
+    "arm": "sig0.1",
+    "lam_dyn": 0.0,
+    "lam_inv": 0.0,
+    "lam_sig": 0.1,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.02,
+    "spearman": 0.7849159053984757
+  },
+  {
+    "seed": 2,
+    "budget": 8000,
+    "d": 128,
+    "arm": "all-sig0.1",
+    "lam_dyn": 1.0,
+    "lam_inv": 1.0,
+    "lam_sig": 0.1,
+    "lam_rec": 0.0,
+    "epochs": 188,
+    "n_params": 694868,
+    "precision_at_k": 0.01,
+    "spearman": 0.7040614250855677
+  }
+]
