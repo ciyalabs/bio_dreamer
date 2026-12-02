@@ -255,11 +255,18 @@ def main() -> None:
               f"{spearmanr(apb, abest).statistic:+.3f} |",
               f"| random screening's p@100 | {spearmanr(aL, arnd).statistic:+.3f} | "
               f"{spearmanr(apb, arnd).statistic:+.3f} |", "",
-              "The number of variable positions is the field's usual proxy for "
-              "difficulty, and it carries essentially no signal.", "",
+              "The distinction that matters: position count does affect absolute "
+              "difficulty, but it does not erode the model's ADVANTAGE, because both "
+              "methods degrade with it together. Within the combinatorial tier the "
+              "model's own precision correlates \u22120.345 with position count and "
+              "\u22120.757 with pool-to-budget; in the single-mutant tier, where positions "
+              "run from 266 to 1,368, the position correlation is +0.024. So it is a weak, "
+              "tier-dependent predictor of difficulty and a near-null predictor of the "
+              "advantage, while pool-to-budget predicts both strongly. It is the field's "
+              "usual proxy, and it is the wrong one.", "",
               "## The account these tables support", "",
               "Three factors, and the one the field reaches for is not among them.", "",
-              "1. **Variable positions: no signal.** Across twelve assays from 4 to 237 "
+              "1. **Variable positions: not the lever.** Across the assays from 4 to 237 "
               "positions at a fixed pool, the advantage is uncorrelated with the count "
               "and every assay favours the model.", "",
               "2. **Pool against budget: governs the decline within a protein.** Both "

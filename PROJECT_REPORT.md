@@ -821,10 +821,18 @@ scores zero and those are precisely the hardest cells:
 | the model's p@100 | −0.095 | **−0.606** |
 | random screening's p@100 | −0.031 | **−0.877** |
 
-The number of variable positions — the field's usual proxy for how hard a design problem
-is, and what I assumed was driving everything — carries essentially no signal for either
-method. Pool size against budget drives both, and drives screening down nearly twice as
-fast.
+Read carefully, because the obvious summary is slightly too strong. Position count **does**
+affect absolute difficulty: within the combinatorial tier the model's own precision
+correlates −0.345 with it. What it does not do is erode the model's **advantage**, because
+both methods degrade with it together — in the regression above it carries −0.060 against
+pool-to-budget's +0.250. And in the single-mutant tier, where positions run from 266 to
+1,368, even the difficulty correlation vanishes (+0.024).
+
+So the variable-position count — the field's usual proxy for how hard a design problem is,
+and what I assumed was driving everything — is a weak, tier-dependent predictor of
+difficulty and a near-null predictor of whether modelling pays. Pool size against budget
+predicts both strongly, and drives screening down faster than the model (−0.946 against
+−0.717).
 
 GB1-Olson's pool sweep separates the last factor. 55 positions, 536,962 variants:
 

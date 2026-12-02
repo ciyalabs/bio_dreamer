@@ -575,8 +575,10 @@ and compares itself to a directed-evolution baseline that was never charged hone
 > variable positions, and the advantage is **largest at the smallest budgets**, which is
 > the regime a real campaign is in. What bounds it is the ratio of candidate-pool size to
 > measurement budget, the mutation-order composition of the library, and the model class —
-> **not** the size of the variable region, which carries no signal across 4 to 1,368
-> positions, and not the architecture.
+> **not** the size of the variable region, which predicts absolute difficulty weakly and
+> tier-dependently (−0.345 within the combinatorial tier, +0.024 among single mutants
+> varying 266 to 1,368 positions) and predicts the *advantage* hardly at all, because both
+> methods degrade with it together — and not the architecture.
 >
 > The benchmarks the field uses obscure every part of this, four times over: by scoring
 > with a metric that ranks model classes backwards for design; by charging methods
