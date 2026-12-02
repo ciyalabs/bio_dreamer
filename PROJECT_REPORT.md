@@ -858,7 +858,7 @@ two seeds give 1.0× and 8.0×, so the mean of ratios reads 4.5× and the ratio 
 reads 2.2×. I had the first number in this table before noticing.
 
 Over the whole set, a sign test rather than a tally: the best model-guided method beats
-honest screening in **225 of 244** (assay, pool, budget) cells, p = 3.5 × 10⁻⁴⁶. The 19 it
+honest screening in **227 of 246** (assay, pool, budget) cells, p = 1 × 10⁻⁴⁶. The 19 it
 does not win are named individually in `results/crossover_real.md`; all but three are
 single- or double-mutant assays, and the three in the combinatorial tier are all HIS3 — two
 on the floor at pools of 80,000 and above, and one real defeat at a 20,000 pool and
