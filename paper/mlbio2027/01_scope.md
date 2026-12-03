@@ -53,8 +53,8 @@ which Li et al. already answered.**
    multi-mutant loss: HIS3 at a 20,000 pool and B = 6,144, 0.170 against 0.310, with screening
    having measured 31 percent of the pool. If you can afford to measure a third of your
    library, measure it.
-4. **Is Li et al.'s conjecture about additive models right?** **It needs a metric to even
-   state.** On GB1 with identical data, an additive model scores global ρ 0.495 against
+4. **Why has the model-class effect been easy to miss?** **Because the benchmark
+   literature's ranking metric inverts it.** On GB1 with identical data, an additive model scores global ρ 0.495 against
    precision@100 0.077, and a pairwise model scores ρ 0.299 against precision@100 0.227. The
    correlation metric ranks additive first; the design metric ranks pairwise first. Reproduced
    on GB1 and TrpB4, across six feature sets, on 6 of 9 real-landscape cells, and most starkly
@@ -63,6 +63,25 @@ which Li et al. already answered.**
    variants, 48 contain single mutants only, 10 are doubles, and 10 are genuinely
    combinatorial. Conclusions about *design* drawn from the singles tier are measuring
    variant-effect ranking.
+
+## 1.2a What survives the prior-art check — exactly four things
+
+After reading `li2025evaluation` in full, including the supplementary arms summarised in its
+Discussion, **five of the original nine claims are pre-empted.** The accounting, the
+confirmation charge, charging DE for every neighbour, adaptive-beats-one-shot, and one-hot
+beats embeddings are all theirs. What remains:
+
+| # | Surviving contribution | Why they could not have it |
+|---|---|---|
+| 1 | **The advantage is governed by pool-size-over-budget and vanishes at a ratio near 3.3** | Every one of their 16 landscapes is 3–4 sites, so the pool never grows large relative to the budget. The boundary cannot exist in their design |
+| 2 | **It holds on large, sparse libraries**: 4 to 237 variable positions, up to 496,137 variants, 91 of 92 multi-mutant cells | Their landscapes are small combinatorial SSM libraries. Their Discussion asks for exactly this test |
+| 3 | **48 of 68 usable ProteinGym assays contain single mutants only**, so most of the benchmark cannot address design | They use bespoke landscapes and cite ProteinGym only as a zero-shot predictor benchmark |
+| 4 | **The field's ranking metric inverts model-class ordering** (GB1: additive ρ 0.495 / precision@100 0.077; pairwise ρ 0.299 / 0.227) | They never rank model classes by correlation. Their outcome metrics are max fitness achieved and fraction reaching the optimum, so they sidestepped the problem rather than exposing it |
+
+**Items 3 and 4 are about the benchmark and the metric; items 1 and 2 are a scope extension.**
+That coheres into one argument rather than four: *what the standard benchmarks cannot tell
+you* — the metric inverts model-class ranking, the assay composition cannot test design, and
+the small-library regime hides the boundary where modelling stops paying.
 
 ## 1.2b Relationship to concurrent work, stated plainly
 

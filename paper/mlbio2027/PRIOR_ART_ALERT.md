@@ -36,6 +36,35 @@ screened."
 | **Pool-size-over-budget as the governing variable** | ✅ **Survives as a distinct explanation.** They explain variation with six *landscape attributes* (percent active, local optima, epistasis prevalence), not with pool-to-budget |
 | **The metric inverts model-class ranking** (ρ 0.495 vs precision@100 0.077 for additive; 0.299 vs 0.227 for pairwise) | ✅ **Survives.** Not addressed by them |
 
+## Supplement checked 2026-12-03 — one more claim falls, and the best one is confirmed safe
+
+Their Discussion summarises the supplementary arms. Two findings decide two of this paper's
+remaining claims.
+
+**The one-hot versus embeddings claim is fully pre-empted, and refined beyond what we have.**
+
+> "Learned representations from PLMs (e.g., frozen ESM-2 embeddings) showed **minimal to no
+> improvement over one-hot encoding** for landscapes with at least 1% active variants (Figure
+> S31), including in the focused training setting (Figure S32). **However, they did exhibit
+> improvements for landscapes with fewer than 1% active variants** (Figure S33)."
+
+They also fine-tuned ESM-2 with LoRA (S35–S36) and tested ridge regression and DNN ensembles
+(S37–S38). So "one-hot beats embeddings" is theirs, and they have a **conditional this project
+cannot state**: the advantage reverses on landscapes with under 1% active variants. The
+corrected "21 of 24 cells, median 2.5×" figure must now be cited to them as a replication, and
+their active-fraction conditional must be reported with it.
+
+**The metric-inversion finding is confirmed untouched, and is more valuable than it looked.**
+Li et al. never evaluate model classes by rank correlation at all. Their two outcome metrics
+are "average maximum fitness achieved" and "fraction reaching the global optimum"; Spearman
+appears only for correlating landscape attributes against performance. So they sidestepped the
+metric problem rather than solving it, and the ProteinGym-style literature that *does* rank by
+global ρ is still exposed to it. That makes the inversion a statement about **the benchmark
+literature**, not about Li et al.
+
+**Their codebase is SSMuLA** (Site-Saturation Mutagenesis Landscape Assistant). Cite it, and
+check whether any of this paper's comparisons should be run through it for commensurability.
+
 ## What this means
 
 **The paper cannot be "the field's protocol is mispriced".** That claim is now false as stated:
