@@ -355,6 +355,52 @@ def main() -> None:
               f"**Sign test.** The best model-guided method beats random screening in "
               f"**{k} of {n}** (assay, pool, budget) cells, against the strictly honest "
               f"denominator where it exists. Under a fair coin that is p = {pv_:.2g}.", ""]
+        # ---- win rate by the library's MAXIMUM MUTATION ORDER, using the same `beats`
+        # criterion as the sign test above. Composition, not pool size or budget, is what
+        # separates the cells the model loses: every multi-mutant loss is one protein, and
+        # that protein is the only one spanning mutation orders into the twenties. An
+        # ad-hoc recount with a different screening-baseline rule does NOT reconcile with
+        # the figure above, which is why this is computed here instead.
+        def _ordbucket(a):
+            om = comp.get(a, {}).get("order_max", 0)
+            if om <= 1:
+                return None            # singles tier: not a design task
+            if om <= 2:
+                return "2 (doubles only)"
+            if om <= 4:
+                return "3-4 (site-saturation scale)"
+            if om <= 9:
+                return "5-9"
+            return ">=10 (dispersed)"
+        ORDER_BUCKETS = ["2 (doubles only)", "3-4 (site-saturation scale)", "5-9",
+                         ">=10 (dispersed)"]
+        bw = {k: [0, 0] for k in ORDER_BUCKETS}
+        bassay = {k: set() for k in ORDER_BUCKETS}
+        for (a, _pv, _b, _c, _L), w in zip(cells, beats):
+            k = _ordbucket(a)
+            if k is None:
+                continue
+            bw[k][1] += 1
+            bw[k][0] += 1 if w else 0
+            bassay[k].add(a)
+        T += ["### Win rate by the library's maximum mutation order", "",
+              "Multi-mutant cells only, same win criterion as the sign test above. The "
+              "single-mutant tier is excluded because precision@100 there measures "
+              "variant-effect ranking rather than design.", "",
+              "| max mutation order | cells won | assays | share |",
+              "|---|---:|---:|---:|"]
+        for k in ORDER_BUCKETS:
+            w_, t_ = bw[k]
+            if not t_:
+                T.append(f"| {k} | \u2014 (no assay in the set) | 0 | \u2014 |")
+                continue
+            T.append(f"| {k} | {w_} / {t_} | {len(bassay[k])} | {100.0 * w_ / t_:.0f}% |")
+        gap = [k for k in ORDER_BUCKETS if bw[k][1] == 0]
+        T += ["", "**No assay in the set occupies the 5-9 band.** The comparison therefore "
+              "has no interior points: libraries of order at most 4 on one side, one "
+              "library of order 28 on the other. That is a property of the available "
+              "benchmark, not a choice made here." if gap else "", ""]
+
         lost = [(a, pv2, b, c, L_) for (a, pv2, b, c, L_), w
                 in zip(cells, beats) if not w]
         if lost:

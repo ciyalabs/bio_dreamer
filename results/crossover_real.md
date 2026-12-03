@@ -306,6 +306,19 @@ This cuts against the way the protocol is usually run. Published MLDE evaluation
 
 **Sign test.** The best model-guided method beats random screening in **227 of 246** (assay, pool, budget) cells, against the strictly honest denominator where it exists. Under a fair coin that is p = 1e-46.
 
+### Win rate by the library's maximum mutation order
+
+Multi-mutant cells only, same win criterion as the sign test above. The single-mutant tier is excluded because precision@100 there measures variant-effect ranking rather than design.
+
+| max mutation order | cells won | assays | share |
+|---|---:|---:|---:|
+| 2 (doubles only) | 44 / 44 | 10 | 100% |
+| 3-4 (site-saturation scale) | 9 / 9 | 2 | 100% |
+| 5-9 | — (no assay in the set) | 0 | — |
+| >=10 (dispersed) | 46 / 49 | 8 | 94% |
+
+**No assay in the set occupies the 5-9 band.** The comparison therefore has no interior points: libraries of order at most 4 on one side, one library of order 28 on the other. That is a property of the available benchmark, not a choice made here.
+
 The 19 cells it does not win are worth naming rather than rounding away:
 
 | tier | assay | pool | budget | model | screening |

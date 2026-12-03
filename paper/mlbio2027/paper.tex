@@ -1,0 +1,423 @@
+% Draft for TMLR. Requires the TMLR stylefile (tmlr.sty), not included here.
+% Download from https://jmlr.org/tmlr/ and place alongside this file.
+%
+% ANONYMISATION: TMLR is double blind. Before submission remove author names,
+% acknowledgements, institution, and any link to a named preprint or repository.
+%
+% NUMBER PROVENANCE: every figure in this draft is traceable to a committed result file,
+% and those marked [REGEN] still need to be produced by the reporting script rather than
+% by an ad-hoc recount. See paper/mlbio2027/02_citations.md and the plan's section 5.
+
+\documentclass{article}
+\usepackage{tmlr}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+\title{Library composition, not library size, decides when model-guided\\
+       protein design beats screening}
+
+\author{\name Anonymous \email anonymous@example.com}
+
+\def\month{12}
+\def\year{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Machine-learning-guided directed evolution is now evaluated under honest accounting, in which
+every strategy is charged for the variants it screens, including the variants a model nominates
+but has not yet measured. Under that accounting the model-guided advantage is robust. We ask
+what governs it, using every assay in ProteinGym with more than one substitution per variant,
+spanning 4 to 237 variable positions and up to 496,137 measured variants. The advantage holds
+in 91 of 92 multi-mutant cells and in 227 of 246 cells overall. What decides the exception is
+not the size of the candidate library and not the measurement budget, but the distribution of
+mutation orders the library contains. At an identical candidate pool of 80,000 variants and an
+identical budget of 1,536 reads, a one-hot pairwise model reaches precision@100 of 0.673 on a
+library of single and double mutants and 0.017 on a library spanning mutation orders 1 to 28, a
+difference of roughly fortyfold with size and budget held fixed by construction. Existing
+benchmarks cannot show this. Of the 68 ProteinGym assays large enough to use, 48 contain single
+mutants only, and the combinatorial libraries on which this literature is built are
+site-saturation libraries of three or four positions, in which the maximum mutation order is
+fixed by design. We further show that the rank-correlation metric these benchmarks report
+inverts the ordering of model classes on the design task, which is one reason the effect has
+been easy to miss. On one protein with identical training data, an additive model attains a
+global Spearman correlation of 0.495 against a precision@100 of 0.077, while a pairwise model
+attains 0.299 and 0.227 respectively. We state plainly that the negative side of our central
+comparison rests on a single protein, that no assay in the set has a maximum mutation order
+between 5 and 9, and that all evidence here is computational.
+\end{abstract}
+
+\section{Introduction}
+
+Directed evolution improves a protein by iterating mutagenesis and screening. Machine learning
+can guide that search by training a model on measured variants and nominating promising ones,
+an approach usually called machine-learning-assisted directed evolution. Whether the guidance
+pays depends on how the comparison is charged. A model nominates variants that have not been
+measured, so delivering a protein costs the training budget plus the reads needed to confirm
+the nominations, while a screening baseline nominates variants it has already measured.
+
+That accounting problem has been addressed. \citet{li2025evaluation} charge every strategy for
+the unique variants it screens across all rounds, including 96 nominated variants for the
+model-based arms and every single-site variant a greedy walk evaluates, and they compare
+single-round against multi-round strategies at matched totals across 16 combinatorial
+landscapes. \citet{sinharoy2026mldex} compare 557,143 simulated campaigns at matched total
+assay budgets. We adopt this accounting rather than proposing it.
+
+What remains open is the scope of the conclusion. Every landscape in both studies is a
+site-saturation library of three or four simultaneously mutated positions. \citet{li2025evaluation}
+say so, and state that the real test of generalization lies in applying these approaches to a
+broader range of landscapes. They further conjecture that where mutations are dispersed across
+a protein rather than concentrated at a few positions, simple additive models will be
+competitive with more complicated frameworks. This paper tests that conjecture.
+
+We apply the same accounting to every ProteinGym assay with at least 5,000 measured variants
+\citep{notin2023proteingym}, separated by mutation order, and report three findings.
+
+First, the advantage is robust but not unconditional. Across 246 (assay, pool, budget) cells it
+holds in 227, and across the 92 cells whose assays contain more than one substitution per
+variant it holds in 91.
+
+Second, what decides the exception is library composition. At an identical candidate pool and an
+identical budget, a library of single and double mutants and a library spanning mutation orders
+1 to 28 give opposite outcomes, differing by roughly fortyfold in precision@100. The mechanism
+is not inferred from a regression. A pairwise interaction model cannot represent order-28
+epistasis, and the matched comparison excludes size and budget as explanations by construction.
+
+Third, the benchmarks in common use cannot show this. Of 68 usable ProteinGym assays, 48 contain
+single mutants only, where no model can exploit epistasis and precision@100 measures
+variant-effect ranking rather than design. The combinatorial libraries that this literature does
+use hold maximum mutation order fixed at three or four. Composition is therefore constant by
+construction in the one regime where it has been studied carefully, and absent in the other.
+
+We add a fourth observation about measurement. The rank-correlation metric that fitness-prediction
+benchmarks report inverts the ordering of model classes on the design task, so a model class
+that looks worse by correlation can be better for design. This is consistent with the finding of
+\citet{visani2026additive} that a published epistasis-aware framework's multimutant predictions
+are almost perfectly correlated with an additive model's, and it suggests one reason such
+findings are recovered late.
+
+All evidence here is computational and obtained on previously measured assays. No claim in this
+paper is a biological one, and nothing here was validated experimentally.
+
+\section{Related work}
+
+\paragraph{Honest accounting.} \citet{wittmann2021informed} introduced focused training, in
+which zero-shot predictors select a training set that avoids variants of zero or near-zero
+fitness. \citet{li2025evaluation} evaluate that strategy and several others under an accounting
+in which the total number of unique variants screened is $n_{\text{total}} = n_{\text{sample}} +
+n_{\text{test}}$, with $n_{\text{sample}} = 19 \times n_{\text{site}} + 1$ for all strategies and
+$n_{\text{test}} = 96$ for the strategies that nominate unmeasured variants. We use the same
+accounting, described in Section~\ref{sec:protocol}, and our results on their regime replicate
+theirs. \citet{sinharoy2026mldex} benchmark 28 representations and eight regressors at matched
+assay budgets and report that the advantage of guidance diminishes as the initial training set
+grows.
+
+\paragraph{Additive baselines.} \citet{visani2026additive} reanalyse the framework of
+\citet{tran2026multievolve} and find that its multimutant predictions correlate almost perfectly
+with an additive model's across three engineering applications, that its networks do not beat an
+additive model on held-out predictions, and that multimutant engineering reduces to combining
+the beneficial mutations with the largest additive effects. We report an additive null on every
+comparison for this reason, and Section~\ref{sec:metric} offers a measurement-level explanation
+for why such baselines are often omitted.
+
+\paragraph{Benchmarks.} ProteinGym \citep{notin2023proteingym} is the standard assay collection
+for fitness prediction. Supervised methods evaluated on it include ProteinNPT
+\citep{notin2023proteinnpt} and Kermut \citep{groth2024kermut}. Our concern is not the methods
+but the composition of the collection, which Section~\ref{sec:composition} quantifies.
+
+\paragraph{Landscapes.} The combinatorial landscapes used here and in the studies above include
+a four-site GB1 landscape \citep{wu2016adaptation}, a 55-position GB1 landscape of single and
+double mutants \citep{olson2014comprehensive}, tryptophan synthase landscapes
+\citep{johnston2024combinatorially}, toxin-antitoxin landscapes \citep{lite2020uncovering}, and
+a dihydrofolate reductase landscape \citep{papkou2023rugged}. The large sparse landscape central
+to our composition result is the HIS3 assay of \citet{pokusaeva2019experimental}.
+
+\section{The equal-read protocol}
+\label{sec:protocol}
+
+We restate the accounting of \citet{li2025evaluation} in the terms used here, because the
+quantities matter for reading the tables.
+
+Each method receives a budget $B$ of distinct oracle reads. A read reveals the fitness of one
+variant. A method may spend its budget in a single round or adaptively across rounds. At the end
+it nominates 100 variants and is scored on precision@100 against the true top 100 of the
+candidate pool it ranked.
+
+A method that nominates variants it has not measured has not yet delivered a protein, because
+those variants must still be constructed and assayed. We therefore report both the reads spent
+and the total reads to deliver, the latter adding 100 for such methods. Random screening and
+directed evolution nominate variants they have already measured and pay no confirmation cost.
+Directed evolution is charged for every neighbour it evaluates, so one greedy step on a library
+of four positions over twenty residues costs 76 reads.
+
+Two consequences are worth stating. A directed-evolution baseline described as having 100
+evaluations has taken one step and a fraction of a second step. And at a budget of 1,536 on the
+four-site GB1 library, a model-based method spends 1,636 total reads to reach a precision@100 of
+0.710 while random screening spends 1,536 to reach 0.010.
+
+Every comparison reports an additive null, its margin, and the correlation between the model's
+predictions and the null's, following \citet{visani2026additive}. Ratios are computed as a ratio
+of means rather than a mean of ratios, and cells in which the screening baseline scored below
+0.01 are marked, because a ratio with a small denominator is not informative.
+
+\section{Experimental setup}
+
+\paragraph{Assays.} Every ProteinGym substitution assay with at least 5,000 measured variants,
+which is 68 assays. We separate them by mutation order, because the question is about design.
+Of the 68, 48 contain single mutants only, 10 contain doubles, and 10 are genuinely
+combinatorial. Variable positions range from 4 to 237 in the multi-mutant tiers and from 266 to
+1,368 in the singles tier.
+
+\paragraph{Pools and budgets.} For each assay we rank a candidate pool of a fixed size and vary
+the budget, so that the ratio of pool size to budget varies independently of the assay. Pools
+range from 5,000 to the full measured library, and budgets from 96 to 6,144 reads.
+
+\paragraph{Model class.} One-hot kernel ridge regression at order 1 and order 2 throughout, so
+that no result turns on a feature choice. \citet{li2025evaluation} report that frozen protein
+language model embeddings give minimal to no improvement over one-hot encoding on landscapes
+with at least 1\% active variants, and improvements below that threshold. Our replication of the
+one-hot comparison is consistent with the first part of their finding and is reported in
+Appendix~\ref{app:replication} rather than as a result of this paper.
+
+\paragraph{Seeds and reporting.} Five seeds per cell. No headline number is reported from a
+single seed. Exact ties are counted as losses for the model, which is conservative.
+
+\paragraph{Leakage.} GB1 appears both as training data and as a benchmark elsewhere in this
+project, and the two uses are kept in separate instances. The firewall is described in
+Appendix~\ref{app:leakage}.
+
+\section{Results}
+
+\subsection{The advantage is robust under honest accounting}
+
+The best model-guided method beats random screening, charged against the strictly honest
+denominator, in 227 of 246 (assay, pool, budget) cells. Under a fair coin that is
+$p \approx 10^{-46}$.
+
+Separating by mutation order, the model wins 91 of 92 cells in the assays containing more than
+one substitution per variant, at pools of 5,000 and 20,000. It wins 129 of 144 cells in the
+singles tier, where the task is variant-effect ranking rather than design.
+
+\subsection{Composition decides the exception, not size or budget}
+\label{sec:composition}
+
+Nineteen cells do not favour the model. Sixteen are single-mutant or double-mutant assays, where
+precision@100 is not measuring design. The remaining three, and all five multi-mutant losses
+across every pool, are the same protein, HIS3.
+
+HIS3 is not distinguished by being large. It is distinguished by containing mutation orders 1 to
+28, with a mean order near 7. Table~\ref{tab:matched} isolates this. At an identical candidate
+pool of 80,000 variants and an identical budget of 1,536 reads, the model reaches 0.673 on a
+library of single and double mutants over 55 positions and 0.017 on HIS3. Pool size and budget
+are held fixed by construction, so neither can explain the difference.
+
+\begin{table}[t]
+\centering
+\caption{Matched pool and matched budget. Precision@100 at a candidate pool of 80,000 variants
+and a budget of 1,536 reads. The two libraries differ in the distribution of mutation orders
+they contain and in little else that the protocol does not hold fixed.}
+\label{tab:matched}
+\begin{tabular}{lrrrr}
+\toprule
+Library & Positions & Max order & Model & Screening \\
+\midrule
+GB1, singles and doubles \citep{olson2014comprehensive} & 55 & 2 & 0.673 & 0.010 \\
+HIS3 \citep{pokusaeva2019experimental}                  & 171 & 28 & 0.017 & 0.020 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanism is stated rather than inferred. The model class is a pairwise interaction model,
+which cannot represent epistasis of order 28. On a library whose variants carry at most two
+substitutions, a pairwise model is correctly specified. On HIS3 it is not, and the error is not
+a matter of degree.
+
+Sorting all multi-mutant cells by the maximum mutation order of their library gives a monotone
+picture, reported in Appendix~\ref{app:order} and marked [REGEN] pending generation through the
+reporting script rather than an ad-hoc recount.
+
+\paragraph{What does not explain the advantage.} The ratio of pool size to budget predicts how
+hard a cell is for both methods, correlating $-0.606$ with the model's precision@100 and
+$-0.877$ with random screening's. Because it degrades both, it does not predict the advantage,
+and the multi-mutant losses span pool-to-budget ratios from 3.3 to 833. The count of variable
+positions, the proxy this field commonly uses, predicts absolute difficulty weakly and
+tier-dependently, correlating $-0.345$ with the model's precision within the combinatorial tier
+and $+0.024$ within the singles tier, and predicts the advantage hardly at all.
+
+\subsection{The benchmark cannot address the question}
+
+Two structural features of the assay collections in use prevent this effect from being observed.
+
+Of the 68 ProteinGym assays with at least 5,000 variants, 48 contain single mutants only. In
+those assays there is no epistasis for any model to exploit, a pairwise kernel reduces to an
+additive one, and precision@100 measures variant-effect ranking. Conclusions about design drawn
+from that tier are measuring a different task.
+
+The combinatorial libraries used in the careful accounting studies are site-saturation libraries
+at three or four positions \citep{li2025evaluation, sinharoy2026mldex}. In such a library the
+maximum mutation order is fixed by the design of the library. Composition cannot vary, so its
+effect cannot be measured.
+
+No assay in our set has a maximum mutation order between 5 and 9. The available data therefore
+supports a comparison between libraries of order at most 4 and one library of order 28, with
+nothing in between. We regard that gap as a finding about the benchmark rather than a limitation
+we can remove.
+
+\subsection{The reported metric inverts model-class ordering}
+\label{sec:metric}
+
+Fitness-prediction benchmarks report rank correlation against held-out variants. Design selects
+a small number of variants at the top of a ranking. These are different quantities, and on this
+data they order model classes oppositely.
+
+\begin{table}[t]
+\centering
+\caption{The same training data, the same assay, two model classes, two metrics. Global rank
+correlation orders the model classes one way and precision@100 orders them the other.}
+\label{tab:inversion}
+\begin{tabular}{lrr}
+\toprule
+Model class & Global Spearman $\rho$ & Precision@100 \\
+\midrule
+Additive & \textbf{0.495} & 0.077 \\
+Pairwise & 0.299 & \textbf{0.227} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:inversion} shows the inversion on GB1. The effect reproduces on a second
+landscape, across six feature sets, on 6 of 9 real-landscape cells, and most sharply on HIS3,
+where a rank correlation of 0.83 accompanies a precision@100 at chance.
+
+This has a direct bearing on the additive-baseline question. \citet{visani2026additive} show
+that an epistasis-aware framework's predictions are additive, which required constructing the
+additive baseline by hand. A benchmark reporting rank correlation will rate an additive model
+above a pairwise one, which gives no prompt to construct such a baseline and no signal that the
+model class is the variable that matters for design.
+
+\subsection{Replications}
+\label{app:replication}
+
+Three results in this paper replicate findings of \citet{li2025evaluation} at larger library
+scale and are reported as replications rather than as findings. Multi-round acquisition beats
+single-round acquisition at an identical total read count, reaching 0.710 against 0.146 on
+four-site GB1 at a budget of 1,536. One-hot features match or beat frozen protein language model
+embeddings in 21 of 24 matched cells, with a median ratio of 2.5, which is consistent with their
+report for landscapes above 1\% active variants. An exact pairwise kernel more than doubles the
+ceiling of an additive one-hot model, 0.710 against 0.320. We also reproduce Kermut
+independently at 0.631 against its published 0.614.
+
+\subsection{One disagreement with concurrent work}
+
+\citet{sinharoy2026mldex} report that at 200 total assays, screening variants ranked by a
+zero-shot predictor succeeds in 56.2\% of cases against 44.6\% for model-guided selection. We
+observe the same effect and find that it depends on the model class. On a four-site tryptophan
+synthase library, a zero-shot prior using no measurements beats every method given 96 reads when
+those methods use additive one-hot features, scoring 0.100 against at best 0.072. With an exact
+pairwise kernel the ordering reverses and focused-training MLDE reaches 0.174. We therefore read
+the prior-beats-measurement result as a property of the regressor rather than of the prior, and
+we withdrew our own earlier version of that claim for this reason.
+
+\section{Discussion}
+
+The question this paper answers is narrow. Honest read accounting is established, and the
+advantage it reveals is real. What governs the advantage, once libraries are allowed to differ
+in composition rather than only in size, is the distribution of mutation orders a library
+contains, because that determines whether the model class in use is correctly specified.
+
+The practical reading is that the model class should be chosen against the library rather than
+against a benchmark leaderboard. A pairwise model on a library of single and double mutants is
+correctly specified and performs accordingly. The same model on a library spanning many
+mutation orders is misspecified, and no budget removes the misspecification. This is consistent
+with the conjecture of \citet{li2025evaluation} that simple additive models will be competitive
+where mutations are dispersed, and with the finding of \citet{visani2026additive} that an
+epistasis-aware framework's predictions reduce to additive ones.
+
+The reading for benchmark design is that neither of the two collections in current use can
+express the variable that matters. Assay collections for fitness prediction are dominated by
+single mutants, and the combinatorial libraries used for design studies hold mutation order
+fixed. A benchmark that varied composition at matched pool size and matched budget would
+separate the two, and the data to build one exists.
+
+\section{Limitations}
+
+\paragraph{The negative rests on one protein.} All five multi-mutant losses are HIS3. The
+defensible claim is that model-guided selection beats honestly charged screening on every
+library tested whose maximum mutation order is at most four, and fails on the one library
+spanning orders 1 to 28. We do not claim a threshold, and the data cannot support one. What
+distinguishes this from an anecdote is the matched comparison in Table~\ref{tab:matched}, in
+which pool size and budget are held fixed by construction, together with a mechanism that is
+stated rather than fitted.
+
+\paragraph{No intermediate orders.} No assay in the set has a maximum mutation order between 5
+and 9, so the comparison has no interior points.
+
+\paragraph{Not pre-registered.} These experiments were not pre-registered. The steps were
+written alongside the runs, and some results were read before the analysis was recorded. Other
+work in the same project was pre-registered with predictions committed before any result file
+existed, but that work concerns a different question and is reported elsewhere. Prediction order
+carries less weight for a study that re-applies an accounting rule fixed in advance of the
+comparison than it would for a claim about one's own method, but the distinction is not visible
+from the results and we state it rather than leave it to be inferred.
+
+\paragraph{Provenance.} Results were produced by standalone scripts writing structured output,
+with per-shard logs retained. An experiment tracker covers earlier phases of the project and
+does not cover these runs, so the record for these results is the result files, the logs, and the
+commit history. A defect in how working-tree cleanliness was detected, fixed partway through the
+project, caused a clean tree to be recorded as dirty for every run before the fix. Read at face
+value the flag overstates the problem. The accurate split is 334 runs whose provenance cannot be
+determined, 83 runs genuinely made from a modified tree, and 1,393 clean.
+
+\paragraph{Computational only.} Every result is computed on previously measured assays. Nothing
+here is a biological claim, and no variant proposed by any method in this paper was constructed
+or assayed.
+
+\paragraph{Single model class for the main comparison.} The composition result uses one-hot
+kernel ridge at orders 1 and 2. A model class able to represent higher-order interactions might
+narrow the gap in Table~\ref{tab:matched}, and testing that is the obvious next experiment. Our
+claim is about the interaction between library composition and model class, not that no model
+can succeed on HIS3.
+
+\section{Conclusion}
+
+Under the honest read accounting now standard in this literature, model-guided protein design
+beats screening in 227 of 246 (assay, pool, budget) cells and in 91 of 92 cells drawn from
+assays containing more than one substitution per variant. The exception is governed by library
+mutation-order composition rather than by library size or measurement budget. At matched pool
+size and matched budget, a library of single and double mutants and a library spanning orders 1
+to 28 differ by roughly fortyfold in opposite directions. The benchmarks in current use cannot
+show this, because most of their assays contain single mutants only and the remainder hold
+mutation order fixed by construction, and the rank-correlation metric they report orders model
+classes oppositely to the design task. The negative side of the central comparison rests on a
+single protein, and we report it as such.
+
+\bibliography{refs}
+\bibliographystyle{tmlr}
+
+\appendix
+
+\section{Order-sorted win rates}
+\label{app:order}
+
+[REGEN] Win rates for every multi-mutant cell, sorted by the maximum mutation order of the
+library. This table must be produced by the reporting script so that it is byte-stable against
+regeneration and uses the same win criterion as the 227 of 246 figure in the main text. An
+ad-hoc recount gave 44 of 44 cells at maximum order at most 2, 9 of 9 at orders 3 and 4, and 44
+of 49 at order 10 and above, but that recount used a different screening-baseline selection
+rule from the reporting script and its totals do not reconcile with the main text. Do not
+publish those numbers until they are regenerated.
+
+\section{Leakage firewall}
+\label{app:leakage}
+
+[TO WRITE] The two-instance rule, and why GB1 appears both as training data and as a benchmark
+in this project without the two uses meeting.
+
+\section{Per-assay results}
+
+[TO WRITE] Full per-assay tables for all 246 cells. TMLR has no page limit, so these belong
+here in full rather than as a summary.
+
+\end{document}

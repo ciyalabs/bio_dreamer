@@ -107,3 +107,66 @@ Li et al. as the foundation rather than the target.
 **This is the check working.** The plan put "read Visani et al. and state exactly what it
 already established" as item 2 of §2 precisely because this was the risk, and finding it now
 costs a rewrite instead of a desk rejection.
+
+---
+
+# ⚠️⚠️ Third correction, 2026-12-03 — the composition explanation is dead too
+
+The repositioned headline was "library mutation-order composition decides whether modelling
+beats screening". **The project's own data contradicts it.** Regenerating the win rates through
+`crossover_real_report.py` rather than by recount gives 46 of 49 cells won at maximum mutation
+order ≥ 10, across **8 assays**, not the 44 of 49 an ad-hoc recount produced. High mutation
+order is not the failure condition. At a matched pool of 20,000 and a matched budget of 6,144:
+
+| assay | max order | mean order | model | screening | outcome |
+|---|---:|---:|---:|---:|---|
+| `HIS7_YEAST_Pokusaeva_2019` | 28 | 6.96 | **0.113** | 0.310 | **loss** |
+| `PHOT_CHLRE_Chen_2023` | 15 | **7.98** | 0.530 | 0.325 | win |
+| `CAPSD_AAV2S_Sinai_2021` | **28** | 4.73 | 0.342 | 0.310 | win |
+
+`Q8WTC7_9CNID_Somermeyer_2022`, at maximum order **43**, reaches 0.787 at a 20,000 pool.
+
+## Every candidate explanation this project proposed is now eliminated
+
+| Proposed explanation | Status |
+|---|---|
+| Size of the variable region | **Withdrawn earlier by the project itself**, standardised coefficient −0.058 |
+| Candidate-pool size over measurement budget | **Eliminated 2026-12-03.** Model wins 24/26 below the claimed 3.3 boundary and 73/76 above it; the losses span ratios 3.26 to 833 |
+| Library mutation-order composition | **Eliminated 2026-12-03.** PHOT has a higher *mean* order than HIS3 and wins; CAPSD shares its *maximum* order of 28 and wins; Q8WTC7 at order 43 wins |
+| "A pairwise model cannot reach order-28 epistasis" (`crossover_real.md`) | **Contradicted by the same file's data.** CAPSD is order-28 and Q8WTC7 is order-43, and the model wins on both |
+| Library size | **Eliminated.** PHOT 167,529 variants wins, Olson 536,000 wins, HIS3 496,137 loses |
+
+**HIS3 is a single unexplained outlier.** Its model precision runs 0.003 to 0.295 across all
+twelve of its cells, far below every comparable assay, while screening on HIS3 performs
+normally (0.310 at 20,000/6,144, comparable to PHOT's 0.325). So it is the model that fails
+there, specifically, and no available covariate separates it.
+
+## What the paper can still claim
+
+1. **The advantage is robust, and more widely than previously shown.** 227 of 246 cells, 91 of
+   92 multi-mutant cells, across 4 to 237 variable positions and up to 496,137 variants. This
+   **confirms and extends** Li et al. rather than qualifying them. A confirmation at an order of
+   magnitude more library scale is a real contribution, and it is now the leading one.
+2. **48 of 68 usable ProteinGym assays contain single mutants only.** A descriptive fact about
+   the benchmark, unaffected by any of this.
+3. **The rank-correlation metric inverts model-class ordering.** Four independent reproductions.
+   Unaffected, and now the strongest single result in the paper.
+4. **One assay resists, and none of the obvious covariates explains it.** Reported as an open
+   question with the eliminations shown, which is more useful to a reader than a mechanism the
+   data does not support.
+
+## Actions
+
+- [ ] **Rewrite `paper.tex` around confirmation plus an open question**, not around a mechanism.
+      Sections 1, 5.2, 6 and the abstract all assert the composition explanation.
+- [ ] **Remove the matched-pair table as evidence for composition.** The Olson versus HIS3
+      comparison at 80,000 and 1,536 is real, but it does not isolate composition, because
+      other high-order libraries behave like Olson rather than like HIS3. It belongs in the
+      open-question section as one of the eliminations.
+- [ ] **Correct `results/crossover_real.md`.** Its line that the model "is failing because a
+      pairwise model cannot reach order-28 epistasis" is contradicted by its own CAPSD and
+      Q8WTC7 cells, and that sentence has been carried into `claim.md`.
+- [ ] Consider whether HIS3's resistance is worth a dedicated diagnostic. The one covariate not
+      yet tested is measurement density relative to the local neighbourhood, where
+      `crossover_real.md` notes that a typical HIS3 variant has only about 12 of its 3,249
+      possible single-substitution neighbours measured.
