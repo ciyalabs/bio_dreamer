@@ -570,7 +570,7 @@ unmeasured, and directed evolution charged for every neighbour it evaluates.
 
 The published advantage did not shrink. It **grew**, and the ranking changed:
 
-- one-hot beats PLM embeddings 3–6× on precision@100;
+- one-hot beats PLM embeddings on precision@100 in **21 of 24** matched (landscape, method, budget) cells, **median 2.5×** *(corrected 2026-12-03: this read "3–6×", which is a range over favourable cells. Across all 24 matched cells the median is 2.54× and the spread is 0.05× to 26×; the 26× cell is 0.052 against 0.002 and is a small-denominator artefact. The win rate is the honest statistic and is the stronger claim, because it covers every cell instead of a chosen few)*;
 - adaptive rounds beat the one-shot protocol **4.9×** at identical total reads (0.710
   against 0.146 on GB1 at B = 1,536, exact pairwise kernel);
 - the exact pairwise kernel more than doubles the additive one-hot ceiling (0.710 vs 0.320);

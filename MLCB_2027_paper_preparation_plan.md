@@ -134,47 +134,80 @@ options, not exclusive ones, and a preprint is compatible with all of them.
 | **TMLR** | **None — rolling, year-round** | flexible; over 12 pp gets a longer review clock | **Free.** No author charges; the site lists sponsors as its funding model | **Double blind** | Archival, continuous publication on acceptance, ~9 weeks to decision. **Now part of the NeurIPS/ICML/ICLR Journal-to-Conference Track** (announced 2025-10-21), so an accepted paper can also be certified for presentation at a major ML conference | `jmlr.org/tmlr` 2026-12-03 |
 | **MLBio 2027** (merged MLCB + MLSB) | **Unknown — not published.** MLCB's last cycle was July submissions, November meeting | 8 pp excluding references | **Free.** PMLR charges nothing | MLCB 2026 was **single blind** | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
 
-- [ ] **Decide early whether the $1,052 is acceptable on acceptance**, because it is the only
-      cost difference between the three and it is a real one. If it is not, TMLR is free,
-      archival, and now carries a route to conference presentation, which was previously the
-      main argument against it.
-- [ ] **Note the blinding mismatch.** ISMB is not blind and MLCB was single blind, while TMLR
-      is double blind. Preparing for the wrong one is wasted effort, and an un-anonymized
-      submission to TMLR is a desk-reject risk.
-- [ ] **Check whether TMLR is currently paused.** It has suspended new submissions over the
-      winter holidays in past cycles (2 Dec to 5 Jan in 2025/26). Confirm before planning a
-      December or early-January submission there.
+### ✅ VENUE DECIDED 2026-12-03 — TMLR
 
-**ISMB/ECCB is the strongest fit and the one that does not wait.** Its
-*Macromolecular Sequence, Structure, and Function* area explicitly "includes protein
-design", and its COSI list includes MLCSB. Publication in *Bioinformatics* is a better
-outcome for this paper's audience than a PMLR workshop section. Specific requirements that
-affect the writing, all from the 2027 call:
+**Target: Transactions on Machine Learning Research.** Rolling submission with no deadline,
+free, archival, CC BY 4.0, reviewed openly on OpenReview, and since October 2025 part of the
+NeurIPS/ICML/ICLR Journal-to-Conference Track, so an accepted paper can additionally be
+certified for conference presentation. ISMB/ECCB and MLBio are recorded above as the options
+not taken; nothing below depends on them.
 
-- [ ] **Structured abstract, max 250 words**, in exactly five subsections: Motivation,
-      Results, Availability and Implementation, Contact, Supplementary Information.
-- [ ] **A public code repository link is mandatory**, in the "Availability and
-      Implementation" subsection, and the repo must be complete and documented enough for
-      reviewers **at the submission deadline**. "Lack of code or reproducibility will be
-      grounds for rejection." `RELEASE.md` is the head start; the repository still has to be
-      made public and clean.
-- [ ] **OUP _Bioinformatics_ template only**; font or spacing changes are grounds for
-      automatic rejection. Overleaf template linked from the call.
-- [ ] Alt text is required for every image.
-- [ ] References alphabetical by surname, supplied as a `.bib` file, Oxford SCIMED style.
-- [ ] Not double-blind, so no anonymization work.
-- [ ] CRediT contributor roles required at submission.
-- [ ] **Publication fee $1,052 USD**, due 6 May 2027, with a waiver route at
-      `waiver@iscb.org` (name, institute address, 50-word justification).
-- [ ] Highly ranked rejects may be offered transfer to *Bioinformatics Advances* with the
-      reviews carried over. Authors may opt out at submission.
+#### Why this paper fits TMLR's stated criteria unusually well
 
-**The honest constraint on the 14 January route.** That is about six weeks from 2026-12-03.
-The results are all in hand, which is most of the work, but the paper is not started, §2's
-citation library is empty, the repository is not public, and three defects from §5 need
-fixing first, one of which means regenerating committed result documents. Feasible, and
-demanding. **TMLR is the no-deadline fallback if it slips**, and MLBio then becomes a
-presentation venue rather than the archival target.
+TMLR accepts on exactly two questions, and both are favourable here.
+
+**1. "Are the claims made in the submission supported by accurate and convincing evidence?"**
+This is the criterion TMLR calls most important, and it is where §4 and §5 of this plan do
+their work. Note TMLR's own remedy for a gap: "Another is for the authors to adjust (reduce)
+their claims." That is the correct response to the three defects already found — state the
+pool restriction on "91 of 92", use the corrected 0.9717, and drop the averaged `reads`
+column. A reduced claim backed exactly is a TMLR accept; an overreaching one is not.
+
+**2. "Would some individuals in TMLR's audience be interested, and does the paper
+communicate those findings clearly?"** TMLR explicitly refuses to reject for lack of novelty,
+significance, impact, or state-of-the-art: *"novelty of the studied method is not a necessary
+criterion for acceptance in TMLR."* **This paper proposes no new method, which was its single
+largest venue risk everywhere else, and at TMLR it is simply not a criterion.** TMLR's own
+worked example of what *does* satisfy the criterion is close to a description of this paper:
+*"a proper reproducibility report that systematically studies the robustness or
+generalizability of a published method and lays out actionable lessons for its audience."*
+
+- [ ] Write the introduction against the word **"interest"**, not "significance" or "novelty".
+      State plainly what a reader learns and who learns it. Significance claims belong in a
+      certification nomination, not in the paper.
+
+#### ⚠️ The authorship condition, stated plainly
+
+TMLR's acceptance criteria say: *"If a paper fully is AI generated with little or no human
+involvement, then at least with current AI systems, it is unlikely to meet this criterion."*
+
+- [ ] **The writing must be substantively yours.** Assistance with verification, tables,
+      checking numbers against files and drafting structure is ordinary tool use; a paper
+      whose prose and argument are not authored by its authors is not. Plan the schedule so
+      the drafting is real writing rather than editing of generated text.
+
+#### TMLR submission requirements, read from the author guide 2026-12-03
+
+| requirement | detail |
+|---|---|
+| **Blinding** | **Double blind. The submission *and all supplementary material* must be anonymized.** |
+| Length | **No page limit.** Any length, "justified by its content"; unusually long papers (excluding appendices) risk reviewing delays |
+| Template | **TMLR LaTeX stylefile and template**, PDF only |
+| Appendix | Allowed, placed after the references. Reviewers read it at their discretion |
+| Supplementary | **Up to 100 MB, PDF or ZIP only**, anonymized, author-created. Explicitly encouraged for reproducibility, including data or code |
+| Licence | **CC BY 4.0 from submission through publication**; authors retain copyright |
+| Preprints | Allowed **at any time**, anonymous or named — see the condition below |
+| Profiles | **Every author needs a complete and active OpenReview profile**: affiliations, conflicts of interest, publication history |
+| Also required | Suggested action editors, plus reporting on human subjects/IRB, funding, competing interests, and any conflict not covered by institutional history. Not shown to reviewers until after the decision |
+| Broader impact | Required only if the work "carries a significant risk of harm". Assess and record the judgement rather than skipping it silently |
+| Decisions | Accept as is, accept with minor revisions, or reject, after an open-ended rebuttal, discussion and revision phase |
+
+#### Three consequences that change earlier parts of this plan
+
+- [ ] **Code ships as an anonymized supplementary ZIP, not a named repository link.** This
+      resolves the conflict with the public-repo requirement recorded for ISMB. Up to 100 MB
+      covers the scripts, the result JSON and the shard logs comfortably. Strip author and
+      institution names, remote URLs and anything identifying from the bundle before upload.
+- [ ] **No page limit means the full per-assay tables can go in.** The 246-cell table and the
+      named loss list do not have to be cut to nine pages; they can sit in the main body or
+      an appendix. For a paper whose argument *is* the accounting, showing all of it is
+      better than summarising it. Keep the main body tight anyway, since unusual length
+      invites review delays.
+- [ ] **Anonymize before posting any preprint under your own name**, or rather: post the
+      preprint whenever you like, but the TMLR PDF must not link to a version carrying your
+      names. The author guide is explicit: double blind "must be maintained by not linking to
+      another version that includes the authors' names." So no arXiv link, no named repo URL,
+      and no acknowledgements in the submitted PDF.
 
 ### The preprint, which is the thing that does not require waiting for anyone
 
@@ -361,8 +394,17 @@ against a re-run.
 | The exact pairwise kernel **more than doubles** the additive one-hot ceiling, 0.710 against 0.320 | `_kern.md` (kernel2) + `_small.md` (onehot) | ✅ ratio 2.22× — note it spans **two files** |
 | On TrpB4 the zero-shot prior with zero measurements beats every method given 96 **when they use additive one-hot** (0.100 against 0.072), but not with the pairwise kernel, where `ftmlde` reaches 0.174. Prior-beats-measurement reading **withdrawn** | `_small.md`, `_kern.md` | ✅ all three values |
 | Honestly charged directed evolution reaches **0.9717** `pct` at B = 96 on GB1, against 0.9995+ for model-based methods | `results/mlde_baselines_small.md` | ⚠️ **was wrong in `claim.md`** — see below |
-| What bounds the advantage: pool/budget, mutation order, model class — not variable-region size (−0.345 within the combinatorial tier, +0.024 among singles) | `results/crossover_decomposition.md` | ⏳ not yet re-verified |
-| The metric ranks model classes backwards for design | `results/precision_translation.md`, `RESEARCH_PLAN.md` Step 9.2 | ⏳ not yet re-verified |
+| What bounds the advantage: pool/budget, mutation order, model class — not variable-region size (−0.345 with position count within the combinatorial tier, −0.757 with pool-to-budget, +0.024 with position count among singles) | **`results/crossover_real.md`** (not `crossover_decomposition.md`, which answers the narrower positions-versus-library-size question) | ✅ regenerated |
+| **The metric inverts the ranking of model classes.** GB1, same data: additive scores global ρ **0.495** against precision@100 0.077, pairwise scores ρ 0.299 against precision@100 **0.227**. ρ ranks additive first, precision@100 ranks pairwise first | **`results/reward_precision.md`** (all four values), reproduced in `representation_precision.md`, `real_landscape_factorisation.md` and `his3_mlp.md`. **Not** `precision_translation.md` | ✅ all four values |
+
+**Two rows were mis-sourced and are corrected above.** `precision_translation.md` does not
+show that the metric ranks model classes backwards; it shows that reading in ρ makes the
+approach look dead while reading in precision@100 shows GB1 and TrpB4 clearing the bar, which
+is a claim about the *conclusion*, not about ranking model classes. The inversion claim comes
+from Step 9.2 and `reward_precision.md`. Likewise the −0.345 and +0.024 correlations live in
+`crossover_real.md`, not in `crossover_decomposition.md`. **Cite the file that holds the
+number, not the file about the topic** — that is how both of this project's unbacked figures
+got into committed documents.
 
 **⚠️ One unbacked figure found and corrected, 2026-12-03.** `claim.md` §A3.2 stated that
 honestly charged directed evolution "reaches 0.931 `pct` at B = 96 on GB1". That number
@@ -375,13 +417,24 @@ This is the **second** figure found in a committed document with no source in an
 file; the first was `PROJECT_REPORT.md`'s singles tier, dropped on 2026-12-02. Both were
 caught by checking values against backing files, not by reading.
 
-- [ ] **Verify the remaining two rows marked ⏳ before drafting.** Every number entering the
-      paper gets a row here with a tick.
-- [ ] **Name the exact cell for any ratio quoted as a range.** "One-hot beats embeddings
-      3–6×" is a range over selected cells, and at least one cell is 2.58× (GB1
-      `active-16r`, B = 1,536, 0.320 against 0.124). A range without its cells is the kind of
-      claim that gets a paper desk-rejected in review. Quote one named comparison, or give
-      the full table and the median.
+- [x] ~~Verify the remaining two rows.~~ **Done 2026-12-03. Every row in the table above is
+      now verified against the file that holds the number.** Two were mis-sourced and are
+      re-pointed; one was wrong and is corrected in `claim.md`.
+- [x] ~~Name the exact cell for any ratio quoted as a range.~~ **Done 2026-12-03, and the
+      claim had to change.** "One-hot beats PLM embeddings 3–6×" does not survive contact
+      with all 24 matched (landscape, method, budget) cells: **median 2.54×**, spread 0.05×
+      to 26×, and the 26× cell is 0.052 against 0.002, a small-denominator artefact. The
+      3–6× range was read off four favourable cells.
+
+      **The honest claim is a win rate: one-hot beats embeddings in 21 of 24 matched cells,
+      median 2.5×.** That is stronger than the range it replaces, because it covers every
+      cell rather than a chosen few, and it survives a reviewer recomputing it. `claim.md` is
+      corrected. Use the win rate in the paper and put the full 24-cell table in the
+      appendix, which TMLR's lack of a page limit makes free.
+- [ ] Apply the same treatment to **every other ratio in the paper**: report the win rate over
+      all matched cells plus a median, and flag small-denominator cells, rather than quoting
+      a range. `crossover_real.md` already marks small denominators with a dagger; keep that
+      convention.
 - [x] ~~**Flag that the 0.710-against-0.320 comparison spans two result files.**~~
       **Resolved 2026-12-03.** The two sweeps share **90** (landscape, method, feature,
       budget, seed) cells with **zero** value mismatches, identical seeds 0–4 and identical

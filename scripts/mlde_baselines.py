@@ -343,7 +343,14 @@ def grade(land, nom, reads, verified) -> dict:
 
 def main() -> None:
     rows = []
-    for name in LANDS:
+    # BD_REPORT_ONLY=1 rebuilds the markdown from the committed JSON without re-running a
+    # single fit. Added 2026-12-03 so the reporting fix to the `reads` columns could be
+    # applied to the committed documents without spending 80 fits to reproduce numbers that
+    # are already on disk and already verified against them.
+    if os.environ.get("BD_REPORT_ONLY") == "1":
+        rows = json.loads(OUT_JSON.read_text())
+        print(f"report-only: {len(rows)} rows from {OUT_JSON.relative_to(ROOT)}")
+    for name in ([] if os.environ.get("BD_REPORT_ONLY") == "1" else LANDS):
         t0 = time.time()
         land = get_landscape(name)
         feats = [f for f in ("emb", "onehot", "fact32", "kernel1", "kernel2")
@@ -381,8 +388,11 @@ def main() -> None:
     # ---------------- report
     Lx = ["# Published MLDE methods, re-priced at equal oracle reads", "",
           "Every method is handed the same hard budget of **distinct** oracle reads and "
-          "nominates 100 variants. `reads` is what it spent; `+100` marks a method whose "
-          "nominations are unmeasured, so delivering a protein costs 100 reads more. "
+          "nominates 100 variants. The `reads` columns give **total reads to deliver a "
+          "protein at that budget**: the reads spent measuring, plus 100 for a method whose "
+          "nominations are unmeasured and must still be confirmed. `random-screen` and "
+          "`directed-evolution` nominate variants they have already measured, so they pay "
+          "no confirmation cost and their reads equal their budget. "
           "`pct` is the fraction of the library its best nomination beats. "
           f"Mean of {len(SEEDS)} seeds.", "",
           "`directed-evolution` is charged for every neighbour it evaluates, which is the "
@@ -395,8 +405,9 @@ def main() -> None:
         feats = sorted({r["feature"] for r in sub}, reverse=True)
         Lx += [f"## {name}", "",
                "| method | features | " + " | ".join(f"B={b} pct" for b in BUDGETS)
-               + " | " + " | ".join(f"B={b} p@100" for b in BUDGETS) + " | reads |",
-               "|---|---|" + "---:|" * (2 * len(BUDGETS) + 1)]
+               + " | " + " | ".join(f"B={b} p@100" for b in BUDGETS)
+               + " | " + " | ".join(f"B={b} reads" for b in BUDGETS) + " |",
+               "|---|---|" + "---:|" * (3 * len(BUDGETS))]
         for mname, _ in METHODS:
             for feat in feats:
                 if (mname in MODEL_FREE) != (feat == "—"):
@@ -409,12 +420,18 @@ def main() -> None:
                                  if v else "—")
                     pcells.append(f"{np.mean([x['precision_at_100'] for x in v]):.3f}"
                                   if v else "—")
-                    if v:
-                        rd.append(np.mean([x["reads_with_confirmation"] for x in v]))
+                    # Reads are reported PER BUDGET. Averaging them across budgets, as this
+                    # printed until 2026-12-03, puts a meaningless number beside per-budget
+                    # columns: (96+384+1536)/3 = 672, and 672+100 = 772 for a method charged
+                    # the confirmation cost, where the true figure at B=1536 is 1,636. In a
+                    # paper whose argument is honest read accounting that is the worst
+                    # possible cell to get wrong.
+                    rd.append(f"{np.mean([x['reads_with_confirmation'] for x in v]):,.0f}"
+                              if v else "—")
                 if all(c == "—" for c in cells):
                     continue
                 Lx.append(f"| {mname} | {feat} | " + " | ".join(cells) + " | "
-                          + " | ".join(pcells) + f" | {np.mean(rd):,.0f} |")
+                          + " | ".join(pcells) + " | " + " | ".join(rd) + " |")
         Lx.append("")
     OUT_MD.write_text("\n".join(Lx) + "\n")
     print(f"\nwrote {OUT_MD.relative_to(ROOT)}")

@@ -167,8 +167,12 @@ def main() -> None:
                  and tier_ok(comp.get(r["assay"], {}).get("order_max", 99))]
         if len({r["assay"] for r in fixed}) < 2:
             continue
+        # Sort by variable-position count, then by assay name. The name breaks ties, which
+        # the bare L key did not: assays sharing an L came out in set-iteration order, so a
+        # re-run reordered table rows without changing a single value. A paper table has to
+        # be byte-stable against regeneration.
         assays = sorted({r["assay"] for r in fixed},
-                        key=lambda a: next(r["L"] for r in fixed if r["assay"] == a))
+                        key=lambda a: (next(r["L"] for r in fixed if r["assay"] == a), a))
         n_win = 0
         n_tot = 0
         T += [f"## Pool {pool_v:,} — {tier_name}: {len(assays)} assays", "",
