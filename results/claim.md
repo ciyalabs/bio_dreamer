@@ -266,8 +266,26 @@ is accepted. **Action: read the list on or after 7 Dec 2026 and pick the worksho
 biomolecular-design workshop is accepted, fall back to MLCB 2027 as primary** — which moves
 the deadline from February to roughly July and makes ICML 2027 irrelevant either way.
 
-Both chosen targets also accept work that is under review elsewhere or non-archival, so
-taking the ICLR workshop slot does not spend the MLCB PMLR option.
+~~Both chosen targets also accept work that is under review elsewhere or non-archival, so
+taking the ICLR workshop slot does not spend the MLCB PMLR option.~~
+
+**Corrected 2026-12-03, from the venue's own pages.** Two errors above.
+
+**There is no MLCB 2027.** `mlsb.io` now reads "MLCB & MLSB ARE JOINING FORCES", with MLCB
+and MLSB "coming together as one meeting" as **MLBio**, next edition **2027**. No dates,
+call or format rules are published; the site says they will be announced on the MLBio
+Google Group. The MLCB row above describes a venue that no longer exists in that form, and
+the ~July 2027 estimate is now unanchored. The audience also changes: a merged MLCB + MLSB
+room is half structural biology.
+
+**And the PMLR reasoning is wrong.** `mlcb.org/submit` states that the workshop accepts
+papers "that are under review or have been recently published in a conference or a journal"
+and that "**Such submissions are not eligible for publication in PMLR.**" Accepting such
+work is not the same as preserving its archival eligibility. The conclusion only survives
+because the workshop paper and the benchmark paper are **different papers**; routing any
+single paper through a workshop first would cost that paper the PMLR track. So the rule to
+follow is: **do not submit the benchmark paper anywhere before MLBio.** Preprints are
+explicitly permitted and carry no such penalty.
 
 ---
 
@@ -560,8 +578,17 @@ The published advantage did not shrink. It **grew**, and the ranking changed:
   96 *when they use additive one-hot* (0.100 against at best 0.072) — but not when
   they use the pairwise kernel, where `ftmlde` reaches 0.174. The prior-beats-
   measurement reading was a property of the weak regressor, and is withdrawn;
-- honestly charged directed evolution reaches 0.931 `pct` at B = 96 on GB1 — one 76-read
-  step and a bit — against the 0.99+ every model-based method reaches.
+- honestly charged directed evolution reaches ~~0.931~~ **0.9717** `pct` at B = 96 on GB1 — one
+  76-read step and a bit — against the 0.9995+ every model-based method reaches there.
+
+  *(Corrected 2026-12-03. The 0.931 figure was wrong in three ways at once and appears in no
+  backing file: it is `best_true` — a raw fitness value, not a percentile — on **TrpB4**, at
+  budgets 384 and 1,536. GB1's directed-evolution `pct_of_library` at B = 96 is **0.9717**
+  over 5 seeds in both `mlde_baselines_small.json` and `_kern.json`. The point the line makes
+  survives the correction, with a smaller gap: 0.9717 against 0.9995 for `mlde onehot` and
+  0.9997 for `ftmlde onehot`. This is the second figure found in a committed document with no
+  source in any result file; the first was `PROJECT_REPORT.md`'s singles tier. Both were
+  caught by checking values against their backing files rather than by review.)*
 
 So the field-level finding is not "published methods are worse than claimed". It is that
 **the published protocol is mispriced and leaves a large margin on the table**: it spends
