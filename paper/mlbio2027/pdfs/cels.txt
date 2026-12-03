@@ -1,0 +1,2166 @@
+Manuscript
+
+Click here to view linked References
+
+Title
+
+Evaluation of Machine Learning-Assisted Directed Evolution Across Diverse Combinatorial
+Landscapes
+Authors
+
+Francesca-Zhoufan Li1, Jason Yang2,6, Kadina E. Johnston1,4,6, Emre Gürsoy2,5, Yisong Yue3*,
+Frances H. Arnold1,2,7*
+1
+
+Division of Biology and Biological Engineering, California Institute of Technology,
+Pasadena, California 91125, United States
+2
+Division of Chemistry and Chemical Engineering, California Institute of Technology,
+Pasadena, California 91125, United States
+3
+Division of Engineering and Applied Sciences, California Institute of Technology,
+Pasadena, California 91125, United States
+4
+Present address: Merck & Co., Inc., South San Francisco, CA 94080
+5
+Present address: Department of Biosystems Science and Engineering, ETH Zürich,
+Schanzenstrasse 44, 4056 Basel
+6
+These authors contributed equally
+7
+Lead contact
+* Corresponding Authors:
+Frances H. Arnold, frances@cheme.caltech.edu
+Yisong Yue, yyue@caltech.edu
+
+0
+
+Summary
+Various machine learning-assisted directed evolution (MLDE) strategies have been shown to
+identify high-fitness protein variants more efficiently than typical directed evolution approaches.
+However, limited understanding of the factors influencing MLDE performance across diverse
+proteins has hindered optimal strategy selection for wet-lab campaigns. To address this, we
+systematically analyzed multiple MLDE strategies, including active learning and focused training
+using six distinct zero-shot predictors, across 16 diverse protein fitness landscapes. By quantifying
+landscape navigability with six attributes, we found that MLDE offers a greater advantage on
+landscapes which are more challenging for directed evolution, especially when focused training is
+combined with active learning. Despite varying levels of advantage across landscapes, focused
+training with zero-shot predictors leveraging distinct evolutionary, structural, and stability
+knowledge sources consistently outperforms random sampling for both binding interactions and
+enzyme activities. Our findings provide practical guidelines for selecting MLDE strategies for
+protein engineering. A record of this paper’s Transparent Peer Review process is included in the
+Supplemental Information.
+Keywords
+combinatorial mutagenesis, directed evolution, epistasis, fitness prediction, machine learning,
+protein engineering, zero-shot predictor
+
+1
+
+Introduction
+Engineered proteins are indispensable across myriad applications, serving as effective therapeutics
+to combat diseases, non-toxic agents to enhance crops, and green biocatalysts to synthesize
+chemicals.1 The development of such useful proteins often involves directed evolution (DE), a
+method for accumulating beneficial mutations using iterations of mutagenesis and functional
+assessment by selection or screening.2–4 DE is an empirical, greedy hill climbing process on a highdimensional fitness landscape that maps protein sequence to function (Figure 1a).5,6 Despite its
+widespread use, DE remains time-consuming and resource-intensive: screening is expensive, and
+multiple rounds of mutation and screening may be needed to generate the desired improvements.
+Fitness landscapes are more rugged and difficult to traverse when they are rich in epistatic, or nonadditive, effects of amino acid substitutions.7,8 Epistasis is often observed between mutations in
+close structural proximity9 and is enriched at binding surfaces or enzyme active sites, due to direct
+interactions between residues, substrates, and/or cofactors.8 Protein engineers frequently target
+mutations to these interacting sites to enhance a function, often using simultaneous site-saturation
+mutagenesis (SSM) to make libraries in which the targeted amino acids are mutated to many or all
+19 other possible amino acids.10 Combining the beneficial mutations found at these sites often
+reveals epistatic effects. For example, beneficial mutations in the context of the initial sequence
+may not be beneficial in combination with other mutations. Therefore, epistasis can pose a
+substantial challenge for DE.3
+Compared to DE, machine learning-assisted DE (MLDE) has shown promise for exploring a
+broader scope of sequence space and more effectively navigating epistatic landscapes.11–13 MLDE
+utilizes supervised ML models trained on sequence-fitness data to capture non-additive effects.
+The trained models can then be used to predict high-fitness variants across the entire landscape in
+a single evaluation round (MLDE)11,12,14 or iteratively in an active learning (ALDE) fashion.15–17
+The choice of the training set can greatly influence the performance of the ML models. One can
+randomly sample the full combinatorial space for training the model (MLDE) or alternatively do
+focused training (ftMLDE)12 by selectively sampling to avoid low-fitness variants. In the latter,
+the quality of the training set can be enriched with more-informative variants using zero-shot (ZS)
+predictors to reach high-fitness variants more effectively.12 ZS predictors estimate protein fitness
+without the need for experimental data: they are instead based on prior assumptions and leverage
+auxiliary information, such as protein stability, evolutionary data, or structural information.18–26
+Although ML in protein engineering has been demonstrated in different case studies,11,27–37 most
+MLDE11,15,16 and ftMLDE12 studies on epistatic landscapes have been benchmarked against a
+single dataset on the B1 domain of an immunoglobulin-binding protein G (GB1).38 Thus, two key
+issues persist: first, the effectiveness of different MLDE strategies on proteins with complex
+functions, such as enzymes, remains uncertain and, second, the principles that guide successful
+use of MLDE strategies across diverse protein properties are not understood. Furthermore, despite
+a growing array of ZS options,25 there is no definitive guideline for selecting predictors for a given
+application. This challenge is particularly pronounced for combinatorial epistatic landscapes.23,39
+Recent experimental studies40–45 provide a wealth of data on a broader array of protein fitness
+landscapes, enabling us to start establishing best practices and generalizable guidelines for
+
+2
+
+practitioners working with various proteins. To contextualize the benefits of MLDE, ALDE, and
+focused training, we conducted a comprehensive study of 16 diverse combinatorial protein fitness
+landscapes. They span six protein systems and two function types (protein binding and enzyme
+activity). Consisting of variants that are simultaneously mutated at three or four residues, these
+landscapes vary in landscape attributes (Box 1), such as statistical measures (including the number
+of active variants and fitness distribution properties) as well as ruggedness (a measure of the
+prevalence of fitness interactions among variants,46 including pairwise epistasis and the number of
+local optima). This study focuses on two questions using comprehensive computational analyses:
+(1) When do MLDE, multiple rounds (such as in ALDE), and focused training (ft) offer an
+advantage compared to DE? (2) How can we best select and utilize the ZS predictor(s) for focused
+training?
+Results
+Overview of landscapes
+For this study, we selected 16 experimental combinatorial landscapes covering a range of binding
+interactions and enzyme activities (Tables 1 and S1; Box 1; Methods).38,41–45 All landscapes feature
+mutations at binding interaction points, in active sites, or at positions previously shown to
+modulate fitness, all of which are often targeted for engineering tasks (Figure 1c). For binding, we
+examined two three-site bacterial toxin-antitoxin ParD-ParE landscapes41 and the GB1 landscape
+for immunoglobulin binding.38 For enzyme activity, we analyzed a three-site dihydrofolate
+reductase (DHFR) landscape,42 a three-site T7 RNA polymerase landscape,43,44 a four-site TEV
+protease landscape,43,44 and ten three- or four-site landscapes of the thermostable β-subunit of
+tryptophan synthase (TrpB).45
+We first characterized the landscapes to provide interpretation for further evaluations. To minimize
+the misalignment between theoretical landscape modeling and experimental applications, we
+selected two groups of empirical and interpretable attributes derived directly from the datasets: (1)
+fitness statistics (which do not incorporate sequence information) and (2) landscape ruggedness
+(which involves mapping sequences to fitness) (Figure 1a; Box 1; Methods).47–54 We used the
+following statistics to indirectly infer the complexity of the fitness landscape: the percentage of
+active variants, the fitness value corresponding to the Cauchy peak location, the kurtosis of the
+fitness distribution (“tailedness”), and the number of kernel density estimation (KDE) peaks
+(Methods). The Cauchy distribution is known for its heavy tails. We sought to use the fitness
+corresponding to its peak location as a landscape attribute to capture the majority of the variant
+finesses. KDE is a non-parametric method for estimating the probability density function of fitness
+distribution. KDE does not assume any specific underlying distribution for fitness and is useful for
+smoothing out noise. We reasoned that the number of KDE peaks, reflecting the distribution
+modalities of fitness, could serve as a proxy for the underlying landscape navigability, which
+impacts the outcome of DE.
+To quantify ruggedness, which poses navigation challenges for DE,48,50 we included the number
+of local optima and the percentage of pairwise non-magnitude epistasis (Figure 1a). We defined a
+local optimum as a variant that possesses higher fitness than all its active neighbors differing by a
+single amino acid substitution (Methods).42,45,47,48,50 Recent studies have also highlighted the
+impact of epistasis on DE3,45 and emphasized that the majority of epistasis is pairwise.55 Thus, we
+
+3
+
+also included the amount of non-magnitude pairwise epistasis (challenging for DE to navigate) as
+a relevant landscape attribute (Methods).
+All MLDE strategies consistently outperform DE, particularly as landscape navigability
+decreases
+We first assessed how landscape attributes influence the efficacy of protein engineering strategies.
+Specifically, we evaluated the outcomes of a protein engineering campaign using two metrics: (1)
+“average maximum fitness achieved,” which is the fitness of the final variant achieved by each
+method on average and (2) “fraction reaching the global optimum”, which measures how
+frequently the true maximum fitness is reached. We explored these measures across MLDE,
+ALDE, focused training, and three different DE strategies (Box 1). The DE strategies are
+“recomb”, a recombination of the best SSM variant at each site (𝑛𝑡𝑜𝑡𝑎𝑙 = 19 × 𝑛𝑠𝑖𝑡𝑒 + 2 variants
+over 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 rounds); “single-step”, an iterative process starting from any site with subsequent
+variants built on the best variant found (𝑛𝑡𝑜𝑡𝑎𝑙 = 19 × 𝑛𝑠𝑖𝑡𝑒 + 1 variants over 𝑛𝑟𝑜𝑢𝑛𝑑 = 𝑛𝑠𝑖𝑡𝑒
+rounds); and “top96 recomb”, where SSM is performed at each position, all substitution
+combinations are calculated based on additive recombination, and the top 96 variants are selected
+(𝑛𝑡𝑜𝑡𝑎𝑙 = 19 × 𝑛𝑠𝑖𝑡𝑒 + 97 variants over 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 rounds, where 96 is the number of wells in
+plates commonly used for screening; Figure 1b; Box 1; Methods).11,12,45 MLDE and ftMLDE
+trained an ensemble of models, employing either random or ZS predictor-guided training sample
+selection. The trained models were then used to predict fitness for all variants, where the top 96
+predicted variants were then used for evaluation (Figure 1b; Box 1; Methods).12 ALDE divided
+the total sample size equally into multiple rounds (𝑛𝑟𝑜𝑢𝑛𝑑 = 2, 3, 𝑜𝑟 4), with each round of
+sampling guided by the acquisition function (Figure 1b; Box 1; Methods).17 Similar to how
+ftMLDE improved upon MLDE,12 ftALDE used ZS predictors to select a more informative initial
+training set, instead of the random sampling used in ALDE.
+Considering the variability in throughput and expense of experimental screens, we explored a
+range of total number of unique variants screened (𝑛𝑡𝑜𝑡𝑎𝑙 ), from 120 to 2,016 samples (Figure 2a;
+Table S2). On average across landscapes, MLDE (dashed light blue line) required 48 training
+samples (𝑛𝑡𝑜𝑡𝑎𝑙 = 144) to outperform recomb DE and 96 (𝑛𝑡𝑜𝑡𝑎𝑙 = 192) to surpass single-step DE
+for both metrics. It took 96 training samples (𝑛𝑡𝑜𝑡𝑎𝑙 = 192) for MLDE to match the average
+maximum fitness and 384 (𝑛𝑡𝑜𝑡𝑎𝑙 = 480) to achieve a comparable fraction reaching the global
+optimum to the most competitive DE strategy, “top96 recomb”. By incorporating various ZS
+predictors, ftMLDE (solid dark blue line) consistently outperformed MLDE with random sampling
+(showing a 4–12% improvement in average maximum fitness achieved for up to 960 training
+samples (𝑛𝑡𝑜𝑡𝑎𝑙 = 1,056) and a 9–77% improvement in fraction reaching the global optimum across
+all training sample sizes; Table S3); ftMLDE achieved the same levels of average maximum fitness
+and global optimum fraction as MLDE but with fewer training samples required (Figure 2a). These
+results suggest that MLDE can identify high-fitness variants more effectively than DE, and its
+performance improves with more training data. Focused training with ZS predictors can further
+improve performance compared to MLDE with random sampling.
+Next, we compared ALDE (MLDE with multiple rounds of training and testing guided by the
+acquisition function)17 to MLDE (a single round of training and testing, equivalent to two rounds)
+with the same total number of variants screened. With two rounds, ALDE (dotted bright yellow
+line) began to outperform MLDE (dashed light blue line) after 480 total samples for average
+
+4
+
+maximum fitness achieved and 288 total samples for fraction reaching the global optimum but did
+not outperform ftMLDE (solid dark blue line) until 1,056 samples for both metrics. With four
+rounds, ALDE (dotted light brown line) matched or exceeded ftMLDE performance. With focused
+training, ftALDE matched or surpassed ftMLDE with the same number of rounds (𝑛𝑟𝑜𝑢𝑛𝑑 = 2)
+and showed further improvement with additional rounds (ftALDE x 3 and ftALDE x 4; Figure 2a).
+However, for libraries with fewer than 1% active variants, even four rounds of ALDE (without
+focused training) consistently underperformed compared to ftMLDE (Figure S1). Our
+observations underscore the utility of focused training using ZS predictors here, enabling MLDE
+to match multi-round ALDE performance and offering further improvement to ALDE.
+Given the large standard deviations in the performance of different approaches across landscapes,
+we first validated our comparisons using the Elo rating system, a method widely used in model
+benchmarking and competitive games (Figure S2; Methods).56,57 We then examined how each
+approach performed on individual landscapes and found that some landscapes exhibited more
+pronounced improvements than others (Figure 2b and Figures S3–S5). We quantified the
+improvements of ML strategies over single-step DE and found that ML strategies offered a greater
+advantage on landscapes which were more challenging for DE to navigate. To better understand
+when DE struggled, we calculated six different attributes to provide insights into landscape
+navigability (Figure 2c; Methods). Specifically, the mean maximum fitness achieved by DE
+correlated positively with the fraction of active variants (Spearman’s ρ = 0.50) and the fitness
+distribution’s Cauchy peak location (Spearman’s ρ = 0.70), indicating improving navigability by
+DE (Table S4). Consequently, the improvements resulted from all ML methods were anticorrelated with percent active (Figure 2c–i) and Cauchy peak location (Figure 2c–iv). Greater
+kurtosis (tailedness) and number of KDE peaks of the fitness distribution hindered DE navigability
+(Spearman’s ρ = -0.82 and -0.80 respectively; Table S4). ML methods thus improved performance
+most substantially for landscapes with high tailedness and more KDE peaks (Figures 2c–v and vi).
+Similarly, increased landscape ruggedness decreased DE navigability, yielding greater benefit of
+using ML methods over DE for such landscapes. DE navigability was anti-correlated with the
+fraction of local optima and the fraction of non-magnitude epistasis (Spearman’s ρ = -0.76 and 0.73 respectively; Table S4), and thus the net improvement of ML methods over DE was positively
+correlated with both more local optima (Figure 2c–ii) and more non-magnitude epistasis (Figure
+2c–iii). Indeed, ftMLDE demonstrated the most substantial performance improvements (3.5-fold)
+for one of the least navigable landscapes (TrpB3E; Table S5). The performance improvements
+from different rounds of ALDE and ftALDE were also correlated with landscape navigability
+defined by the six attributes (Figure S6; Tables S4 and S5).
+ZS predictors provide orthogonal priors on protein fitness that improve focused training
+performance
+Next, we sought to understand the effectiveness of different ZS predictors for fitness prediction
+and their ability to improve ftMLDE and ftALDE performance across landscapes. ZS predictors
+could be useful for (1) effectively ranking variants to sample the fittest mutants (measured by
+Spearman’s correlation, Methods) and (2) classifying active/inactive variants to avoid sampling
+non-viable variants, especially in landscapes dominated by inactive variants (measured by
+active/inactive accuracy ROC-AUC, Methods). To evaluate the effectiveness and limitations of
+various ZS predictors under different assumptions and priors, we selected six distinct predictors
+across two axes: calculation vs. learning-based and sequence vs. structure-based. These predictors
+
+5
+
+are Hamming distances, EVmutation, ESM-2, ESM-IF, CoVES, and Triad (Figure 3a;
+Methods).18–22,58 To differentiate our work from comprehensive ZS predictor benchmarks that are
+largely limited to measuring the effects of single amino acid substitutions,25 we emphasized their
+utilities for focused training applications in epistatic landscapes.
+As a baseline, we used the Hamming distance as a ZS predictor, which counts the number of amino
+acid substitutions from the parent, a variant already exhibiting some activity. By setting a
+Hamming distance threshold, we essentially confined the sampling space to the vicinity of the
+parent to enrich the training set with more viable variants on average, since most mutations are
+deleterious.5 Indeed, we observed that the Hamming distance (indicated in blue) showed a weak
+correlation with fitness ranking (Figure 3b–i) and classified active/inactive variants better than
+random (Figure 3b–ii) as a ZS predictor. Notably, Hamming distance relied on the parent defined
+by the authors of each landscape, rather than a randomly sampled active variant as in the DE
+simulations. Since these landscapes were designed to have variant activity levels both higher and
+lower than the parent, the parent and its neighboring variants were likely to be more fit and active
+than those around a randomly selected active variant (Figure S7). Although the landscape parent
+was one of the most active variants, contributing to strong Hamming distance performance,
+Hamming distance still outperformed random predictions in fitness ranking (Figure S8) and
+active/inactive classification (Figure S9) on average, when different active variants were used as
+the parent. In the focused training setting, Hamming distance-guided training set sampling
+outperformed random selection, improving both the average maximum fitness achieved across all
+total sample sizes (Figure 3e–i) and fraction reaching the global optimum, up to total sample sizes
+of 1,056 for ftMLDE (Figure 3e–ii) and 480 for ftALDE (Figure S10).
+Various ZS predictors can incorporate implicit evolutionary conservation based on the distribution
+of naturally occurring sequences. The EVmutation score predicts the fitness effect of a given set
+of substitutions based on conservation and evolutionary couplings through multiple-sequence
+alignment (MSA).18,59 We observed that EVmutation (indicated in green) outperformed the
+Hamming distance for both ranking fitness values (Figure 3b–i) and classifying active/inactive
+variants (Figure 3b–ii). Moreover, it was one of the best ZS predictors for focused training across
+all sample sizes on both metrics (Figure 3e). Similarly, protein language models (PLMs) can
+capture these evolutionary conservations by learning to predict the original identity of masked or
+corrupted amino acids.60,26,61–65 The likelihood of filling such amino acids can be thought of as a
+predictor for different amino acid substitutions given the sequence context.19 The ESM-2 score
+(Evolutionary Scale Modeling,26 indicated in purple) from one of such state-of-the-art PLMs
+performed similarly to EVmutation as a ZS predictor for both fitness ranking (Figure 3b–i) and
+active/inactive classification (Figure 3b–ii). It also did not further improve upon EVmutation in
+the focused training setting (Figure 3e).
+Incorporating structural context can also be useful for ZS predictions. ESM-IF (ESM inversefolding, indicated in yellow) is an inverse-folding model trained to predict a protein sequence from
+its backbone atom coordinates, where effects of substituting amino acids can be approximated with
+the likelihoods of each possible sequence for this reconstruction task.20 We observed that ESM-IF
+was one of the best ZS predictors for fitness ranking (Figure 3b–i) and active/inactive classification
+(Figure 3b-ii), alongside EVmutation and ESM-2. In the focused training setting, ESM-IF score
+did offer a consistent advantage over the sequence-only ESM-2, but only offered a slight advantage
+
+6
+
+over EVmutation at either low or high number of samples (i.e., 𝑛𝑡𝑜𝑡𝑎𝑙 =120, 144, 1,056, and 2,016,
+Figure 3e). CoVES (Combinatorial Variant Effects from Structure, indicated in brown) learns to
+predict a masked amino acid identity from its surrounding atomic-level structural
+microenvironments but does not account for epistasis.21 Compared to ESM-IF, we observed that
+CoVES was a slightly less effective ZS predictor for fitness estimation (Figure 3b) and in the
+focused training setting (Figure 3e), but it was still one of the most effective predictors for
+improving over random sampling.
+An alternative local structure-based ZS score utilizes physics-informed stability calculations.
+Stability is an important prior for protein function, as an unfolded or misfolded protein is less likely
+to be functional.12,22 The Triad score estimates mutant stability by calculating the change in its free
+energy of folding relative to the parent (ΔΔGf) using a Rosetta energy function.12,58 While Triad
+(indicated in orange) was the weakest predictor for variant fitness ranking (Figure 3b–i), it
+classified active/inactive variants fairly well (Figure 3b–ii) as a ZS predictor. Triad-guided training
+set sampling outperformed random selection in the ftMLDE setting, up to a total sample size of
+1,056 for both metrics (Figure 3e). In the ftALDE setting, it outperformed random selection up to
+a total sample size of 576 for average maximum fitness and 384 for the fraction reaching the global
+optimum (Figure S10). The relative differences between ZS predictors in focused training
+remained consistent across different rounds of ftALDE. However, in libraries with fewer than 1%
+active variants, these differences were minimized, and all ZS-guided focused training approaches
+showed a substantial advantage over random sampling (Figures S11–S12).
+To facilitate ZS predictor selection and ensembling, we first examined how the fitness ranking
+performance of ZS predictors correlated with the depth of multiple sequence alignments (MSAs)
+(Figure 3c; Table S6; Methods). We found that the performance of the physics-based Triad and
+the structure-only CoVES did not correlate with MSA depth, confirming their independence from
+evolutionary data. In contrast, the three sequence-based predictors, Hamming distance,
+EVmutation, and ESM-2 did show correlation with MSA depth. Despite being a hybrid sequencestructure model, ESM-IF captured evolutionary information to a similar extent as EVmutation,
+likely because over 99% of its structures were predicted from similar sequence databases (the
+UniRef family).20
+We then investigated the relationship between different ZS predictors using pairwise correlations
+(Figure 3d; Methods).66,67 Within each modality, sequence-based (Hamming distance,
+EVmutation, and ESM-2) or structure-based (CoVES and Triad), all ZS predictors exhibited at
+least a 0.5 Spearman’s correlation with each other. ESM-2 and EVmutation showed the strongest
+correlation (Spearman’s ρ = 0.78), suggesting PLMs like ESM -2 may capture similar
+coevolutionary information as MSAs used by EVmutation.26,68,69 ESM-IF showed similar
+correlations with both the structure-only CoVES (Spearman’s ρ = 0.62) and the sequence-only
+ESM-2 (Spearman’s ρ = 0.62) and EVmutation (Spearman’s ρ = 0.63). Despite being distinct
+approaches, all four learning-based predictors captured related information. However, Triad had
+only moderate correlations with the other two structure-based predictors (Spearman’s ρ = 0.5) and
+weak correlations with the three sequence-based predictors (Spearman’s ρ < 0.4). Hamming
+distance showed moderate correlations with ESM-2 and EVmutation (Spearman’s ρ = 0.6 and 0.5,
+respectively) but it was weakly correlated with the structurally inclined predictors (Spearman’s ρ
+< 0.4). This underscores the orthogonality between learning-based models, a naive protein
+
+7
+
+engineering prior, and a physics-based approach. Thus, we hypothesized that ensembling
+orthogonal ZS predictors may further enhance focused training by synergizing complementary
+information sources.
+We evaluated whether ensembling Hamming distance with other ZS predictors enhanced focused
+training performance compared to each predictor alone. Prefiltering with a Hamming distance (by
+restricting variants to those within two amino acid substitutions of the parent sequence) boosted
+focused training performance from each ZS predictor up to 192 total samples (left vertical gray
+line in Figure S13). This benefit extended to 480 total samples for ESM-2 and ESM-IF (right
+vertical gray line in Figure S13) and continued to 1,056 for EVmutation for both average max
+fitness achieved (Figure 3e–i) and fraction reaching the global optimum (Figure 3e–ii). However,
+the benefits diminished beyond a total sample size of 480, due to this pre-constrained sampling
+space. In contrast, ZS ensembles with Triad did not show substantial improvement (Figures S14–
+S15). This suggests that, despite its orthogonal information, the physics-based Triad predictor
+offered no further benefit to focused training performance. Similarly, naively ensembling the two
+top-performing predictors, ESM-IF and EVmutation, yielded no additional improvements nor did
+naive ensembling of other high-performing but orthogonal predictors (i.e., CoVES with
+EVmutation or with ESM-2, Figures S14–S15). Elo ratings for ZS predictors and ensembles, along
+with individual landscape analysis, validated the advantage of ZS-guided focused training and the
+additional benefit of combining Hamming distance with other informative ZS predictors,
+especially for low total sample numbers (e.g., 𝑛𝑡𝑜𝑡𝑎𝑙 ≤ 480, Figures S16–S22; Methods).
+Landscape and functional attributes affect ZS predictability
+We next examined how ZS predictability differed across landscapes, specifically comparing those
+measuring binding interactions vs. enzyme activities (Figure 4a). All six ZS predictors ranked
+fitness values substantially better for binding interactions than for enzyme activity (Figure 4a–i),
+with Triad showing a statistically significant difference (p-value = 0.001, Table S7). The structurebased predictors (CoVES and Triad) were better at classifying active/inactive variants for binding
+datasets than for enzymatic ones, while the sequence-based predictors (Hamming distance,
+EVmutation, and ESM-2) performed better for the enzyme activity datasets. Hamming distance
+showed a statistically significant difference in the context of classification (p-value = 0.042, Figure
+4a–ii; Table S7). However, the differences between binding interactions and enzyme activities
+were no longer statistically significant for any ZS predictors in the focused training setting across
+different ML strategies (Figure 4b; Tables S8–S9).
+For 10 out of the 12 landscapes, all six ZS predictors successfully focused the training set to be
+more informative than random sampling, leading to improved ftMLDE performance for both
+metrics (Figure 4b). Harder-to-navigate landscapes and the libraries with fewer than 1% active
+variants benefited more from focused training, provided the ZS predictor for active/inactive variant
+classification was better than random (ROC-AUC > 0.5, Figures 4, S23, and S29). TrpB3E
+(indicated in gray), one of the hardest-to-navigate landscapes (Figure 2c) with one of the lowest
+but still above-random active/inactive variant classification ROC-AUC (Figure 4a–ii), gained the
+most from all ZS predictors compared to randomly sampled MLDE training sets for both
+performance metrics (Figure 4b). Similar improvements in hard-to-navigate landscapes were
+consistently observed when comparing ftALDE with ALDE in the same round, and when
+
+8
+
+considering different total sample sizes for each of the focused training approaches (Figures S24–
+S28).
+A falsely biased training set could negatively impact focused training performance. For DHFR
+(dihydrofolate reductase, indicated in blue), the structure-based predictions, Triad ΔΔGf and
+CoVES, performed poorly, with worse-than-random active/inactive classification (Figure 4a–ii,
+dashed gray line) and harmed ftMLDE performance for both metrics (Figure 4b).
+Discussion
+Our findings confirmed that all the MLDE strategies tested exceeded or at least matched DE
+performance across 16 protein fitness landscapes, with the advantages becoming more pronounced
+as landscape attributes posed greater obstacles for DE (e.g., fewer active variants and more local
+optima). Using ZS predictors, which leverage various prior knowledge, enriched training sets in
+focused training enable further performance improvements. Overall, this computational study
+suggests that MLDE strategies are highly generalizable and can unlock better protein engineering
+outcomes than DE, and we present key considerations for the effective deployment of these
+approaches. We expect that these findings will encourage and facilitate the adoption of MLassisted directed evolution for efficient protein engineering.
+We note that making an equitable comparison of traditional DE methods and ML strategies is
+challenging. Iterative SSM-based DE methods inherently have a limited search space. The
+recombination methods we assessed only combined variants that contained single amino acid
+substitutions relative to the starting sequence. Single-step DE requires more rounds of engineering
+as the number of targeted sites increases, slowing the process. Furthermore, while we evaluated
+DE using the unique variants, in practice, ensuring adequate coverage of the variant space (e.g.,
+95%) typically requires close to three-fold oversampling (Figures S3–S4; Methods).70 In contrast,
+ML-assisted methods can explore a broader sequence space and continue to improve with more
+data, but they often rely on require direct synthesis of predicted variants or designed libraries.
+As a general recommendation for the implementation of ML strategies to guide protein engineering
+objectives, we introduce a decision-making process for selecting a campaign strategy (Figure 5).
+The first step is to assess whether the landscape is hard to navigate. This typically involves a low
+percentage of active variants and high percentage of pairwise non-magnitude epistasis, which can
+be inferred from prior knowledge (e.g., the percentage of active variants from single-site SSM
+experiments) or from the structural proximity of residues of interest to functional (binding or
+active) sites and to each other. We observed a weak negative correlation (Spearman’s ρ = -0.34,
+Table S10) between the percentage of pairwise non-magnitude epistasis (where higher values
+indicate harder-to-navigate landscapes) and the average pairwise C-alpha distance of substituted
+residues (the smaller the distance, the closer the central carbon atoms of the two amino acids at the
+targeted sites, Methods). Next, determine whether there is a “good-enough” ZS prior–a ZS
+predictor that can classify active/inactive variants better than random, for example an evolutionarybased predictor when deep MSAs are available and fitness corresponds to largely native activity.
+Meanwhile, assess whether the number of total variants is low or evolvability is low (e.g., the
+protein cannot tolerate multiple mutations at once). For hard-to-navigate landscapes without prior
+information but low 𝑛𝑡𝑜𝑡𝑎𝑙 , using a Hamming distance threshold of two (i.e., constructing doublesite libraries) can effectively enrich informed variant sampling for the training sets. Additionally,
+
+9
+
+ZS predictor classification performance on single-site libraries can help identify predictors that
+may fail on larger combinatorial libraries (Figures S29–S30; Table S11). For example, CoVES
+and Triad performed worse than random in classifying active/inactive variants for DHFR single
+amino acid substitutions (Figure S29) and they also classified the full DHFR landscape worse than
+random (Figure 4a–i), which ultimately ablated the benefit of focused training (Figure 4a–ii).
+Finally, consider whether the search space is large (e.g., four-site libraries) and whether the
+screening budget allows for multiple rounds. A decision tree is provided to assist users in selecting
+the appropriate strategy (Figure 5).
+Following this decision tree (Figure 5), we mimicked a prospective decision-making process to
+select an ML strategy and ZS for a given landscape. For a total of 480 unique variants screened,
+we would reach 0.93 ± 0.15 average maximum fitness and 0.75 ± 0.42 fraction reaching the global
+optimal, averaged across all 16 landscapes (Table S12; Methods). For a total of 2016 unique
+variants screened, we would reach 0.97 ± 0.12 and 0.85 ± 0.32, respectively (Table S13; Methods).
+Although our analyses provide valuable insights about strategy selection, most decisions in this
+tree were retrospective in nature and may not fully capture campaign-specific nuances. The real
+test of generalization lies in applying these approaches to a broader range of landscapes and,
+ultimately, to real-world DE campaigns.
+We focused this study on combinatorial landscapes typically generated using SSM, which are often
+enriched in epistasis and present challenges for DE. In contrast, random mutations spread across a
+protein generally exhibit little epistasis, and thus beneficial mutations can often be combined to
+generate variants with higher fitness with great success using laboratory methods such as staggered
+extension process (StEP) recombination.72,73 Hence, we expect simple additive models to be
+competitive with more complicated frameworks. Hamming distance has been demonstrated to
+have a weak correlation with variant fitness in this context.23 Similarly, the ZS predictor
+benchmark has also been performed predominantly on datasets with random mutations spread
+across a protein.25 We expect our conclusions would generalize to other few-site studies and
+alternative active-learning frameworks.74 However, identifying critical target sites in an entirely
+new system remains a challenge; identification could benefit from computational tools but often
+requires some initial experimental screening.
+We also evaluated several additional design choices for ML strategies that had a more limited
+impact on MLDE performance. First, we explored more informative ways to represent protein
+sequences compared to a categorical encoding (one-hot, which has no learned information and
+treats all amino acids equally). Learned representations from PLMs (e.g., frozen ESM-2
+embeddings) showed minimal to no improvement over one-hot encoding for landscapes with at
+least 1% active variants (Figure S31), including in the focused training setting (Figure S32).
+However, they did exhibit improvements for landscapes with fewer than 1% active variants (Figure
+S33). While not as beneficial as focused training (Figure S11), learned representations may still
+enhance performance for particularly challenging landscapes when combined with focused
+training (Figure S34). To leverage learned representations beyond frozen embeddings and assess
+the impact of focused training on fine-tuning, we fine-tuned ESM-2 with either randomly sampled
+or ZS-guided variants. To mitigate overfitting risks,61 we adopted Low Rank Adaptation (LoRA),
+a parameter-efficient approach effective on diverse, non-combinatorial datasets.75 While LoRA
+fine-tuning with randomly sampled variants failed to outperform MLDE, focused training-based
+
+10
+
+fine-tuning outperformed both fine-tuning and MLDE with randomly sampled variants (Figure
+S35). For challenging landscapes with fewer than 1% active variants, focused training-based finetuning was among the most effective strategies, alongside ftMLDE and ftALDE (Figure S36).
+More advanced strategies like meta-transfer learning or learning to rank could further enhance
+performance, especially with limited training data.76 Additionally, we used boosting models to
+facilitate a direct comparison between MLDE and ALDE. Different model choices and ensembles,
+such as ridge regression for MLDE or deep neural network ensembles for ALDE (Figures S37–
+S38), or hyperparameter tuning, could offer further improvements. Meanwhile, upper confidence
+bound and Thompson sampling acquisition functions performed similarly to the greedy acquisition
+function for ALDE (Figures S39–S40). For MLDE, we used top 96 variants for evaluation across
+all training sizes. However, different splits between training and testing variants could be explored
+to achieve more optimal outcomes given a fixed total number of variants. We provide a codebase,
+SSMuLA (Site-Saturation Mutagenesis Landscape Assistant), which includes options for these
+granular design choices. While MLDE and ALDE can be run on CPUs, fine-tuning is much more
+computationally expensive and less feasible without GPUs. ZS predictions vary in runtime,
+ranging from seconds to a few hours (Methods). The computational cost scales linearly with
+number of rounds or number of samples for training and exponentially with number of sites for
+evaluation. For larger search spaces, more efficient methods such as generative modeling may be
+necessary to reduce computational overhead and accelerate exploration.
+While we streamlined focused training design choices, we also identified areas for improvement.
+Based on testing individual ZS predictors across different thresholds of the original search space,
+we set the ZS-focused library threshold to the top 12.5%, ranked by ZS scores, across all
+landscapes (Figure S41). We then naively ensembled ZS predictors to demonstrate the benefits of
+combining orthogonal priors (Methods). The current Hamming distance ensembled ZS-focused
+libraries inherently had a size cutoff (i.e., 12.5% of a double-site library on a four-site landscape
+is 300). More sophisticated approaches, such as MODIFY,77 which balance ZS selection with
+training set diversity and manage the exploration-exploitation trade-off, may offer a more
+comprehensive and autonomous method for selecting and ensembling ZS predictors.
+There are also signs that ZS predictors are intrinsically limited for certain prediction tasks. For
+instance, the enabling K227 substitution in TrpB, which enables high-fitness variants under
+engineering conditions but is nearly undetectable in natural sequences, might not be adequately
+captured by EVmutation.45 Additionally, the performance of different ZS predictors varied even
+within the same protein, as observed in TrpB across different landscapes. This indicates that while
+natural evolutionary information can be predictive, it may fall short in capturing evolution in the
+laboratory. Furthermore, all the enzyme systems we studied primarily involved native or nearnative functions, with a majority being TrpB landscapes. When applied to non-native functions,
+we expect that the usefulness of evolutionary-based ZS predictors will decrease, perhaps
+considerably so. Enzyme activities involve intricate catalytic mechanisms, including substrate
+recognition, transition state stabilization, and conformational changes.78 Some of the enzymes
+surveyed also involve multi-step reactions.79 These complexities make enzyme activities
+inherently more challenging to predict than binding interactions, which are often dominated by
+non-covalent intermolecular interactions. In the case of the TEV and T7 landscapes, none of the
+ZS predictors consistently improved focused training performance from random sampling,
+suggesting room for the development of new ZS predictors.
+
+11
+
+We selected ZS predictors to cover diverse modalities and methodologies, rather than focusing on
+exhaustiveness or the latest models. Benchmarks such as ProteinGym have evaluated a wealth of
+models, and new ZS predictors continue to emerge rapidly.25 Future work could explore hybrid
+and novel approaches. For example, TranceptEVE integrates family-specific alignments with a
+family-agnostic PLM,80 and ProSST and SaProt incorporate structural features distinct from
+inverse folding models that learn sequence distributions conditional on an input structure.81,82 Even
+within a single category like PLM-based ZS predictors, differences in architecture and
+methodology exist. Unlike ESM-2, which uses masked language modeling objective,26 ProGen
+uses an autoregressive approach to predict amino acids sequentially,83 while PoET employs
+retrieval-augmented language modeling to incorporate external contextual information.84 These
+distinctions may affect performances, warranting further investigation to determine their relative
+advantages in different contexts.
+In summary, our study lays the groundwork for a ML-assisted protein engineering framework
+leveraging the strengths of multiple ML approaches, including MLDE, ftMLDE, ALDE, and,
+introduced here, ftALDE. With our growing ability to read85,86 and write sequences,87 along with
+improved tools for constructing libraries,88 we believe our findings will demystify the application
+of ML-based DE strategies and encourage their broader adoption in protein engineering.
+Resource availability
+Lead contact
+Further information and requests for resources should be directed to and will be fulfilled by the
+lead contact, Frances H. Arnold (frances@cheme.caltech.edu).
+Materials availability
+Not applicable to this study.
+Data and code availability
+All data and results that support this study are deposited at
+https://doi.org/10.5281/zenodo.13910505.
+All code is available at https://github.com/fhalab/SSMuLA and
+https://github.com/fhalab/alde4ssmula. DOIs are listed in the key resources table.
+Any additional information required to reanalyze the data reported in this paper is available from
+the lead contact upon request.
+Acknowledgments
+The authors thank Sabine Brinkmann-Chen, Tanvi Ganapathy, Ariane Mora, Chenghao Liu,
+Yueming Long, Julia Reisenbauer, Casey Ritts, Kathleen Sicinski, Bruce Wittmann, Kevin Yang,
+and the other members of the Arnold Lab for critical reading and discussion of the manuscript,
+Andrei Papkou, Vikram Sundar, and Boqiang Tu for dataset discussion, Thomas Hopf and Aviv
+Spinner for assistance with EVmutation implementation, and Steve Mayo and Paul Chang for
+assistance with Triad documentation.
+
+12
+
+This work was supported by the NSF Division of Chemical, Bioengineering, Environmental and
+Transport Systems (CBET 1937902) and Amgen Chem-Bio-Engineering Award (CBEA
+AMGEN.ARNOLD22). F.Z.L. and J.Y. were partially supported by the National Science
+Foundation Graduate Research Fellowship and F.Z.L. was partially supported by Amazon
+AI4Science Fellowship at Caltech.
+Author contributions
+F.Z.L., conceptualization, data curation, formal analysis, investigation, methodology, software,
+visualization, writing – original draft, writing – review & editing
+J.Y., conceptualization, methodology, software, writing - review & editing
+K.E.J., conceptualization, methodology, software, writing – review & editing
+E. G., software
+Y. Y., funding acquisition, resources, supervision, writing – review & editing
+F.H.A., funding acquisition, resources, supervision, writing – review & editing
+Declaration of interests
+The authors declare no competing interests.
+Declaration of generative AI and AI-assisted technologies in the writing process
+During the preparation of this work the authors used ChatGPT in order to check spelling, grammar,
+and improve the readability and language of the manuscript. After using this tool, the authors
+reviewed and edited the content as needed and take full responsibility for the content of the
+published article.
+
+13
+
+Main figures and tables
+Figure 1. Summary of landscape attributes, simulations, and combinatorial landscapes. a) Landscape attributes
+include (1) fitness statistics (percent of active variants, tailedness, location of Cauchy peak, and number of peaks for
+kernel density estimation) and (2) ruggedness (number of local optima and percent of non-magnitude pairwise
+epistasis) (Box 1; Methods). b) In silico simulations include three types of DE strategies (recomb, single-step, and
+top96 recomb), MLDE, multiple rounds of MLDE (ALDE), and focused training for both MLDE (ftMLDE) and ALDE
+(ftALDE) (Box 1; Methods). All DE and ML simulations were performed for each N-site library of a given landscape,
+where 𝑛𝑠𝑖𝑡𝑒 is the number of sites targeted for mutation. All strategies were evaluated using two metrics: (1) average
+maximum fitness achieved and (2) fraction reaching the global optimum. For ML simulations, a range of total unique
+variants screened (𝑛𝑡𝑜𝑡𝑎𝑙 ) was considered. MLDE and ftMLDE divided 𝑛𝑡𝑜𝑡𝑎𝑙 into a training-validation round (𝑛𝑡𝑟𝑎𝑖𝑛 )
+and an evaluation round (𝑛𝑡𝑒𝑠𝑡 = 96, 𝑛𝑟𝑜𝑢𝑛𝑑 = 2). Evaluation metrics were calculated based on the fitness of the top
+96 ranked variants from the evaluation round. ALDE and ftALDE split 𝑛𝑡𝑜𝑡𝑎𝑙 across multiple rounds (𝑛𝑟𝑜𝑢𝑛𝑑 =
+2, 3, 𝑜𝑟 4), with each round sampling 𝑛𝑏𝑎𝑡𝑐ℎ = 𝑛𝑡𝑜𝑡𝑎𝑙 / 𝑛𝑟𝑜𝑢𝑛𝑑 variants. Evaluation metrics were calculated based on
+the fitness of the variants sampled in the final batch. MLDE and ALDE sampled the initial round randomly from the
+full N-site library, while ftMLDE and ftALDE sampled the initial round randomly from a focused library containing
+variants ranked in the top 12.5% of ZS scores from the full N-site library. Different models, sequence encodings, and
+focus training library cutoffs were tested (Box 1; Methods). c) Combinatorial landscapes studied, categorized by the
+number of targeted sites (𝑛𝑠𝑖𝑡𝑒 = 3 𝑜𝑟 4) and function types (binding interactions and enzyme activities) on six protein
+systems (ParD-ParE toxin-antitoxin, GB1 immunoglobulin binding, dihydrofolate reductase, T7 RNA polymerase,
+TEV protease, and tryptophan synthase).38,41,43–45 Targeted sites are highlighted in orange. We focus on libraries with
+at least 1% active variants in the main text, while the remaining landscapes are detailed in the Supplemental
+information. The 1% threshold was extrapolated from the expected occurrence of one active variant in a traditional
+DE screening method of the largest landscape in this study (1 / (4 × 20) × 100%; Methods).
+
+Figure 2. Performance of MLDE, ALDE, and focused training, compared with DE and correlated to six landscape
+attributes. a) Comparison of DE, MLDE, ALDE, ftMLDE, and ftALDE performance, averaged across 12 landscapes
+with at least 1% active variants. Shading indicates the standard deviation. Performance is shown for i) the maximum
+fitness achieved and ii) the fraction of campaigns reaching the global optimum, for different numbers of total unique
+variants sampled (𝑛𝑡𝑜𝑡𝑎𝑙 ). Three DE methods were included: recomb, single-step, and top96 recomb. DE simulations
+started from all active variants (Methods). The triangle and diamond indicate the total number of unique variants
+sampled for DE, where 𝑛𝑡𝑜𝑡𝑎𝑙 = 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 + 𝑛𝑡𝑒𝑠𝑡 and 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 = 19 × 𝑛𝑠𝑖𝑡𝑒 + 1 (Box 1; Methods). The vertical line
+marks a total sample size of 480, where 384 variants were sampled for training and the top 96 predicted variants were
+used for testing in MLDE and ftMLDE; two rounds of ALDE (ALDE) sampled 240 variants per round; three rounds
+of ALDE (ALDE x 3) sampled 160 variants per round; or four rounds of ALDE (ALDE x 4) sampled 120 variants per
+round (i.e., 𝑛𝑡𝑜𝑡𝑎𝑙 = 480 = 𝑛𝑡𝑟𝑎𝑖𝑛 + 𝑛𝑡𝑒𝑠𝑡 = 384 + 96 = 𝑛𝑟𝑜𝑢𝑛𝑑 × 𝑛𝑏𝑎𝑡𝑐ℎ = 2 × 240 = 3 × 160 = 4 × 120).
+Subsequent results expand on this 𝑛𝑡𝑜𝑡𝑎𝑙 = 480 setting. See Figure S1 for landscapes with fewer than 1% active
+variants, Figure S2 for Elo ratings, and Figures S3–S4 for individual landscapes. b) Single-step DE, MLDE, ALDE,
+and focused training results broken down by landscape, with a total sample size of 480 (𝑛𝑡𝑜𝑡𝑎𝑙 = 480) for both metrics.
+See Figure S5 for landscapes with fewer than 1% active variants. c) Spearman’s rank correlation of ML strategy
+performance improvement (the average maximum fitness of the top 96 predicted variants by ML methods over singlestep DE, y-axis) with six landscape attributes (x-axis): i) percentage of active variants, ii) fraction of local optima,
+iii) fraction of non-magnitude epistasis, iv) Cauchy peak location, v) kurtosis (tailedness), and vi) number of kernel
+density estimation (KDE) peaks (Methods). See Figure S6 for ALDE and ftALDE, Table S4 for attribute-performance
+correlation and Table S5 for fold improvements. For each MLDE and ftMLDE simulation, boosting models were
+trained on a range of 𝑛𝑡𝑟𝑎𝑖𝑛 random samples from the entire or ZS-focused library using one-hot sequence encoding,
+with five-fold cross-validation. For each ALDE and ftALDE simulation, boosting ensembles with greedy acquisition
+function were trained with 𝑛𝑏𝑎𝑡𝑐ℎ = 𝑛𝑡𝑜𝑡𝑎𝑙 /𝑛𝑟𝑜𝑢𝑛𝑑 variants per round for 𝑛𝑟𝑜𝑢𝑛𝑑 =2, 3, or 4, respectively. The top 96
+or final batch variants were evaluated. Each ML simulation was averaged across 50 replicates (Box 1; Methods).
+ftMLDE and ftALDE performance were further averaged across six ZS predictors (details in the next section).
+
+14
+
+Figure 3. Summary of different ZS predictors and their impacts on focused training across landscapes. a) Six ZS
+predictors: i) Hamming distance, ii) EVmutation (coevolutionary conservation), 18,59 iii) ESM-2 (mutant likelihood
+from pretrained protein-language model),19,26 iv) ESM-IF (mutant likelihood from pretrained inverse-folding models
+based on sequence and structure information),20 and v) Triad (mutant stability ΔΔGf).12,58 b) ZS predictor
+performances in terms of correlation between ZS score ranking and fitness ranking (Spearman’s ρ) and active/inactive
+classification accuracy (ROC-AUC) across 12 landscapes with at least 1% active variants. The cross and central line
+represent the mean and median respectively. Boxes show the interquartile range (IQR), and whiskers extend up to
+1.5× IQR. Outliers (gray circles) represent values beyond this range. Dotted gray line indicates random classification.
+c) Correlation of the fitness ranking Spearman’s ρ with MSA depth for each ZS predictor. Statistical significance (pvalue <0.05) is indicated as * (Table S6). Dotted gray line indicates no correlation. d) Pairwise Spearman’s
+correlation among six ZS predictors averaged across 12 landscapes. Color scale represents Spearman’s ρ values
+(unitless), ranging from 0 (light blue) to 1 (dark blue) on a linear scale. e) Performance of focused training with
+different ZS predictors including the best Hamming distance ensemble, averaged across 12 landscapes. Shading
+indicates the standard deviation. It assesses i) the maximum fitness achieved and ii) the fraction reaching the global
+optimum in relation to the number of samples used by ftMLDE. For each MLDE and ftMLDE simulation, boosting
+models were trained on 384 random samples from the entire or ZS-focused library using one-hot sequence encoding,
+with five-fold cross-validation. The top 96 predicted variants were evaluated. Each ML simulation was averaged
+across 50 replicates (Methods). The vertical line marks a total sample size of 480 (e.g., 384 sampled variants for
+training and top 96 predicted variants for testing). See Figure S10 for ALDE and ftALDE, Figures S11, S12, and S15
+for landscapes with fewer than 1% active variants, Figure S16 for Elo ratings, and S17–S22 for individual landscapes.
+Figure 4. Summary of different ZS scores and their impact on individual landscapes, grouped by function types. a)
+Six ZS predictor performance for each individual landscape in terms of i) Spearman’s correlation of ZS score ranking
+and fitness values ranking and ii) ROC-AUC of active/inactive classification. Random predictions are indicated in
+horizontal gray dashed lines. Statistical significance (p-value <0.05) is indicated as *. b) A breakdown of the ftMLDE
+results with a total sample size of 480 from Figure 3e, categorized by six ZS predictors and two functions (binding
+interactions and enzyme activities) for each landscape. Focused training improvement over randomly sampled
+training set (MLDE) is quantified by i) average maximum fitness and ii) fraction reaching the global optimum. Each
+ftMLDE simulation was averaged across 50 replicates (Methods). See Supplemental information for landscapes with
+fewer than 1% active variants (Figures S24–S25), ftALDE with different rounds (Figures S25–S26) and ZS predictor
+impacts on focused training with 192 total samples (Figures S24, S27, and S28).
+
+Figure 5. Decision tree summarizing recommended ML strategies based on landscape navigability (e.g., percentage
+of active variants, pairwise epistasis), ZS prior (i.e., evolution relevance), total number of variants screened
+experimentally (𝑛𝑡𝑜𝑡𝑎𝑙 ) and the number of available screening rounds (𝑛𝑟𝑜𝑢𝑛𝑑 ). We define a landscape as “hard-tonavigate” if the average pairwise C-alpha distance of substituted residues was ≤10 Å71 or if the sites were in an
+enzyme active site. A “good ZS prior” was defined as using EVmutation if the MSA contained more than 1,000
+sequences, using ESM-IF for binding interactions, and having no good ZS prior otherwise. Low 𝑛𝑡𝑜𝑡𝑎𝑙 was defined as
+𝑛𝑡𝑜𝑡𝑎𝑙 ≤ 480, for which ZS predictors were ensembled with Hamming distance. A “large search space” was defined
+as a landscape targeting four or more sites (Methods).
+
+15
+
+Table 1. Combinatorial landscapes analyzed in the main text (see Table S1, Box 1, and Methods for details).38,41–45
+Landscape
+ParD2
+ParD3
+GB1
+DHFR
+T7
+TEV
+TrpB3D
+TrpB3E
+TrpB3F
+TrpB3G
+TrpB3I
+TrpB4
+
+Protein
+
+Function
+
+Fitness
+
+Bacterial
+Binding
+ParE toxin
+toxin-antitoxin interactions neutralization
+Protein G B1 Binding
+Binding affinity
+domain
+interactions
+for IgG-Fc
+Dihydrofolate Enzyme
+Trimethoprim
+reductase
+activity
+resistance
+T7 RNA
+T7 RNA
+Enzyme
+polymerase
+polymerase
+activity
+activity
+Enzyme
+TEV protease
+TEV protease
+activity
+activity
+
+β-subunit of
+tryptophan
+synthase
+
+Enzyme
+activity
+
+Tryptophan
+formation
+
+MSA
+depth
+
+Variant
+space
+
+6789
+6784
+
+Sites
+I61, L64, K80
+D61, K64, E80
+
+Fraction of Fraction of nonlocal
+magnitude
+optima
+epistasis
+82.89
+0.001
+0.34
+91.96
+0.001
+0.31
+
+Percent
+active
+
+203
+(8,000)
+204
+29
+(160,000)
+203
+16042
+(8,000)
+
+V39, D40, G41, V54
+
+23.13
+
+0.005
+
+0.40
+
+A26, D27, L28
+
+10.68
+
+0.004
+
+0.42
+
+203
+(8,000)
+
+N748, R756, Q758
+
+3.48
+
+0.368
+
+0.52
+
+11.5
+
+0.060
+
+0.56
+
+9.26
+2.02
+1.06
+1.37
+32.04
+
+0.043
+0.348
+0.232
+0.213
+0.006
+
+0.50
+0.63
+0.54
+0.52
+0.43
+
+6.15
+
+0.057
+
+0.46
+
+309
+
+204
+T146, D148, H167, S170
+(160,000)
+T117, A118, A119
+F184, G185, S186
+203
+L162, I166, Y301
+V227, S228, Y301
+5816 (8,000)
+Y182, V183, F184
+164
+
+204
+V183, F184, V227, S228
+(160,000)
+
+16
+
+Box 1. Definitions of important terms used in this study.
+Term
+N-site (𝑛𝑠𝑖𝑡𝑒 )
+combinatorial landscape
+Library
+Navigability
+Landscape attribute
+Fitness statistics
+Ruggedness48,50
+Rounds (𝑛𝑟𝑜𝑢𝑛𝑑 )
+Total number of unique
+variants (𝑛𝑡𝑜𝑡𝑎𝑙 )
+Site-saturation
+mutagenesis (SSM)10
+Directed evolution (DE)
+
+Machine learningassisted DE (MLDE)
+Active learning-assisted
+DE (ALDE)
+Zero-shot (ZS) predictor
+Zero-shot (ZS) score
+Focused training (ft)
+
+Definition
+A mapping of 20𝑛𝑠𝑖𝑡𝑒 possible sequences to their corresponding fitness values. Specific sites can be selected based
+on prior experiments, system-specific insights, or computational predictions.
+A set of experimentally generated protein variants covering a portion of the landscape.
+The ability to traverse the fitness landscape from lower- to higher-fitness sequences through single amino acid
+substitutions in a sequence.
+Empirically derived values used to quantify a fitness landscape’s navigability.
+Landscape attributes derived from the fitness distribution, including the percent of active variants and distribution
+shape (i.e., tail behavior, peak location, and multimodality).
+Landscape attributes quantifying (1) non-magnitude epistasis, challenging for DE to navigate and (2) local optima,
+where no neighboring variant with a single amino acid substitution has higher fitness.
+The number of generations of wet-lab experiments conducted to collect fitness values.
+The total number of unique variants sampled by a given strategy across all rounds.
+An experimental method for generating libraries by substituting targeted amino acids with many or all 19 other
+possible amino acids.
+An iterative protein engineering process that begins with an active variant (“parent”) and accumulates amino acid
+substitutions to improve protein fitness. DE strategies include recombination (“recomb” and “top96 recomb”, both
+with 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 rounds, which consist of a round of simultaneous SSM at all 𝑛𝑠𝑖𝑡𝑒 sites and a test round) and greedy
+hill climbing (“single-step”, with 𝑛𝑟𝑜𝑢𝑛𝑑 = 𝑛𝑠𝑖𝑡𝑒 rounds, which consists of successive rounds of SSM at each site).
+The total number of unique variants is given by 𝑛𝑡𝑜𝑡𝑎𝑙 = 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 + 𝑛𝑡𝑒𝑠𝑡 , where 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 = 19 × 𝑛𝑠𝑖𝑡𝑒 + 1 for all
+strategies. The number of test variants 𝑛𝑡𝑒𝑠𝑡 is 1 for recomb DE, 96 for top96 recomb DE, and 0 for single-step DE.
+Implemented in two rounds: training-validation round (with 𝑛𝑡𝑟𝑎𝑖𝑛 = 𝑛𝑡𝑜𝑡𝑎𝑙 − 𝑛𝑡𝑒𝑠𝑡 variants) and testing round (with
+𝑛𝑡𝑒𝑠𝑡 = 96 variants). We report models trained with boosting ensembles using one-hot sequence encoding in the
+main text. See the Discussion and Supplemental information for alternative models (ridge regression), sequence
+representations (ESM-2 with three pooling options), and strategies (ESM-2 fine-tuning).
+Implemented in multiple rounds (𝑛𝑟𝑜𝑢𝑛𝑑 = 2, 3, or 4), resembling batch Bayesian optimization. Each round samples
+𝑛𝑏𝑎𝑡𝑐ℎ = 𝑛𝑡𝑜𝑡𝑎𝑙 / 𝑛𝑟𝑜𝑢𝑛𝑑 variants. We report boosting ensembles with greedy acquisition using one-hot sequence
+encodings in the main text. See the Discussion and Supplemental information for alternative models (deep neural
+network ensembles) and acquisition functions (upper confidence bound and Thompson sampling).
+A computational approach to estimating protein fitness based on prior assumptions and auxiliary information (e.g.,
+protein stability calculations, evolutionary data, or structural information).
+A numerical score generated by a ZS predictor approximating protein fitness.
+A variation of MLDE (ftMLDE) and ALDE (ftALDE) where the initial round sampling is enriched with variants
+whose ZS scores are in the top 12.5% of the full library (referred to also as the focused training library). See the
+Discussion and Supplemental information for alternative cutoffs.
+
+17
+
+STAR Methods
+Key resources table
+REAGENT or RESOURCE
+Deposited data
+Bacterial toxin-antitoxin (ParD-ParE)
+fitness landscape
+Bacterial toxin-antitoxin (ParD-ParE)
+structure
+Protein G B1 domain (GB1) fitness
+landscape
+Protein G B1 domain (GB1) structure
+Dihydrofolate reductase (DHFR) fitness
+landscape
+Dihydrofolate reductase (DHFR) structure
+T7 RNA polymerase fitness landscape
+T7 RNA polymerase structure
+TEV protease fitness landscape
+TEV protease structure
+β-subunit of tryptophan synthase (TrpB)
+fitness landscape
+β-subunit of tryptophan synthase (TrpB)
+structure
+Compiled data and results
+Software and algorithms
+SSMuLA code and conda environment
+
+SOURCE
+
+IDENTIFIER
+
+Lite, et al., 2020
+
+https://doi.org/10.7554/eLife.60924
+
+Protein Data Bank
+
+PDB: 6X0A; PDB: 5CEG
+
+Wu, et al., 2016
+
+https://doi.org/10.7554/eLife.16965
+
+Protein Data Bank
+Papkou, et al., 2023
+
+PDB: 2GI9
+https://doi.org/10.1126/science.adh3860
+
+Protein Data Bank
+Tu, et al., 2024
+Protein Data Bank
+Tu, et al., 2024
+Protein Data Bank
+Johnston, et al., 2024
+
+PDB: 6XG5
+https://doi.org/10.1101/2022.03.09.483646
+PDB: 1CEZ
+https://doi.org/10.1101/2022.03.09.483646
+PDB: 1LVM
+https://doi.org/10.1073/pnas.2400439121
+
+Protein Data Bank
+
+PDB: 8VHH
+
+This paper
+
+10.5281/zenodo.13910505
+
+This paper
+
+https://github.com/fhalab/SSMuLA;
+https://doi.org/10.5281/zenodo.15694110
+https://github.com/fhalab/alde4ssmula;
+https://doi.org/10.5281/zenodo.15694151
+
+Active Learning-Assisted Directed
+Evolution for SSMuLA
+(ALDE4SSMuLA)
+EVmutation webserver
+EVmutation GitHub
+
+This paper
+
+Evolutionary Scale Modeling (ESM-2)
+
+Rives, et al., 2021;
+Meier, et al., 2021;
+Lin, et al., 2023
+Hsu, et al., 2022
+Ding, et al., 2024
+
+ESM inverse folding (ESM-IF)
+Combinatorial Variant Effects from
+Structure (CoVES)
+Triad
+Machine Learning-Assisted Directed
+Evolution (MLDE)
+Fine-tuning protein language models
+boosts predictions across diverse tasks
+
+Hopf, et al., 2017
+Hopf, et al., 2017
+
+https://v2.evcouplings.org/
+https://github.com/debbiemarkslab/EVmut
+ation
+https://github.com/facebookresearch/esm
+https://github.com/facebookresearch/esm
+https://github.com/ddingding/CoVES
+
+Protabit, Pasadena, CA,
+USA
+Wittmann, et al., 2021
+
+https://triad.protabit.com/
+
+Schmirler, et al., 2024
+
+https://github.com/RSchmirler/datarepo_plm-finetune-eval
+
+https://github.com/fhalab/MLDE
+
+18
+
+Landscape preparation
+To avoid biases and misrepresentations, especially for deriving landscape attributes, we chose
+essentially complete datasets and did not perform any imputation. We assumed missing values
+followed the same distribution as the existing data and therefore did not affect attribute
+calculations. To reduce bias from noisy data or less reliable landscape attribute calculations, which
+could lead to non-generalizable conclusions, we focused on landscapes with at least 1% active
+variants in the main text. However, to ensure that our conclusions comparing different methods
+remain valid across all landscapes, we provided extensive analyses of landscapes with fewer than
+1% active variants in the Supplemental information, addressing differences where applicable. The
+1% threshold was derived based on the expected occurrence of one active variant in a traditional
+DE screening of the largest landscape in this study, calculated as (1 / (4 × 20)) × 100%.
+All variant fitness values were normalized within each landscape such that the variant with the
+maximum fitness was assigned a value of one:
+𝜔
+𝜔′ =
+𝜔𝑚𝑎𝑥
+where 𝜔 is the original fitness value of a variant, 𝜔𝑚𝑎𝑥 is the maximum observed fitness within
+the landscape, and 𝜔′ is the normalized fitness value used in all analyses.
+Landscape attributes
+To provide comprehensive context for the model outcomes, we considered two groups of attributes
+for this analysis: 1) fitness statistics, which included percent of active variants and parameters
+derived from simple statistical modeling, and 2) ruggedness, which included pairwise epistasis and
+the number of local optima. All values are empirically derived and calculated. We did not impute
+missing values, assuming that they follow the same distribution as the existing data and therefore
+do not affect attribute calculations. All values can be found with data deposit and all
+implementations can be found in the SSMuLA codebase.
+Definition of active variants
+For landscapes containing fitness data for variants with stop codons, “active” variants were defined
+as those 1.96 standard deviations above the mean fitness of all sequences containing stop codons,
+which are expected to be inactive.45 For GB1, T7, and TEV we followed the cutoffs set by the
+authors, based on the detection limit of their fitness measurement system.38,43,44
+Fitness statistics
+We used the “statistical functions” (`scipy.stats`) and signal (`scipy.signal`) modules from the
+SciPy Python package89 to calculate kurtosis, estimate the Cauchy peak location, and determine
+the number of kernel density estimation (KDE) peaks. Specifically, kurtosis was calculated using
+the `kurtosis` function with default settings from the `stats` module. Cauchy peak location was
+estimated using the `fit` method from the `cauchy` distribution object in the `stats` module. The
+number of KDE peaks was determined by estimating the probability density function with the
+`gaussian_kde` function from the `stats` module and then identifying local optima using the
+`argrelextrema` function from the signal module.
+
+19
+
+Pairwise epistasis calculation
+We classified pairwise epistasis into three categories: magnitude, sign, and reciprocal sign. For
+each active variant, we assigned an epistasis type for each possible double substitution at chosen
+sites.45 We then calculated the fraction of epistasis type for each starting variant in the landscape.
+To enhance relevance to DE navigability, we incorporated additive interactions into magnitude
+epistasis, and merged sign and reciprocal sign epistasis into non-magnitude epistasis. Missing
+values were omitted.
+For each unique starting variant, 𝑎𝑏, let 𝜔𝑎𝑏 be the fitness value of the starting variant, 𝜔𝐴𝑏 be
+fitness value of the variant with an amino acid substitution at position A only, 𝜔𝑎𝐵 be fitness value
+of the variant with an amino acid substitution at position B only, and 𝜔𝐴𝐵 be fitness value of the
+variant with amino acid substitutions at both positions A and B.
+Magnitude epistasis:
+The combined effect of two amino acid substitutions is larger than or equal to their additive effects
+in the same direction as each individual mutation. This is navigable through single-step or
+recombination-based DE methods. The fraction of magnitude epistasis was calculated by simply
+counting the number of instances classified as magnitude epistasis divided by the total number of
+pairwise interactions.
+Non-magnitude epistasis:
+Non-magnitude epistasis includes sign epistasis and reciprocal sign epistasis. For sign epistasis,
+the direction of the effect of one amino acid substitution in the presence of the other such that the
+substitution order impacts single-step DE navigability. For reciprocal sign epistasis, the combined
+effect changes the direction of both mutations in the presence of each other. This is not accessible
+with single-step DE that is inherently a greedy uphill walk. The fraction of the non-magnitude
+epistasis was simply calculated using one minus the fraction of magnitude epistasis.
+Pairwise epistasis correlation with C-alpha distances
+The pairwise C-alpha distances of mutated residues were calculated based on each of the parent
+structure (PDB: 6X0A, 5CEG, 2GI9, 6XG5, 1CEZ, 1LVM, and 8VHH) and then averaged for
+each landscape. The Spearman’s correlation was then calculated between the average C-alpha
+distance between residues in the landscape and the fraction of pairwise non-magnitude epistasis.
+For each residue pair (𝑖, 𝑗) within the landscape, the C-alpha distance 𝑑𝑖𝑗 was computed as:
+𝐶
+𝐶
+𝑑𝑖𝑗 = ‖𝒓𝑖 𝛼 − 𝒓𝑗 𝛼 ‖
+𝐶
+
+𝐶
+
+where 𝒓𝑖 𝛼 and 𝒓𝑗 𝛼 are the Cartesian coordinates of the C-alpha (𝐶𝛼 ) atoms for residues 𝑖 and 𝑗,
+‖∙‖ denotes the Euclidean norm, computed simply as:
+2
+
+2
+
+𝑑𝑖𝑗 = √(𝑥𝑖 − 𝑥𝑗 ) + (𝑦𝑖 − 𝑦𝑗 ) + (𝑧𝑖 − 𝑧𝑗 )
+
+2
+
+where (𝑥𝑖 , 𝑦𝑖 , 𝑧𝑖 ) and (𝑥𝑗 , 𝑦𝑗 , 𝑧𝑗 ) are the 3D coordinates of the C-alpha atoms for residues 𝑖 and 𝑗.
+For each landscape, the averaged C-alpha distance is then computed as
+1
+𝑑̅ =
+∑ 𝑑𝑖𝑗
+𝑁
+(𝑖,𝑗)∈𝑃
+
+20
+
+where 𝑑̅ is the mean pairwise C-alpha distance for the landscape, 𝑃 is the set of all residue pairs
+in the landscape, and 𝑁 is the total number of residue pairs.
+Local optimum calculation
+A local optimum is a variant with higher fitness than all its neighboring active variants differing
+by one amino acid substitution.42,45,47,48,50
+A variant with sequence 𝑥 is a local optimum if:
+𝜔𝑥 > 𝜔𝑥 ′ ∀𝑥 ′ ∈ ℋ(𝑥)
+where 𝜔𝑥 is the fitness of variant with sequence 𝑥, ℋ(𝑥) is the set of all neighbors of 𝑥 with a
+single-amino acid substitution (Hamming distance of one), and 𝑥 ′ represents any neighboring
+variant in ℋ(𝑥).
+ZS calculations
+We calculated six different ZS scores for each landscape. The ranking correlation between ZS
+scores and the ground-truth fitness values was calculated using Spearman’s correlation and the
+active/inactive variant classification was quantified by ROC-AUC. All values can be found with
+data deposit and all implementations can be found in the SSMuLA codebase.
+Hamming distance
+Hamming distance reflects the number of amino acid differences between a variant and the parent
+sequence. The negation of Hamming distance was used as the score, meaning that a less negative
+score corresponded to fewer number of amino acid substitutions from the parent sequence and,
+therefore, a more fit variant. In the main text, the parent sequence was defined by the authors of
+each landscape. Simulations provided in the Supplemental information explored all possible parent
+sequences, starting from any active variant (Figures S7–S9). The Hamming distance from each
+given parent sequence was used for fitness ranking and active/inactive variant classification, with
+the final results averaged over all possible parent sequences.
+EVmutation score
+The EVmutation scores were generated using EVcouplings, which employs a Potts model
+framework to infer conservation and coevolutionary patterns from a multiple sequence alignment
+(MSA).18,59 The probability 𝑃(𝑥) of a sequence 𝑥 is given by:
+1
+𝑃(𝑥) = exp{𝐸(𝑥)}
+𝑍
+where 𝑍 is a normalization constant, and 𝐸(𝑥) represents the total energy of the sequence 𝑥,
+computed as:
+𝐸(𝑥) = ∑ ℎ𝑖 (𝑥𝑖 ) + ∑ 𝐽𝑖𝑗 (𝑥𝑖 , 𝑥𝑗 )
+𝑖
+
+𝑖<𝑗
+
+where ℎ𝑖 (𝑥𝑖 ) captures site-specific constraints, and 𝐽𝑖𝑗 (𝑥𝑖 , 𝑥𝑗 ) models coevolutionary interactions
+between amino acids. The coupling parameters ℎ and 𝐽 were estimated using a regularized
+maximum pseudolikelihood.
+The effect of amino acid substitutions was quantified using the EVmutation score (𝑆𝐸𝑉𝑚𝑢𝑡𝑎𝑡𝑖𝑜𝑛 ),
+calculated as the energy difference between the parent sequence (𝑥 𝑝𝑎𝑟𝑒𝑛𝑡 ) and the variant sequence
+with amino acid substitutions (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ):
+21
+
+𝑆𝐸𝑉𝑚𝑢𝑡𝑎𝑡𝑖𝑜𝑛 (𝑥
+
+𝑣𝑎𝑟𝑖𝑎𝑛𝑡
+
+) = ∆𝐸(𝑥
+
+𝑣𝑎𝑟𝑖𝑎𝑛𝑡
+
+,𝑥
+
+𝑝𝑎𝑟𝑒𝑛𝑡
+
+) = 𝐸(𝑥
+
+𝑣𝑎𝑟𝑖𝑎𝑛𝑡
+
+) − 𝐸(𝑥
+
+𝑝𝑎𝑟𝑒𝑛𝑡 )
+
+𝑃(𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 )
+= 𝑙𝑜𝑔
+𝑃(𝑥 𝑝𝑎𝑟𝑒𝑛𝑡 )
+
+For each fitness landscape, the parent sequence was uploaded to the EVcouplings webserver
+(https://v2.evcouplings.org/) using the default parameters for MSA generation (Sequence
+database: UniRef90; Bitscore sequence inclusion thresholds: 0.10, 0.30, 0.50, and 0.70; Search
+iterations: 5; Position filter: 70%; Sequence fragment filter: 50%; Removing similar sequences:
+90%; Downweighting similar sequences: 80%) and for evolutionary couplings inference
+(Statistical inference method: pseudo-likelihood maximization). The resulting evaluation
+parameters were also kept as default (Contact distance cutoff: 5.0 Å; PDB structure search method:
+conservative; Bitscore threshold for finding known homologous 3D structures: 0.50), but they are
+independent of the downstream analyses.
+To ensure complete coverage of substituted sites, we prioritized EVcouplings models in the
+following order: the recommended model, if it covered all substitution sites; the model with the
+highest bitscore that covered all substitution sites; and if no model covered all substitution sites,
+the position filter was reduced from 70% to 50% to increase sequence coverage and the process
+was repeated. The final “EVcouplings model parameters” were downloaded from the webserver
+as “.model” binary files, available in the “Download” tab under the “Evolutionary couplings”
+section. The models used in the study are available on Zenodo. As an alternative to using the
+webserver, a local version of EVcouplings can be installed from the EVcouplings GitHub
+repository (https://github.com/debbiemarkslab/EVcouplings), which can then be used to obtain the
+EVcouplings models.
+The EVmutation scores were computed using the selected EVcouplings model. The EVcouplings
+Python library (https://github.com/debbiemarkslab/EVcouplings) was used to parse the model
+output (regardless of whether the model was obtained via the webserver or local command-line
+execution). The `CouplingsModel` module was used to load the model file, and the
+`delta_hamiltonian` method was applied to compute EVmutation scores.
+ESM-2 score
+The ESM-2 score was based on the pretrained protein language model’s masked language
+modeling objective, resulting in likelihoods for amino acid substitutions given their surrounding
+context.19 Unlike EVmutation, ESM-2 does not explicitly use MSAs but is trained on UniRef
+sequences and extracts logits using a mask-filling protocol for each amino acid position. For each
+landscape, the parent sequence was tokenized using a batch converter. Each variant position was
+masked and a log-softmax operation was applied to obtain the probability distribution over all
+possible amino acid substitutions at the masked positions. The ESM-2 score for each position was
+calculated using the log-odds ratio between the variant sequence with amino acid substitutions
+(𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ) and the parent sequence (𝑥 𝑝𝑎𝑟𝑒𝑛𝑡 ). The ESM-2 score (𝑆𝐸𝑆𝑀−2 ) for a given variant was
+computed by summing the contributions from individual substitutions:19,77
+𝑆𝐸𝑆𝑀−2 (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ) = ∑ log 𝑃(𝑥𝑖 = 𝑥𝑖𝑣𝑎𝑟𝑖𝑎𝑛𝑡 |𝑥\𝑀 ) − log 𝑃(𝑥𝑖 = 𝑥𝑖𝑝𝑎𝑟𝑒𝑛𝑡 |𝑥\𝑀 )
+𝑖∈𝑀
+
+where 𝑀 denotes the set of substitution sites, 𝑥\𝑀 represents sequence 𝑥 with residues in 𝑀
+masked. The ESM-2 score for the parent sequence was assigned a value of 0.
+
+22
+
+We found that ESM-1v (esm1v_t33_650M_UR90S_1), ESM-1b (esm1b_t33_650M_UR50S),
+and ESM-2 (esm2_t33_650M_UR50D) yielded comparable results, and we chose to proceed with
+ESM-2 for all analyses reported in this study.
+ESM-IF score
+The ESM-IF score was calculated as log-likelihood ratio between the variant and parent sequences
+using the inverse folding model ESM-IF1 (esm_if1_gvp4_t16_142M_UR50),20 conditioned on the
+experimentally determined parent protein structure from PDB.90 This model assigns likelihoods to
+sequences based on a given backbone structure. It incorporates a Geometric Vector Perceptron
+(GVP) module that ensures invariance to transformations such as rotations.91
+For each fitness landscape, the parent PDB structure was provided as an input and its target protein
+chain (chain A) backbone atomic coordinates (𝐵) were extracted. The corresponding parent
+sequence (𝑥 𝑝𝑎𝑟𝑒𝑛𝑡 ) was extracted, and the full sequence for each variant (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ) was supplied
+as a FASTA file. The log-likelihoods for both the parent sequence and each variant were computed
+using `esm.inverse_folding.util.score_sequence(model, alphabet, coords, sequence)`. The ESM-IF
+score (𝑆𝐸𝑆𝑀−𝐼𝐹 ) for a given variant was then computed as the log-likelihood ratio between the
+variant and parent sequences, given the fixed parent backbone structure (𝐵):
+𝑆𝐸𝑆𝑀−𝐼𝐹 (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ) = log 𝑃(𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 |𝐵) − log 𝑃(𝑥 𝑝𝑎𝑟𝑒𝑛𝑡 |𝐵)
+CoVES score
+The CoVES score was calculated using pretrained weights (RES_1646945484.3030427_8.pt)
+from Ding et al. (2024), following the “Unsupervised protein variant scoring” methods section and
+the corresponding GitHub repository (https://github.com/ddingding/CoVES).21 The scoring was
+applied to all the parent structures from the Protein Data Bank (PDB). Per-residue amino acid
+preference scores were calculated at each site throughout the substitution-containing chain (chain
+A). The scores were averaged across 100 replicates (`n_ave = 100`). Variant CoVES scores were
+than calculated by summing the log-probability-normalized classifier scores at each site, using a
+temperature of 0.1 (`t=0.1`).
+Specifically, the normalized probability for the amino acid substitution 𝑖 at a given site, given 𝑡,
+is:
+|𝑠𝑗 |
+|𝑠 |
+exp (− 𝑡𝑖 − 𝑚𝑎𝑥𝑗 (− 𝑡 ))
+𝑃𝑡 (𝑠𝑖 ) =
+|𝑠 |
+|𝑠 |
+∑𝑗 exp (− 𝑗 − 𝑚𝑎𝑥𝑗 (− 𝑗 ))
+𝑡
+𝑡
+where 𝑠𝑖 is the preference score for amino acid substitution 𝑖 at this site, 𝑠𝑗 represents the preference
+scores for all 20 possible amino acid substitutions at this site, and 𝑡 is the temperature parameter.
+|𝑠 |
+
+𝑚𝑎𝑥𝑗 (− 𝑡𝑗 ) is a log probability shift applied to prevent numerical underflow.
+The variant CoVES score (𝑆𝐶𝑜𝑉𝐸𝑆 ) for a variant sequence with amino acid substitutions (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 )
+was then calculated by summing the log probabilities over all the sites covered in the landscape:
+
+23
+
+𝑛𝑠𝑖𝑡𝑒
+
+𝑆𝐶𝑜𝑉𝐸𝑆 (𝑥 𝑣𝑎𝑟𝑖𝑎𝑛𝑡 ) = ∑ log 𝑃𝑡 (𝑠𝑖 )
+𝑙=1
+
+where 𝑃𝑡 (𝑠𝑖 ) is the normalized probability for an amino acid substitution 𝑖 at site 𝑛 given 𝑡 and
+𝑛𝑠𝑖𝑡𝑒 is the total number of sites covered in the landscape. The CoVES scores were only compared
+within each landscape.
+Triad score
+The Triad score estimates mutant stability by calculating the change in its free energy of folding
+relative to the parent (ΔΔGf). Calculations were performed using the Rosetta energy function under
+a fixed-backbone assumption. All calculations were carried out on a local installation of the Triad
+software suite (version 2.1.3, Protabit, Pasadena, CA, USA: https://triad.protabit.com). Installation
+details are provided in the Triad User Manual
+(https://triad.protabit.com/api/static/doc/user/userGettingStarted.html). The databases and
+dependencies were downloaded and built using the Makerfile, including `mpirun` (OpenMPI
+1.6.5) and Python 2.7.6.
+The parent protein crystal structure for each landscape was obtained from the PDB. For each fitness
+landscape, the structure processing and scoring were performed using the Triad suite following the
+method described by Wittmann et al. (2021)12 and detailed below:
+For each parent structure, preprocessing was performed by executing the following command
+inside the `${INPUT_PDB_DIR}` directory, which contained the input PDB file,
+`${TRIAD_DIR}/triad.sh
+${TRIAD_DIR}/apps/preparation/proteinProcess.py
+-struct
+${INPUT_PDB_DIR}/${NAME}.pdb -crosetta`, where `${TRIAD_DIR}` is the directory
+containing the `triad.sh` executable and `${NAME}` is the name of the input PDB file. The
+command generated the processed PDB file (`${INPUT_PDB_DIR}/${NAME}_prepared.pdb`)
+with an added constrained minimization, which was used for the downstream calculations.
+A “.mut” file was generated separately to describe amino acid substitutions for all variants relative
+to the parent sequence in the landscape. Each row corresponded to a single variant and followed
+the format `Chain_SiteSubstitution` for single substitution (e.g., `A_26H`) or joined by a plus sign
+`+` for multiple substitutions (e.g., `A_26H+A_27I+A_28F`). The parent sequence should not be
+included in the “.mut” file.
+The
+Triad
+scoring
+process
+was
+executed
+using
+the
+command
+`${TRIAD_DIR}/tools/openmpi/bin/mpirun -np ${NUM_CPUS} ${TRIAD_DIR}/triad.sh
+${TRIAD_DIR}/apps/cleanSequences.py -struct ${PROC_PDB_FILE} -rosetta
+inputSequenceFormat pid -inputSequences ${MUTANTS_FILE} -floatNearbyResidues numPDBs=${numPDBs} -soft 2>&1 | tee $OUTPUT_TXT`, where `${PROC_PDB_ FILE}` is
+the processed parent PDB file (i.e., `${INPUT_PDB_DIR}/${NAME}_prepared.pdb`),
+`${MUTANTS_FILE}` is the “.mut” file containing variant substitutions, `${numPDBs}` is the
+total number of variants (number of lines in the “.mut” file), and `$OUTPUT_TXT` is the output
+summary “.txt” file containing the scoring results. The outputs consisted of the “.txt” file along
+with individual PDB file for each variant. These files were stored in the same directory where the
+command was executed.
+
+24
+
+The scoring output was located towards the end of “.txt” file under the “Solution summary”
+section. Each row contained the variant index, name, score, and sequence (of the concatenated
+substituted amino acids and “-” for the same amino acid as the parent). Variants were ranked from
+the most stable (most negative score) to the least stable (least negative score). The parent sequence
+was labeled as “WT”.
+Example output:
+```
+Solution summary:
+All sequences:
+Index
+Tags
+0 A_26H+A_27I+A_28F,2544
+1 A_26H+A_27V+A_28F,2744
+2 A_26Q+A_27V+A_28F,5544
+…
+…
+…
+1118
+WT
+…
+…
+…
+7999 A_26P+A_27P+A_28P,5052
+```
+
+Score
+-646.11885
+-646.04873
+-645.85691
+…
+-639.45570
+…
+-586.96179
+
+Seq
+HIF
+HVF
+QVF
+…
+--…
+PPP
+
+Muts
+A_26H+A_27I+A_28F
+A_26H+A_27V+A_28F
+A_26Q+A_27V+A_28F
+WT
+A_26P+A_27P+A_28P
+
+To ensure consistency with other ZS scores, the negation of the score was taken as the Triad score
+such that higher, more positive Triad scores indicate more fit variants. As an alternative to the
+command-line version, the web app is available at https://triad.protabit.com (version 3.0.2). The
+standardize structure and score variants apps are equivalent to the command-line `proteinProcess`
+and `cleanSequences`, and accept the same PDB and “.mut” files. We also noted that tools such as
+FoldX could be used as an alternative.77
+ZS ensembles
+For each landscape, the six different ZS scores were computed independently. Naive ensemble
+scores were then derived using one of two methods: Hamming distance-based down-selection or
+the sum of the individual ZS ranks.
+Hamming distance-based ensemble:
+A Hamming distance cutoff of two was first applied to preselect variants, meaning only variants
+differing by two or fewer amino acid substitutions from the reference parent sequence were
+considered (two-site libraries). Within this subset, the remaining five ZS scores were then used to
+rank the variants, determining the final ensemble score.
+Other naive ensemble:
+For all other ensembles, each ZS score was assigned equal weight. The ensemble score for a variant
+was computed as the sum of its rankings across the selected ZS predictors. Variants were then
+ranked based on this summed score, and the resulting ranking was used for ZS-focused library
+construction.
+
+25
+
+ZS analysis
+ZS MSA depth correlation
+The MSA depth referred to the number of sequences resulting from EVcouplings search, where
+all mutation sites were covered.
+ZS pairwise correlation
+The pairwise correlation was performed for each landscape and then averaged across the 12
+landscapes with at least 1% active variants.
+DE simulations
+All DE simulations were performed for each N-site library of a given landscape, where N was the
+number of targeted sites in the landscape (𝑛𝑠𝑖𝑡𝑒 ). Each DE simulation started from an active
+variant, which served as the “parent” for the simulated DE, regardless of its original parent. The
+maximum fitness achieved by each starting variant was recorded. All DE simulations were
+repeated for all active variants within a given landscape. Two evaluation metrics were then
+calculated across all active variants within the landscape: (1) average maximum fitness achieved
+and (2) fraction reaching the global optimum. The total number of unique variants was given by
+𝑛𝑡𝑜𝑡𝑎𝑙 = 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 + 𝑛𝑡𝑒𝑠𝑡 . Both three-site and four-site recomb DE share the same number of
+unique variants sampled (𝑛𝑠𝑎𝑚𝑝𝑙𝑒 ) as their corresponding top96 recomb DE. In single-step DE, the
+same 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 is divided across 𝑛𝑟𝑜𝑢𝑛𝑑 = 𝑛𝑠𝑖𝑡𝑒 rounds, where 𝑛𝑠𝑎𝑚𝑝𝑙𝑒 = 𝑛𝑡𝑜𝑡𝑎𝑙 since 𝑛𝑡𝑒𝑠𝑡 = 0.
+To ensure adequate coverage of the variant space (e.g., 95%), the total number of screened variants,
+denoted 𝑛𝑡𝑜𝑡𝑎𝑙 † , is given by 𝑛𝑡𝑜𝑡𝑎𝑙 † = 𝑛𝑠𝑐𝑟𝑒𝑒𝑛 + 𝑛𝑡𝑒𝑠𝑡 = 66 × 𝑛𝑠𝑖𝑡𝑒 + 𝑛𝑡𝑒𝑠𝑡 for each DE
+strategy. The number of variants screened per site to cover all 20 amino acids can be approximated
+by 𝑛𝑠𝑐𝑟𝑒𝑒𝑛 = −𝑛𝑐𝑜𝑑𝑜𝑛 × ln(1 − 𝑝), where 𝑛𝑐𝑜𝑑𝑜𝑛 represents the number of codons used to
+generate the SSM library and 𝑝 is the desired library coverage.70,92 For 95% coverage of a singlesite SSM library using the 22-codon trick (𝑛𝑐𝑜𝑑𝑜𝑛 = 22), 𝑛𝑠𝑐𝑟𝑒𝑒𝑛 is approximated as 66 × 𝑛𝑠𝑖𝑡𝑒 . In
+practice, 𝑛𝑐𝑜𝑑𝑜𝑛 varies depending on the SSM library generation methods and a three-fold
+oversampling is often used as a rule of thumb.
+Single-step DE
+This is a greedy walk algorithm, where SSM was performed at each unique site sequentially. The
+process begins with selecting one of the possible substitution sites, evaluating the fitness impact
+of all possible amino acid substitutions at this position. The substitution yielding the highest fitness
+is fixed, and the position is restricted from further exploration. In the next round, one of the
+remaining positions is selected, with all mutants evaluated, and the best substitution is fixed again.
+This process repeats iteratively until all positions have been evaluated yielding the fitness of the
+best variant identified in the last (𝑛𝑟𝑜𝑢𝑛𝑑 = 𝑛𝑠𝑖𝑡𝑒 ) round. Consequently, each site is optimized once
+per simulation. Over 𝑛𝑟𝑜𝑢𝑛𝑑 = 𝑛𝑠𝑖𝑡𝑒 rounds, a total of 𝑛𝑡𝑜𝑡𝑎𝑙 = (19 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 0 unique
+variants were sampled and a total of 𝑛𝑡𝑜𝑡𝑎𝑙 † = (66 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 0 variants were considered to
+achieve 95% variant space coverage.
+Each single-step DE simulation for a given active variant was repeated 𝑛𝑠𝑖𝑡𝑒 ! (factorial) times to
+sample all possible orders of the 𝑛𝑠𝑖𝑡𝑒 sites. For example, a four-site library requires four rounds
+of single-step DE to reach the optimal variant and there is a total of 24 (4!) possible orders of
+sampling. This is a deterministic approach to navigate the fitness landscape as the best variant is
+always selected.11,12,45
+26
+
+Recombination strategies
+Two recombination strategies (recomb DE and top96 recomb DE) performed simultaneous sitesaturation mutagenesis (SSM) at each site in the initial round. The best variant at each site was
+additively recombined. Either the top one variant or the top 96 variants (matching the number of
+wells in plates commonly used for screening) were used in the evaluation round (𝑛𝑟𝑜𝑢𝑛𝑑 = 2).
+Recomb DE
+This is a naive recombination. This approach starts from an active variant in the combinatorial
+space, independently optimizing each site within the context of the initial sequence and then
+combining the best substitutions from each site into a new variant.11,45 Over 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 rounds, a
+total of 𝑛𝑡𝑜𝑡𝑎𝑙 = (19 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 1 unique variants were sampled and a total of 𝑛𝑡𝑜𝑡𝑎𝑙 † =
+(66 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 1 variants were considered to achieve 95% variant space coverage.
+Top96 recomb
+This is an alternative recombination approach. All substitutions are made at each of the sites
+independently in the background of the initial sequence, calculating fitness for all combinations
+from single substitution over the initial sequence. The sequences are then ranked based on their
+fitness, and the top 96 variants are calculated in silico assuming perfect additivity. The reported
+maximum fitness reflects the highest observed among the initial sequence, any single substitutions,
+and the best of the top 96.45 Over 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 rounds, a total of 𝑛𝑡𝑜𝑡𝑎𝑙 = (19 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 96
+unique variants were sampled and a total of 𝑛𝑡𝑜𝑡𝑎𝑙 † = (66 × 𝑛𝑠𝑖𝑡𝑒 + 1) + 96 variants were
+considered to achieve 95% variant space coverage.
+MLDE, ALDE, fine-tuning, and focus-training simulations
+Each simulation was performed on a given landscape. For all ML simulations, a range of total
+unique variants screened (𝑛𝑡𝑜𝑡𝑎𝑙 = 120, 144, 192, 288, 384, 480, 576, 672, 1056, and 2016) was
+considered. 𝑛𝑡𝑜𝑡𝑎𝑙 variants were split across training-validation and testing for MLDE, ftMLDE,
+fine-tuning, and ZS-guided fine-tuning or multiple rounds of sampling for ALDE and ftALDE. All
+strategies were evaluated using two metrics: (1) average maximum fitness achieved and (2)
+fraction reaching the global optimum. All results were averaged across 50 seeded replicates for
+MLDE, ALDE, and focused training, and five seeded replicates for fine-tuning (constraint by
+computational resources).
+Encoding strategies
+One-hot and learned representations from ESM-2 (esm2_t33_650M_UR50D) were tested. Onehot sequence encodings were flattened over the targeted sites. Learned representations from ESM2 (esm2_t33_650M_UR50D) were implemented in three ways, (1) flattened over the targeted sites,
+(2) mean pooled over the targeted sites, and (3) mean pooled over the full sequence.
+MLDE simulations
+For each MLDE simulation on a given landscape, we evaluated a range of total unique variants
+screened (𝑛𝑡𝑜𝑡𝑎𝑙 = 120, 144, 192, 288, 384, 480, 576, 672, 1056, and 2016). Each 𝑛𝑡𝑜𝑡𝑎𝑙 was
+divided into a training-validation round (𝑛𝑡𝑟𝑎𝑖𝑛 = 24, 48, 96, 192, 288, 384, 480, 576, 960, and
+1920) and an evaluation round (𝑛𝑡𝑒𝑠𝑡 = 96, 𝑛𝑟𝑜𝑢𝑛𝑑 = 2). . The training-validation set was either
+randomly sampled from the full N-site library or from a focused library containing variants with
+ZS scores in the top 12.5%, 25%, or 50% of the full N-site library (12.5% for main results, while
+27
+
+alternative cutoffs were discussed in the Discussion and Supplemental information; see also the
+focused-training simulations in Methods). Training was performed using five-fold crossvalidation. Models were trained using XGBoost93 (boosting ensembles) and the Scikit-learn ridge
+regression94 (ridge regression). The trained models were used to predict variant fitness across the
+entire landscape, and the top 96 predicted variant fitness values (𝑛𝑡𝑒𝑠𝑡 = 96) were used for the
+evaluation metric calculations. Boosting models were trained with the `reg:tweedie` objective and
+an `early_stopping_rounds` set to 10. Ridge regression used an alpha value of 1. Hyperparameters
+were not tuned. Models trained with boosting ensembles using one-hot encoded sequences were
+reported in the main text. Alternative models (ridge regression), sequence representations (ESM2 with three pooling options), and strategies (ESM-2 fine-tuning) were detailed in the Discussion
+and Supplemental information. All sampling and model splits were performed with fixed seeds for
+reproducibility.
+ALDE simulations
+We tested two surrogate models (boosting ensembles and deep neural network ensembles (DNN))
+and three acquisition functions (greedy, upper confidence bound (UCB), and Thompson sampling
+(TS)) following the methods described by Yang et al.17 We presented ALDE boosting ensembles
+with greedy acquisition function in the main results and supplemented the alternatives in the
+Discussion section.
+An ensemble of models (predicting fitness values from sequences) was used to estimate the
+posterior distribution of the objective function (denoted as 𝑓). The acquisition function quantified
+the potential benefit of evaluating any given batch of inputs based on these predictions. In each
+iteration of the optimization loop (termed “rounds” and denoted 𝑛𝑟𝑜𝑢𝑛𝑑 in the main text), a new
+batch of inputs was selected by maximizing the acquisition function. After evaluating the objective
+function at these new inputs, the surrogate model was updated, and the process repeats. BoTorch95
+and GPyTorch96 were used. Hyperparameters were based on those reported by Yang et al.
+Surrogate models
+Let 𝑿 denote all feasible protein sequences over an N-site (𝑛𝑠𝑖𝑡𝑒 ) landscape and 𝑓 denote the
+objective function (fitness) to be optimized. To approximate 𝑓, we trained two types of surrogate
+model ensembles:
+Boosting ensembles:
+Each boosting ensemble was trained using bootstrapping, where five independent boosting models
+were trained on 90% randomly sampled subsets of the total training data and implemented the
+`reg:tweedie` objective with `early_stopping_rounds = 10`.
+Deep neural network ensembles (DNN):
+Each DNN ensemble was trained using bootstrapping, where five independently initialized deep
+neural networks were trained on 90% randomly sampled subsets of the total training data. Models
+were optimized using `torch.optim.Adam` optimizer with the `torch.nn.MSELoss` loss from
+PyTorch.97
+
+28
+
+Acquisition functions
+The acquisition function quantified the potential benefit of evaluating any given batch of inputs
+based on the predictions from the surrogate models.
+Upper confidence bound (UCB):
+The UCB acquisition function selects sequences by balancing exploitation and exploration:
+1/2
+α𝑛 (𝑥) = μ𝑛 (𝑥) + β𝑛 σ𝑛 (𝑥)
+where μ𝑛 (𝑥) is the predicted (posterior) mean, σ𝑛 (𝑥) is the standard deviation, and β𝑛 = 4
+controls the exploration-exploitation trade-off. To form a batch of sequences, we selected the top
+𝑞 sequences that yield the highest values of 𝛼𝑛 (𝑥), evaluated across all discrete sequence 𝑥 in the
+design space.
+Greedy acquisition:
+The greedy acquisition function selects sequences solely based on the predicted mean μ𝑛 (𝑥). This
+makes it a special case of UCB with β𝑛 = 0, focusing purely on exploitation.
+Thompson sampling (TS):
+TS selects sequences by drawing random samples from the posterior distribution of 𝑓, choosing:
+𝑥𝑛+1 = arg max 𝑓𝑠𝑎𝑚𝑝𝑙𝑒𝑑 (𝑥)
+𝑥∈𝑋
+
+where 𝑓𝑠𝑎𝑚𝑝𝑙𝑒𝑑 (𝑥) is randomly selected from one of the models in the ensemble. To from a batch
+of sequences, each sequence was sampled independently.
+ALDE simulation details
+For each fitness landscape, models were trained and evaluated on a total of 120, 144, 192, 288,
+384, 480, 576, 672, 1056, and 2016 samples (𝑛𝑡𝑜𝑡𝑎𝑙 ). These samples were distributed across two,
+three, or four acquisition rounds (𝑛𝑟𝑜𝑢𝑛𝑑 ), with each round sampling 𝑛𝑏𝑎𝑡𝑐ℎ = 𝑛𝑡𝑜𝑡𝑎𝑙 / 𝑛𝑟𝑜𝑢𝑛𝑑
+variants. Samples for the initial round were drawn either randomly from the full N-site library or
+randomly from a focused library containing variants with ZS scores in the top 12.5%, 25%, or 50%
+of the full N-site library (12.5% was used for the main results, with alternative cutoffs discussed
+in the Discussion and Supplemental information). Samples for the subsequential rounds were
+selected based on the different acquisition functions.
+For example, given 𝑛𝑡𝑜𝑡𝑎𝑙 = 120, 𝑛𝑟𝑜𝑢𝑛𝑑 = 2 (ALDE x 2), the initial round samples 𝑛𝑏𝑎𝑡𝑐ℎ = 60
+variants randomly from the full N-site library or from a focused library, followed by a second
+round of 𝑛𝑏𝑎𝑡𝑐ℎ = 60 variants sampled based on the initial round; For 𝑛𝑟𝑜𝑢𝑛𝑑 = 3 (ALDE x 3), the
+initial round samples 𝑛𝑏𝑎𝑡𝑐ℎ = 40 variants, either randomly from the full N-site library or from a
+focused library, followed by two subsequent rounds, each sampling 𝑛𝑏𝑎𝑡𝑐ℎ = 40 variants based on
+its previous round. The evaluation metrics were calculated based on the fitness of the variants
+sampled in the final batch.
+Results using boosting ensembles with greedy acquisition and one-hot sequence encoding were
+reported in the main text. Alternative models (deep neural network ensembles (DNN)) and
+acquisition functions (upper confidence bound (UCB), Thompson sampling (TS)) were detailed in
+the Discussion and Supplemental information.
+
+29
+
+Fine-tuning simulations
+LoRA fine-tuning was performed based on the study by Schmirler et al.75 The script in SSMuLA
+codebase was adapted from the original Jupyter notebook (https://github.com/RSchmirler/datarepo_plm-finetune-eval/blob/main/notebooks/finetune/Finetuning_per_protein.ipynb).
+Specifically, ESM-2 (esm2_t33_650M_UR50D) was fine-tuned using the default `LoraConfig`
+parameters, with a low-rank adaptation factor of `r=4`, `lora_alpha=1`, and `bias="all"`, applied
+to the query, key, value, and dense transformer modules. The dataset consisted of random or
+focused training samples of varying sizes (𝑛𝑡𝑟𝑎𝑖𝑛 = 24, 48, 96, 192, 288, 384, 480, 576, 960, and
+1920), which were split into 90% training and 10% validation sets. Spearman’s rank correlation
+was used as the validation metric to assess model performance. The training setup followed the
+recommended configuration, with an effective batch size of eight (`batch=4` for training batch size
+and `accum=2` for gradient accumulation), a validation batch size of `val_batch=16`, and a total
+of 10 training epochs. The learning rate was set to `lr=3e-4`, and mixed precision training was
+enabled (`mixed=True`). DeepSpeed acceleration was disabled (`deepspeed=False`), and only
+LoRA parameters were trained (`full=False`). After training, the fine-tuned model was used to
+predict variant fitness across the entire landscape, and the top 96 predicted variants were analyzed.
+Focused training simulations
+Three focused training set cutoffs were tested, corresponding to 50%, 25%, and 12.5% of the total
+mutant library. A 12.5% cutoff was used for all simulations except those investigating the optimal
+focused training library size (Figure S41). To construct the focused training sets for each fitness
+landscape, all ZS scores were first computed for all variants, and the variants were then ranked
+accordingly. The top 1,000 variants in three-site landscapes and the top 20,000 variants in foursite landscapes (12.5% of the total mutants) were selected as the focused training library. These
+focused training sets were subsequently used to randomly sample training data for MLDE, the
+initial round of ALDE, or fine-tuning. Due to computational resource constraints, only
+EVmutation-guided focused training was tested in the fine-tuning simulations.
+Decision tree simulation
+Following the decision tree (Figure 5), we simulated a prospective decision-making process to
+choose a ML-strategy and associated ZS predictor. We defined a landscape as “hard-to-navigate”
+if the average pairwise C-alpha distance of substituted residues was ≤10 Å71 or if the sites were
+located in an enzyme active site. A “good ZS prior” was defined as using EVmutation if the MSA
+contained more than 1,000 sequences, using ESM-IF for binding interactions, and having no good
+ZS prior otherwise. We defined “low 𝑛𝑡𝑜𝑡𝑎𝑙 ” as 𝑛𝑡𝑜𝑡𝑎𝑙 ≤ 480 and “large search space” as a
+landscape targeting four or more sites. The ML strategies were the same as those in the main text.
+The MLDE strategies used boosting ensemble with one-hot encoding. 384 variants for trainingvalidation round with 96 for evaluation round were tested in the low 𝑛𝑡𝑜𝑡𝑎𝑙 setting and 1920 with
+96 variants otherwise. The ALDE strategies used boosting ensembles with greed acquisition using
+one-hot encoding. 480 variants were equally split over four rounds in the low 𝑛𝑡𝑜𝑡𝑎𝑙 setting and
+2016 variants over four rounds otherwise. The evaluation metrics were calculated based on 50
+replicates.
+
+30
+
+Elo rating
+We performed Elo rating calculations to compare (1) different DE, MLDE, ALDE, and focused
+training strategies and (2) various ZS predictors applied to different ftMLDE and ftALDE
+methods. The calculations were performed across a range of total unique variants screened (𝑛𝑡𝑜𝑡𝑎𝑙
+= 120, 144, 192, 288, 384, 480, 576, 672, 1056, and 2016) for each ML-based strategy. We
+modified the code from the Colab notebook by Large Model Systems (LMSYS Corp;
+https://colab.research.google.com/drive/1RAWb22-PFNIX1gPVzc927SGUdfr6nsR?usp=sharing).56 “Methods” refer to either different DE or ML-assisted
+strategies in (1), where the average of the six ZS predictors was taken for each of the focused
+training strategy, or the different ZS predictors and their ensembles in (2). Elo ratings were
+computed for both evaluation metrics: average max fitness achieved and the fraction reaching the
+global optimum. For each analysis, bootstrap Elo ratings were computed separately for different
+evaluation metrics. The results of the Elo rankings were used to assess the relative effectiveness
+of different strategies and predictors in optimizing variant screening outcomes.
+Elo rating computation
+Elo ratings were computed based on pairwise comparisons between methods within each
+landscape. Pairwise comparisons were generated by grouping data by the landscape, and then
+computing the mean performance of each method within the library. All possible pairwise
+comparisons between methods within a given library were then performed. If one method had a
+higher mean score than another, it was assigned as the winner; otherwise, the result was recorded
+as a tie.
+The Elo rating system was used to quantify the relative ranking of methods based on the pairwise
+comparison results.57 All Elo parameters were set according to standard values to ensure a balance
+between stability and responsiveness in the Elo rating system. Each method was initially assigned
+a default Elo rating of 1000 to provide a fair starting point for all methods, preventing negative
+values and ensuring comparability across different strategies. The ratings were then updated
+iteratively based on match outcomes. The rating updates followed the standard Elo update formula:
+1
+𝐸𝐴 =
+(𝑅
+1 + 𝑏𝑎𝑠𝑒 𝐵 −𝑅𝐴)/𝑠𝑐𝑎𝑙𝑒
+𝐸𝐵 =
+
+1
+1 + 𝑏𝑎𝑠𝑒 (𝑅𝐴−𝑅𝐵 )/𝑠𝑐𝑎𝑙𝑒
+
+𝑅𝐴′ = 𝑅𝐴 + 𝐾(𝑆𝐴 − 𝐸𝐴 )
+𝑅𝐵′ = 𝑅𝐵 + 𝐾(𝑆𝐵 − 𝐸𝐵 )
+where 𝐸𝐴 and 𝐸𝐵 are the expected probabilities of winning for methods A and B, 𝑅𝐴 and 𝑅𝐵 are
+the current Elo ratings, and 𝑆𝐴 and 𝑆𝐵 are the actual score of the match (1 for a win, 0 for a loss,
+and 0.5 for a tie). The 𝑏𝑎𝑠𝑒 for probability computation was set to 10, following standard Elo
+implementations in ranking systems for interpretability and consistency. The K-factor (scaling
+factor that controls the magnitude of rating updates) was set to 4 (𝐾 = 4) to ensure that adjustments
+occurred gradually over multiple comparisons and reducing the influence of individual matchups.
+
+31
+
+The scale factor (𝑠𝑐𝑎𝑙𝑒) for score differences was set to 400 (the “algorithm of 400”) to allow
+meaningful differentiation between methods.
+Bootstrapped Elo computation
+To account for variability in the comparisons and ensure robust ranking estimates, we applied
+bootstrapping with 1000 resampling iterations. Each iteration involved: randomly sampling the
+dataset of pairwise comparisons with replacement; recomputing Elo ratings using the resampled
+data; and storing the results for statistical aggregation. Deterministic random seeds were used to
+ensure reproducibility in bootstrapping. The median Elo score across bootstrap iterations was used
+as the final ranking score for each method.
+Additionally, stratified bootstrapping was applied to balance the number of comparisons between
+methods with different frequencies of occurrence. This was applied to ZS predictor comparisons,
+as non-Hamming distance ensembles were not tested for all ftALDE variations. In this case, each
+method’s comparisons were resampled independently to ensure fair representation across
+bootstrap iterations.
+Feature correlation and importance analysis
+To analyze how each landscape attribute correlated with the simulation targets, a Spearman’s
+correlation was calculated between the values of the attribute and the performance values of the
+model. Both the Spearman’s ρ and p-value were reported. To test the differences between binding
+and enzyme activities, t-tests were performed, where the t-statistic and p-values were reported. A
+p-value less than 0.05 was considered statistically significant.
+Computational information
+Hardware
+The majority of computational analyses were conducted on a computing server running Ubuntu
+22.04.4 LTS, equipped with two AMD EPYC 9654 96-core processors (384 logical CPUs) and
+two NVIDIA H100 PCIe GPUs (80GB each), running CUDA 12.4. Triad calculations were
+performed on a server running Ubuntu 20.04.6 LTS, equipped with two Intel Xeon Gold 6248R
+processors (96 logical CPUs). Fine-tuning simulations were conducted on a local workstation
+equipped with a 12th Gen Intel Core i9-12900KS processor (24 logical CPUs) and two NVIDIA
+RTX A6000 GPUs (48GB each), running CUDA 12.7.
+ZS calculations
+Computing Hamming distance for a full landscape is the least costly computationally. Obtaining
+each EVcouplings model from the online server took a few hours to a day, though this process
+could be expedited locally with parallelization and optimization. Computing EVmutation scores
+from the model took only seconds per landscape. Computing ESM-2, ESM-IF, and CoVES scores
+took a few minutes to under an hour per landscape, accelerated by an H100 GPU. Triad
+calculations took a few seconds per variant with 48 CPU cores, requiring to several hours or up to
+a day for an entire landscape. The computational cost for ensembling precomputed ZS scores was
+minimal.
+
+32
+
+ML strategies
+Each MLDE and ALDE simulation was conducted with 50 replicates, running for several minutes
+to under an hour with GPU acceleration, though execution on CPUs was also feasible. Fine-tuning
+simulations required approximately 30GB of GPU memory and took several minutes to two hours
+per replicate on a single A6000 GPU.
+Scaling
+The computational cost scales linearly with number of rounds and number of samples for training
+and exponentially with number of sites for evaluation.
+
+33
+
+References
+1. Lutz, S., and Iamurri, S.M. (2018). Protein Engineering: Past, Present, and Future. Methods Mol.
+Biol. Clifton NJ 1685, 1–12. https://doi.org/10.1007/978-1-4939-7366-8_1.
+2. Arnold, F.H. (2018). Directed Evolution: Bringing New Chemistry to Life. Angew. Chem. Int.
+Ed. 57, 4143–4148. https://doi.org/10.1002/anie.201708408.
+3. Packer, M.S., and Liu, D.R. (2015). Methods for the directed evolution of proteins. Nat. Rev.
+Genet. 16, 379–394. https://doi.org/10.1038/nrg3927.
+4. Wang, Y., Xue, P., Cao, M., Yu, T., Lane, S.T., and Zhao, H. (2021). Directed Evolution:
+Methodologies
+and
+Applications.
+Chem.
+Rev.
+121,
+12384–12444.
+https://doi.org/10.1021/acs.chemrev.1c00260.
+5. Romero, P.A., and Arnold, F.H. (2009). Exploring protein fitness landscapes by directed
+evolution. Nat. Rev. Mol. Cell Biol. 10, 866–876. https://doi.org/10.1038/nrm2805.
+6. Maynard Smith, J. (1970). Natural selection and the concept of a protein space. Nature 225, 563–
+564. https://doi.org/10.1038/225563a0.
+7. Starr, T.N., and Thornton, J.W. (2016). Epistasis in protein evolution. Protein Sci. Publ. Protein
+Soc. 25, 1204. https://doi.org/10.1002/pro.2897.
+8. Miton, C.M., Buda, K., and Tokuriki, N. (2021). Epistasis and intramolecular networks in protein
+evolution. Curr. Opin. Struct. Biol. 69, 160–168. https://doi.org/10.1016/j.sbi.2021.04.007.
+9. Anishchenko, I., Ovchinnikov, S., Kamisetty, H., and Baker, D. (2017). Origins of coevolution
+between residues distant in protein 3D structures. Proc. Natl. Acad. Sci. 114, 9122–9127.
+https://doi.org/10.1073/pnas.1702664114.
+10. Bell, E.L., Finnigan, W., France, S.P., Green, A.P., Hayes, M.A., Hepworth, L.J., Lovelock,
+S.L., Niikura, H., Osuna, S., Romero, E., et al. (2021). Biocatalysis. Nat. Rev. Methods Primer
+1, 1–21. https://doi.org/10.1038/s43586-021-00044-z.
+11. Wu, Z., Kan, S.B.J., Lewis, R.D., Wittmann, B.J., and Arnold, F.H. (2019). Machine learningassisted directed protein evolution with combinatorial libraries. Proc. Natl. Acad. Sci. 116,
+8852–8858. https://doi.org/10.1073/pnas.1901979116.
+12. Wittmann, B.J., Yue, Y., and Arnold, F.H. (2021). Informed training set design enables efficient
+machine learning-assisted directed protein evolution. Cell Syst. 12, 1026-1045.e7.
+https://doi.org/10.1016/j.cels.2021.07.008.
+13. Yang, K.K., Wu, Z., and Arnold, F.H. (2019). Machine-learning-guided directed evolution for
+protein engineering. Nat. Methods 16, 687–694. https://doi.org/10.1038/s41592-019-0496-6.
+14. Johnston, K.E., Fannjiang, C., Wittmann, B.J., Hie, B.L., Yang, K.K., and Wu, Z. (2023).
+Machine
+Learning
+for
+Protein
+Engineering.
+Preprint
+at
+ArXiv.
+https://doi.org/10.48550/arXiv.2305.16634.
+15. Qiu, Y., Hu, J., and Wei, G.-W. (2021). Cluster learning-assisted directed evolution. Nat.
+Comput. Sci. 1, 809–818. https://doi.org/10.1038/s43588-021-00168-y.
+16. Qiu, Y., and Wei, G.-W. (2022). CLADE 2.0: Evolution-Driven Cluster Learning-Assisted
+Directed
+Evolution.
+J.
+Chem.
+Inf.
+Model.
+62,
+4629–4641.
+https://doi.org/10.1021/acs.jcim.2c01046.
+17. Yang, J., Lal, R.G., Bowden, J.C., Astudillo, R., Hameedi, M.A., Kaur, S., Hill, M., Yue, Y.,
+and Arnold, F.H. (2025). Active learning-assisted directed evolution. Nat. Commun. 16, 714.
+https://doi.org/10.1038/s41467-025-55987-8.
+18. Hopf, T.A., Ingraham, J.B., Poelwijk, F.J., Schärfe, C.P.I., Springer, M., Sander, C., and Marks,
+D.S. (2017). Mutation effects predicted from sequence co-variation. Nat. Biotechnol. 35, 128–
+135. https://doi.org/10.1038/nbt.3769.
+
+34
+
+19. Meier, J., Rao, R., Verkuil, R., Liu, J., Sercu, T., and Rives, A. (2021). Language models enable
+zero-shot prediction of the effects of mutations on protein function. In Advances in Neural
+Information Processing Systems (Curran Associates, Inc.), pp. 29287–29303.
+20. Hsu, C., Verkuil, R., Liu, J., Lin, Z., Hie, B., Sercu, T., Lerer, A., and Rives, A. (2022). Learning
+inverse folding from millions of predicted structures. Preprint at bioRxiv.
+https://doi.org/10.1101/2022.04.10.487779.
+21. Ding, D., Shaw, A.Y., Sinai, S., Rollins, N., Prywes, N., Savage, D.F., Laub, M.T., and Marks,
+D.S. (2024). Protein design using structure-based residue preferences. Nat. Commun. 15, 1639.
+https://doi.org/10.1038/s41467-024-45621-4.
+22. Bloom, J.D., Labthavikul, S.T., Otey, C.R., and Arnold, F.H. (2006). Protein stability promotes
+evolvability. Proc. Natl. Acad. Sci. 103, 5869–5874. https://doi.org/10.1073/pnas.0510098103.
+23. Hsu, C., Nisonoff, H., Fannjiang, C., and Listgarten, J. (2022). Learning protein fitness models
+from
+evolutionary
+and
+assay-labeled
+data.
+Nat.
+Biotechnol.,
+1–9.
+https://doi.org/10.1038/s41587-021-01146-5.
+24. Yang, K.K., Zanichelli, N., and Yeh, H. (2023). Masked inverse folding with sequence transfer
+for protein representation learning. Protein Eng. Des. Sel. 36, gzad015.
+https://doi.org/10.1093/protein/gzad015.
+25. Notin, P., Kollasch, A., Ritter, D., van Niekerk, L., Paul, S., Spinner, H., Rollins, N., Shaw, A.,
+Orenbuch, R., Weitzman, R., et al. (2023). ProteinGym: Large-Scale Benchmarks for Protein
+Fitness Prediction and Design. Adv. Neural Inf. Process. Syst. 36, 64331–64379.
+26. Lin, Z., Akin, H., Rao, R., Hie, B., Zhu, Z., Lu, W., Smetanin, N., Verkuil, R., Kabeli, O.,
+Shmueli, Y., et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with
+a language model. Science 379, 1123–1130. https://doi.org/10.1126/science.ade2574.
+27. Bedbrook, C.N., Yang, K.K., Rice, A.J., Gradinaru, V., and Arnold, F.H. (2017). Machine
+learning to design integral membrane channelrhodopsins for efficient eukaryotic expression and
+plasma
+membrane
+localization.
+PLOS
+Comput.
+Biol.
+13,
+e1005786.
+https://doi.org/10.1371/journal.pcbi.1005786.
+28. Bedbrook, C.N., Yang, K.K., Robinson, J.E., Mackey, E.D., Gradinaru, V., and Arnold, F.H.
+(2019). Machine learning-guided channelrhodopsin engineering enables minimally invasive
+optogenetics. Nat. Methods 16, 1176–1184. https://doi.org/10.1038/s41592-019-0583-8.
+29. Thomas, N., Belanger, D., Xu, C., Lee, H., Hirano, K., Iwai, K., Polic, V., Nyberg, K.D., Hoff,
+K.G., Frenz, L., et al. (2025). Engineering highly active nuclease enzymes with machine
+learning
+and
+high-throughput
+screening.
+Cell
+Syst.
+16.
+https://doi.org/10.1016/j.cels.2025.101236.
+30. Rapp, J.T., Bremer, B.J., and Romero, P.A. (2024). Self-driving laboratories to autonomously
+navigate the protein
+fitness
+landscape. Nat.
+Chem.
+Eng.
+1, 97–107.
+https://doi.org/10.1038/s44286-023-00002-4.
+31. Romero, P.A., Krause, A., and Arnold, F.H. (2013). Navigating the protein fitness landscape
+with
+Gaussian
+processes.
+Proc.
+Natl.
+Acad.
+Sci.
+110,
+E193–E201.
+https://doi.org/10.1073/pnas.1215251110.
+32. Bryant, D.H., Bashir, A., Sinai, S., Jain, N.K., Ogden, P.J., Riley, P.F., Church, G.M., Colwell,
+L.J., and Kelsic, E.D. (2021). Deep diversification of an AAV capsid protein by machine
+learning. Nat. Biotechnol. 39, 691–696. https://doi.org/10.1038/s41587-020-00793-4.
+33. Freschlin, C.R., Fahlberg, S.A., and Romero, P.A. (2022). Machine learning to navigate fitness
+landscapes for protein engineering. Curr. Opin. Biotechnol. 75, 102713.
+https://doi.org/10.1016/j.copbio.2022.102713.
+
+35
+
+34. Yang, J., Li, F.-Z., and Arnold, F.H. (2024). Opportunities and Challenges for Machine
+Learning-Assisted
+Enzyme
+Engineering.
+ACS
+Cent.
+Sci.
+10,
+226–241.
+https://doi.org/10.1021/acscentsci.3c01275.
+35. Angermueller, C., Mariet, Z., Jester, B., Engelhart, E., Emerson, R., Alipanahi, B., Lin, C.,
+Shikany, C., Guion, D., Nelson, J., et al. (2023). High-throughput ML-guided design of diverse
+single-domain
+antibodies
+against
+SARS-CoV-2.
+Preprint
+at
+bioRxiv.
+https://doi.org/10.1101/2023.12.01.569227.
+36. Guo, J., Lin, L.F., Oraskovich, S.V., Jesús, J.A.R. de, Listgarten, J., and Schaffer, D.V. (2024).
+Computationally guided AAV engineering for enhanced gene delivery. Trends Biochem. Sci.
+49, 457–469. https://doi.org/10.1016/j.tibs.2024.03.002.
+37. Gelman, S., Johnson, B., Freschlin, C., D’Costa, S., Gitter, A., and Romero, P.A. (2024).
+Biophysics-based protein language models for protein engineering. Preprint at bioRxiv.
+https://doi.org/10.1101/2024.03.15.585128.
+38. Wu, N.C., Dai, L., Olson, C.A., Lloyd-Smith, J.O., and Sun, R. (2016). Adaptation in protein
+fitness
+landscapes
+is
+facilitated
+by
+indirect
+paths.
+eLife
+5,
+e16965.
+https://doi.org/10.7554/eLife.16965.
+39. Riesselman, A.J., Ingraham, J.B., and Marks, D.S. (2018). Deep generative models of genetic
+variation capture the effects of mutations. Nat. Methods 15, 816–822.
+https://doi.org/10.1038/s41592-018-0138-4.
+40. Jalal, A.S.B., Tran, N.T., Stevenson, C.E., Chan, E.W., Lo, R., Tan, X., Noy, A., Lawson, D.M.,
+and Le, T.B.K. (2020). Diversification of DNA-Binding Specificity by Permissive and
+Specificity-Switching Mutations in the ParB/Noc Protein Family. Cell Rep. 32, 107928.
+https://doi.org/10.1016/j.celrep.2020.107928.
+41. Lite, T.-L.V., Grant, R.A., Nocedal, I., Littlehale, M.L., Guo, M.S., and Laub, M.T. (2020).
+Uncovering the basis of protein-protein interaction specificity with a combinatorially complete
+library. eLife 9, e60924. https://doi.org/10.7554/eLife.60924.
+42. Papkou, A., Garcia-Pastor, L., Escudero, J.A., and Wagner, A. (2023). A rugged yet easily
+navigable fitness landscape. Science 382, eadh3860. https://doi.org/10.1126/science.adh3860.
+43. Tu, B., Sundar, V., and Esvelt, K.M. (2024). An ultra-high-throughput method for measuring
+biomolecular activities. Preprint at bioRxiv. https://doi.org/10.1101/2022.03.09.483646.
+44. Sundar, V., Tu, B., Guan, L., and Esvelt, K. (2024). FLIGHTED: Inferring Fitness Landscapes
+from
+Noisy
+High-Throughput
+Experimental
+Data.
+Preprint
+at
+bioRxiv.
+https://doi.org/10.1101/2024.03.26.586797.
+45. Johnston, K.E., Almhjell, P.J., Watkins-Dulaney, E.J., Liu, G., Porter, N.J., Yang, J., and
+Arnold, F.H. (2024). A combinatorially complete epistatic fitness landscape in an enzyme active
+site. Proc. Natl. Acad. Sci. 121, e2400439121. https://doi.org/10.1073/pnas.2400439121.
+46. Van Cleve, J., and Weissman, D.B. (2015). Measuring ruggedness in fitness landscapes. Proc.
+Natl. Acad. Sci. 112, 7345–7346. https://doi.org/10.1073/pnas.1507916112.
+47. de Visser, J.A.G.M., and Krug, J. (2014). Empirical fitness landscapes and the predictability of
+evolution. Nat. Rev. Genet. 15, 480–490. https://doi.org/10.1038/nrg3744.
+48. Szendro, I.G., Schenk, M.F., Franke, J., Krug, J., and Visser, J.A.G.M. de (2013). Quantitative
+analyses of empirical fitness landscapes. J. Stat. Mech. Theory Exp. 2013, P01005.
+https://doi.org/10.1088/1742-5468/2013/01/P01005.
+49. Aita, T., and Husimi, Y. (1996). Fitness Spectrum Among Random Mutants on Mt. Fuji-Type
+Fitness Landscape. J. Theor. Biol. 182, 469–485. https://doi.org/10.1006/jtbi.1996.0189.
+
+36
+
+50. Kauffman, S., and Levin, S. (1987). Towards a general theory of adaptive walks on rugged
+landscapes. J. Theor. Biol. 128, 11–45. https://doi.org/10.1016/S0022-5193(87)80029-2.
+51. Kingman, J.F.C. (1978). A simple model for the balance between selection and mutation. J.
+Appl. Probab. 15, 1–12. https://doi.org/10.2307/3213231.
+52. Crona, K., Greene, D., and Barlow, M. (2013). The peaks and geometry of fitness landscapes.
+J. Theor. Biol. 317, 1–10. https://doi.org/10.1016/j.jtbi.2012.09.028.
+53. Kondrashov, D.A., and Kondrashov, F.A. (2015). Topological features of rugged fitness
+landscapes
+in
+sequence
+space.
+Trends
+Genet.
+31,
+24–33.
+https://doi.org/10.1016/j.tig.2014.09.009.
+54. Thomas, N., Agarwala, A., Belanger, D., Song, Y.S., and Colwell, L. (2022). Tuned Fitness
+Landscapes for Benchmarking Model-Guided Protein Design. Preprint at bioRxiv.
+https://doi.org/10.1101/2022.10.28.514293.
+55. Park, Y., Metzger, B.P.H., and Thornton, J.W. (2024). The simplicity of protein sequencefunction relationships. Nat. Commun. 15, 7953. https://doi.org/10.1038/s41467-024-51895-5.
+56. Chiang, W.-L., Zheng, L., Sheng, Y., Angelopoulos, A.N., Li, T., Li, D., Zhang, H., Zhu, B.,
+Jordan, M., Gonzalez, J.E., et al. (2024). Chatbot Arena: An Open Platform for Evaluating
+LLMs by Human Preference. Preprint at arXiv. https://doi.org/10.48550/arXiv.2403.04132.
+57. Boubdir, M., Kim, E., Ermis, B., Hooker, S., and Fadaee, M. (2024). Elo Uncovered:
+Robustness and Best Practices in Language Model Evaluation. Adv. Neural Inf. Process. Syst.
+37, 106135–106161.
+58. Triad https://triad.protabit.com/.
+59. Hopf, T.A., Green, A.G., Schubert, B., Mersmann, S., Schärfe, C.P.I., Ingraham, J.B., TothPetroczy, A., Brock, K., Riesselman, A.J., Palmedo, P., et al. (2019). The EVcouplings Python
+framework for coevolutionary sequence analysis. Bioinformatics 35, 1582–1584.
+https://doi.org/10.1093/bioinformatics/bty862.
+60. Rives, A., Meier, J., Sercu, T., Goyal, S., Lin, Z., Liu, J., Guo, D., Ott, M., Zitnick, C.L., Ma,
+J., et al. (2021). Biological structure and function emerge from scaling unsupervised learning to
+250
+million
+protein
+sequences.
+Proc.
+Natl.
+Acad.
+Sci.
+118.
+https://doi.org/10.1073/pnas.2016239118.
+61. Yang, K.K., Fusi, N., and Lu, A.X. (2024). Convolutions are competitive with transformers for
+protein
+sequence
+pretraining.
+Cell
+Syst.,
+S2405471224000292.
+https://doi.org/10.1016/j.cels.2024.01.008.
+62. Elnaggar, A., Heinzinger, M., Dallago, C., Rehawi, G., Wang, Y., Jones, L., Gibbs, T., Feher,
+T., Angerer, C., Steinegger, M., et al. (2021). ProtTrans: Towards Cracking the Language of
+Life’s
+Code
+Through
+Self-Supervised
+Learning.
+Preprint
+at
+arXiv.
+https://doi.org/10.48550/arXiv.2007.06225.
+63. Elnaggar, A., Essam, H., Salah-Eldin, W., Moustafa, W., Elkerdawy, M., Rochereau, C., and
+Rost, B. (2023). Ankh: Optimized Protein Language Model Unlocks General-Purpose
+Modelling. Preprint at arXiv. https://doi.org/10.48550/arXiv.2301.06568.
+64. Ofer, D., Brandes, N., and Linial, M. (2021). The language of proteins: NLP, machine learning
+&
+protein
+sequences.
+Comput.
+Struct.
+Biotechnol.
+J.
+19,
+1750–1758.
+https://doi.org/10.1016/j.csbj.2021.03.022.
+65. Bepler, T., and Berger, B. (2021). Learning the protein language: Evolution, structure, and
+function. Cell Syst. 12, 654-669.e3. https://doi.org/10.1016/j.cels.2021.05.017.
+
+37
+
+66. Johnson, S.R., Fu, X., Viknander, S., Goldin, C., Monaco, S., Zelezniak, A., and Yang, K.K.
+(2024). Computational scoring and experimental evaluation of enzymes generated by neural
+networks. Nat. Biotechnol., 1–10. https://doi.org/10.1038/s41587-024-02214-2.
+67. Lu, W., Zhang, J., Rao, J., Zhang, Z., and Zheng, S. (2024). AlphaFold3, a secret sauce for
+predicting mutational effects on protein-protein interactions. Preprint at bioRxiv,
+https://doi.org/10.1101/2024.05.25.595871.
+68. Li, F.-Z., Amini, A.P., Yue, Y., Yang, K.K., and Lu, A.X. (2024). Feature Reuse and Scaling:
+Understanding Transfer Learning with Protein Language Models. In Proceedings of the 41st
+International Conference on Machine Learning (PMLR), pp. 27351–27375.
+69. Chowdhury, R., Bouatta, N., Biswas, S., Floristean, C., Kharkar, A., Roy, K., Rochereau, C.,
+Ahdritz, G., Zhang, J., Church, G.M., et al. (2022). Single-sequence protein structure prediction
+using a language model and deep learning. Nat. Biotechnol. 40, 1617–1623.
+https://doi.org/10.1038/s41587-022-01432-w.
+70. Kille, S., Acevedo-Rocha, C.G., Parra, L.P., Zhang, Z.-G., Opperman, D.J., Reetz, M.T., and
+Acevedo, J.P. (2013). Reducing Codon Redundancy and Screening Effort of Combinatorial
+Protein Libraries Created by Saturation Mutagenesis. ACS Synth. Biol. 2, 83–92.
+https://doi.org/10.1021/sb300037w.
+71. Duarte, J.M., Sathyapriya, R., Stehr, H., Filippis, I., and Lappe, M. (2010). Optimal contact
+definition for reconstruction of Contact Maps. BMC Bioinformatics 11, 283.
+https://doi.org/10.1186/1471-2105-11-283.
+72. Zhao, H., Giver, L., Shao, Z., Affholter, J.A., and Arnold, F.H. (1998). Molecular evolution by
+staggered extension process (StEP) in vitro recombination. Nat. Biotechnol. 16, 258–261.
+https://doi.org/10.1038/nbt0398-258.
+73. Almhjell, P.J., Johnston, K.E., Porter, N.J., Kennemur, J.L., Bhethanabotla, V.C., Ducharme,
+J., and Arnold, F.H. (2024). The β-subunit of tryptophan synthase is a latent tyrosine synthase.
+Nat. Chem. Biol. 20, 1086–1093. https://doi.org/10.1038/s41589-024-01619-z.
+74. Vornholt, T., Mutný, M., Schmidt, G.W., Schellhaas, C., Tachibana, R., Panke, S., Ward, T.R.,
+Krause, A., and Jeschek, M. (2024). Enhanced Sequence-Activity Mapping and Evolution of
+Artificial
+Metalloenzymes
+by
+Active
+Learning.
+ACS
+Cent.
+Sci.
+https://doi.org/10.1021/acscentsci.4c00258.
+75. Schmirler, R., Heinzinger, M., and Rost, B. (2024). Fine-tuning protein language models boosts
+predictions across diverse tasks. Nat. Commun. 15, 7407. https://doi.org/10.1038/s41467-02451844-2.
+76. Zhou, Z., Zhang, L., Yu, Y., Wu, B., Li, M., Hong, L., and Tan, P. (2024). Enhancing efficiency
+of protein language models with minimal wet-lab data through few-shot learning. Nat.
+Commun. 15, 5566. https://doi.org/10.1038/s41467-024-49798-6.
+77. Ding, K., Chin, M., Zhao, Y., Huang, W., Mai, B.K., Wang, H., Liu, P., Yang, Y., and Luo, Y.
+(2024). Machine learning-guided co-optimization of fitness and diversity facilitates
+combinatorial library design in enzyme engineering. Nat. Commun. 15, 6392.
+https://doi.org/10.1038/s41467-024-50698-y.
+78. Nam, K., Shao, Y., Major, D.T., and Wolf-Watz, M. (2024). Perspectives on Computational
+Enzyme Modeling: From Mechanisms to Design and Drug Development. ACS Omega 9, 7393–
+7412. https://doi.org/10.1021/acsomega.3c09084.
+
+38
+
+79. Buller, A.R., Brinkmann-Chen, S., Romney, D.K., Herger, M., Murciano-Calles, J., and Arnold,
+F.H. (2015). Directed evolution of the tryptophan synthase β-subunit for stand-alone function
+recapitulates allosteric activation. Proc. Natl. Acad. Sci. 112, 14599–14604.
+https://doi.org/10.1073/pnas.1516401112.
+80. Notin, P., Dias, M., Frazer, J., Marchena-Hurtado, J., Gomez, A.N., Marks, D., and Gal, Y.
+(2022). Tranception: Protein Fitness Prediction with Autoregressive Transformers and
+Inference-time Retrieval. In Proceedings of the 39th International Conference on Machine
+Learning (PMLR), pp. 16990–17017.
+81. Li, M., Tan, Y., Ma, X., Zhong, B., Yu, H., Zhou, Z., Ouyang, W., Zhou, B., Tan, P., and Hong,
+L. (2024). ProSST: Protein Language Modeling with Quantized Structure and Disentangled
+Attention. Adv. Neural Inf. Process. Syst. 37, 35700–35726.
+82. Su, J., Han, C., Zhou, Y., Shan, J., Zhou, X., and Yuan, F. (2024). SaProt: Protein Language
+Modeling
+with
+Structure-aware
+Vocabulary.
+Preprint
+at
+bioRxiv.
+https://doi.org/10.1101/2023.10.01.560349.
+83. Nijkamp, E., Ruffolo, J.A., Weinstein, E.N., Naik, N., and Madani, A. (2023). ProGen2:
+Exploring the boundaries of protein language models. Cell Syst. 14, 968-978.e3.
+https://doi.org/10.1016/j.cels.2023.10.002.
+84. Truong Jr, T., and Bepler, T. (2023). PoET: A generative model of protein families as
+sequences-of-sequences. Adv. Neural Inf. Process. Syst. 36, 77379–77415.
+85. Wittmann, B.J., Johnston, K.E., Almhjell, P.J., and Arnold, F.H. (2022). evSeq: Cost-Effective
+Amplicon Sequencing of Every Variant in a Protein Library. ACS Synth. Biol.
+https://doi.org/10.1021/acssynbio.1c00592.
+86. Long, Y., Mora, A., Li, F.-Z., Gürsoy, E., Johnston, K.E., and Arnold, F.H. (2025). LevSeq:
+Rapid Generation of Sequence-Function Data for Directed Evolution and Machine Learning.
+ACS Synth. Biol. 14, 230–238. https://doi.org/10.1021/acssynbio.4c00625.
+87. Hoose, A., Vellacott, R., Storch, M., Freemont, P.S., and Ryadnov, M.G. (2023). DNA synthesis
+technologies to close the gene writing gap. Nat. Rev. Chem. 7, 144–161.
+https://doi.org/10.1038/s41570-022-00456-9.
+88. Yang, J., Ducharme, J., Johnston, K.E., Li, F.-Z., Yue, Y., and Arnold, F.H. (2023). DeCOIL:
+Optimization of Degenerate Codon Libraries for Machine Learning-Assisted Protein
+Engineering. ACS Synth. Biol. 12, 2444–2454. https://doi.org/10.1021/acssynbio.3c00301.
+89. Virtanen, P., Gommers, R., Oliphant, T.E., Haberland, M., Reddy, T., Cournapeau, D.,
+Burovski, E., Peterson, P., Weckesser, W., Bright, J., et al. (2020). SciPy 1.0: fundamental
+algorithms for scientific computing in Python. Nat. Methods 17, 261–272.
+https://doi.org/10.1038/s41592-019-0686-2.
+90. Berman, H.M., Westbrook, J., Feng, Z., Gilliland, G., Bhat, T.N., Weissig, H., Shindyalov, I.N.,
+and Bourne, P.E. (2000). The Protein Data Bank. Nucleic Acids Res. 28, 235–242.
+https://doi.org/10.1093/nar/28.1.235.
+91. Jing, B., Eismann, S., Suriana, P., Townshend, R.J.L., and Dror, R. (2021). Learning from
+Protein Structure with Geometric Vector Perceptrons. Preprint at arXiv.
+https://doi.org/10.48550/arXiv.2009.01411.
+92. Pines, G., Pines, A., and Eckert, C.A. (2022). Highly efficient libraries design for saturation
+mutagenesis. Synth. Biol. 7, ysac006. https://doi.org/10.1093/synbio/ysac006.
+
+39
+
+93. Chen, T., and Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. In Proceedings
+of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data
+Mining KDD ’16. (Association for Computing Machinery), pp. 785–794.
+https://doi.org/10.1145/2939672.2939785.
+94. Buitinck, L., Louppe, G., Blondel, M., Pedregosa, F., Mueller, A., Grisel, O., Niculae, V.,
+Prettenhofer, P., Gramfort, A., Grobler, J., et al. (2013). API design for machine learning
+software:
+experiences
+from
+the
+scikit-learn
+project.
+Preprint
+at
+arXiv.
+https://doi.org/10.48550/arXiv.1309.0238.
+95. Balandat, M., Karrer, B., Jiang, D.R., Daulton, S., Letham, B., Wilson, A.G., and Bakshy, E.
+(2020). BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization. Preprint at
+arXiv. https://doi.org/10.48550/arXiv.1910.06403.
+96. Gardner, J.R., Pleiss, G., Bindel, D., Weinberger, K.Q., and Wilson, A.G. (2021). GPyTorch:
+Blackbox Matrix-Matrix Gaussian Process Inference with GPU Acceleration. Preprint at arXiv.
+https://doi.org/10.48550/arXiv.1809.11165.
+97. Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen, T., Lin, Z.,
+Gimelshein, N., Antiga, L., et al. (2019). PyTorch: An Imperative Style, High-Performance
+Deep Learning Library. Preprint at arXiv. https://doi.org/10.48550/arXiv.1912.01703.
+
+40
+
+Click here to access/download;Figure;1.png
+
+Click here to access/download;Figure;1.tiff
+
+Click here to access/download;Figure;2.png
+
+Click here to access/download;Figure;2.tiff
+
+Click here to access/download;Figure;3.png
+
+Click here to access/download;Figure;3.tiff
+
+Click here to access/download;Figure;4.png
+
+Click here to access/download;Figure;4.tiff
+
+Click here to access/download;Figure;5.png
+
+Click here to access/download;Figure;5.tiff
+
+
