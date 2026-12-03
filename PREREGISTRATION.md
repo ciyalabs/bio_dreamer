@@ -2614,3 +2614,73 @@ committed; `git log --diff-filter=A` on `results/his3_diagnostic.md` and
 
 **Stated in advance:** this runs on CPU against data already on disk. No pod is needed, so there
 is no compute argument for preferring any particular outcome.
+
+### Amendment 2026-12-03 (b) — three experiments, registered before any of them runs
+
+**A correction to the third item before it is registered.** It was proposed as "re-running the
+headline crossover cells on a clean tree removes the 334-unreadable-provenance caveat". **It
+does not, and the proposal was wrong.** The 334 runs with unreadable provenance are tracker
+rows from Phases 0 to 9. `results/tracking.db` contains **no run from Phases 10, 11 or 12** —
+its rows stop at step 9.5 — so the crossover study was never in the tracker and re-running it
+cannot clear a caveat about rows it does not have. What a clean re-run *does* buy is a verified
+reproduction of the paper's own headline table, which is what a reviewer wants for a main
+result, so it is worth doing on that basis and is registered as such.
+
+#### E-A. Does the metric inversion hold across the benchmark, or only on GB1?
+
+Contribution: the rank-correlation metric these benchmarks report orders model classes
+oppositely to the design metric. Currently demonstrated on one landscape. Every one of the 68
+assays already carries both Spearman ρ and precision@100 for both the additive (`order1`) and
+pairwise (`order2`) model class, so this is a query over committed data and needs no new fits.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **A1** | The inversion is the common case, not an exception | the additive class scores **higher ρ** and **lower precision@100** than the pairwise class in a **majority** of the 68 assays |
+| **A2** | The inversion is not an artifact of ties or near-ties | in the inverted assays, the median absolute ρ gap and the median absolute precision gap are both **> 0.02** |
+
+- **A1 holds** → the claim becomes a statement about the benchmark rather than about GB1, and it
+  is the paper's strongest result. Report the count and the distribution.
+- **A1 fails** → GB1 is unrepresentative. The inversion is reported as a case study with the
+  count stated, and it stops being a headline.
+
+#### E-B. Does tail separation predict whether modelling beats screening?
+
+The HIS3 diagnostic found that HIS3's top 100 sits 0.89 standard deviations above its pool
+median against 1.63 to 2.68 for four controls. **Those four controls were chosen after knowing
+HIS3 was the loser**, so the comparison is post-hoc and proves nothing on its own. This computes
+the same model-free statistic for **all 68 assays** and asks whether it predicts the outcome.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **B1** | Tail separation predicts the model's advantage | Spearman correlation between an assay's top-100 separation and its mean model-minus-screening precision@100 margin is **> +0.30** across the 68 assays |
+| **B2** | HIS3 is genuinely extreme, not merely low | HIS3's separation falls in the **bottom decile** of the 68 |
+| **B3** | Assays that lose have thinner tails | mean separation among assays with at least one losing cell is **below** the mean among assays with none |
+
+- **B1, B2 and B3 all hold** → tail separation is a pre-campaign diagnostic that predicts
+  whether modelling will pay, computable from fitness values before any model is fit. That is
+  the paper's most useful contribution and should lead the Results.
+- **B1 fails** → HIS3's thin tail is a coincidence of a post-hoc comparison. The tail-geometry
+  explanation is **withdrawn**, HIS3 returns to being an unexplained outlier, and the paper says
+  so. This is the outcome the registration exists to make reportable.
+- **B2 fails while B1 holds** → the relationship is real but HIS3 is not the extreme case, which
+  means something else also distinguishes it. Report both.
+
+#### E-C. Do the headline numbers reproduce from a clean tree?
+
+Re-run `scripts/crossover_real.py` at its default configuration to `BD_TAG=_repro`, leaving the
+committed results untouched, and compare every (assay, pool, budget, seed, method, model) row
+present in both.
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **C1** | The study reproduces exactly | every row present in both copies matches to **6 decimal places**, since the pipeline is seeded and deterministic |
+| **C2** | The working tree is clean for the reproduction | `git status --porcelain` is empty at launch, and the commit hash is recorded with the output |
+
+- **C1 holds** → the paper's main table has a verified clean-tree reproduction and says so.
+- **C1 fails** → **this is the most important possible outcome of the three and takes priority
+  over the paper.** A seeded pipeline that does not reproduce means at least one headline number
+  is not what it claims. Stop and find out why before writing anything further.
+
+**Registered before any of the three ran.** `scripts/metric_inversion.py`,
+`scripts/tail_separation.py` and the reproduction invocation are committed with this amendment
+and contain no results.
