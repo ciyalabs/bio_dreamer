@@ -2565,3 +2565,52 @@ recall reached by anything in E2 is `additive` on singles (0.238), and the best 
 world model at any budget is `sig0.1` at 0.127. Whether that comparison is *admissible* —
 the two are trained on different data — is exactly what E2.7 decides, and it is not being
 asserted here.
+
+### Amendment 2026-12-03 — the HIS3 diagnostic, registered before it runs
+
+**Why.** HIS3 is the only assay in the equal-read study on which model-guided selection loses to
+honestly charged screening, and **every explanation this project offered has been eliminated**:
+variable-region size (withdrawn at a standardised coefficient of −0.058), pool-size-over-budget
+(losses span ratios 3.26 to 833), library size (PHOT at 167,529 variants wins, HIS3 at 496,137
+loses), and mutation-order composition (PHOT has a *higher* mean order and wins; CAPSD shares
+HIS3's maximum order of 28 and wins; Q8WTC7 at order 43 wins). `crossover_real.md`'s stated
+mechanism, that a pairwise model cannot reach order-28 epistasis, is contradicted by its own
+CAPSD and Q8WTC7 cells.
+
+So the paper currently reports an unexplained outlier. This diagnostic tests the one hypothesis
+the existing record points at and has never measured directly.
+
+**The hypothesis.** On HIS3 the model is not failing to learn the landscape. It is failing at
+the *tail*. Two facts already on record motivate this: HIS3's model reaches a global Spearman
+near +0.76 while its precision@100 sits near chance, and `his3_mlp.md` records ρ = 0.83 with
+precision at chance. A model whose global ranking is good and whose top-100 precision is at or
+below random selection has a ranking that is uninformative *specifically about the top of the
+distribution*, which is what a design campaign reads.
+
+**What is measured.** For HIS3 and four controls that the model wins on (PHOT, CAPSD, Q8WTC7,
+Olson), on the identical candidate pools the equal-read protocol uses:
+
+| # | Prediction | Threshold |
+|---|---|---|
+| **H1** | The failure is tail-specific, not global | HIS3's model **global Spearman ≥ 0.5** while its **precision@100 ≤ 1.2× the random-selection rate**, and no control assay shows that combination |
+| **H2** | The top of HIS3's distribution is not separated from the bulk | HIS3's top-100 sits **fewer standard deviations above the pool median** than every control's, measured on per-assay standardised fitness |
+| **H3** | Feature co-observation does not explain it | HIS3's median order-2 feature co-observation count is **not the lowest** of the five, so sparsity of the pairwise design is not the discriminator |
+
+- **H1 holds** → the finding is that the model learns HIS3 and cannot rank its tail, which is a
+  statement about the assay's top end rather than about epistasis or library size. The paper
+  reports a located cause rather than an open question, and the eliminations above become the
+  argument for it.
+- **H1 fails** (global ρ is also poor) → the model simply does not learn HIS3 at all, and the
+  question stays open. Report it as open.
+- **H2 holds** → gives H1 a mechanism: a thin, poorly separated tail is what a precision@100
+  metric cannot recover, and this is measurable in any assay before a campaign starts.
+- **H3 fails** (HIS3 *is* the sparsest pairwise design) → sparsity is back as a candidate and
+  must be reported as a competing explanation rather than excluded.
+
+**Registered before the arms run.** No diagnostic number existed when this amendment was
+committed; `git log --diff-filter=A` on `results/his3_diagnostic.md` and
+`data/processed/his3_diagnostic.json` is the evidence. The script
+`scripts/his3_diagnostic.py` is committed with this amendment and contains no results.
+
+**Stated in advance:** this runs on CPU against data already on disk. No pod is needed, so there
+is no compute argument for preferring any particular outcome.
