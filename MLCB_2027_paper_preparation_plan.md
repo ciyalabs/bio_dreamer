@@ -128,11 +128,22 @@ Every venue below treats a preprint on arXiv or bioRxiv as **not** prior publica
 every one of them forbids *simultaneous* peer review elsewhere. So these are sequential
 options, not exclusive ones, and a preprint is compatible with all of them.
 
-| venue | deadline | length | where it lands | verified |
-|---|---|---|---|---|
-| **ISMB/ECCB 2027 Proceedings** | **14 Jan 2027, 11.59pm AoE. "No extension will be granted"** | 9 pp **inclusive of figures and references** | **_Bioinformatics_** (OUP), open access CC-BY, indexed by PMC, Medline and Web of Science. A journal article, not a workshop proceeding | `iscb.org/ismbeccb2027` 2026-12-03 |
-| **TMLR** | **None — rolling, year-round** | flexible; over 12 pp gets a longer review clock | Archival, continuous publication on acceptance, ~9 weeks to decision | `jmlr.org/tmlr` 2026-12-03 |
-| **MLBio 2027** (merged MLCB + MLSB) | **Unknown — not published.** MLCB's last cycle was July submissions, November meeting | 8 pp excluding references | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
+| venue | deadline | length | **cost to publish** | blinding | where it lands | verified |
+|---|---|---|---|---|---|---|
+| **ISMB/ECCB 2027 Proceedings** | **14 Jan 2027, 11.59pm AoE. "No extension will be granted"** | 9 pp **inclusive of figures and references** | **$1,052, accepted papers only.** No submission fee, no deposit. Payment system opens 5 Apr 2027, due 6 May, both after decisions — so **nothing is paid unless the paper is accepted and there is nothing to refund on rejection.** Waiver route at `waiver@iscb.org` | **Not blind** | **_Bioinformatics_** (OUP), open access CC-BY, indexed by PMC, Medline and Web of Science. A journal article, not a workshop proceeding | `iscb.org/ismbeccb2027` 2026-12-03 |
+| **TMLR** | **None — rolling, year-round** | flexible; over 12 pp gets a longer review clock | **Free.** No author charges; the site lists sponsors as its funding model | **Double blind** | Archival, continuous publication on acceptance, ~9 weeks to decision. **Now part of the NeurIPS/ICML/ICLR Journal-to-Conference Track** (announced 2025-10-21), so an accepted paper can also be certified for presentation at a major ML conference | `jmlr.org/tmlr` 2026-12-03 |
+| **MLBio 2027** (merged MLCB + MLSB) | **Unknown — not published.** MLCB's last cycle was July submissions, November meeting | 8 pp excluding references | **Free.** PMLR charges nothing | MLCB 2026 was **single blind** | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
+
+- [ ] **Decide early whether the $1,052 is acceptable on acceptance**, because it is the only
+      cost difference between the three and it is a real one. If it is not, TMLR is free,
+      archival, and now carries a route to conference presentation, which was previously the
+      main argument against it.
+- [ ] **Note the blinding mismatch.** ISMB is not blind and MLCB was single blind, while TMLR
+      is double blind. Preparing for the wrong one is wasted effort, and an un-anonymized
+      submission to TMLR is a desk-reject risk.
+- [ ] **Check whether TMLR is currently paused.** It has suspended new submissions over the
+      winter holidays in past cycles (2 Dec to 5 Jan in 2025/26). Confirm before planning a
+      December or early-January submission there.
 
 **ISMB/ECCB is the strongest fit and the one that does not wait.** Its
 *Macromolecular Sequence, Structure, and Function* area explicitly "includes protein
