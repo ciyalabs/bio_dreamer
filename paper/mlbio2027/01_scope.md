@@ -6,46 +6,79 @@ follow the plan's punctuation rules.
 
 ## 1.1 The problem and the contribution, in one paragraph
 
-Machine-learning-guided directed evolution is evaluated with a protocol that charges its
-methods unequally. A model-based method nominates variants that have not been measured, so
-delivering a protein costs the nomination budget plus the reads needed to confirm the
-nominations, while a screening or directed-evolution baseline nominates variants it has
-already measured and is charged nothing further. Published comparisons do not make this
-adjustment, and they also allow a directed-evolution baseline "given 100 evaluations" to
-have taken a single 76-read step on a four-site library. We re-price published MLDE methods
-under an accounting in which every method is charged the same number of distinct oracle
-reads and every method pays for confirming what it nominates. The published advantage does
-not shrink under honest accounting, it grows, and the ranking changes: adaptive rounds beat
-the standard one-shot protocol by 4.9 times at identical total reads, one-hot features beat
-protein-language-model embeddings, and an exact pairwise kernel more than doubles the
-additive ceiling. Separately, we show that benchmark composition hides most of this, because
-48 of the 68 ProteinGym assays large enough to use contain single mutants only, where no
-model can exploit epistasis and precision@100 measures variant-effect ranking rather than
-design.
+**Rewritten 2026-12-03 after the prior-art check. See `PRIOR_ART_ALERT.md`.** The original
+paragraph claimed the equal-read accounting as this paper's contribution. It is not: Li et al.
+(Cell Systems, 2025) already established it, from the same lab whose protocol this project set
+out to re-price.
+
+> Machine-learning-guided directed evolution is now evaluated under honest accounting. Li
+> et al. (2025) charge every strategy for the variants it screens, including the 96 nominated
+> variants a model-based method must still test and every single-site variant a greedy walk
+> evaluates, and SinhaRoy et al. (2026) compare 557,143 simulated campaigns at matched total
+> assay budgets. Both studies, however, are confined to combinatorial libraries of three or
+> four simultaneously mutated sites, and both say so. Li et al. state that "the real test of
+> generalization lies in applying these approaches to a broader range of landscapes", and
+> conjecture that where mutations are dispersed across a protein rather than concentrated at a
+> few sites, "simple additive models [will] be competitive with more complicated frameworks".
+> We test that conjecture. Applying the same accounting to every ProteinGym assay with more
+> than one substitution per variant, spanning 4 to 237 variable positions and up to 496,137
+> measured variants, the model-guided advantage holds in 91 of 92 multi-mutant cells, but it is
+> governed by the ratio of candidate-pool size to measurement budget rather than by landscape
+> attributes, and it vanishes once that ratio falls to about 3.3, which is to say once a
+> campaign can afford to measure roughly a third of its library. That boundary cannot appear at
+> three or four sites, because the pool never grows large relative to the budget. We further
+> show that most of the benchmark cannot address the question at all: of the 68 assays large
+> enough to use, 48 contain single mutants only, where there is no epistasis for any model to
+> exploit, and that the field's usual ranking metric inverts the ordering of model classes on
+> the design task, which is why the model-class effect both studies report has been easy to
+> miss.
 
 ## 1.2 The questions this paper settles
 
-Phrased as settled questions rather than hypotheses, because the experiments are complete.
+Phrased as settled questions, because the experiments are complete. **Questions 1 to 3 of the
+previous draft are deleted: they asked whether honest accounting changes the published picture,
+which Li et al. already answered.**
 
-1. Does the published MLDE advantage survive equal oracle-read accounting? **Yes, and it
-   grows.** 227 of 246 (assay, pool, budget) cells favour the model against the strictly
-   honest screening denominator, p = 1e-46.
-2. Does honest accounting change which methods look best? **Yes.** Adaptive rounds beat
-   one-shot 4.9x at identical total reads (GB1, B = 1,536, exact pairwise kernel: 0.710
-   against 0.146, both at the same budget).
-3. Does the model class or the representation matter more? **The model class.** An exact
-   pairwise kernel reaches 0.710 where additive one-hot reaches 0.320, and one-hot beats
-   PLM embeddings throughout. *(Exact comparison cell to be named per the plan's §5 item.)*
-4. What bounds the advantage? **Candidate-pool size over measurement budget, library
-   mutation-order composition, and model class.** Not the size of the variable region, which
-   predicts absolute difficulty weakly and tier-dependently and the advantage hardly at all.
-   *(Row pending re-verification.)*
-5. Where does the advantage vanish? **At pool/budget around 3.3**, located by the single
-   multi-mutant loss: HIS3 at a 20,000 pool and B = 6,144, 0.170 against 0.310, with
-   screening having measured 31 percent of the pool.
-6. What does benchmark composition hide? **That most of the benchmark cannot test the
-   claim.** 48 of 68 usable assays are single mutants only; ten are doubles; ten are
-   genuinely combinatorial.
+1. **Does the small-library conclusion extend to large, sparse libraries?** **Partly.** Under
+   the same accounting, the advantage holds in 227 of 246 (assay, pool, budget) cells overall
+   and 91 of 92 multi-mutant cells, p = 1e-46 — but it is not unconditional, which the
+   small-library regime could not reveal.
+2. **What governs the advantage, once libraries can be large?** **The ratio of candidate-pool
+   size to measurement budget.** The model's precision correlates −0.606 with pool-to-budget
+   and −0.095 with variable-position count; screening's correlates −0.877 and −0.031. Position
+   count, the field's usual proxy, predicts absolute difficulty weakly and tier-dependently
+   (−0.345 within the combinatorial tier, +0.024 among single mutants) and the *advantage*
+   hardly at all, because both methods degrade with it together.
+3. **Where does the advantage vanish?** **At pool/budget ≈ 3.3.** Located by the single
+   multi-mutant loss: HIS3 at a 20,000 pool and B = 6,144, 0.170 against 0.310, with screening
+   having measured 31 percent of the pool. If you can afford to measure a third of your
+   library, measure it.
+4. **Is Li et al.'s conjecture about additive models right?** **It needs a metric to even
+   state.** On GB1 with identical data, an additive model scores global ρ 0.495 against
+   precision@100 0.077, and a pairwise model scores ρ 0.299 against precision@100 0.227. The
+   correlation metric ranks additive first; the design metric ranks pairwise first. Reproduced
+   on GB1 and TrpB4, across six feature sets, on 6 of 9 real-landscape cells, and most starkly
+   on HIS3 where ρ = 0.83 came with precision at chance.
+5. **Can the benchmark address the question?** **Mostly not.** Of 68 assays with at least 5,000
+   variants, 48 contain single mutants only, 10 are doubles, and 10 are genuinely
+   combinatorial. Conclusions about *design* drawn from the singles tier are measuring
+   variant-effect ranking.
+
+## 1.2b Relationship to concurrent work, stated plainly
+
+- **Li et al. 2025** is the foundation. The accounting is theirs. This paper applies it outside
+  the regime they could test, and answers a question their Discussion poses.
+- **SinhaRoy et al. 2026 (MLDEx)** is concurrent, posted 25 November 2026, and reaches a
+  compatible conclusion from a different direction: the ML advantage "diminished with larger
+  sets". Their landscapes are also 16 combinatorial ones, so the pool-to-budget boundary is
+  outside their design too.
+- **One point of genuine disagreement to engage with.** MLDEx reports that at 200 total assays
+  zero-shot screening succeeds 56.2 percent of the time against 44.6 percent for MLDE. This
+  project found the same prior-beats-measurement effect and **withdrew it**, because it is a
+  property of the weak regressor: on TrpB4 the zero-shot prior beats every method given 96
+  reads when they use additive one-hot (0.100 against at best 0.072), and loses once they use
+  an exact pairwise kernel, where ftMLDE reaches 0.174. That is a substantive contribution to a
+  live question and should be in the Results, not the Related Work.
 
 ## 1.3 What this paper does not claim
 

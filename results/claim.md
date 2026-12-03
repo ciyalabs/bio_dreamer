@@ -590,10 +590,42 @@ The published advantage did not shrink. It **grew**, and the ranking changed:
   source in any result file; the first was `PROJECT_REPORT.md`'s singles tier. Both were
   caught by checking values against their backing files rather than by review.)*
 
-So the field-level finding is not "published methods are worse than claimed". It is that
+~~So the field-level finding is not "published methods are worse than claimed". It is that
 **the published protocol is mispriced and leaves a large margin on the table**: it spends
 its whole budget before learning anything, prefers embeddings to the better model class,
-and compares itself to a directed-evolution baseline that was never charged honestly.
+and compares itself to a directed-evolution baseline that was never charged honestly.~~
+
+**WITHDRAWN 2026-12-03. The mispricing finding is not ours.** A prior-art check before
+drafting found **Li, Yang, Johnston, Gürsoy, Yue and Arnold, *Evaluation of Machine
+Learning-Assisted Directed Evolution Across Diverse Combinatorial Landscapes*, Cell Systems
+2025, `10.1016/j.cels.2025.101387`** — from Arnold's lab, the group that published the ftMLDE
+protocol this project set out to re-price. Their Methods already define the accounting:
+`n_total = n_sample + n_test`, with `n_sample = 19 × n_site + 1` **for all strategies** and
+`n_test = 96` for MLDE, ftMLDE, ALDE and top96-recomb DE. That is equal distinct reads, the
+confirmation charge for unmeasured nominations, and directed evolution charged for every
+neighbour it evaluates. They also compare adaptive against one-shot at matched totals, and
+report one-hot in the main text with ESM-2 and ESM-2 fine-tuning in the supplement.
+**SinhaRoy, Tauber and Künze, bioRxiv `10.64898/2026.11.24.769005`** (25 Nov 2026) likewise
+compare 557,143 campaigns at matched total assay budgets. Honest accounting is established
+practice in this literature, not a contribution.
+
+**What survives, and it is narrower.** Every landscape in both studies is a combinatorial
+library of **three or four** simultaneously mutated sites, so the candidate pool never grows
+large relative to the budget and no crossover can exist in their designs. Li et al.'s own
+Discussion names the gap — *"the real test of generalization lies in applying these approaches
+to a broader range of landscapes"* — and conjectures that for mutations dispersed across a
+protein *"we expect simple additive models to be competitive with more complicated
+frameworks"*. This project tests that conjecture across 4 to 237 variable positions and up to
+496,137 measured variants, and finds the advantage holds in 91 of 92 multi-mutant cells but is
+governed by **candidate-pool size over measurement budget** rather than by landscape
+attributes, vanishing at a ratio of about **3.3**. It adds that 48 of the 68 usable assays
+contain single mutants only, so most of the benchmark cannot address the question, and that
+the field's ranking metric **inverts** the ordering of model classes on the design task, which
+is why the model-class effect is easy to miss.
+
+So the field-level finding is an **extension with a scope condition**, built on Li et al.
+rather than aimed at them. `paper/mlbio2027/PRIOR_ART_ALERT.md` records the quotes and the
+full comparison.
 
 ## A3.3 The claim, restated
 

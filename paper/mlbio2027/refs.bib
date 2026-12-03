@@ -59,21 +59,88 @@
              cited as concurrent work. Section: Related Work.}
 }
 
+@article{li2025evaluation,
+  author  = {Li, Francesca-Zhoufan and Yang, Jason and Johnston, Kadina E. and
+             G{\"u}rsoy, Emre and Yue, Yisong and Arnold, Frances H.},
+  title   = {Evaluation of Machine Learning-Assisted Directed Evolution Across Diverse
+             Combinatorial Landscapes},
+  journal = {Cell Systems},
+  year    = {2025},
+  doi     = {10.1016/j.cels.2025.101387},
+  note    = {VERIFIED 2026-12-03 -- full text read from the open NSF PAR copy
+             (par.nsf.gov/servlets/purl/10635592), saved under paper/mlbio2027/pdfs/.
+             Caltech, Arnold lab, Yue co-corresponding. TODO: volume, issue, pages.
+             **THE FOUNDATION OF THIS PAPER, AND IT MUST BE CITED IN THE INTRODUCTION.**
+             It already establishes the honest accounting this project initially claimed:
+             n_total = n_sample + n_test with n_sample = 19 x n_site + 1 for ALL strategies
+             and n_test = 96 for MLDE/ftMLDE/ALDE/top96-recomb, i.e. equal distinct reads,
+             the confirmation charge, and DE charged for every neighbour. It also compares
+             ALDE against MLDE at matched n_total, and reports one-hot in the main text with
+             ESM-2 and ESM-2 fine-tuning in the supplement. 16 landscapes, all THREE OR FOUR
+             SITES: 2x ParD-ParE, GB1, DHFR, T7 RNAP, TEV, and ten TrpB.
+             Two statements in its Discussion define this paper''s opening: "The real test of
+             generalization lies in applying these approaches to a broader range of
+             landscapes", and, for mutations dispersed across a protein, "we expect simple
+             additive models to be competitive with more complicated frameworks." It also
+             concedes that counting unique variants understates DE''s real cost, since 95%
+             coverage needs close to threefold oversampling.
+             Sections: Introduction (prominently), Related Work, Protocol, Discussion.}
+}
+
+@article{sinharoy2026mldex,
+  author  = {SinhaRoy, Rajarshi and Tauber, Alexander and K{\"u}nze, Georg},
+  title   = {Evaluating the Generalizability of Machine-Learning-Guided Directed Evolution
+             Across Protein Fitness Landscapes},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.11.24.769005},
+  note    = {VERIFIED 2026-12-03 -- full text read, posted 25 Nov 2026, CC-BY-NC-ND.
+             Leipzig University. Concurrent work, one week old at the time of reading.
+             MLDEx: 557,143 simulated campaigns over 16 landscapes, 28 representations, 8
+             regressors, 3 acquisition rules, 4 initial-set sizes, 4 batch sizes, all at
+             MATCHED TOTAL ASSAY BUDGETS with initial measurements counted in the budget --
+             so honest accounting is now established practice in this literature rather than
+             a contribution. Again 16 COMBINATORIAL landscapes, so again the small-library
+             regime. Three findings to engage with: ML needs 2.2-2.8x fewer assays than
+             random screening with small initial sets but the advantage DIMINISHES with
+             larger sets; at 200 total assays zero-shot screening succeeds 56.2% against
+             44.6% for MLDE; and configurations selected on 15 landscapes do 13.3 points
+             worse on a held-out landscape.
+             The second of those is where this project has something to add: it reports the
+             same prior-beats-measurement effect this project WITHDREW after finding it was
+             a property of the weak regressor (TrpB4, prior 0.100 against ftmlde 0.174 with
+             an exact pairwise kernel). Sections: Related Work, Results, Discussion.}
+}
+
+@article{wittmann2021informed,
+  author  = {Wittmann, Bruce J. and Yue, Yisong and Arnold, Frances H.},
+  title   = {Informed training set design enables efficient machine learning-assisted
+             directed protein evolution},
+  journal = {Cell Systems},
+  volume  = {12},
+  number  = {11},
+  pages   = {1026--1045.e7},
+  year    = {2021},
+  doi     = {10.1016/j.cels.2021.07.008},
+  pmid    = {34416172},
+  note    = {VERIFIED 2026-12-03 -- metadata from the Cell Systems record; the bioRxiv
+             preprint "Machine Learning-Assisted Directed Evolution Navigates a Combinatorial
+             Epistatic Fitness Landscape with Minimal Screening Burden"
+             (10.1101/2020.12.04.408955) is saved under paper/mlbio2027/pdfs/ and covers the
+             same ideas. The source of ftMLDE: zero-shot predictors pre-filter the training
+             set to avoid "holes", variants of zero or near-zero fitness. Reports that the
+             predictor need not be strong -- even the weakest tested beat standard MLDE --
+             and that a balance of sequence diversity against fitness matters.
+             TODO before submission: confirm volume/number/pages against the journal page
+             rather than a search record, and read the published version rather than only the
+             preprint for the evaluation protocol description.
+             Sections: Introduction, Related Work, Protocol, Results.}
+}
+
 % =====================================================================
 % STUBS -- required by this paper, NOT yet verified. Do not cite until
 % the metadata is checked against the original publication.
 % =====================================================================
-
-@misc{TODO_wittmann_mlde,
-  title = {TODO: Wittmann et al., MLDE and zero-shot-informed MLDE (ftMLDE)},
-  note  = {TODO -- THE CENTRAL CITATION OF THIS PAPER. This is the protocol being re-priced:
-           the one-shot train-then-nominate design that the equal-read accounting shows
-           leaves margin on the table, and the source of the `mlde` and `ftmlde` arms in
-           results/mlde_baselines_*.md. Must be read closely enough to describe its
-           evaluation protocol accurately and without disparagement, since the finding is
-           about the protocol and not about the methods' competence. Sections: Introduction,
-           Related Work, Protocol, Results.}
-}
 
 @misc{TODO_visani_critique,
   title = {TODO: Visani et al., critique of MLDE evaluation},
