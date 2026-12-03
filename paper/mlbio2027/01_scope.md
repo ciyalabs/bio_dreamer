@@ -71,17 +71,48 @@ Discussion, **five of the original nine claims are pre-empted.** The accounting,
 confirmation charge, charging DE for every neighbour, adaptive-beats-one-shot, and one-hot
 beats embeddings are all theirs. What remains:
 
+**Corrected 2026-12-03, second pass.** The first version of this table said the advantage is
+governed by pool-size-over-budget and vanishes at a ratio near 3.3. **That is wrong, and the
+data says so plainly.** Split at 3.3, the model wins 24 of 26 multi-mutant cells below the
+threshold and 73 of 76 above it — 92 percent against 96 percent, which is no crossover at all.
+All five multi-mutant losses are the **same protein**, HIS3, and they span pool-to-budget
+ratios from 3.26 to 833. Pool-to-budget predicts how hard a cell is for *both* methods, which
+is why it correlates −0.606 with the model's precision and −0.877 with screening's; it does not
+predict the advantage. `crossover_real.md` said this already: *"The model is not failing
+because the space is large, it is failing because a pairwise model cannot reach order-28
+epistasis."*
+
 | # | Surviving contribution | Why they could not have it |
 |---|---|---|
-| 1 | **The advantage is governed by pool-size-over-budget and vanishes at a ratio near 3.3** | Every one of their 16 landscapes is 3–4 sites, so the pool never grows large relative to the budget. The boundary cannot exist in their design |
-| 2 | **It holds on large, sparse libraries**: 4 to 237 variable positions, up to 496,137 variants, 91 of 92 multi-mutant cells | Their landscapes are small combinatorial SSM libraries. Their Discussion asks for exactly this test |
-| 3 | **48 of 68 usable ProteinGym assays contain single mutants only**, so most of the benchmark cannot address design | They use bespoke landscapes and cite ProteinGym only as a zero-shot predictor benchmark |
-| 4 | **The field's ranking metric inverts model-class ordering** (GB1: additive ρ 0.495 / precision@100 0.077; pairwise ρ 0.299 / 0.227) | They never rank model classes by correlation. Their outcome metrics are max fitness achieved and fraction reaching the optimum, so they sidestepped the problem rather than exposing it |
+| 1 | **Library mutation-order composition, not size or budget, decides whether modelling beats screening.** At an identical pool of 80,000 and an identical budget of 1,536, the model reaches **0.673** on Olson's mostly-singles-and-doubles GB1 library and **0.017** on HIS3, which spans orders 1 to 28 — a 40× gap with pool and budget held fixed. Sorted by maximum mutation order, the model wins **44 of 44** cells at order ≤ 2, **9 of 9** at orders 3–4, and **44 of 49** at order ≥ 10 | All 16 of their landscapes are site-saturation libraries at three or four sites, so maximum mutation order is fixed at 3 or 4 by construction. Composition cannot vary in their design, so this is invisible to them |
+| 2 | **It holds across 4 to 237 variable positions and up to 496,137 variants**, 91 of 92 multi-mutant cells, 227 of 246 overall | Their landscapes are small combinatorial libraries. Their Discussion asks for exactly this test and conjectures the answer |
+| 3 | **48 of 68 usable ProteinGym assays contain single mutants only**, so most of the benchmark cannot address design at all, and the rest cannot vary composition | They use bespoke landscapes and cite ProteinGym only as a zero-shot predictor benchmark |
+| 4 | **The benchmark literature's ranking metric inverts model-class ordering** (GB1, identical data: additive ρ 0.495 with precision@100 0.077; pairwise ρ 0.299 with precision@100 0.227) | They never rank model classes by correlation. Their outcome metrics are maximum fitness achieved and fraction reaching the optimum, so they sidestepped the problem rather than exposing it |
 
-**Items 3 and 4 are about the benchmark and the metric; items 1 and 2 are a scope extension.**
-That coheres into one argument rather than four: *what the standard benchmarks cannot tell
-you* — the metric inverts model-class ranking, the assay composition cannot test design, and
-the small-library regime hides the boundary where modelling stops paying.
+### ⚠️ The limitation that must be stated in the abstract, not the appendix
+
+**The failing side is one protein.** All five multi-mutant losses are HIS3. So the defensible
+claim is *"modelling beats honest screening on every library we tested whose maximum mutation
+order is at most four, and fails on the one library spanning orders 1 to 28"* — not *"modelling
+fails above some order threshold"*, which the data cannot support with n = 1 on the failing
+side.
+
+What rescues it from being an anecdote is the **matched comparison**: Olson and HIS3 at an
+identical pool and an identical budget differ by 40× in opposite directions, so size and budget
+are excluded as explanations by construction rather than by regression. The mechanism is also
+stated rather than inferred: a pairwise kernel cannot represent order-28 epistasis.
+
+- [ ] **Do not write the paper around a threshold.** Write it around the matched comparison and
+      the mechanism, with the order-sorted win rates as support.
+- [ ] Say in the abstract that the negative rests on one protein.
+- [ ] Check whether any other ProteinGym assay has order_max between 5 and 9, which would give
+      the claim a second point. The order-sorted table shows no cells in that bucket, which is
+      itself worth reporting as a gap in the benchmark.
+
+**All four are about what the standard benchmarks cannot tell you.** The metric inverts
+model-class ranking; the assay composition cannot test design; and because every benchmark
+library is a small site-saturation library, mutation-order composition — the thing that
+actually decides the outcome — is held constant by construction and so cannot be seen.
 
 ## 1.2b Relationship to concurrent work, stated plainly
 
