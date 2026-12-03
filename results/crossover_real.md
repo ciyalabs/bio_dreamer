@@ -38,7 +38,7 @@ Sorted by the number of variable positions. The scoring task is the same size in
 | `YAP1_HUMAN_Araya_2012` | 34 | 2.0/2 | 10,075 | **4.8x** | **5.6x** | **2.5x** | — | +0.455 | +0.616 | +0.795 | — |
 | `A4_HUMAN_Seuma_2022` | 42 | 1.9/2 | 14,811 | **11.2x** | **8.9x** | **2.8x** | — | +0.543 | +0.782 | +0.890 | — |
 | `POLG_PESV_Tsuboyama_2023_2MXD` | 53 | 1.8/2 | 5,130 | **6.8x** | **9.9x** | **3.4x** | — | +0.734 | +0.875 | +0.957 | — |
-| `SPG1_STRSG_Olson_2014` | 55 | 2.0/2 | 536,962 | **7.8x** | **10.0x** | **2.9x** | — | +0.658 | +0.826 | +0.923 | — |
+| `SPG1_STRSG_Olson_2014` | 55 | 2.0/2 | 536,962 | **7.8x** | **10.6x** | **2.8x** | — | +0.658 | +0.830 | +0.921 | — |
 | `GRB2_HUMAN_Faure_2021` | 56 | 2.0/2 | 63,366 | **4.2x** | **5.2x** | **2.2x** | — | +0.527 | +0.718 | +0.832 | — |
 | `HECD1_HUMAN_Tsuboyama_2023_3DKM` | 72 | 1.8/2 | 5,586 | **5.5x** | **3.9x** | **3.0x** | — | +0.646 | +0.810 | +0.935 | — |
 | `PABP_YEAST_Melamed_2013` | 75 | 2.0/2 | 37,708 | **5.6x** | **4.0x** | **2.2x** | — | +0.470 | +0.741 | +0.889 | — |
@@ -114,7 +114,7 @@ Sorted by the number of variable positions. The scoring task is the same size in
 | `SPG1_STRSG_Wu_2016` | 4 | 3.8/4 | 149,360 | — | **49.3x** | **9.9x** | **2.2x** | — | +0.426 | +0.511 | +0.542 |
 | `CAPSD_AAV2S_Sinai_2021` | 28 | 4.7/28 | 42,328 | — | **6.0x** | **6.7x** | **2.0x** | — | +0.650 | +0.792 | +0.881 |
 | `PHOT_CHLRE_Chen_2023` | 118 | 8.0/15 | 167,529 | — | **78.0x†** | **6.8x** | **2.0x** | — | +0.940 | +0.965 | +0.970 |
-| `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 496,137 | — | **2.2x** | **1.5x** | 0.5x | — | +0.691 | +0.769 | +0.821 |
+| `HIS7_YEAST_Pokusaeva_2019` | 171 | 7.0/28 | 496,137 | — | **1.4x** | **1.6x** | 0.5x | — | +0.682 | +0.767 | +0.821 |
 | `Q6WV12_9MAXI_Somermeyer_2022` | 221 | 2.7/13 | 31,401 | — | **6.7x** | **7.0x** | — | — | +0.649 | +0.801 | — |
 | `GFP_AEQVI_Sarkisyan_2016` | 233 | 3.9/15 | 51,714 | — | **1.9x** | **3.1x** | **2.0x** | — | +0.553 | +0.736 | +0.856 |
 | `D7PM05_CLYGR_Somermeyer_2022` | 234 | 3.0/23 | 24,515 | — | **7.0x** | **4.3x** | — | — | +0.442 | +0.722 | — |
@@ -128,7 +128,7 @@ Sorted by the number of variable positions. The scoring task is the same size in
 
 | assay | positions | order mean/max | library | B=96 ratio | B=384 ratio | B=1536 ratio | B=6144 ratio | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `SPG1_STRSG_Olson_2014` | 55 | 2.0/2 | 536,962 | — | **14.0x** | **10.0x** | — | — | +0.827 | +0.911 | — |
+| `SPG1_STRSG_Olson_2014` | 55 | 2.0/2 | 536,962 | — | **15.2x** | **9.3x** | — | — | +0.812 | +0.905 | — |
 | `GRB2_HUMAN_Faure_2021` | 56 | 2.0/2 | 63,366 | — | **3.7x** | **4.5x** | — | — | +0.695 | +0.807 | — |
 | `PABP_YEAST_Melamed_2013` | 75 | 2.0/2 | 37,708 | — | **18.0x†** | **4.7x** | — | — | +0.716 | +0.862 | — |
 | `RASK_HUMAN_Weng_2022_abundance` | 187 | 1.9/2 | 26,012 | — | **10.5x** | **7.4x** | — | — | +0.642 | +0.751 | — |
@@ -179,10 +179,10 @@ Sorted by the number of variable positions. The scoring task is the same size in
 | pool | pool/budget | B=96 model | B=384 model | B=1536 model | B=6144 model | B=96 random | B=384 random | B=1536 random | B=6144 random | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 5,000 | 52 / 13 / 3 / 0 | 0.080 | 0.180 | 0.440 | — | 0.015 | 0.055 | 0.300 | — | +0.433 | +0.702 | +0.794 | — |
-| 20,000 | 208 / 52 / 13 / 3 | — | 0.065 | 0.165 | 0.170 | — | 0.015 | 0.075 | 0.280 | — | +0.691 | +0.769 | +0.821 |
-| 80,000 | 833 / 208 / 52 / 13 | — | 0.017 | 0.017 | — | — | 0.003 | 0.020 | — | — | +0.693 | +0.762 | — |
-| 320,000 | 3333 / 833 / 208 / 52 | — | 0.000 | 0.013 | — | — | 0.000 | 0.003 | — | — | +0.667 | +0.766 | — |
-| 496,137 | 5168 / 1292 / 323 / 80 | — | 0.005 | 0.015 | — | — | 0.000 | 0.000 | — | — | +0.661 | +0.768 | — |
+| 20,000 | 208 / 52 / 13 / 3 | — | 0.050 | 0.160 | 0.170 | — | 0.010 | 0.070 | 0.280 | — | +0.682 | +0.767 | +0.821 |
+| 80,000 | 833 / 208 / 52 / 13 | — | 0.007 | 0.047 | — | — | 0.003 | 0.020 | — | — | +0.694 | +0.767 | — |
+| 320,000 | 3333 / 833 / 208 / 52 | — | 0.000 | 0.007 | — | — | 0.000 | 0.003 | — | — | +0.692 | +0.763 | — |
+| 496,137 | 5168 / 1292 / 323 / 80 | — | 0.000 | 0.005 | — | — | 0.000 | 0.000 | — | — | +0.690 | +0.767 | — |
 
 ## Pool swept: `PABP_YEAST_Melamed_2013`
 
@@ -244,10 +244,10 @@ Sorted by the number of variable positions. The scoring task is the same size in
 
 | pool | pool/budget | B=96 model | B=384 model | B=1536 model | B=6144 model | B=96 random | B=384 random | B=1536 random | B=6144 random | B=96 ρ | B=384 ρ | B=1536 ρ | B=6144 ρ |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 5,000 | 52 / 13 / 3 / 0 | 0.350 | 0.600 | 0.945 | — | 0.010 | 0.100 | 0.320 | — | +0.658 | +0.826 | +0.923 | — |
-| 20,000 | 208 / 52 / 13 / 3 | — | 0.630 | 0.850 | — | — | 0.010 | 0.060 | — | — | +0.827 | +0.911 | — |
-| 80,000 | 833 / 208 / 52 / 13 | — | 0.203 | 0.673 | — | — | 0.010 | 0.010 | — | — | +0.819 | +0.899 | — |
-| 320,000 | 3333 / 833 / 208 / 52 | — | 0.127 | 0.410 | — | — | 0.003 | 0.003 | — | — | +0.827 | +0.899 | — |
+| 5,000 | 52 / 13 / 3 / 0 | 0.350 | 0.637 | 0.940 | — | 0.010 | 0.083 | 0.313 | — | +0.658 | +0.830 | +0.921 | — |
+| 20,000 | 208 / 52 / 13 / 3 | — | 0.607 | 0.777 | — | — | 0.013 | 0.087 | — | — | +0.812 | +0.905 | — |
+| 80,000 | 833 / 208 / 52 / 13 | — | 0.277 | 0.653 | — | — | 0.010 | 0.010 | — | — | +0.814 | +0.903 | — |
+| 320,000 | 3333 / 833 / 208 / 52 | — | 0.120 | 0.320 | — | — | 0.003 | 0.003 | — | — | +0.813 | +0.901 | — |
 
 ## Pool swept: `SPG1_STRSG_Wu_2016`
 
@@ -264,16 +264,16 @@ Spearman over the 243 cells where the ratio is defined:
 
 | predictor | ρ with the model/random ratio |
 |---|---:|
-| variable positions | -0.572 |
-| pool / budget | +0.367 |
-| the model's own global ρ | +0.283 |
+| variable positions | -0.554 |
+| pool / budget | +0.324 |
+| the model's own global ρ | +0.267 |
 
 The ratio is undefined wherever random screening scores zero, which drops the hardest cells. Over all 246 cells, correlating absolute precision@100 instead:
 
 | | vs variable positions | vs pool/budget |
 |---|---:|---:|
-| the model's p@100 | -0.340 | -0.717 |
-| random screening's p@100 | +0.106 | -0.946 |
+| the model's p@100 | -0.339 | -0.719 |
+| random screening's p@100 | +0.105 | -0.946 |
 
 The distinction that matters: position count does affect absolute difficulty, but it does not erode the model's ADVANTAGE, because both methods degrade with it together. Within the combinatorial tier the model's own precision correlates −0.345 with position count and −0.757 with pool-to-budget; in the single-mutant tier, where positions run from 266 to 1,368, the position correlation is +0.024. So it is a weak, tier-dependent predictor of difficulty and a near-null predictor of the advantage, while pool-to-budget predicts both strongly. It is the field's usual proxy, and it is the wrong one.
 
@@ -285,7 +285,7 @@ Three factors, and the one the field reaches for is not among them.
 
 2. **Pool against budget: governs the decline within a protein.** Both methods fall as the pool grows, random screening far faster, so the model's relative advantage grows while both absolute numbers shrink. On GB1-Olson the model still wins 137x at a pool 208 times its budget.
 
-3. ~~**Library composition: sets the ceiling between proteins.**~~ **WITHDRAWN 2026-12-03 -- contradicted by this file's own cells.** At an identical pool of 80,000 and budget of 1,536, Olson's model reaches 0.673 and HIS3's 0.017, a 40x gap at matched pool and budget, and that measurement stands. The EXPLANATION offered for it does not. This file previously said the model 'is failing because a pairwise model cannot reach order-28 epistasis'. The order-sorted table above refutes that: the model wins 46 of 49 cells at maximum mutation order 10 and above, across 8 assays. `CAPSD_AAV2S_Sinai_2021` shares HIS3's maximum order of 28 and the model wins on it; `Q8WTC7_9CNID_Somermeyer_2022` reaches maximum order 43 and the model wins; `PHOT_CHLRE_Chen_2023` has a HIGHER MEAN order than HIS3, 7.98 against 6.96, and at a matched pool of 20,000 and budget of 6,144 the model scores 0.530 on PHOT against 0.113 on HIS3. Library size does not separate them either, since PHOT has 167,529 variants and Olson 536,000. **Every explanation this project has offered for the HIS3 exception is now eliminated**, including variable-region size, which was withdrawn earlier at a standardised coefficient of -0.058.
+3. ~~**Library composition: sets the ceiling between proteins.**~~ **WITHDRAWN 2026-12-03 -- contradicted by this file's own cells.** At an identical pool of 80,000 and budget of 1,536, Olson's model reaches 0.653 and HIS3's 0.047, a 14x gap at matched pool and budget, and that measurement stands. The EXPLANATION offered for it does not. This file previously said the model 'is failing because a pairwise model cannot reach order-28 epistasis'. The order-sorted table above refutes that: the model wins 46 of 49 cells at maximum mutation order 10 and above, across 8 assays. `CAPSD_AAV2S_Sinai_2021` shares HIS3's maximum order of 28 and the model wins on it; `Q8WTC7_9CNID_Somermeyer_2022` reaches maximum order 43 and the model wins; `PHOT_CHLRE_Chen_2023` has a HIGHER MEAN order than HIS3, 7.98 against 6.96, and at a matched pool of 20,000 and budget of 6,144 the model scores 0.530 on PHOT against 0.113 on HIS3. Library size does not separate them either, since PHOT has 167,529 variants and Olson 536,000. **Every explanation this project has offered for the HIS3 exception is now eliminated**, including variable-region size, which was withdrawn earlier at a standardised coefficient of -0.058.
 
 The one hypothesis still standing is that HIS3's failure is **tail-specific** rather than structural: its model reaches a global rho near +0.76 while its precision@100 sits near chance, and `his3_mlp.md` records rho = 0.83 with precision at chance. That is the signature of a ranking that is informative about the bulk and uninformative about the top, which is the only part a design campaign reads. It is registered and tested in `results/his3_diagnostic.md` (PREREGISTRATION.md Amendment 2026-12-03). Until that reads out, HIS3 is reported as an **unexplained outlier**.
 
@@ -296,8 +296,8 @@ Combinatorial tier only, pooled over assays and pool sizes. Both methods improve
 | budget | cells | median ratio | model p@100 | screening p@100 |
 |---:|---:|---:|---:|---:|
 | 96 | 20 | 4.9× | 0.257 | 0.042 |
-| 384 | 36 | 4.7× | 0.313 | 0.052 |
-| 1,536 | 41 | 2.5× | 0.546 | 0.188 |
+| 384 | 38 | 4.5× | 0.312 | 0.054 |
+| 1,536 | 41 | 2.5× | 0.547 | 0.189 |
 | 6,144 | 12 | 2.1× | 0.652 | 0.331 |
 
 This cuts against the way the protocol is usually run. Published MLDE evaluations train on thousands of variants, and at those budgets the advantage over honest screening is around twofold; at the hundreds a real campaign can afford it is four to fivefold. The large-budget regime that makes a benchmark convenient is the regime in which modelling matters least.
@@ -330,8 +330,8 @@ The 19 cells it does not win are worth naming rather than rounding away:
 | singles only | `HEM3_HUMAN_Loggerenberg_2023` | 5,000 | 384 | 0.100 | 0.115 |
 | singles only | `HEM3_HUMAN_Loggerenberg_2023` | 5,000 | 1,536 | 0.325 | 0.355 |
 | combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 20,000 | 6,144 | 0.170 | 0.310 |
-| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 320,000 | 384 | 0.000 | 0.000 |
-| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 80,000 | 1,536 | 0.017 | 0.020 |
+| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 320,000 | 384 | 0.000 | 0.003 |
+| combinatorial | `HIS7_YEAST_Pokusaeva_2019` | 496,137 | 384 | 0.000 | 0.000 |
 | singles only | `KCNJ2_MOUSE_Coyote-Maestas_2022_function` | 5,000 | 96 | 0.035 | 0.045 |
 | singles only | `MET_HUMAN_Estevam_2023` | 5,000 | 96 | 0.035 | 0.045 |
 | singles only | `MSH2_HUMAN_Jia_2020` | 5,000 | 96 | 0.040 | 0.050 |
@@ -347,13 +347,13 @@ The 19 cells it does not win are worth naming rather than rounding away:
 
 That last cell locates the crossover, and it is where it should be. Pool-to-budget there is 3.3 — if you can afford to measure a third of your library, measure it. The advantage exists because a model lets you rank what you cannot afford to measure, so it has to vanish once you can afford most of it, and the only surprise would have been if it did not.
 
-**Regression.** log10 of the advantage ratio on all three candidate explanations at once, over 243 cells, inputs standardised so the coefficients are comparable (R² = 0.55):
+**Regression.** log10 of the advantage ratio on all three candidate explanations at once, over 242 cells, inputs standardised so the coefficients are comparable (R² = 0.50):
 
 | predictor | standardised coefficient |
 |---|---:|
-| log10(pool/budget) | +0.254 |
-| variable positions | -0.057 |
-| model's rho | +0.211 |
+| log10(pool/budget) | +0.237 |
+| variable positions | -0.062 |
+| model's rho | +0.202 |
 
 Read the magnitudes, not the signs alone: the pool-to-budget term carries the advantage, and the variable-position term is the one the field would have predicted to dominate.
 

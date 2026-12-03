@@ -244,9 +244,9 @@
     "n_pool": 20000,
     "top100_sd_above_median": 0.8943765476907817,
     "top100_floor_sd_above_median": 0.7380646478526535,
-    "mean_margin": -0.01287499999999999,
+    "mean_margin": -0.012680555555555547,
     "cells": 12,
-    "cells_lost": 5,
+    "cells_lost": 7,
     "any_loss": true
   },
   {
@@ -654,7 +654,7 @@
     "n_pool": 20000,
     "top100_sd_above_median": 1.6309455718756665,
     "top100_floor_sd_above_median": 1.5498689054933477,
-    "mean_margin": 0.33346296296296296,
+    "mean_margin": 0.33627777777777784,
     "cells": 9,
     "cells_lost": 0,
     "any_loss": false

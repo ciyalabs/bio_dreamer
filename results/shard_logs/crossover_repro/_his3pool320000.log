@@ -1,0 +1,11 @@
+  1 assays, pool=320,000, budgets=(384, 1536), seeds=[0, 1, 2]
+  HIS7_YEAST_Pokusaeva_2019: 496,137 variants, L=171, pool=320,000 (9s to load)
+    s=0 B=  384 random=0.000 best-model=0.000 ratio=infx
+    s=0 B= 1536 random=0.000 best-model=0.000 ratio=infx
+    s=1 B=  384 random=0.000 best-model=0.000 ratio=infx
+    s=1 B= 1536 random=0.010 best-model=0.020 ratio=2.0x
+    s=2 B=  384 random=0.000 best-model=0.010 ratio=infx
+    s=2 B= 1536 random=0.000 best-model=0.010 ratio=infx
+/root/scripts/crossover_real.py:158: RuntimeWarning: Mean of empty slice
+  ratios.append(np.nanmean(bs) if bs else np.nan)
+wrote results/crossover_real_his3pool320000.md

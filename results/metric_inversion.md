@@ -30,9 +30,9 @@ Registered in `PREREGISTRATION.md` Amendment 2026-12-03 (b) **before this ran**.
 | `RASK_HUMAN_Weng_2022_abundance` | 2 | +0.539 | +0.572 | 0.271 | 0.411 | no |
 | `D7PM05_CLYGR_Somermeyer_2022` | 23 | +0.502 | +0.519 | 0.141 | 0.276 | no |
 | `GRB2_HUMAN_Faure_2021` | 2 | +0.599 | +0.601 | 0.282 | 0.415 | no |
+| `SPG1_STRSG_Olson_2014` | 2 | +0.620 | +0.643 | 0.354 | 0.483 | no |
 | `YAP1_HUMAN_Araya_2012` | 2 | +0.504 | +0.487 | 0.383 | 0.512 | **yes** |
 | `Q6WV12_9MAXI_Somermeyer_2022` | 13 | +0.594 | +0.577 | 0.356 | 0.482 | **yes** |
-| `SPG1_STRSG_Olson_2014` | 2 | +0.619 | +0.644 | 0.322 | 0.439 | no |
 | `PHOT_CHLRE_Chen_2023` | 15 | +0.837 | +0.871 | 0.482 | 0.588 | no |
 | `RASK_HUMAN_Weng_2022_binding-DARPin_K55` | 2 | +0.612 | +0.633 | 0.255 | 0.359 | no |
 | `A4_HUMAN_Seuma_2022` | 2 | +0.620 | +0.639 | 0.437 | 0.540 | no |
@@ -47,9 +47,9 @@ Registered in `PREREGISTRATION.md` Amendment 2026-12-03 (b) **before this ran**.
 | `AMIE_PSEAE_Wrenbeck_2017` | 1 | +0.334 | +0.350 | 0.138 | 0.190 | no |
 | `POLG_DEN26_Suphatrakul_2023` | 1 | +0.326 | +0.325 | 0.187 | 0.237 | **yes** |
 | `P53_HUMAN_Giacomelli_2018_Null_Nutlin` | 1 | +0.329 | +0.317 | 0.238 | 0.288 | **yes** |
+| `HIS7_YEAST_Pokusaeva_2019` | 28 | +0.464 | +0.432 | 0.033 | 0.080 | **yes** |
 | `S22A1_HUMAN_Yee_2023_activity` | 1 | +0.306 | +0.316 | 0.155 | 0.198 | no |
 | `POLG_CXB3N_Mattenberger_2021` | 1 | +0.288 | +0.311 | 0.237 | 0.278 | no |
-| `HIS7_YEAST_Pokusaeva_2019` | 28 | +0.470 | +0.453 | 0.035 | 0.076 | **yes** |
 | `S22A1_HUMAN_Yee_2023_abundance` | 1 | +0.300 | +0.298 | 0.157 | 0.195 | **yes** |
 | `C6KNH7_9INFA_Lee_2018` | 1 | +0.338 | +0.329 | 0.208 | 0.243 | **yes** |
 | `MK01_HUMAN_Brenan_2016` | 1 | +0.263 | +0.282 | 0.183 | 0.215 | no |
@@ -89,27 +89,3 @@ Registered in `PREREGISTRATION.md` Amendment 2026-12-03 (b) **before this ran**.
 | `Q2N0S5_9HIV1_Haddox_2018` | 1 | +0.354 | +0.341 | 0.252 | 0.217 | no |
 | `PPARG_HUMAN_Majithia_2016` | 1 | +0.426 | +0.394 | 0.282 | 0.235 | no |
 | `A4GRB6_PSEAI_Chen_2020` | 1 | +0.366 | +0.368 | 0.330 | 0.198 | no |
-
-## ⚠️ Unregistered observation, computed after A1 and A2 failed
-
-Recorded as an observation and **not** as a finding, because it was computed after the
-registered predictions failed and is exactly the kind of quantity a pre-registration exists to
-stop being promoted. It is reported because it changes how the failure should be read.
-
-Across all 68 assays, the absolute gap between the additive and pairwise classes is:
-
-| metric | median gap | mean gap |
-|---|---:|---:|
-| global Spearman rho | 0.0152 | 0.0213 |
-| precision@100 | 0.0333 | 0.0584 |
-
-The precision gap exceeds the rank-correlation gap in **55 of 68 assays**, and the median gap
-is **2.2 times larger**. So the registered framing was wrong in a specific way. The problem with
-reporting rank correlation is not mainly that it *inverts* the ordering of model classes, which
-it does in 17 of 68 assays. It is that rank correlation is close to **blind** to a distinction
-that precision@100 resolves, separating the two classes by 0.015 where the design metric
-separates them by 0.033.
-
-**This must be tested before it is claimed.** It is not registered, it was found after the fact,
-and it is reported here so that it can be registered and tested properly rather than written
-into a paper on the strength of having been noticed.

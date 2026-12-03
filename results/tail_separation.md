@@ -20,7 +20,7 @@ Registered in `PREREGISTRATION.md` Amendment 2026-12-03 (b) **before this ran**.
 | `MET_HUMAN_Estevam_2023` | 0.50 | +0.004 | 2 / 3 |
 | `GFP_AEQVI_Sarkisyan_2016` | 0.64 | +0.056 | 0 / 6 |
 | `MTHR_HUMAN_Weile_2021` | 0.86 | -0.027 | 3 / 3 |
-| `HIS7_YEAST_Pokusaeva_2019` | 0.89 | -0.013 | 5 / 12 |
+| `HIS7_YEAST_Pokusaeva_2019` | 0.89 | -0.013 | 7 / 12 |
 | `PTEN_HUMAN_Mighell_2018` | 1.18 | +0.003 | 1 / 3 |
 | `PRKN_HUMAN_Clausen_2023` | 1.24 | +0.207 | 0 / 3 |
 | `P53_HUMAN_Giacomelli_2018_Null_Etoposide` | 1.32 | +0.104 | 0 / 3 |
@@ -34,7 +34,7 @@ Registered in `PREREGISTRATION.md` Amendment 2026-12-03 (b) **before this ran**.
 | `MSH2_HUMAN_Jia_2020` | 1.59 | +0.031 | 1 / 3 |
 | `LGK_LIPST_Klesmith_2015` | 1.59 | +0.081 | 0 / 3 |
 | `S22A1_HUMAN_Yee_2023_activity` | 1.60 | +0.024 | 1 / 3 |
-| `SPG1_STRSG_Olson_2014` | 1.63 | +0.333 | 0 / 9 |
+| `SPG1_STRSG_Olson_2014` | 1.63 | +0.336 | 0 / 9 |
 | `SC6A4_HUMAN_Young_2021` | 1.72 | -0.007 | 2 / 3 |
 | `Q6WV12_9MAXI_Somermeyer_2022` | 1.77 | +0.284 | 0 / 5 |
 | `Q2N0S5_9HIV1_Haddox_2018` | 1.79 | +0.094 | 0 / 3 |

@@ -251,6 +251,20 @@ def main() -> None:
               f"| pool / budget | {spearmanr(pb_, ra_).statistic:+.3f} |",
               f"| the model's own global ρ | {spearmanr(rho_, ra_).statistic:+.3f} |", ""]
         aL, apb, abest, arnd, _ = (np.array([c[i] for c in allc]) for i in range(5))
+        # Computed, not hardcoded. These three numbers were written into the prose by
+        # hand and went stale when the eight pre-`random-screen-fair` shards were replaced
+        # on 2026-12-03: they read 0.673, 0.017 and 40x against data that now gives
+        # different values. A number in generated prose must come from the data.
+        def _mp(assay, pool_=80000, b_=1536):
+            c = agg([r for r in rows if r["assay"] == assay and r["pool"] == pool_
+                     and r["budget"] == b_])
+            return float(c["best"]) if c else float("nan")
+
+        def _mpratio():
+            o = _mp("SPG1_STRSG_Olson_2014")
+            h = _mp("HIS7_YEAST_Pokusaeva_2019")
+            return o / h if h else float("inf")
+
         T += [f"The ratio is undefined wherever random screening scores zero, which drops "
               f"the hardest cells. Over all {len(allc)} cells, correlating absolute "
               "precision@100 instead:", "",
@@ -279,8 +293,9 @@ def main() -> None:
               "GB1-Olson the model still wins 137x at a pool 208 times its budget.", "",
               "3. ~~**Library composition: sets the ceiling between proteins.**~~ "
               "**WITHDRAWN 2026-12-03 -- contradicted by this file's own cells.** At an "
-              "identical pool of 80,000 and budget of 1,536, Olson's model reaches 0.673 "
-              "and HIS3's 0.017, a 40x gap at matched pool and budget, and that "
+              f"identical pool of 80,000 and budget of 1,536, Olson's model reaches "
+              f"{_mp('SPG1_STRSG_Olson_2014'):.3f} and HIS3's {_mp('HIS7_YEAST_Pokusaeva_2019'):.3f}"
+              f", a {_mpratio():.0f}x gap at matched pool and budget, and that "
               "measurement stands. The EXPLANATION offered for it does not. This file "
               "previously said the model 'is failing because a pairwise model cannot reach "
               "order-28 epistasis'. The order-sorted table above refutes that: the model "
