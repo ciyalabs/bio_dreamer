@@ -37,19 +37,20 @@ the plan should not be written as though it does.
 
 ## 1. Establish the paper's scope
 
-- [ ] Write a one-paragraph statement of the problem and contribution, built from
-      `claim.md` §A3.3 rather than drafted fresh.
-- [ ] State the research questions. They are already answered, so phrase them as questions
-      the paper settles, not as hypotheses it will test.
-- [ ] Specify what the paper does **not** claim. `claim.md` §1.5 already lists this; check
-      every item still holds after Phases 10–13 and carry it into the Limitations section.
-- [ ] Position the contribution against the **MLDE benchmarking literature and its
-      critiques** (Visani, Wittmann, MULTI-evolve), not against protein language models,
-      latent world models or RL. Those belong to Paper 2.
-- [ ] State the wet-lab ceiling as a scope boundary in the introduction, not as an apology
-      in the conclusion. All evidence is computational, on measured assays. No claim may
-      imply experimental validation.
-- [ ] Keep a running list of assumptions, limitations and unresolved questions.
+- [x] Write a one-paragraph statement of the problem and contribution. **Done —**
+      `paper/mlbio2027/01_scope.md` §1.1.
+- [x] State the research questions as questions the paper settles. **Done —** §1.2, six of
+      them, each with its measured answer.
+- [x] Specify what the paper does **not** claim. **Done —** §1.3, six items. Two of
+      `claim.md` §1.5's entries were world-model claims and are dropped rather than carried,
+      since they belong to the other paper and must not be cross-cited as support.
+- [~] Position against the MLDE benchmarking literature and its critiques. **Started —**
+      §1.4 lists the six entries to write up; none are read and verified yet, which is §2's
+      job.
+- [x] State the wet-lab ceiling as a scope boundary. **Done —** §1.3 item 1, flagged for
+      the introduction rather than the conclusion.
+- [x] Keep a running list of assumptions, limitations and unresolved questions. **Done —**
+      §1.5, ten items, of which #5 is a must-fix before anything ships.
 
 ## 2. Build the literature and citation library
 
