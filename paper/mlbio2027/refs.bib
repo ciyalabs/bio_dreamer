@@ -1,0 +1,136 @@
+% Bibliography for the equal-read benchmark paper (TMLR).
+%
+% RULE FOR THIS FILE: an entry is either VERIFIED against the original publication, or it is
+% a STUB with a TODO. Nothing in between, and nothing filled in from memory. This project has
+% already put two figures into committed documents with no source in any result file; invented
+% bibliographic metadata is the same failure in a different place and is easier for a reviewer
+% to catch.
+%
+% Status key in each entry's `note`: VERIFIED <date> <source>, or TODO.
+
+% =====================================================================
+% VERIFIED -- checked against primary sources during the 2026-12-01
+% literature re-check recorded in results/claim.md
+% =====================================================================
+
+@article{tran2026multievolve,
+  author  = {Tran, and Nemeth, and Bartie, and Chandrasekaran, and Fanton, and Moon, and
+             Hie, and Konermann, and Hsu},
+  title   = {MULTI-evolve},
+  journal = {Science},
+  year    = {2026},
+  month   = feb,
+  doi     = {10.1126/science.aea1820},
+  note    = {VERIFIED 2026-12-01 (issue of 19 Feb 2026, DOI confirmed).
+             TODO before submission: complete author given names, exact title, volume,
+             pages. Relevance: lab-in-the-loop method that MEASURES pairwise combinations
+             physically and extrapolates 5-7-mutation combinations from measured epistasis,
+             rather than predicting the epistatic landscape. Independent support for this
+             paper's framing, reached from the opposite direction. Also the wet-lab-validated
+             comparison point that sets this paper's ceiling. Section: Related Work,
+             Discussion.}
+}
+
+@article{cerebra2026epistasis,
+  title   = {From single-sequence structure prediction to protein fitness landscape through a
+             composable, epistasis-aware mutation atlas},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.1101/2026.09.24.753701},
+  note    = {VERIFIED 2026-12-01 against the preprint's own Results text, not from memory.
+             TODO: authors, and whether it has since reached a peer-reviewed venue.
+             Relevance, two directions. (1) It confirms this project's pre-registered band
+             (0.65 itself, 0.62 Kermut, 0.61 MULTI-evolve, 0.56 ProteinNPT on a Low-N
+             1M/2M to 3M+ benchmark), so a threshold grounded in it is traceable to primary
+             sources. (2) It is a published epistasis-aware atlas doing higher-order
+             extrapolation well, which is concurrent work. Caveat to state: the comparison is
+             across DIFFERENT ASSAY LISTS. Section: Related Work.}
+}
+
+@misc{structevo2026,
+  title        = {StructEvo},
+  year         = {2026},
+  eprint       = {2609.39048},
+  archivePrefix= {arXiv},
+  note    = {VERIFIED 2026-12-01 as a preprint with NO peer-reviewed venue found at that
+             date. TODO: re-check whether it has been published; authors; exact title.
+             Relevance: structure-aware RL for directed evolution, evaluated on GB1, PhoQ,
+             GFP and AAV. Benchmark overlap with this paper is substantial and it should be
+             cited as concurrent work. Section: Related Work.}
+}
+
+% =====================================================================
+% STUBS -- required by this paper, NOT yet verified. Do not cite until
+% the metadata is checked against the original publication.
+% =====================================================================
+
+@misc{TODO_wittmann_mlde,
+  title = {TODO: Wittmann et al., MLDE and zero-shot-informed MLDE (ftMLDE)},
+  note  = {TODO -- THE CENTRAL CITATION OF THIS PAPER. This is the protocol being re-priced:
+           the one-shot train-then-nominate design that the equal-read accounting shows
+           leaves margin on the table, and the source of the `mlde` and `ftmlde` arms in
+           results/mlde_baselines_*.md. Must be read closely enough to describe its
+           evaluation protocol accurately and without disparagement, since the finding is
+           about the protocol and not about the methods' competence. Sections: Introduction,
+           Related Work, Protocol, Results.}
+}
+
+@misc{TODO_visani_critique,
+  title = {TODO: Visani et al., critique of MLDE evaluation},
+  note  = {TODO. The existing critique this paper's re-pricing extends. Needed to state
+           precisely what was already known versus what is new here, which is the difference
+           between a contribution and a restatement. Sections: Introduction, Related Work.}
+}
+
+@misc{TODO_proteingym,
+  title = {TODO: ProteinGym},
+  note  = {TODO. The benchmark whose composition is this paper's second finding: 48 of the 68
+           assays with at least 5,000 variants contain single mutants only. Cite the version
+           and release used, and verify the assay counts against that exact release.
+           Sections: Experimental Setup, Results.}
+}
+
+@misc{TODO_kermut,
+  title = {TODO: Kermut},
+  note  = {TODO. A published baseline this project reproduced independently at +0.631 against
+           its published +0.614, which is worth stating as a reproduction check. Note the
+           deviation already on record: ProteinMPNN run with --unconditional_probs_only where
+           Kermut averages ten decodes. Sections: Related Work, Experimental Setup.}
+}
+
+@misc{TODO_proteinnpt,
+  title = {TODO: ProteinNPT},
+  note  = {TODO. Part of the published band (0.56) that grounded this project's threshold.
+           Section: Related Work.}
+}
+
+@misc{TODO_gb1_wu2016,
+  title = {TODO: GB1 combinatorial landscape (Wu et al., 2016)},
+  note  = {TODO. The four-site GB1 landscape used throughout the re-pricing tables; the
+           ProteinGym identifier is SPG1_STRSG_Wu_2016. Verify authors, venue and year
+           against the original. Also note GB1 sits inside this project's leakage firewall as
+           both training data and benchmark. Section: Experimental Setup.}
+}
+
+@misc{TODO_his3_pokusaeva2019,
+  title = {TODO: HIS3 landscape (Pokusaeva et al., 2019)},
+  note  = {TODO. 496,137 measured variants over 171 positions at mutation orders 1-28; the
+           ProteinGym identifier is HIS7_YEAST_Pokusaeva_2019. It supplies the single
+           multi-mutant loss that locates the crossover at pool/budget 3.3. Verify against the
+           original. Section: Experimental Setup, Results.}
+}
+
+@misc{TODO_trpb4,
+  title = {TODO: TrpB four-site landscape},
+  note  = {TODO. Used throughout the re-pricing tables and the source of the withdrawn
+           prior-beats-measurement reading. Verify the originating publication.
+           Section: Experimental Setup.}
+}
+
+@misc{TODO_olson_gb1,
+  title = {TODO: Olson et al. GB1 landscape},
+  note  = {TODO. Referenced in results/crossover_real.md for library composition: mostly
+           singles and doubles over 55 positions, global rho near +0.90 at every pool size,
+           and the contrast against HIS3 that carries the composition argument.
+           Section: Results.}
+}
