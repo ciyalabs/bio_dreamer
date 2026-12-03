@@ -1,542 +1,491 @@
-# Paper Preparation Plan — the equal-read benchmark paper
+# Paper Preparation Plan — the combined paper
 
-**Venue: TMLR, decided 2026-12-03.** *(Filed under the MLCB 2027 filename, kept so links
-keep working. MLCB 2027 does not exist — MLCB and MLSB merged into MLBio — and §3 records
-ISMB/ECCB and MLBio as the options not taken.)*
+**Venue: TMLR, decided 2026-12-03.** *(Filed under the MLCB 2027 filename so links keep
+working. MLCB 2027 does not exist. MLCB and MLSB merged into MLBio, and §3 records ISMB/ECCB
+and MLBio as the options not taken.)*
 
-## 0. Which paper this is
+## 0. Which paper this is — ONE paper, decided 2026-12-03
 
-The results support **two papers with different ceilings**, and this plan is for the first
-one only. Keeping them apart matters, because the second one's subject is a method that did
-not work, and mixing them would weaken both.
+**Superseded decision.** Earlier versions of this plan split the work into two papers, and
+this plan was for the first one, the equal-read re-pricing of published MLDE methods. That
+split is withdrawn. The two papers are now one, and the spine is the pre-registered
+world-model negative rather than the re-pricing.
 
-| | **Paper 1 — this plan** | **Paper 2 — separate** |
-|---|---|---|
-| Subject | Equal-read re-pricing of published MLDE methods, and what benchmark composition hides | The latent world model, tested on its own terms and found not to pay |
-| Depends on our own model? | **No.** Re-prices the published literature with standard model classes | Yes, entirely |
-| Evidence | Phases 9 and 11 | Phases 10, 12, 13 |
-| Venue | **TMLR** — rolling, free, archival, double blind, no page limit | ICLR 2027 workshop, or TMLR separately |
-| Why it carries | A methods contribution with 92 cells of evidence that stands whatever happens to our architecture | Publishable because it was pre-registered, not because it succeeded |
+### Why the split was abandoned
 
-**The central claim of Paper 1** is in `results/claim.md` §A3.3 and should be lifted from
-there rather than rewritten from memory. In one line: at equal oracle reads, charging
-screening for the model's own cost of confirming its nominations, model-guided selection
-beats random screening in 91 of 92 multi-mutant cells; what bounds the advantage is pool
-size over budget, mutation-order composition, and model class, **not** the size of the
-variable region and not the architecture.
+The re-pricing paper lost four of its contributions to verification between 2026-12-01 and
+2026-12-03, and the audit is recorded in `paper/mlbio2027/PRIOR_ART_ALERT.md`:
 
-- [ ] Confirm this split with a co-author before writing, since it is the one decision the
-      rest of the plan depends on.
-- [ ] Decide explicitly whether the world-model negative appears here as a short section or
-      not at all. If it appears, it is evidence that architecture is not the lever, which is
-      a claim this paper already makes on other grounds.
+| original contribution | what happened |
+|---|---|
+| Equal-read accounting with a confirmation charge | Pre-empted by Li et al. 2025, same accounting, same lab as the protocol being re-priced |
+| Adaptive rounds beat one-shot at matched totals | Pre-empted by their ALDE-versus-MLDE comparison |
+| One-hot beats PLM embeddings | Pre-empted, and they hold a conditional we cannot state (it reverses below 1% active variants) |
+| Pool-to-budget governs the advantage | Refuted by our own data. 24/26 wins below the claimed boundary against 73/76 above it |
+| Library mutation-order composition governs the advantage | Refuted by our own data. PHOT has a higher mean order than HIS3 and wins, CAPSD shares its maximum order of 28 and wins, Q8WTC7 at order 43 wins |
+
+What survived was a confirmation of Li et al. at larger scale, a descriptive benchmark census,
+a weak pre-registered correlation, and a demoted metric observation. That is a benchmark
+limitations section. It is not a paper's thesis.
+
+The world-model results are the opposite case. They were pre-registered, 21 predictions were
+committed before any result file existed, the mechanism behind the central cost is located
+exactly rather than inferred, and two amendments were registered against the project's own
+conclusion. A negative with a located mechanism is the rarer and more useful object.
+
+### What the combined paper is
+
+> A latent world model for protein fitness landscapes, tested on its own terms under
+> pre-registered predictions and equal-read accounting, does not beat a one-hot additive
+> ridge baseline on any registered test. The cost is located: the inverse-dynamics anchor's
+> harm travels entirely through the encoder gradient, and cutting that gradient restores
+> precision to numerically identical values in 10 of 10 cells while making the anchor's own
+> held-out task learnable. Imagined rollouts deliver what they promise, 87 times cheaper
+> policy training for 0.5 of a standard deviation in final fitness, but what imagination
+> makes cheap is beaten by greedy hill-climbing on the reward model alone at lower cost. We
+> then show that the benchmark and the metrics on which such a model is judged cannot see
+> what it was built for.
+
+The second half is load-bearing rather than padding, and that is the whole reason for
+combining. A negative result's first objection is that the benchmark was too easy or the
+baseline too strong by accident. §6 answers that objection with measurements: the baseline is
+strong under honest accounting across 246 cells, 48 of 68 usable assays contain no epistasis
+at all, no assay occupies the 5–9 mutation-order band, the reported rank metric orders model
+classes oppositely to the design task in 17 of 68 assays, precision@100 against a whole-pool
+target mechanically rewards brute-force measurement, and an additive null earns 26-fold lift
+on a reciprocal-sign-epistasis metric without representing epistasis.
+
+- [x] Decide the split. **Done 2026-12-03: one paper, world-model spine.**
+- [ ] The re-pricing's four survivors appear in §6 only, as what the benchmark cannot show.
+      They must not be presented as this paper's contributions.
+- [ ] The two halves must not cross-cite as mutual support. §6 constrains how strongly §5's
+      negative can be read, which is the opposite of support, and that is the point.
 
 ## Goal
 
-Prepare a rigorous, concise, reproducible MLCB 2027 paper showing that the standard MLDE
-evaluation protocol is mispriced, that correcting the pricing changes the ranking of
-published methods, and that benchmark composition obscures the result four separate ways.
-Every claim traces to a committed result file. **This paper proposes no new method**, and
-the plan should not be written as though it does.
+Prepare a rigorous, concise, reproducible TMLR paper reporting a pre-registered negative
+result about latent world models for protein design, with the mechanism of the central cost
+located by intervention, and with an honest account of what the benchmark and metrics can and
+cannot establish. Every claim traces to a committed result file. **This paper's central result
+is that a proposed method does not work**, so prediction order and verification discipline
+carry the argument and must be airtight.
 
 ## 1. Establish the paper's scope
 
-- [x] Write a one-paragraph statement of the problem and contribution. **Done —**
-      `paper/mlbio2027/01_scope.md` §1.1.
-- [x] State the research questions as questions the paper settles. **Done —** §1.2, six of
-      them, each with its measured answer.
-- [x] Specify what the paper does **not** claim. **Done —** §1.3, six items. Two of
-      `claim.md` §1.5's entries were world-model claims and are dropped rather than carried,
-      since they belong to the other paper and must not be cross-cited as support.
-- [~] Position against the MLDE benchmarking literature and its critiques. **Started —**
-      §1.4 lists the six entries to write up; none are read and verified yet, which is §2's
-      job.
-- [x] State the wet-lab ceiling as a scope boundary. **Done —** §1.3 item 1, flagged for
-      the introduction rather than the conclusion.
-- [x] Keep a running list of assumptions, limitations and unresolved questions. **Done —**
-      §1.5, ten items, of which #5 is a must-fix before anything ships.
+- [x] Write a one-paragraph statement of the problem and contribution. **Rewritten
+      2026-12-03 for the combined paper** — see §0 above. `paper/mlbio2027/01_scope.md` §1.1
+      still carries the superseded re-pricing paragraph and must be updated or marked.
+- [ ] **Rewrite `01_scope.md` §§1.1, 1.2, 1.2a and 1.4 for the combined paper.** They are all
+      written against the re-pricing framing. §1.3 (what the paper does not claim) and §1.5
+      (assumptions) survive with edits.
+- [x] State the research questions as questions the paper settles. **Done** — the 21
+      registered predictions are the questions, and `scripts/wm_phase13_report.py` prints
+      each one's verdict.
+- [ ] State what the paper does **not** claim, for the combined scope. New items needed: no
+      claim that no world model can work, no claim about scale beyond d = 256, no claim that
+      the auxiliary objectives are harmful in other domains.
+- [ ] Position against **two** literatures now: model-based RL and latent world models, which
+      is new and unread; and MLDE benchmarking, which §2 already covers.
+- [x] State the wet-lab ceiling as a scope boundary. **Done** — `01_scope.md` §1.3 item 1.
+- [ ] Keep a running list of assumptions, limitations and unresolved questions, updated for
+      the combined scope.
+
+### 1a. The claims, in the order the paper makes them
+
+| # | claim | evidence | strength |
+|---|---|---|---|
+| 1 | No world-model arm beats `additive+count` on held-out mutation order by the project's own pre-registered margin | E1.1, E1.4 — 0 of 5 seeds at both step budgets | **Strong.** Registered, two step budgets, real misspecified landscape plus a correctly specified control |
+| 2 | No world-model arm beats the additive null on reciprocal sign epistasis at a matched budget and matched distribution | E2.2, E2.7 | **Strong.** Registered, and E2.6/E2.7 were registered *against* E2.4's apparent pass |
+| 3 | The anchor's harm travels entirely through the encoder gradient | E5.1, E5.3 — 10 of 10 cells numerically identical to `direct` | **Decisive.** An intervention, not a correlation |
+| 4 | Letting the anchor reshape the encoder makes the anchor's own task unlearnable | `wm_detach.md`, residue accuracy 0.054 → 0.624 | **Measured, not registered.** Must be reported as a measurement |
+| 5 | Both mechanisms this project proposed for the cost are ruled out | E3.1 fails (no collapse), E4.1 fails (length raises rollout fidelity) | **Strong.** Registered, and both failures are informative |
+| 6 | Imagination is cheap and not worth buying | `wm_rl.md` — 87× cheaper, beaten by greedy search at lower cost | **Strong**, with the under-credited screening baseline disclosed |
+| 7 | The verdict holds on a real protein | `wm_real.md` — anchor costs 0.32 global ρ on HIS3 | **Strong.** Larger effect than on the synthetic control |
+| 8 | The baseline the model must beat is strong under honest accounting | 227/246 cells, p = 1e-46 | Confirmation of Li et al. at larger scale. **Context, not contribution** |
+| 9 | 48 of 68 usable assays contain single mutants only, and none occupies the 5–9 order band | `crossover_real.md` | Descriptive, and verifiable by anyone |
+| 10 | Rank correlation and precision@100 order model classes oppositely in 17 of 68 assays | `metric_inversion.md` | **Demoted.** A1 and A2 both FAILED. Report as a minority case with the failed predictions shown |
+| 11 | precision@100 against a whole-pool target rewards brute-force measurement | `his3_diagnostic.md` §reconciliation | **Unregistered, post-hoc.** Report as an observation from a diagnostic, never as a finding |
+| 12 | An additive null earns 26× lift on an RSE metric without representing epistasis | `wm_rse.md` E2.1 + E2.6 | Registered as a metric-readability check. Strong and underrated |
+| 13 | Tail separation correlates +0.322 with the advantage | `tail_separation.md` B1–B3 all PASS | **Weak but registered.** 10% of variance, bar cleared by 0.022. Do not present as actionable |
+
+- [ ] **Claims 11 and 13 are the two that a reviewer will press.** 11 is post-hoc and must be
+      labelled as such in the text, not only in the appendix. 13 cleared its bar by 0.022 and
+      must be reported with that margin visible.
 
 ## 2. Build the literature and citation library
 
-Unchanged from the original plan, and all of it still applies. Additions specific to this
-paper:
+**`paper/mlbio2027/02_citations.md` has 16 verified entries with zero stubs, and all 16 are
+for the re-pricing paper.** The combined paper needs a second block that does not exist yet,
+and this is the largest open item in the plan.
 
-- [ ] Identify the primary papers that must be cited: foundational methods, directly
-      related work, datasets, benchmarks, and relevant critiques.
-- [ ] For each paper record full bibliographic information, DOI or stable URL, BibTeX
-      entry, and the specific claim or method it supports.
-- [ ] Record where each citation belongs: introduction, related work, protocol,
-      experimental setup, or discussion.
-- [ ] Read the key papers closely enough to verify that the planned description of their
-      contributions and limitations is accurate.
-- [ ] Track conflicting findings and methodological differences rather than presenting the
-      literature as unanimous.
-- [ ] Maintain a reference manager library and one canonical `.bib` file.
+- [ ] **The world-model and model-based-RL citations are all missing and none is verified.**
+      At minimum: latent world models and learning in imagination; joint-embedding predictive
+      architectures; the isotropy/Cramer-Wold penalty the `sigreg` arm implements; inverse
+      dynamics as a representation-learning objective; representation collapse and
+      stop-gradient; and model-based planning with learned dynamics. **Write none of these
+      from memory.** Each one is downloaded, read, and recorded with the specific claim it
+      supports, under the same rule §2 already enforces.
+- [ ] Re-derive which objective each citation licenses. `scripts/wm_thesis.py` implements the
+      anchor, the dynamics loss and the Cramer-Wold penalty in about 40 lines, and the paper
+      must cite the sources of those objectives rather than the sources of the general idea.
+- [ ] **Copy Pokusaeva et al.'s author list from the article.** The `.bib` entry is a guess,
+      is flagged as such, and must not ship. Carried over, still open.
+- [ ] Fill proceedings page numbers for the three NeurIPS entries. Carried over, still open.
+- [ ] Decide whether `notin2023proteinnpt`, `groth2024kermut`, `lite2020uncovering` and
+      `papkou2023rugged` survive the retargeting. Several were cited for a re-pricing
+      argument the paper no longer makes.
+- [ ] Keep Li et al. 2025 cited as the source of the accounting, prominently. The combined
+      paper uses their protocol and confirms their result, and must say so in the
+      introduction rather than in related work.
+- [ ] Keep Visani et al. described correctly. It is a reanalysis of one *Science* paper's
+      epistasis claim using an additive null, **not** a critique of MLDE evaluation. The
+      repository got this wrong for weeks. It is now the strongest external support for the
+      additive-null discipline and for claim 12.
 - [ ] Verify every citation against the original publication before submission: authors,
       title, venue, year, pages, DOI.
-- [ ] **Re-check the literature review in `PREREGISTRATION.md`** (cross-cutting item 16,
-      discharged 2026-12-01). It already cost this project two of its four original
-      contributions, so it is the first place to look for prior art that overlaps Paper 1.
-- [ ] **Cite the methods being re-priced accurately and without disparagement.** The finding
-      is that the published *protocol* leaves margin on the table, not that the methods are
-      worse than claimed. That distinction is the difference between a contribution and an
-      attack, and `claim.md` §A3.2 states it in the correct form.
 
-**Citation-tracking fields**
+**Citation-tracking fields** — the world-model block, to be filled as each paper is read.
 
-| Paper | Main contribution | Relevant claim or method | Planned section | BibTeX verified |
+| Paper | Main contribution | Relevant claim or method | Which arm or claim it licenses | BibTeX verified |
 |---|---|---|---|---|
 | | | | | |
 
 ## 3. Venue and submission requirements
-
-### Verified 2026-12-03 — two findings that change the venue plan
-
-**1. There is no MLCB 2027. MLCB and MLSB have merged into MLBio.** `mlsb.io` now reads
-"MLCB & MLSB ARE JOINING FORCES — Machine Learning in Computational Biology (MLCB) and
-Machine Learning in Structural Biology (MLSB) are coming together as one meeting", with
-"NEXT EDITION 2027". No dates, no call for papers and no format rules are published yet;
-the site says these will be announced on the MLBio Google Group. `claim.md` Part 3 was
-written before this and describes MLCB as a standalone venue, which is now wrong.
-
-Consequences to carry into the paper plan:
-
-- [ ] **Retarget the venue as MLBio 2027**, and treat every format detail below as the
-      *previous* MLCB edition's rather than as this venue's rules.
-- [ ] **Join the MLBio Google Group** and watch it, since that is the stated channel for the
-      call. There is no deadline to work back from until it appears.
-- [ ] Reconsider framing for a **merged MLCB + MLSB audience**. Half the room will be
-      structural biology. A paper about oracle-read accounting in directed-evolution
-      benchmarks needs its first page to land for people who do not already use
-      precision@100.
-
-**2. Dual submission forfeits PMLR eligibility.** The MLCB submit page states it plainly:
-the workshop accepts papers "that are under review or have been recently published in a
-conference or a journal", and "**Such submissions are not eligible for publication in
-PMLR.**" `claim.md` Part 3 concluded the opposite, that taking an ICLR workshop slot "does
-not spend the MLCB PMLR option". That reasoning does not hold. It is only safe because
-Paper 1 and Paper 2 are *different papers*; routing any single paper through a workshop
-first would cost it the archival track.
-
-- [ ] **Do not have Paper 1 under peer review elsewhere while MLBio reviews it**, if the PMLR
-      section is the goal. **Preprints are explicitly allowed** and carry no penalty at any
-      of the venues below, so going public does not require waiting for anything.
-
-### Venue alternatives, so the MLBio timeline is a choice and not a constraint
-
-Every venue below treats a preprint on arXiv or bioRxiv as **not** prior publication, and
-every one of them forbids *simultaneous* peer review elsewhere. So these are sequential
-options, not exclusive ones, and a preprint is compatible with all of them.
-
-| venue | deadline | length | **cost to publish** | blinding | where it lands | verified |
-|---|---|---|---|---|---|---|
-| **ISMB/ECCB 2027 Proceedings** | **14 Jan 2027, 11.59pm AoE. "No extension will be granted"** | 9 pp **inclusive of figures and references** | **$1,052, accepted papers only.** No submission fee, no deposit. Payment system opens 5 Apr 2027, due 6 May, both after decisions — so **nothing is paid unless the paper is accepted and there is nothing to refund on rejection.** Waiver route at `waiver@iscb.org` | **Not blind** | **_Bioinformatics_** (OUP), open access CC-BY, indexed by PMC, Medline and Web of Science. A journal article, not a workshop proceeding | `iscb.org/ismbeccb2027` 2026-12-03 |
-| **TMLR** | **None — rolling, year-round** | flexible; over 12 pp gets a longer review clock | **Free.** No author charges; the site lists sponsors as its funding model | **Double blind** | Archival, continuous publication on acceptance, ~9 weeks to decision. **Now part of the NeurIPS/ICML/ICLR Journal-to-Conference Track** (announced 2025-10-21), so an accepted paper can also be certified for presentation at a major ML conference | `jmlr.org/tmlr` 2026-12-03 |
-| **MLBio 2027** (merged MLCB + MLSB) | **Unknown — not published.** MLCB's last cycle was July submissions, November meeting | 8 pp excluding references | **Free.** PMLR charges nothing | MLCB 2026 was **single blind** | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
 
 ### ✅ VENUE DECIDED 2026-12-03 — TMLR
 
 **Target: Transactions on Machine Learning Research.** Rolling submission with no deadline,
 free, archival, CC BY 4.0, reviewed openly on OpenReview, and since October 2025 part of the
 NeurIPS/ICML/ICLR Journal-to-Conference Track, so an accepted paper can additionally be
-certified for conference presentation. ISMB/ECCB and MLBio are recorded above as the options
-not taken; nothing below depends on them.
+certified for conference presentation.
 
-#### Why this paper fits TMLR's stated criteria unusually well
+**The venue fit is better for the combined paper than it was for the re-pricing.** TMLR
+accepts on two questions, and both improve:
 
-TMLR accepts on exactly two questions, and both are favourable here.
+1. **"Are the claims supported by accurate and convincing evidence?"** A pre-registered
+   negative whose predictions were committed before any result existed is the easiest kind of
+   claim to support, because the registration bounds what can be claimed. The 8 failed
+   predictions of 21 are evidence of the discipline rather than against it, provided each
+   failure's registered reading is reported.
+2. **"Would some individuals be interested, and does the paper communicate clearly?"** TMLR
+   explicitly refuses to reject for lack of novelty, significance or impact. A negative
+   result is the case this criterion exists for. TMLR's own worked example of acceptable work
+   is "a proper reproducibility report that systematically studies the robustness or
+   generalizability of a published method and lays out actionable lessons".
 
-**1. "Are the claims made in the submission supported by accurate and convincing evidence?"**
-This is the criterion TMLR calls most important, and it is where §4 and §5 of this plan do
-their work. Note TMLR's own remedy for a gap: "Another is for the authors to adjust (reduce)
-their claims." That is the correct response to the three defects already found — state the
-pool restriction on "91 of 92", use the corrected 0.9717, and drop the averaged `reads`
-column. A reduced claim backed exactly is a TMLR accept; an overreaching one is not.
+- [ ] Write the introduction against the word **"interest"**, not "significance" or
+      "novelty". State plainly what a reader learns and who learns it.
 
-**2. "Would some individuals in TMLR's audience be interested, and does the paper
-communicate those findings clearly?"** TMLR explicitly refuses to reject for lack of novelty,
-significance, impact, or state-of-the-art: *"novelty of the studied method is not a necessary
-criterion for acceptance in TMLR."* **This paper proposes no new method, which was its single
-largest venue risk everywhere else, and at TMLR it is simply not a criterion.** TMLR's own
-worked example of what *does* satisfy the criterion is close to a description of this paper:
-*"a proper reproducibility report that systematically studies the robustness or
-generalizability of a published method and lays out actionable lessons for its audience."*
+#### Venue alternatives, recorded as the options not taken
 
-- [ ] Write the introduction against the word **"interest"**, not "significance" or "novelty".
-      State plainly what a reader learns and who learns it. Significance claims belong in a
-      certification nomination, not in the paper.
+| venue | deadline | length | cost | blinding | where it lands | verified |
+|---|---|---|---|---|---|---|
+| **ISMB/ECCB 2027 Proceedings** | 14 Jan 2027, 11.59pm AoE, no extension | 9 pp inclusive of figures and references | **$1,052, accepted papers only.** Payment opens 5 Apr 2027, after decisions, so nothing is paid on rejection and there is nothing to refund. Waiver route at `waiver@iscb.org` | Not blind | *Bioinformatics* (OUP), CC-BY, PMC/Medline/WoS indexed | `iscb.org/ismbeccb2027` 2026-12-03 |
+| **TMLR** | None, rolling | flexible, over 12 pp gets a longer review clock | Free | Double blind | Archival, continuous publication, ~9 weeks to decision | `jmlr.org/tmlr` 2026-12-03 |
+| **MLBio 2027** (merged MLCB + MLSB) | Unknown, not published | 8 pp excluding references | Free | MLCB 2026 was single blind | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
 
-#### ⚠️ The authorship condition, stated plainly
-
-TMLR's acceptance criteria say: *"If a paper fully is AI generated with little or no human
-involvement, then at least with current AI systems, it is unlikely to meet this criterion."*
-
-- [ ] **The writing must be substantively yours.** Assistance with verification, tables,
-      checking numbers against files and drafting structure is ordinary tool use; a paper
-      whose prose and argument are not authored by its authors is not. Plan the schedule so
-      the drafting is real writing rather than editing of generated text.
+**Dual submission forfeits PMLR eligibility** at MLBio, and the combined paper is now a single
+paper, so the earlier reasoning that "the two papers are different papers" no longer provides
+cover. One paper, one venue at a time.
 
 #### TMLR submission requirements, read from the author guide 2026-12-03
 
 | requirement | detail |
 |---|---|
 | **Blinding** | **Double blind. The submission *and all supplementary material* must be anonymized.** |
-| Length | **No page limit.** Any length, "justified by its content"; unusually long papers (excluding appendices) risk reviewing delays |
+| Length | **No page limit.** Any length "justified by its content". Unusual length invites review delays |
 | Template | **TMLR LaTeX stylefile and template**, PDF only |
-| Appendix | Allowed, placed after the references. Reviewers read it at their discretion |
-| Supplementary | **Up to 100 MB, PDF or ZIP only**, anonymized, author-created. Explicitly encouraged for reproducibility, including data or code |
-| Licence | **CC BY 4.0 from submission through publication**; authors retain copyright |
-| Preprints | Allowed **at any time**, anonymous or named — see the condition below |
-| Profiles | **Every author needs a complete and active OpenReview profile**: affiliations, conflicts of interest, publication history |
-| Also required | Suggested action editors, plus reporting on human subjects/IRB, funding, competing interests, and any conflict not covered by institutional history. Not shown to reviewers until after the decision |
-| Broader impact | Required only if the work "carries a significant risk of harm". Assess and record the judgement rather than skipping it silently |
-| Decisions | Accept as is, accept with minor revisions, or reject, after an open-ended rebuttal, discussion and revision phase |
+| Appendix | Allowed, after the references. Reviewers read it at their discretion |
+| Supplementary | **Up to 100 MB, PDF or ZIP only**, anonymized, author-created. Encouraged for reproducibility |
+| Licence | **CC BY 4.0** from submission through publication, authors retain copyright |
+| Preprints | Allowed at any time, anonymous or named, but the PDF must not link to a named version |
+| Profiles | Every author needs a complete and active OpenReview profile |
+| Also required | Suggested action editors, plus reporting on human subjects/IRB, funding, competing interests |
+| Broader impact | Required only if the work carries significant risk of harm. Record the judgement either way |
 
-#### Three consequences that change earlier parts of this plan
+- [ ] **Code ships as an anonymized supplementary ZIP, not a named repository link.** 100 MB
+      covers the scripts, the result JSON and the shard logs. Strip author and institution
+      names, remote URLs and anything identifying.
+- [ ] **No page limit means the registration table goes in whole.** All 21 predictions with
+      their registered failure readings, plus the 68-assay tables, belong in the appendix in
+      full. For a paper whose argument rests on what was predicted in advance, showing every
+      prediction is better than summarising them.
+- [ ] **Anonymize before posting any preprint under your own name.** Post whenever you like,
+      but the TMLR PDF must not link to a version carrying your names. No arXiv link, no
+      named repo URL, no acknowledgements in the submitted PDF.
 
-- [ ] **Code ships as an anonymized supplementary ZIP, not a named repository link.** This
-      resolves the conflict with the public-repo requirement recorded for ISMB. Up to 100 MB
-      covers the scripts, the result JSON and the shard logs comfortably. Strip author and
-      institution names, remote URLs and anything identifying from the bundle before upload.
-- [ ] **No page limit means the full per-assay tables can go in.** The 246-cell table and the
-      named loss list do not have to be cut to nine pages; they can sit in the main body or
-      an appendix. For a paper whose argument *is* the accounting, showing all of it is
-      better than summarising it. Keep the main body tight anyway, since unusual length
-      invites review delays.
-- [ ] **Anonymize before posting any preprint under your own name**, or rather: post the
-      preprint whenever you like, but the TMLR PDF must not link to a version carrying your
-      names. The author guide is explicit: double blind "must be maintained by not linking to
-      another version that includes the authors' names." So no arXiv link, no named repo URL,
-      and no acknowledgements in the submitted PDF.
-
-### The preprint, which is the thing that does not require waiting for anyone
-
-Every venue above treats a recognized preprint as **not** prior publication. ISMB/ECCB's
-call names arXiv, bioRxiv and PeerJ explicitly; TMLR's policy accepts overlap with
-preprint servers because they are declared non-archival; MLCB allows "parallel submission to
-the preprint servers". So the preprint is the move that establishes priority immediately,
-costs nothing anywhere, and makes the choice of archival venue a separate and later
-decision.
-
-**Where to post.** This paper has two audiences and should reach both.
+### The preprint
 
 | server | why | category |
 |---|---|---|
-| **bioRxiv** — primary | The protein-engineering and MLDE audience reads it, and it is the server ISMB names first for this field | Bioinformatics |
-| **arXiv** — cross-post | The ML methods audience, and the natural home for a benchmarking argument | `q-bio.QM` primary, cross-list `cs.LG` |
+| **arXiv** — primary for this paper | The combined paper's spine is a machine-learning negative result, so the ML audience is the primary one. This is a change from the re-pricing plan, which led with bioRxiv | `cs.LG` primary, cross-list `q-bio.QM` |
+| **bioRxiv** — cross-post | The protein-engineering audience reads §6 | Bioinformatics |
 
-- [ ] Post to **bioRxiv first**, then arXiv. They are separate submissions; posting to both is
-      permitted and common.
-- [ ] **Check arXiv endorsement before relying on it.** A first-time submitter to `q-bio`
-      may need an endorsement from an established author in that archive, which takes time
+- [ ] **Check arXiv endorsement before relying on it.** A first-time submitter to a `cs.LG`
+      or `q-bio` archive may need an endorsement from an established author, which takes time
       to arrange. Find this out early rather than on the day.
-
-**Which licence.** Choose **CC-BY**. ISMB/ECCB proceedings publish open access under CC-BY,
-so matching it on the preprint avoids a licence conflict at acceptance. Avoid CC-BY-NC and
-the "no reuse except as permitted" option, which can complicate a later CC-BY journal
-version.
-
-**When to post, and why the order matters here more than usual.** A preprint is permanent
-and publicly versioned. A v2 that corrects a number is visible forever next to the v1 that
-got it wrong.
-
-- [ ] **Complete the §5 verification table before posting, not after.** This project has
-      already produced two figures that existed in a committed document and in no result
-      file, and an averaged read count printed beside per-budget columns in the tables that
-      carry the paper's central argument. All three were found by checking values against
-      backing files. Posting before that pass is finished converts a private error into a
-      permanent public one.
-- [ ] Post at or shortly before archival submission, not months earlier.
-- [ ] Record the preprint DOI in the paper-tracking log and cite it consistently.
-
-**Mechanics, once the draft is final.**
-
-- [ ] bioRxiv: the submitting author must be an author; upload PDF plus metadata, pick the
-      category and licence, expect roughly 48 hours of screening before it appears.
-- [ ] arXiv: prepare a LaTeX source submission rather than a bare PDF where possible, since
-      arXiv prefers source.
-- [ ] Both assign a DOI or identifier. Use it everywhere the work is referenced from then on,
-      including in the repository README.
-- [ ] State in the preprint that the code is at the public repository, matching whatever the
-      archival submission will claim.
-
-### Format rules from the 2026 MLCB edition, to re-verify against the MLBio call
-
-Read from `mlcb.org/submit` on 2026-12-03. That page still describes the **2026** cycle
-(meeting 16–17 November 2026, now past), so these are a reasonable prior and nothing more:
-
-- Two tracks: **8-page full papers** excluding references, eligible for oral or poster and
-  for an opt-in **PMLR** section; and **2-page abstracts**, poster only, **not PMLR-eligible**.
-  The full-paper track is the target.
-- Formatting for 8-page papers: **11 pt font, 1 inch margins, single-column preferred.**
-- **Over-length submissions are automatically rejected.**
-- Appendices and supplementary material are allowed provided the main paper is
-  self-contained and reviewers need not read the appendix.
-- Preprint servers are allowed in parallel.
-- **Reviewing was single blind, not double blind** — authors were explicitly *not* asked to
-  anonymize. Do not spend effort on anonymization until the MLBio call confirms its policy.
-- Only PMLR-opted full papers got an author response period.
-- Submission was through Microsoft CMT.
-
-- [ ] Re-verify every line above against the MLBio 2027 call once published. The merge is
-      exactly the circumstance in which format and policy change.
-
-- [ ] Find the official MLCB 2027 call for papers and author instructions.
-- [ ] Confirm deadline, time zone, submission platform, and any abstract or registration
-      deadlines.
-- [ ] Confirm accepted paper categories and whether proceedings, extended abstracts and
-      workshop papers have separate requirements.
-- [ ] Download the official template and use it from the first draft.
-- [ ] Check page limits, reference limits, appendix rules, and whether appendices count
-      toward the limit.
-- [ ] Check formatting: margins, font sizes, anonymization, figures, tables, supplementary
-      files.
-- [ ] Review policies on preprints, prior publication, dual submission, anonymity, ethics
-      and generative-AI use.
-- [ ] Check requirements for code, data and model availability.
-- [ ] Recheck the official instructions before submission.
-
-Do not rely on previous MLCB editions for requirements that may change in 2027. Treat the
-official 2027 instructions as authoritative.
+- [ ] Choose **CC-BY** on the preprint to match TMLR.
+- [ ] **Complete the §5 verification table before posting, not after.** A preprint is
+      permanent and publicly versioned, and a v2 that corrects a number sits beside the v1
+      that got it wrong forever. This project has produced two figures that existed in a
+      committed document and in no result file, an averaged read count in the tables carrying
+      its central argument, and eight version-mixed shards inflating a headline threefold.
+      All were caught by checking values against backing files, none by reading.
+- [ ] Record the preprint DOI in §9 and cite it consistently.
 
 ## 4. Audit the completed experiments
 
-**The experiments are finished.** Nothing in this paper remains to be run, so the original
-plan's "finalize the experimental plan" does not apply and has been replaced. The task is to
-audit what was already run and disclose its status accurately. This section is where this
-paper is most likely to be attacked, and it is cheap to get right.
+**The experiments are finished.** Nothing in this paper remains to be run. The task is to
+audit what was run and disclose its status accurately.
 
-### 4a. Pre-registration status, stated prominently
+### 4a. Pre-registration status — much stronger for the combined paper
 
-- [ ] **State plainly that Phases 9, 10 and 11 are not pre-registered.** The steps were
-      written alongside the runs and some results were read before the phase was recorded.
-      Phases 12 and 13 **are** pre-registered and the commit order is the evidence.
-      `plan.yaml` carries this in each phase's `honesty:` field.
-- [ ] Note that **Paper 1's evidence is mostly from Phases 9 and 11, the non-pre-registered
-      ones.** This matters less here than it would for a negative result, because re-pricing
-      published methods does not depend on prediction order, but it must be said rather
-      than left for a reviewer to notice.
-- [ ] State which claims *are* covered by the original Phase 1–8 pre-registration. Those are
-      unchanged and are the strongest-provenance claims in the paper.
+This is the section the retargeting improves most. The re-pricing paper had to disclose that
+its evidence was **not** pre-registered. The combined paper's spine **is**.
 
-### 4b. Provenance and reproducibility caveats, disclosed not buried
+- [ ] **State the split precisely, by phase.** Phases 12 and 13 supply §5 and are
+      pre-registered, with predictions committed before any result file existed and
+      `git log --diff-filter=A` available as proof. Phases 9 and 11 supply §6 and are **not**
+      pre-registered. Phases 1–8 carry the original registration. `plan.yaml`'s `honesty:`
+      field records this per phase and the paper must agree with it.
+- [ ] **Report all 21 predictions, including the 8 failures**, with each failure's registered
+      reading. A registration reported selectively is worse than none.
+- [ ] **Label E4.2 vacuous in the paper, not only in the reporter.** It compares the size of a
+      fall, the quantity rose under both arms, and the arithmetic resolves only because a rise
+      registers as a negative fall. The reporter already prints `[VACUOUS]`.
+- [ ] **Disclose the E2.4 reversal in full.** E2.4's threshold was crossed, which would have
+      been the one registered result favouring the world model. E2.6 and E2.7 were then
+      registered *to test that crossing* and showed it came from the additive baseline
+      degrading on out-of-distribution data, not from any arm improving. Every arm's recall
+      fell when uniform random sequences were added. This is the strongest single piece of
+      evidence that the registration was run honestly, and it belongs in the main text.
+- [ ] **Disclose the H1 threshold defect.** The HIS3 diagnostic registered a threshold against
+      a held-out-set chance baseline while the study scores against a whole-pool target. Both
+      statements it conflates are true, and the registered failure reading ("the model does
+      not learn HIS3 at all") is refuted by the data, since HIS3's global ρ is +0.802. Recorded
+      as a defect in the registration, not as a finding.
+- [ ] **Do not claim pre-registration for §6.** Including by implication through phrases like
+      "as predicted". E-A, E-B and E-C *are* registered (Amendment 2026-12-03 (b)); the
+      Phase 9 and 11 material they query is not.
 
-- [ ] Report the dirty-tree count **correctly**, not at face value. The ledger shows 1,810
-      runs with 417 flagged dirty, but before commit `9f5757b` a clean tree was recorded as
-      dirty for every run. The real split is **334 runs with unreadable provenance** plus
-      **83 genuinely dirty** and 1,393 clean. `RELEASE.md` §2.2 has the detail.
+### 4b. Provenance and reproducibility, disclosed not buried
+
+- [ ] Report the dirty-tree count **correctly**. The ledger shows 1,810 runs with 417 flagged
+      dirty, but before commit `9f5757b` a clean tree was recorded as dirty for every run.
+      The real split is **334 runs with unreadable provenance**, **83 genuinely dirty**, and
+      1,393 clean. `RELEASE.md` §2.2 has the detail.
 - [ ] Disclose that **Phases 9–13 are absent from the run ledger.** `tracking.db` stops at
       step 9.5. Those results' provenance is result JSON, the shard logs under
-      `results/shard_logs/`, and commit order. Do not describe the ledger as the record of
-      the whole project.
-- [ ] Decide whether to re-run the headline numbers on a clean tree. For Paper 1 the
-      headline cells are the Phase 11 crossover runs, and re-running them clean would remove
-      this caveat from the paper's main table.
+      `results/shard_logs/`, and commit order. Do not describe the ledger as the project's
+      record.
+- [x] ~~Decide whether to re-run the headline numbers on a clean tree.~~ **Done 2026-12-03,
+      and it found a real defect.** E-C's registered reproduction check failed on 28 of 312
+      shared cells. Eight shards predated the `random-screen-fair` method, and because
+      `run_methods` consumes one RNG sequentially across methods, adding a method shifted the
+      stream for every method after it. Those shards are a different experiment despite
+      identical keys. They are quarantined in `results/stale_shards_2026-12-03/` with a
+      README, outside every report's glob, and replaced by re-runs on the current code.
+      **One headline number moved: the matched-pool gap was 40× and is 14×.** It is now
+      computed by the reporting script rather than hardcoded.
 
-### 4c. The protocol itself is the contribution
+### 4c. The protocol and the system under test
 
-- [ ] Write the equal-read accounting as a **named protocol with a precise definition**,
-      because it is the paper's methodological core rather than a baseline detail. Every
-      method gets the same budget of *distinct* oracle reads; a method whose nominations are
-      unmeasured is charged 100 extra reads to deliver a protein; directed evolution is
-      charged for every neighbour it evaluates.
-- [ ] Give the concrete illustration that makes it land: honestly charged, **one directed
-      evolution step on a four-site library over 20 residues is 76 reads**, so a baseline
-      "given 100 evaluations" has taken one step and a bit.
-- [ ] Carry forward standing rule 9 from `PREREGISTRATION.md`: every baseline reports its
-      oracle cost in distinct evaluations, in the same currency as the method under test.
-- [ ] Include the additive null on every epistasis claim, with its margin and the
-      model–null correlation. This is standing rule 1 and is not optional.
-- [ ] Report the dead fraction and reliability ceiling with any non-additive figure
-      (standing rules 8 and 2).
-- [ ] Confirm the leakage firewall and the two-instance rule are described, since GB1 is
-      both training data and benchmark.
+- [ ] Describe the **system under test** precisely enough to reproduce. Two-layer transformer
+      encoder, 4 heads, width d ∈ {32, 64, 128, 256}, mean-pooled reward head, action
+      embedding over (position, residue), a latent dynamics head predicting the next latent
+      from the pooled current latent and the action, an inverse-dynamics head predicting the
+      action from a pair of pooled latents, and a Cramer-Wold isotropy penalty on residue
+      embeddings. `scripts/wm_thesis.py` is the reference implementation and the paper's
+      description must match it line for line.
+- [ ] **State why the encoder must be a transformer**, since it is a design constraint and not
+      a preference. With a per-residue lookup table the next latent is the current one with a
+      single row swapped, so dynamics prediction is trivial and the anchor has nothing to
+      learn, and the test would pass vacuously. This is in `wm_objectives.md` and must survive
+      into the paper.
+- [ ] Write the equal-read accounting as a named protocol with a precise definition, **citing
+      Li et al. as its source**. Every method gets the same budget of distinct oracle reads. A
+      method whose nominations are unmeasured is charged 100 extra reads to deliver a protein.
+      Directed evolution is charged for every neighbour it evaluates.
+- [ ] Give the illustration that makes it land. Honestly charged, **one directed-evolution
+      step on a four-site library over 20 residues is 76 reads**, so a baseline "given 100
+      evaluations" has taken one step and a bit.
+- [ ] **State the cost accounting for the actor comparison separately.** `wm_rl.md` counts in
+      encoder-sequence-equivalents from module parameter shapes, which is a different currency
+      from oracle reads and must not be conflated with it in the same table.
+- [ ] Include the additive null on every epistasis claim, with its margin and the model–null
+      correlation. Standing rule 1, not optional.
+- [ ] Report the dead fraction and reliability ceiling with any non-additive figure (standing
+      rules 8 and 2).
+- [ ] Confirm the leakage firewall and the two-instance rule are described, since GB1 is both
+      training data and benchmark.
 
 ### 4d. Statistical reporting
 
-- [ ] Report seeds, number of runs and uncertainty for every headline number. Standing rule
-      2: no headline number from a single seed.
-- [ ] Use **ratio of means, not mean of ratios.** This project already published a 4.5×
-      figure that was a mean of ratios over two seeds, one with a 0.010 denominator; the
-      honest number was 2.2×.
-- [ ] Flag every small-denominator cell. `crossover_decomposition.md` already marks these
-      with a dagger; keep that convention in the paper.
-- [ ] Exclude exact ties from any sign test rather than counting them as losses.
+- [ ] Report seeds, run counts and uncertainty for every headline number. Standing rule 2: no
+      headline number from a single seed.
+- [ ] **Ratio of means, not mean of ratios.** This project published a 4.5× figure that was a
+      mean of ratios over two seeds, one with a 0.010 denominator. The honest number was 2.2×.
+- [ ] **Report ratios as win rates over all matched cells plus a median**, not as ranges. The
+      "3–6×" embedding comparison became "21 of 24 cells, median 2.5×" under this rule.
+- [ ] Flag every small-denominator cell. `crossover_real.md` marks them with a dagger. Keep
+      the convention.
+- [ ] Exclude exact ties from any sign test rather than counting them as losses, **or** state
+      that they are counted as losses and that this is conservative. The 246-cell test counts
+      a 0.000 against 0.000 cell as a loss, and §6 must say so.
+- [ ] **Report the `wm_rl.md` under-crediting explicitly.** Random screening is entitled to as
+      many reads as the actors spent on training (~206,321 encoder-equivalents) but the
+      reference sample holds only 20,000 variants, so its draw count is capped by the sample
+      in 6 of 6 cells. Its number can only improve, and it already beats the imagined actor.
+      Disclosing this strengthens the conclusion rather than weakening it.
 
 ## 5. Prepare results and paper assets
 
-Create a dedicated directory for final paper assets, separate from raw experiment outputs.
+**Claim-to-evidence map. Every number in the paper needs a row here.**
 
-**Claim-to-evidence map, to be filled in before any figure is drawn.** Every number in the
-paper needs a row here. Starting set:
-
-**Verification status: done 2026-12-03 for the Phase 11 numbers.** `crossover_real.md` was
-regenerated from `scripts/crossover_real_report.py` and reproduces **every value
-identically**; only row order inside tables changed, because the sort key has ties and the
-sort is unstable. Fix that sort before submission so the table in the paper is byte-stable
-against a re-run.
+### 5a. The world-model spine — §5 of the paper
 
 | Claim | Backing file | Verified |
 |---|---|---|
-| **227 of 246** (assay, pool, budget) cells favour the model, against the strictly honest screening denominator, p = 1e-46 | `results/crossover_real.md` | ✅ regenerated |
-| **91 of 92** multi-mutant cells — 51/52 combinatorial (30/30 at pool 5,000 + 21/22 at pool 20,000) and 40/40 double (30/30 + 10/10) | `results/crossover_real.md` | ✅ regenerated, components reconcile exactly |
-| 48 single-mutant assays, 266–1,368 positions, **129 of 144** cells | `results/crossover_real.md` | ✅ regenerated |
-| The single multi-mutant loss locates the crossover at pool/budget ≈ 3.3 (HIS3, 20,000 pool, B = 6,144, 0.170 against 0.310, screening having measured 31% of the pool) | `results/crossover_real.md` | ✅ regenerated |
+| 21 registered predictions, 13 pass and 8 fail | `scripts/wm_phase13_report.py` output | ✅ regenerated 2026-12-03 |
+| E1: no arm beats `additive+count` by > +0.019 on held-out order ≥ 3 in 0 of 5 seeds. HIS3 `additive+count` +0.509, best arm `sig0.1` +0.437 | `results/wm_order.md` | ✅ |
+| E1.4: the negative survives at 6,400 matched optimiser steps, 0 of 5 seeds, d = 128 as declared | `results/wm_order.md` addendum | ✅ |
+| E1.2 FAIL: rollout error rises with order, 0.729 at order 3 to 1.118 at orders 9–28 | `results/wm_order.md` | ✅ |
+| E2: additive RSE recall 0.238 at lift 28.96, best arm `sig0.1` 0.127 at lift 14.00 | `results/wm_rse.md` | ✅ |
+| E2.7: at 4,000 local reads, 0 of 5 seeds clear the margin. Additive 0.211, best arm 0.207 | `results/wm_rse.md` second addendum | ✅ |
+| E2.4 crossed its bar at 4,000 uniform reads, and E2.6 shows every arm's recall *fell*, additive by 0.208 | `results/wm_rse.md` both addenda | ✅ |
+| **E5: `inv-detach` and `inv-pp-detach` are numerically identical to `direct` in 10 of 10 cells**, both at 0.114 against `inv` 0.065 and `inv-pp` 0.077 | `results/wm_detach.md` | ✅ |
+| E5 unregistered: cutting the gradient raises the anchor's own held-out residue accuracy from 0.054 to 0.624, chance 0.050, in 10 of 10 cells, range 0.47–0.78 | `results/wm_detach.md` | ✅ **label as a measurement, not a registered claim** |
+| E3.1 FAIL: `none` effective-rank ratio 0.598 against the bar of 0.5, so there is no collapse to prevent | `results/wm_anticollapse.md` | ✅ |
+| E3.3 FAIL: no anti-collapse mechanism pays for itself on precision, best `sg+sigreg` +0.014 at p = 0.344 | `results/wm_anticollapse.md` | ✅ |
+| E4.1 FAIL: nine-step rollout correlation *rises* with length, 0.6306 at L = 32 to 0.9102 at L = 256 | `results/wm_length.md` | ✅ |
+| E4.2 VACUOUS | `results/wm_length.md` | ✅ labelled in the reporter |
+| Imagined training costs 3,539 encoder-equivalents against 307,712 re-encoded, 87× cheaper, and gives up 0.195 true fitness, 0.51 of the spread | `results/wm_rl.md` | ✅ |
+| Greedy hill-climbing on the reward model reaches +5.207 at 4,873 encoder-equivalents, beating the best actor's +5.008 at 307,712 | `results/wm_rl.md` | ✅ |
+| HIS3: the inverse anchor costs 0.32 of global Spearman, +0.469 against `direct` +0.789. `additive-ridge` +0.797 | `results/wm_real.md` | ✅ |
 
-- [ ] **State the pool restriction wherever "91 of 92" appears.** That figure covers the
-      multi-mutant tier **at pools 5,000 and 20,000 only**. Three combinatorial cells at
-      larger pools are losses, two of them on the floor (one is 0.000 against 0.000, a tie
-      scored as a loss) and one the real crossover defeat. `crossover_real.md` names all
-      three; `claim.md` §A3.3 says "the 92 cells measured", which reads as a complete count
-      and is the phrasing a reviewer will catch. **Lead with 227 of 246 as the headline sign
-      test and give 91 of 92 as the multi-mutant breakdown with its pools named.**
-| Adaptive rounds beat the one-shot protocol **4.9×** at identical total reads — GB1, B = 1,536, exact pairwise kernel: `active-16r` 0.710 against `mlde` 0.146, both at 772 reads | `results/mlde_baselines_kern.md` | ✅ 0.710/0.146 = 4.86 |
-| The exact pairwise kernel **more than doubles** the additive one-hot ceiling, 0.710 against 0.320 | `_kern.md` (kernel2) + `_small.md` (onehot) | ✅ ratio 2.22× — note it spans **two files** |
-| On TrpB4 the zero-shot prior with zero measurements beats every method given 96 **when they use additive one-hot** (0.100 against 0.072), but not with the pairwise kernel, where `ftmlde` reaches 0.174. Prior-beats-measurement reading **withdrawn** | `_small.md`, `_kern.md` | ✅ all three values |
-| Honestly charged directed evolution reaches **0.9717** `pct` at B = 96 on GB1, against 0.9995+ for model-based methods | `results/mlde_baselines_small.md` | ⚠️ **was wrong in `claim.md`** — see below |
-| What bounds the advantage: pool/budget, mutation order, model class — not variable-region size (−0.345 with position count within the combinatorial tier, −0.757 with pool-to-budget, +0.024 with position count among singles) | **`results/crossover_real.md`** (not `crossover_decomposition.md`, which answers the narrower positions-versus-library-size question) | ✅ regenerated |
-| **The metric inverts the ranking of model classes.** GB1, same data: additive scores global ρ **0.495** against precision@100 0.077, pairwise scores ρ 0.299 against precision@100 **0.227**. ρ ranks additive first, precision@100 ranks pairwise first | **`results/reward_precision.md`** (all four values), reproduced in `representation_precision.md`, `real_landscape_factorisation.md` and `his3_mlp.md`. **Not** `precision_translation.md` | ✅ all four values |
+### 5b. What the benchmark cannot show — §6 of the paper
 
-**Two rows were mis-sourced and are corrected above.** `precision_translation.md` does not
-show that the metric ranks model classes backwards; it shows that reading in ρ makes the
-approach look dead while reading in precision@100 shows GB1 and TrpB4 clearing the bar, which
-is a claim about the *conclusion*, not about ranking model classes. The inversion claim comes
-from Step 9.2 and `reward_precision.md`. Likewise the −0.345 and +0.024 correlations live in
-`crossover_real.md`, not in `crossover_decomposition.md`. **Cite the file that holds the
-number, not the file about the topic** — that is how both of this project's unbacked figures
-got into committed documents.
+| Claim | Backing file | Verified |
+|---|---|---|
+| **227 of 246** cells favour the model against the strictly honest screening denominator, p = 1e-46 | `results/crossover_real.md` | ✅ regenerated after the stale-shard replacement |
+| Win rate by maximum mutation order: 44/44 at order 2, 9/9 at orders 3–4, **no assay in the 5–9 band**, 46/49 at order ≥ 10 | `results/crossover_real.md` | ✅ regenerated, same win criterion as the sign test |
+| 48 of 68 usable assays are single mutants only, 10 doubles, 10 combinatorial | `results/crossover_real.md` | ✅ |
+| Matched pool 80,000 and budget 1,536: Olson 0.653 against HIS3 0.047, a **14×** gap | `results/crossover_real.md`, computed by the reporter | ✅ **was 40× from stale shards** |
+| The advantage is largest where the budget is smallest: median ratio 4.9× at B = 96 against 2.1× at B = 6,144 | `results/crossover_real.md` | ✅ |
+| 17 of 68 assays invert, 31 both prefer pairwise, 7 both prefer additive. **A1 and A2 both FAIL** | `results/metric_inversion.md` | ✅ |
+| Tail separation correlates **+0.322** with the advantage, bar +0.30. B1, B2, B3 all PASS | `results/tail_separation.md` | ✅ |
+| HIS3: H2 PASS (tail 0.89 SD against controls 1.63–2.68), H3 PASS (co-observation 23 against 1898/3/7/7), H1 FAIL on a mis-specified threshold | `results/his3_diagnostic.md` | ✅ |
+| Screening at a budget covering 31% of a pool holds 31% of the whole-pool top 100 by construction | `results/his3_diagnostic.md` §reconciliation | ⚠️ **post-hoc, unregistered. Label it** |
+| An additive null earns 26.02× lift on RSE recall at 4,000 local reads without representing epistasis | `results/wm_rse.md` | ✅ |
 
-**⚠️ One unbacked figure found and corrected, 2026-12-03.** `claim.md` §A3.2 stated that
-honestly charged directed evolution "reaches 0.931 `pct` at B = 96 on GB1". That number
-appears in **no result file**. It is `best_true` — a raw fitness value, not a percentile — on
-**TrpB4**, at budgets 384 and 1,536. The correct GB1 figure is **0.9717** over 5 seeds. Wrong
-quantity, wrong landscape, wrong budget, and the claim still stands with the real number.
-`claim.md` is corrected in place with the diagnosis recorded.
+### 5c. Withdrawn claims that must not reappear
 
-This is the **second** figure found in a committed document with no source in any result
-file; the first was `PROJECT_REPORT.md`'s singles tier, dropped on 2026-12-02. Both were
-caught by checking values against backing files, not by reading.
+Every one of these was in a committed document and is refuted. The paper must not contain
+them, and a reviewer who reads the repository will find the history.
 
-- [x] ~~Verify the remaining two rows.~~ **Done 2026-12-03. Every row in the table above is
-      now verified against the file that holds the number.** Two were mis-sourced and are
-      re-pointed; one was wrong and is corrected in `claim.md`.
-- [x] ~~Name the exact cell for any ratio quoted as a range.~~ **Done 2026-12-03, and the
-      claim had to change.** "One-hot beats PLM embeddings 3–6×" does not survive contact
-      with all 24 matched (landscape, method, budget) cells: **median 2.54×**, spread 0.05×
-      to 26×, and the 26× cell is 0.052 against 0.002, a small-denominator artefact. The
-      3–6× range was read off four favourable cells.
-
-      **The honest claim is a win rate: one-hot beats embeddings in 21 of 24 matched cells,
-      median 2.5×.** That is stronger than the range it replaces, because it covers every
-      cell rather than a chosen few, and it survives a reviewer recomputing it. `claim.md` is
-      corrected. Use the win rate in the paper and put the full 24-cell table in the
-      appendix, which TMLR's lack of a page limit makes free.
-- [ ] Apply the same treatment to **every other ratio in the paper**: report the win rate over
-      all matched cells plus a median, and flag small-denominator cells, rather than quoting
-      a range. `crossover_real.md` already marks small denominators with a dagger; keep that
-      convention.
-- [x] ~~**Flag that the 0.710-against-0.320 comparison spans two result files.**~~
-      **Resolved 2026-12-03.** The two sweeps share **90** (landscape, method, feature,
-      budget, seed) cells with **zero** value mismatches, identical seeds 0–4 and identical
-      budgets {96, 384, 1,536}. The shared `random-screen` and `directed-evolution` arms
-      reproduce exactly across both files, which is what establishes one protocol. The
-      comparison is legitimate and can be presented as a single table.
-
-### ⚠️ The `reads` column in the re-pricing tables is an average, and must not ship
-
-**Found 2026-12-03, and it matters more here than anywhere else because read accounting is
-this paper's whole thesis.** `mlde_baselines_small.md` and `_kern.md` print a single `reads`
-value per method row — 672 for `random-screen` and `directed-evolution`, 772 for every
-model-based method — while the other columns in the same row are per-budget. Those numbers
-are the **mean of the three budgets**: (96 + 384 + 1,536) / 3 = 672, and 672 + 100 = 772 for
-methods charged the confirmation cost.
-
-A reader looking at the `B=1536 p@100 = 0.710` cell and the `reads = 772` cell in the same
-row will read 772 as the reads spent at that budget. The true figure is **1,636**. The JSON
-has it right and carries both quantities per cell:
-
-| field | meaning |
+| withdrawn claim | why |
 |---|---|
-| `reads` | the budget actually spent measuring: 96, 384 or 1,536 |
-| `reads_with_confirmation` | `reads` + 100 for methods whose nominations are unmeasured: 196, 484, 1,636. `random-screen` and `directed-evolution` are **not** charged the extra 100, because their nominations are already measured |
+| "The published protocol is mispriced" | Li et al. 2025 published the honest accounting |
+| Pool-to-budget governs the advantage, crossover at 3.3 | 24/26 wins below against 73/76 above |
+| Library composition governs the advantage | PHOT higher mean order wins, CAPSD order 28 wins, Q8WTC7 order 43 wins |
+| "A pairwise model cannot reach order-28 epistasis" | Contradicted by CAPSD and Q8WTC7 in the same file |
+| Variable-region size governs the advantage | Withdrawn earlier, standardised coefficient −0.058 |
+| One-hot beats embeddings 3–6× | A range over four favourable cells. Across 24: median 2.54×, spread 0.05–26× |
+| Directed evolution reaches 0.931 `pct` on GB1 | Appears in no result file. It is `best_true` on TrpB4. The real figure is 0.9717 |
+| The matched-pool gap is 40× | Came from eight version-mixed shards. It is 14× |
+| E2.5's reading, that extra data helps the arms | Withdrawn by E2.6/E2.7, later registered experiments |
+| "The metric inversion is the common case" | A1 FAILED. It is 17 of 68 |
 
-- [ ] **Report reads per budget, never averaged.** Either give a `reads` figure in every
-      per-budget cell, or drop the column from the table and state the accounting rule in
-      the caption. An averaged read count in a paper about read accounting is the single
-      most quotable error a reviewer could find in this submission.
-- [ ] **Show both columns.** `reads` and `reads_with_confirmation` are the quantities the
-      argument turns on, and the gap between them *is* the contribution. Collapsing them
-      into one number hides it.
-- [ ] Fix `scripts/mlde_baselines*.py` reporting so the committed documents stop printing
-      the average, then regenerate both files.
+- [ ] **Keep withdrawn claims visibly withdrawn.** State current positions cleanly in the main
+      text, and put the history in an appendix where it belongs.
 
-- [ ] Produce publication-quality tables for the main quantitative comparisons.
-- [ ] Prepare a figure explaining the **equal-read protocol**, since the whole paper turns on
-      a reader understanding it in one look. This is the paper's one essential figure.
-- [ ] Prepare a figure for benchmark composition: the mutation-order census, and that 48 of
-      68 usable assays are singles-only.
-- [ ] Prepare the crossover plot as a function of pool size over budget.
-- [ ] **Do not prepare an architecture or latent-transition schematic.** That belongs to
-      Paper 2 and would misrepresent this paper as proposing a method.
-- [ ] Prepare supplementary tables for per-assay detail.
-- [ ] Include sample sizes and uncertainty wherever needed.
-- [ ] Give every figure and table a message, readable labels, consistent terminology, and a
+### 5d. Figures
+
+- [ ] **The one essential figure: the intervention.** E5's four arms side by side, showing
+      precision collapsing when the anchor's gradient reaches the encoder and returning to
+      exactly the baseline when it is cut, with the anchor's own accuracy on the second axis
+      moving the opposite way. This single figure carries the paper's mechanism.
+- [ ] A figure for the equal-read protocol, since §6's argument needs a reader to understand
+      the accounting in one look.
+- [ ] A figure for the registration timeline: predictions committed, then results, with the
+      8 failures marked. This makes the discipline visible rather than asserted.
+- [ ] A figure for benchmark composition, showing the mutation-order census and the empty 5–9
+      band.
+- [ ] **Do not draw an architecture schematic that flatters the system.** A plain component
+      diagram matching `wm_thesis.py` is appropriate. A diagram implying the system works is
+      not.
+- [ ] Give every figure and table a message, readable labels, consistent terminology and a
       caption that stands alone.
-- [ ] **Check every value in the paper against the underlying result file**, mechanically
-      where possible. This project has had eight bugs produce reported numbers, and one
-      figure that existed in a committed report and in no backing file at all.
-- [ ] Keep editable sources for plots and diagrams, not only exported images.
-- [ ] Decide what goes in the appendix.
+- [ ] Keep editable sources, not only exported images.
+
+### 5e. Mechanical verification before anything ships
+
+- [ ] **Check every value in the paper against the underlying result file, mechanically.**
+      This project has had eight bugs produce reported numbers, two figures that existed in a
+      committed report and in no backing file, an averaged read count in the tables carrying
+      its central argument, an unstable table sort, and eight version-mixed shards inflating a
+      headline threefold. Reading did not catch any of them. Regeneration did.
+- [ ] Re-run `scripts/wm_phase13_report.py` and diff its output against the paper's
+      registration table, as a build step rather than a review step.
+- [ ] Re-run `scripts/crossover_real_report.py`, `scripts/metric_inversion.py`,
+      `scripts/tail_separation.py` and `scripts/his3_diagnostic.py` with `BD_REPORT_ONLY=1`
+      and confirm byte-stability.
 
 ## 6. Write the paper
 
 Write from the evidence and the central argument, not in the order the experiments ran.
 
-**TMLR specifics.** Use the **TMLR LaTeX stylefile**, not an OUP or conference template.
-There is **no page limit**, so nothing has to be cut to fit — but length must be "justified by
-its content" and unusual length invites review delays, so keep the main body tight and push
-the full per-assay tables to the appendix, which sits after the references. Write the
-introduction against TMLR's word **"interest"** rather than "significance" or "novelty", since
-TMLR explicitly declines to reject on the latter two.
+**TMLR specifics.** Use the TMLR stylefile. No page limit, so nothing has to be cut, but
+length must be justified by content, so keep the main body tight and push the full tables to
+the appendix. Write the introduction against TMLR's word "interest".
 
-Structure, adjusted for a paper with no proposed method:
+### Structure
 
-1. **Abstract.** The mispricing, the corrected ranking, the composition finding, the scope.
-2. **Introduction.** The problem, the gap, the questions this paper settles, the
-   contributions, and the computational-only boundary.
-3. **Related Work.** MLDE benchmarking and its critiques. Not world models, not RL.
-4. **The equal-read protocol.** The definition, the accounting rules, the directed-evolution
-   charge, and why the standard protocol differs. This replaces a Method section.
-5. **Experimental Setup.** Assays, pools, budgets, model classes, splits, leakage
-   safeguards, seeds, metrics.
-6. **Results.** Organized by question: does the ranking change, what bounds the advantage,
-   what does benchmark composition hide.
-7. **Discussion.** What this establishes and what it does not.
-8. **Limitations.** Computational only; the pre-registration split; the provenance caveats
-   from §4b; no wet lab.
-9. **Conclusion.** The supported contribution, nothing beyond it.
-10. **Appendix.** Extended methods, per-assay results, implementation detail.
+1. **Abstract.** The system, the registration, the negative, the located mechanism, the
+   imagination result, what the benchmark cannot show, the scope.
+2. **Introduction.** Why a latent world model is a reasonable thing to try for protein
+   design, what was predicted in advance, what was measured, and the computational-only
+   boundary.
+3. **Related work.** Latent world models and learning in imagination. MLDE accounting, with
+   Li et al. as the source. Additive baselines. Benchmarks.
+4. **The system under test.** The encoder, the three auxiliary objectives, why the encoder
+   must be a transformer, and the reference implementation.
+5. **Protocol.** Equal-read accounting, cited to its source. Pre-registration and how it was
+   enforced by commit order. Metrics, seeds, pairing, and the separate cost currency for the
+   actor comparison.
+6. **Results, organised by what was registered.**
+   1. Generalisation across mutation order (E1)
+   2. Reciprocal sign epistasis, and the reversal E2.6 found (E2)
+   3. **Where the cost comes from: the encoder gradient (E5)** — the paper's centre
+   4. Two proposed mechanisms ruled out (E3, E4)
+   5. Imagination is cheap and not worth buying
+   6. The verdict on a real protein
+7. **What the benchmark and the metrics cannot show.** The strong baseline, the composition
+   census, the empty order band, the metric inversion, the whole-pool target, the additive
+   null's lift on an epistasis metric.
+8. **Discussion.** What a negative with a located mechanism establishes, and what it does not.
+9. **Limitations.** Computational only. Scale. One landscape family for the synthetic arms.
+   The 8 failed predictions. The provenance caveats. Phases 9 and 11 unregistered.
+10. **Conclusion.** The supported claims and nothing beyond them.
+11. **Appendices.** All 21 predictions with registered failure readings. The defect log. Full
+    per-assay tables. The leakage firewall. Reproducibility.
 
 ### Writing principles
 
-All of the original principles stand. Two notes specific to this project:
-
-- [ ] **Prose must be rewritten, not lifted.** `RESEARCH_PLAN.md`, `claim.md` and the result
-      documents use em dashes and colons heavily, which the principle below forbids. Numbers
-      and structure transfer; sentences do not.
-- [ ] **Keep withdrawn claims visibly withdrawn.** Several conclusions in this project were
-      published internally and then refuted. The paper should state current positions
-      cleanly, and the appendix is the right place for anything that needs its history.
-
+- [ ] **Prose must be rewritten, not lifted.** The result documents use em dashes and colons
+      heavily, which the principles below forbid. Numbers and structure transfer; sentences do
+      not.
+- [ ] **A negative result must not be written defensively.** State what was predicted, what
+      happened, and what it means. Do not hedge a measured result, and do not apologise for
+      one.
 - Use a natural, concise academic tone that remains fully professional and respectful.
-- Avoid formulaic or clichéd expressions, including "taught me", "not only ... but also",
-  and "sits at the intersection".
-- Avoid habitual rhetorical punctuation, including colons, semicolons, and em dashes. Use
+- Avoid formulaic or clichéd expressions, including "taught me", "not only ... but also", and
+  "sits at the intersection".
+- Avoid habitual rhetorical punctuation, including colons, semicolons and em dashes. Use
   ordinary sentence structures instead.
 - Prefer precise scientific language over promotional or exaggerated claims.
 - Make the reasoning clear without spelling out every obvious connection.
-- Distinguish demonstrated results from hypotheses, interpretations and future
-  possibilities.
+- Distinguish demonstrated results from hypotheses, interpretations and future possibilities.
 - Avoid implying biological or experimental validation when the evidence is computational.
 - Use terminology consistently and define specialized terms at first use.
 - Keep paragraphs focused on one point.
@@ -546,60 +495,65 @@ All of the original principles stand. Two notes specific to this project:
 ## 7. Check scientific rigor and reproducibility
 
 - [ ] Verify every result can be regenerated from documented code, data, configurations and
-      seeds, subject to data-access restrictions. `RELEASE.md` is the existing package.
-- [ ] Confirm splits prevent leakage, including through homologous proteins, related
-      variants and preprocessing.
-- [ ] Check that baselines receive fair tuning and comparable information. For this paper
-      that is the whole point, so it needs to be airtight: the re-priced methods must be
-      given their best model class, not a weak one that flatters the conclusion. The TrpB4
-      withdrawal happened for exactly this reason.
+      seeds. `RELEASE.md` is the existing package.
+- [ ] Confirm splits prevent leakage, including through homologous proteins, related variants
+      and preprocessing.
+- [ ] **Check that the baseline receives fair tuning.** For a negative result this is the
+      whole argument in reverse: the risk is not that the baseline was flattered but that the
+      world model was crippled. The ridge coefficient is chosen on the training split only,
+      the parameter budget, data budget, optimiser and seed are held fixed across arms, and
+      E1.4 was added specifically because E1 fixed epochs rather than optimiser steps. Say all
+      of this explicitly.
+- [ ] **State how tightly each arm is paired.** `sigreg` draws its projection directions from
+      the same generator as the epoch's `randperm`, so a SIGReg arm's batch ordering diverges
+      from `direct`'s after the first batch, while the `dyn`, `inv` and reconstruction arms
+      consume no randomness and share `direct`'s ordering exactly. The harmful finding rests
+      on the strictly paired arms. This is in `wm_objectives.md` and must survive.
 - [ ] Confirm metrics are computed consistently and uncertainty is reported.
-- [ ] Check for unsupported causal claims, overgeneralization, and conclusions that exceed
-      the experiments.
-- [ ] Make clear which components are frozen, trainable, training-only, or used at
-      inference.
-- [ ] Ensure the protocol description is detailed enough to reproduce independently.
-- [ ] Document code and data availability accurately. Do not promise release unless it is
-      feasible and permitted.
+- [ ] Check for unsupported causal claims and conclusions that exceed the experiments. The
+      claim is that *this* system does not pay on *these* landscapes at *this* scale.
+- [ ] Make clear which components are frozen, trainable, training-only or used at inference.
+- [ ] Document code and data availability accurately. Do not promise release unless feasible.
 
 ## 8. Review, revise, and submit
 
 - [ ] Check the title, abstract, introduction, results and conclusion tell the same story.
 - [ ] Verify every stated contribution is supported by a result.
+- [ ] **Verify every registered prediction in the appendix matches the reporter's output
+      exactly**, by diff rather than by reading.
 - [ ] Ask at least one technically knowledgeable reader to assess argument and design.
 - [ ] Ask a separate reader to review clarity and organization.
-- [ ] Check all citations, equations, figure references, table references, supplementary
-      references.
+- [ ] Check all citations, equations, figure references, table references.
 - [ ] Run the template's compilation and formatting checks.
-- [ ] **Anonymize fully: TMLR is double blind.** The PDF *and* the supplementary bundle. No
-      author names, no acknowledgements, no institution, no named repository URL, and **no
-      link to a preprint version carrying your names** — the author guide names that last one
-      explicitly.
+- [ ] **Anonymize fully: TMLR is double blind.** The PDF and the supplementary bundle. No
+      author names, no acknowledgements, no institution, no named repository URL, and no link
+      to a preprint version carrying your names.
 - [ ] Confirm submitted files open correctly and satisfy format requirements.
-- [ ] **No deadline exists.** Submit when ready, via OpenReview. First confirm TMLR is not in
-      a holiday submission pause; it suspended new submissions 2 Dec to 5 Jan in the 2025/26
-      cycle.
-- [ ] **Every author needs a complete and active OpenReview profile** before submission:
-      affiliations, conflicts of interest, publication history. Start this early, because it
-      blocks submission.
-- [ ] Prepare the extra submission fields: suggested action editors, plus reporting on human
-      subjects/IRB, funding, competing interests, and any conflict not covered by
-      institutional history.
-- [ ] Decide whether a **Broader Impact statement** applies. TMLR requires one only if the work
-      "carries a significant risk of harm". Record the judgement either way.
+- [ ] **No deadline exists.** Submit when ready via OpenReview. First confirm TMLR is not in a
+      holiday submission pause; it suspended new submissions 2 Dec to 5 Jan in the 2025/26
+      cycle, **which includes today's date, so check before counting on submitting now.**
+- [ ] Every author needs a complete and active OpenReview profile before submission. Start
+      early, because it blocks submission.
+- [ ] Prepare the extra submission fields: suggested action editors, human subjects/IRB,
+      funding, competing interests, conflicts.
+- [ ] Decide whether a Broader Impact statement applies. Record the judgement either way.
 - [ ] Retain the OpenReview submission confirmation.
 
-## 9. Maintain a paper-tracking log
+## 9. Paper-tracking log
 
 | Date | Decision or completed work | Evidence or reason | Follow-up |
 |---|---|---|---|
-| 2026-12-03 | Plan retargeted from the world model to the equal-read re-pricing | The world-model results are a negative and belong to the other paper; this paper's evidence (Phases 9, 11) does not depend on our architecture at all | Confirm the split with a co-author |
-| 2026-12-03 | **Venue decided: TMLR** | Free, no deadline, archival, and it explicitly declines to reject for lack of novelty, which was this paper's largest venue risk since it proposes no method. Its own example of acceptable work is a systematic robustness study laying out actionable lessons. ISMB/ECCB was the alternative: faster and journal-indexed, but 14 Jan and $1,052 | Confirm TMLR is not in a holiday pause; start OpenReview profiles |
+| 2026-12-03 | Plan retargeted from the world model to the equal-read re-pricing | The world-model results are a negative and belonged to a separate paper | Superseded the same day |
+| 2026-12-03 | **Venue decided: TMLR** | Free, no deadline, archival, and it declines to reject for lack of novelty. Its own example of acceptable work is a systematic robustness study with actionable lessons | Confirm the holiday pause; start OpenReview profiles |
 | 2026-12-03 | `reads` column fixed to report per budget | It printed the mean across budgets (672 and 772) beside per-budget columns, where the true figure at B = 1,536 is 1,636. The worst cell to get wrong in a paper about read accounting | Done. No measured value changed |
-| 2026-12-03 | Assay sort stabilised to (L, assay) | Rows reordered between runs on ties, so the paper's table was not byte-stable against regeneration | Done. Verified stable across two runs |
-| 2026-12-03 | "One-hot beats embeddings 3-6x" replaced by "21 of 24 cells, median 2.5x" | The range was read off four favourable cells. Across all 24 the median is 2.54x and the spread is 0.05x to 26x, with the 26x cell a small-denominator artefact | `claim.md` corrected. Apply the same rule to every other ratio |
-| 2026-12-03 | `claim.md`'s 0.931 directed-evolution figure corrected to 0.9717 | It appears in no result file: it is `best_true` on TrpB4, not `pct` on GB1. Second unbacked figure found in a committed document | Corrected with the diagnosis recorded |
-| 2026-12-03 | Sections 1, 2 and 4 drafted | `paper/mlbio2027/01_scope.md`, `02_citations.md` + `refs.bib`, `04_disclosures.md` | Read Wittmann and Visani next; they gate the contribution statement |
+| 2026-12-03 | Assay sort stabilised to (L, assay) | Rows reordered between runs on ties, so the table was not byte-stable | Done, verified across two runs |
+| 2026-12-03 | "One-hot beats embeddings 3–6×" replaced by "21 of 24 cells, median 2.5×" | The range was read off four favourable cells | `claim.md` corrected |
+| 2026-12-03 | `claim.md`'s 0.931 figure corrected to 0.9717 | It appears in no result file. It is `best_true` on TrpB4, not `pct` on GB1 | Second unbacked figure found in a committed document |
+| 2026-12-03 | Composition explanation withdrawn | PHOT has a higher mean order than HIS3 and wins, CAPSD shares its max order of 28 and wins, Q8WTC7 at order 43 wins | Third successive repositioning refuted by the project's own data |
+| 2026-12-03 | HIS3 diagnostic run. H2 and H3 pass, H1 fails on a mis-specified threshold | Tail separation 0.89 SD against controls 1.63–2.68; co-observation 23 against 1898/3/7/7 | The threshold defect is disclosed, not presented as a finding |
+| 2026-12-03 | E-A fails, E-B passes. The metric claim is demoted, the tail claim holds | 17 of 68 assays invert, against a registered bar of a majority. Tail separation ρ +0.322 against a bar of +0.30 | Report both with the bars visible |
+| 2026-12-03 | E-C fails. Eight shards quarantined and replaced | 28 of 312 shared cells mismatched. The shards predate `random-screen-fair`, and one RNG consumed sequentially across methods shifts the stream for every later method | Matched-pool gap corrected from 40× to 14× and made computed |
+| 2026-12-03 | **Decision: one paper, not two. World-model spine, benchmark limitations folded in** | The re-pricing lost 4 of its contributions to prior art and 2 more to its own data. What survived is a confirmation, a census, a weak correlation and a demoted observation, which is a section rather than a thesis. The world-model negative is pre-registered with the mechanism located by intervention | Rewrite `paper.tex`; add the world-model citation block, which does not exist yet |
 
-At each milestone, update the research questions, experiment status, citation library,
-figure list and unresolved issues. Treat this document as the living checklist.
+At each milestone, update the claim list, the experiment status, the citation library, the
+figure list and the unresolved issues. Treat this document as the living checklist.

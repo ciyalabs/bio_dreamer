@@ -4,18 +4,27 @@
 % ANONYMISATION: TMLR is double blind. Before submission remove author names,
 % acknowledgements, institution, and any link to a named preprint or repository.
 %
-% NUMBER PROVENANCE: every figure in this draft is traceable to a committed result file,
-% and those marked [REGEN] still need to be produced by the reporting script rather than
-% by an ad-hoc recount. See paper/mlbio2027/02_citations.md and the plan's section 5.
+% NUMBER PROVENANCE: every figure in this draft is traceable to a committed result file.
+% The claim-to-evidence map is MLCB_2027_paper_preparation_plan.md section 5.
+%
+% MISSING CITATIONS: the world-model and model-based-RL literature is NOT yet in refs.bib
+% and nothing has been read. Those citations appear below as \needcite{...}, which typesets
+% visibly in red so the draft cannot ship with them unresolved. Do not replace a \needcite
+% with a reference written from memory. See the plan's section 2.
 
 \documentclass{article}
 \usepackage{tmlr}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{longtable}
 
-\title{Library composition, not library size, decides when model-guided\\
-       protein design beats screening}
+% Visible placeholder for a citation that has not been read and verified.
+\newcommand{\needcite}[1]{\textcolor{red}{\textbf{[CITE: #1]}}}
+
+\title{Latent world models for protein design: a pre-registered\\
+       negative result, and what the benchmark cannot show}
 
 \author{\name Anonymous \email anonymous@example.com}
 
@@ -26,122 +35,201 @@
 \maketitle
 
 \begin{abstract}
-Machine-learning-guided directed evolution is now evaluated under honest accounting, in which
-every strategy is charged for the variants it screens, including the variants a model nominates
-but has not yet measured. Under that accounting the model-guided advantage is robust. We ask
-what governs it, using every assay in ProteinGym with more than one substitution per variant,
-spanning 4 to 237 variable positions and up to 496,137 measured variants. The advantage holds
-in 91 of 92 multi-mutant cells and in 227 of 246 cells overall. What decides the exception is
-not the size of the candidate library and not the measurement budget, but the distribution of
-mutation orders the library contains. At an identical candidate pool of 80,000 variants and an
-identical budget of 1,536 reads, a one-hot pairwise model reaches precision@100 of 0.673 on a
-library of single and double mutants and 0.017 on a library spanning mutation orders 1 to 28, a
-difference of roughly fortyfold with size and budget held fixed by construction. Existing
-benchmarks cannot show this. Of the 68 ProteinGym assays large enough to use, 48 contain single
-mutants only, and the combinatorial libraries on which this literature is built are
-site-saturation libraries of three or four positions, in which the maximum mutation order is
-fixed by design. We further show that the rank-correlation metric these benchmarks report
-inverts the ordering of model classes on the design task, which is one reason the effect has
-been easy to miss. On one protein with identical training data, an additive model attains a
-global Spearman correlation of 0.495 against a precision@100 of 0.077, while a pairwise model
-attains 0.299 and 0.227 respectively. We state plainly that the negative side of our central
-comparison rests on a single protein, that no assay in the set has a maximum mutation order
-between 5 and 9, and that all evidence here is computational.
+A latent world model learns a transition function in representation space and then plans or
+trains a policy inside that space rather than in the environment. Protein engineering looks
+like a natural application, because a mutation is a discrete action, a fitness assay is an
+expensive environment step, and the same substitution recurs in many backgrounds. We built
+such a model, registered 21 predictions about it before running the experiments, and report
+what happened. Thirteen predictions held and eight did not. No world-model arm beat a one-hot
+additive ridge baseline on any registered comparison. On a yeast assay of 496{,}137 measured
+variants, with training restricted to variants carrying one or two substitutions, no arm beat
+additive ridge with a mutation count by the margin the project had itself registered, in any
+of five seeds, at either of two optimiser-step budgets. On a synthetic landscape constructed to
+contain reciprocal sign epistasis, no arm beat an additive null at a matched read budget and a
+matched data distribution. The cost of the central auxiliary objective is then located by
+intervention rather than inferred. An inverse-dynamics anchor that recovers a substitution from
+a pair of latents costs 0.049 precision@100 when its gradient reaches the encoder. Detaching
+the latents at both ends restores precision to a value numerically identical to the
+anchor-free baseline in 10 of 10 cells, and in the same runs raises the anchor's own held-out
+residue accuracy from chance to 0.624, so the objective degrades the task it was added to help
+and its own task at once. Training a policy on imagined latent rollouts costs 87 times less
+than training it on re-encoded real states and gives up 0.51 of a standard deviation of final
+fitness, so the world model does deliver what it promises. Greedy hill-climbing on the reward
+model alone reaches higher fitness at lower cost, so what imagination makes cheap is not worth
+doing at this scale. We close by measuring what the benchmark around this result can and
+cannot establish. Under the read accounting now standard in this literature the baseline is
+strong, winning 227 of 246 cells. Of 68 usable ProteinGym assays 48 contain single mutants
+only and none has a maximum mutation order between 5 and 9, so there is no interior point
+between small combinatorial libraries and one highly dispersed one. The rank-correlation metric
+these benchmarks report orders model classes oppositely to the design task in 17 of 68 assays.
+An additive null earns 26-fold lift on a reciprocal-sign-epistasis metric without representing
+epistasis at all. All evidence is computational, obtained on previously measured assays.
 \end{abstract}
 
 \section{Introduction}
 
-Directed evolution improves a protein by iterating mutagenesis and screening. Machine learning
-can guide that search by training a model on measured variants and nominating promising ones,
-an approach usually called machine-learning-assisted directed evolution. Whether the guidance
-pays depends on how the comparison is charged. A model nominates variants that have not been
-measured, so delivering a protein costs the training budget plus the reads needed to confirm
-the nominations, while a screening baseline nominates variants it has already measured.
+A world model learns the dynamics of an environment and uses them in place of the environment.
+Trained once, it can be rolled out cheaply, so a policy can be optimised against imagined
+trajectories rather than real ones, and the expensive environment is touched only to collect
+training data and to deploy \needcite{world models / learning in imagination}.
 
-That accounting problem has been addressed. \citet{li2025evaluation} charge every strategy for
-the unique variants it screens across all rounds, including 96 nominated variants for the
-model-based arms and every single-site variant a greedy walk evaluates, and they compare
-single-round against multi-round strategies at matched totals across 16 combinatorial
-landscapes. \citet{sinharoy2026mldex} compare 557,143 simulated campaigns at matched total
-assay budgets. We adopt this accounting rather than proposing it.
+Protein engineering has the shape this argument wants. An action is a single amino-acid
+substitution, which is discrete and low-dimensional. An environment step is a fitness assay,
+which is slow and expensive. The same substitution appears in many sequence backgrounds, so a
+transition function conditioned on the substitution has something to generalise over. A design
+campaign is a sequence of such steps under a hard budget. If a learned latent transition model
+could be composed over several substitutions, a campaign could search in latent space for
+variants several mutations away from anything measured.
 
-What remains open is the scope of the conclusion. Every landscape in both studies is a
-site-saturation library of three or four simultaneously mutated positions. \citet{li2025evaluation}
-say so, and state that the real test of generalization lies in applying these approaches to a
-broader range of landscapes. They further conjecture that where mutations are dispersed across
-a protein rather than concentrated at a few positions, simple additive models will be
-competitive with more complicated frameworks. This paper tests that conjecture.
+We built that system and it does not pay. This paper reports the negative result, locates where
+its cost comes from, and then measures how far the surrounding benchmark lets the result be
+read.
 
-We apply the same accounting to every ProteinGym assay with at least 5,000 measured variants
-\citep{notin2023proteingym}, separated by mutation order, and report three findings.
+Three features of how the work was done carry the argument, and we state them before the
+results rather than after.
 
-First, the advantage is robust but not unconditional. Across 246 (assay, pool, budget) cells it
-holds in 227, and across the 92 cells whose assays contain more than one substitution per
-variant it holds in 91.
+First, the predictions were written down before the runs. The project maintains a
+pre-registration document with dated amendments. For the experiments in
+Section~\ref{sec:results} the predictions, their numerical thresholds, and a reading for the
+case where each prediction failed were committed in changes containing no result files, and the
+commit order is available as evidence. Twenty-one predictions were registered. Thirteen held
+and eight did not, and all twenty-one are reported here with their registered readings.
 
-Second, what decides the exception is library composition. At an identical candidate pool and an
-identical budget, a library of single and double mutants and a library spanning mutation orders
-1 to 28 give opposite outcomes, differing by roughly fortyfold in precision@100. The mechanism
-is not inferred from a regression. A pairwise interaction model cannot represent order-28
-epistasis, and the matched comparison excludes size and budget as explanations by construction.
+Second, two amendments were registered against the project's own conclusion. One of the
+twenty-one predictions, concerning reciprocal sign epistasis at a larger read budget, was
+crossed in a direction that favoured the world model. Rather than report it, we registered two
+further predictions designed to separate data volume from data distribution, and those showed
+that the crossing came from the additive baseline degrading on out-of-distribution data rather
+than from any world-model arm improving. Section~\ref{sec:rse} gives both.
 
-Third, the benchmarks in common use cannot show this. Of 68 usable ProteinGym assays, 48 contain
-single mutants only, where no model can exploit epistasis and precision@100 measures
-variant-effect ranking rather than design. The combinatorial libraries that this literature does
-use hold maximum mutation order fixed at three or four. Composition is therefore constant by
-construction in the one regime where it has been studied carefully, and absent in the other.
+Third, the comparison is charged honestly. Every method receives the same budget of distinct
+oracle reads, and a method that nominates variants it has not measured is charged for
+confirming them. This accounting is not ours. \citet{li2025evaluation} established it for
+machine-learning-assisted directed evolution and we adopt it unchanged, with the definition
+restated in Section~\ref{sec:protocol} because the quantities matter for reading the tables.
 
-We add a fourth observation about measurement. The rank-correlation metric that fitness-prediction
-benchmarks report inverts the ordering of model classes on the design task, so a model class
-that looks worse by correlation can be better for design. This is consistent with the finding of
-\citet{visani2026additive} that a published epistasis-aware framework's multimutant predictions
-are almost perfectly correlated with an additive model's, and it suggests one reason such
-findings are recovered late.
+\paragraph{Contributions.} We report, in order:
+\begin{enumerate}
+\item A pre-registered negative result for a latent world model on protein fitness landscapes.
+      No arm clears the registered margin against an additive baseline on generalisation across
+      mutation order, at either of two step budgets, on a real 496{,}137-variant assay or on a
+      synthetic control where an order-2 model is correctly specified.
+\item The mechanism behind the central cost, located by intervention. The inverse-dynamics
+      anchor's harm travels entirely through the encoder gradient. Cutting that gradient
+      returns precision@100 to values numerically identical to the anchor-free baseline in 10
+      of 10 cells.
+\item An unregistered measurement from the same intervention, reported as a measurement.
+      Letting the anchor reshape the encoder is what makes the anchor's own task unlearnable.
+\item Two mechanisms this project had itself proposed for the cost, representation collapse and
+      sequence length, ruled out by registered experiments that failed.
+\item A cost accounting for imagination. It is 87 times cheaper than the alternative it
+      replaces and is beaten by greedy hill-climbing on the reward model at lower cost still.
+\item A measurement of what the surrounding benchmark can establish, which bounds how strongly
+      the negative can be read in either direction.
+\end{enumerate}
 
 All evidence here is computational and obtained on previously measured assays. No claim in this
-paper is a biological one, and nothing here was validated experimentally.
+paper is a biological one, nothing here was validated experimentally, and no variant proposed by
+any method was constructed or assayed.
 
 \section{Related work}
 
-\paragraph{Honest accounting.} \citet{wittmann2021informed} introduced focused training, in
-which zero-shot predictors select a training set that avoids variants of zero or near-zero
-fitness. \citet{li2025evaluation} evaluate that strategy and several others under an accounting
-in which the total number of unique variants screened is $n_{\text{total}} = n_{\text{sample}} +
-n_{\text{test}}$, with $n_{\text{sample}} = 19 \times n_{\text{site}} + 1$ for all strategies and
-$n_{\text{test}} = 96$ for the strategies that nominate unmeasured variants. We use the same
-accounting, described in Section~\ref{sec:protocol}, and our results on their regime replicate
-theirs. \citet{sinharoy2026mldex} benchmark 28 representations and eight regressors at matched
-assay budgets and report that the advantage of guidance diminishes as the initial training set
-grows.
+\paragraph{Latent world models.} The objectives tested here are standard ones. A latent
+dynamics loss trains a transition function to predict the next representation from the current
+representation and the action \needcite{latent dynamics / JEPA-style prediction}. An
+inverse-dynamics objective trains a head to recover the action from a pair of representations,
+on the argument that a representation able to support that inference has retained what the
+action changed \needcite{inverse dynamics as a representation objective}. A distributional
+penalty on the representation discourages collapse to a low-rank or constant solution
+\needcite{isotropy / Cramer-Wold penalty; stop-gradient and collapse}. We cite the sources of
+each objective rather than the general idea, and Section~\ref{sec:system} states exactly which
+loss each arm adds.
+
+\paragraph{Read accounting for guided directed evolution.} \citet{wittmann2021informed}
+introduced focused training, in which zero-shot predictors select a training set that avoids
+variants of near-zero fitness. \citet{li2025evaluation} evaluate that strategy and others under
+an accounting in which the total number of unique variants screened is
+$n_{\text{total}} = n_{\text{sample}} + n_{\text{test}}$, with
+$n_{\text{sample}} = 19 \times n_{\text{site}} + 1$ for all strategies and
+$n_{\text{test}} = 96$ for strategies that nominate unmeasured variants. All sixteen of their
+landscapes are site-saturation libraries at three or four positions, and they note the
+limitation and ask for a test on a broader range of landscapes.
+\citet{sinharoy2026mldex} compare 557{,}143 simulated campaigns at matched total assay budgets
+over the same kind of library and report that the advantage of guidance diminishes as the
+initial training set grows.
 
 \paragraph{Additive baselines.} \citet{visani2026additive} reanalyse the framework of
-\citet{tran2026multievolve} and find that its multimutant predictions correlate almost perfectly
-with an additive model's across three engineering applications, that its networks do not beat an
-additive model on held-out predictions, and that multimutant engineering reduces to combining
-the beneficial mutations with the largest additive effects. We report an additive null on every
-comparison for this reason, and Section~\ref{sec:metric} offers a measurement-level explanation
-for why such baselines are often omitted.
+\citet{tran2026multievolve} and find that its multimutant predictions correlate almost
+perfectly with an additive model's across three engineering applications, that its networks do
+not beat an additive model on held-out predictions, and that multimutant engineering there
+reduces to combining the beneficial mutations with the largest additive effects. We report an
+additive null on every comparison for this reason. Section~\ref{sec:metrics-cannot} gives a
+measurement-level reason why such a null is easy to omit, and a second reason why it can appear
+to represent epistasis when it cannot.
 
-\paragraph{Benchmarks.} ProteinGym \citep{notin2023proteingym} is the standard assay collection
-for fitness prediction. Supervised methods evaluated on it include ProteinNPT
-\citep{notin2023proteinnpt} and Kermut \citep{groth2024kermut}. Our concern is not the methods
-but the composition of the collection, which Section~\ref{sec:composition} quantifies.
+\paragraph{Benchmarks and landscapes.} ProteinGym \citep{notin2023proteingym} is the standard
+assay collection for fitness prediction, and supervised methods evaluated on it include
+ProteinNPT \citep{notin2023proteinnpt} and Kermut \citep{groth2024kermut}. The landscapes used
+here include a four-site GB1 landscape \citep{wu2016adaptation}, a 55-position GB1 landscape of
+single and double mutants \citep{olson2014comprehensive}, tryptophan synthase landscapes
+\citep{johnston2024combinatorially}, and the HIS3 assay of
+\citet{pokusaeva2019experimental}, which has 496{,}137 measured variants over 171 positions at
+mutation orders 1 to 28 and is the real landscape the generalisation experiment uses.
 
-\paragraph{Landscapes.} The combinatorial landscapes used here and in the studies above include
-a four-site GB1 landscape \citep{wu2016adaptation}, a 55-position GB1 landscape of single and
-double mutants \citep{olson2014comprehensive}, tryptophan synthase landscapes
-\citep{johnston2024combinatorially}, toxin-antitoxin landscapes \citep{lite2020uncovering}, and
-a dihydrofolate reductase landscape \citep{papkou2023rugged}. The large sparse landscape central
-to our composition result is the HIS3 assay of \citet{pokusaeva2019experimental}.
+\section{The system under test}
+\label{sec:system}
 
-\section{The equal-read protocol}
+The reference implementation is a single file of roughly 300 lines and the description below
+matches it component for component.
+
+\paragraph{Encoder.} A two-layer transformer encoder, 4 attention heads, feedforward width
+$4d$, dropout 0, over a residue embedding plus a learned positional embedding. Latent width
+$d \in \{32, 64, 128, 256\}$.
+
+\paragraph{Reward head.} A two-layer perceptron on the mean-pooled latent, trained with mean
+squared error against measured fitness. This head alone, with no auxiliary loss, is the arm
+called \texttt{direct} throughout, and it is the baseline every auxiliary objective has to
+beat.
+
+\paragraph{Action representation.} A substitution is a (position, residue) pair, encoded as a
+concatenated one-hot vector and passed through a two-layer perceptron.
+
+\paragraph{Latent dynamics head (\texttt{dyn}).} Predicts the next latent as a residual update
+to the current one, from the pooled current latent and the action embedding. Trained with mean
+squared error against the encoder's own representation of the true next sequence, with the
+target detached. A per-position variant (\texttt{dyn-pp}) applies the update per residue
+position rather than broadcasting one update across positions.
+
+\paragraph{Inverse-dynamics anchor (\texttt{inv}).} Predicts the substitution from the pooled
+latents of a sequence pair, trained with cross-entropy on position and on residue separately. A
+per-position variant (\texttt{inv-pp}) reads per-residue latents instead of the pooled ones.
+
+\paragraph{Isotropy penalty (\texttt{sig}).} A Cramer-Wold penalty on residue embeddings.
+Random unit directions are drawn, the embeddings are projected onto them, and departure from a
+standard normal in mean and variance is penalised on each direction.
+
+\paragraph{Why the encoder must be contextual.} This is a design constraint rather than a
+preference, and the negative result depends on it. With a per-residue lookup table as the
+encoder, the latent of a mutated sequence is the latent of the original with a single row
+replaced. Dynamics prediction is then trivial and the inverse anchor has nothing to learn, so
+every auxiliary objective would pass vacuously. A transformer encoder is the weakest
+architecture for which the objectives are non-trivial, and we use it for that reason.
+
+\paragraph{Policy and planning.} For the imagination experiment, an actor is trained on latent
+trajectories produced by the dynamics model, never decoded to sequences and never scored by the
+oracle, and is compared against the same actor trained on re-encoded real states. Deployment
+decodes in both arms, so only training differs. Two search baselines perform exact greedy
+hill-climbing, one on the composed dynamics model and one on the reward model directly.
+
+\section{Protocol}
 \label{sec:protocol}
 
-We restate the accounting of \citet{li2025evaluation} in the terms used here, because the
-quantities matter for reading the tables.
+\subsection{Equal-read accounting}
 
-Each method receives a budget $B$ of distinct oracle reads. A read reveals the fitness of one
-variant. A method may spend its budget in a single round or adaptively across rounds. At the end
+We restate the accounting of \citet{li2025evaluation} in the terms used here.
+
+Each method receives a budget $B$ of distinct oracle reads, where a read reveals the fitness of
+one variant. A method may spend its budget in one round or adaptively across rounds. At the end
 it nominates 100 variants and is scored on precision@100 against the true top 100 of the
 candidate pool it ranked.
 
@@ -150,274 +238,655 @@ those variants must still be constructed and assayed. We therefore report both t
 and the total reads to deliver, the latter adding 100 for such methods. Random screening and
 directed evolution nominate variants they have already measured and pay no confirmation cost.
 Directed evolution is charged for every neighbour it evaluates, so one greedy step on a library
-of four positions over twenty residues costs 76 reads.
+of four positions over twenty residues costs 76 reads, and a directed-evolution baseline
+described as having 100 evaluations has taken one step and a fraction of a second step.
 
-Two consequences are worth stating. A directed-evolution baseline described as having 100
-evaluations has taken one step and a fraction of a second step. And at a budget of 1,536 on the
-four-site GB1 library, a model-based method spends 1,636 total reads to reach a precision@100 of
-0.710 while random screening spends 1,536 to reach 0.010.
+The screening denominator in Section~\ref{sec:benchmark-cannot} is screening given $B + 100$
+reads, which is what a model actually spends once its unmeasured nominations are confirmed.
+Comparing at $B$ alone quietly favours the model and at $B = 96$ hides a doubling of its true
+cost.
 
-Every comparison reports an additive null, its margin, and the correlation between the model's
-predictions and the null's, following \citet{visani2026additive}. Ratios are computed as a ratio
-of means rather than a mean of ratios, and cells in which the screening baseline scored below
-0.01 are marked, because a ratio with a small denominator is not informative.
+\paragraph{A separate currency for the policy comparison.} The imagination experiment in
+Section~\ref{sec:imagination} is not a read-budget comparison, because its arms differ in
+compute rather than in measurements. Its cost column is in encoder-sequence-equivalents,
+counted from module parameter shapes, where one encoder pass is about 102 dynamics steps. That
+quantity is not commensurable with oracle reads and the two are never placed in the same table.
 
-\section{Experimental setup}
+\subsection{Pre-registration}
 
-\paragraph{Assays.} Every ProteinGym substitution assay with at least 5,000 measured variants,
-which is 68 assays. We separate them by mutation order, because the question is about design.
-Of the 68, 48 contain single mutants only, 10 contain doubles, and 10 are genuinely
-combinatorial. Variable positions range from 4 to 237 in the multi-mutant tiers and from 266 to
-1,368 in the singles tier.
+Predictions for every experiment in Section~\ref{sec:results} were committed before the runs,
+in changes containing no result files, together with their numerical thresholds and a stated
+reading for the case where the prediction failed. The commit history establishes the order, and
+the full set of 21 predictions with their registered readings is in Appendix~\ref{app:preds}.
 
-\paragraph{Pools and budgets.} For each assay we rank a candidate pool of a fixed size and vary
-the budget, so that the ratio of pool size to budget varies independently of the assay. Pools
-range from 5,000 to the full measured library, and budgets from 96 to 6,144 reads.
+Registration is reported in full rather than selectively. Eight of the twenty-one failed. Two
+further points of discipline are worth stating because they bear on how the rest should be
+read. One prediction, E4.2, is \emph{vacuous}. It compares the size of a fall in a quantity
+that in fact rose under both arms, so the arithmetic resolves only because a rise registers as
+a negative fall, and it is reported as vacuous rather than as a pass. And one registered
+threshold, in the HIS3 diagnostic of Section~\ref{sec:his3}, was mis-specified against the
+wrong chance baseline. We record that as a defect in the registration, not as a result.
 
-\paragraph{Model class.} One-hot kernel ridge regression at order 1 and order 2 throughout, so
-that no result turns on a feature choice. \citet{li2025evaluation} report that frozen protein
-language model embeddings give minimal to no improvement over one-hot encoding on landscapes
-with at least 1\% active variants, and improvements below that threshold. Our replication of the
-one-hot comparison is consistent with the first part of their finding and is reported in
-Appendix~\ref{app:replication} rather than as a result of this paper.
+\subsection{Statistics}
 
-\paragraph{Seeds and reporting.} Five seeds per cell. No headline number is reported from a
-single seed. Exact ties are counted as losses for the model, which is conservative.
+Five seeds per cell unless stated otherwise, and no headline number comes from a single seed.
+Deltas are paired within each (shard, width, seed) cell, so every difference compares two runs
+that differ only in the loss. Ratios are computed as a ratio of means rather than a mean of
+ratios, and cells whose denominator fell below 0.01 are marked because a ratio with a small
+denominator is not informative. Ratios quoted across several cells are given as a win rate over
+all matched cells plus a median, never as a range over selected cells.
 
-\paragraph{Leakage.} GB1 appears both as training data and as a benchmark elsewhere in this
-project, and the two uses are kept in separate instances. The firewall is described in
-Appendix~\ref{app:leakage}.
+\paragraph{How tightly each arm is paired.} The isotropy penalty draws its random projection
+directions from the same generator as the epoch's permutation, so an isotropy arm's batch
+ordering diverges from the baseline's after its first batch. The dynamics, inverse and
+reconstruction arms consume no randomness at all, since dropout is zero, so they share the
+baseline's batch ordering exactly and differ only in the loss. The harmful finding rests on the
+strictly paired arms, which is the stronger position, and we say so rather than presenting all
+arms as equally paired.
 
 \section{Results}
+\label{sec:results}
 
-\subsection{The advantage is robust under honest accounting}
+\subsection{Generalisation across mutation order}
+\label{sec:order}
 
-The best model-guided method beats random screening, charged against the strictly honest
-denominator, in 227 of 246 (assay, pool, budget) cells. Under a fair coin that is
-$p \approx 10^{-46}$.
-
-Separating by mutation order, the model wins 91 of 92 cells in the assays containing more than
-one substitution per variant, at pools of 5,000 and 20,000. It wins 129 of 144 cells in the
-singles tier, where the task is variant-effect ranking rather than design.
-
-\subsection{Composition decides the exception, not size or budget}
-\label{sec:composition}
-
-Nineteen cells do not favour the model. Sixteen are single-mutant or double-mutant assays, where
-precision@100 is not measuring design. The remaining three, and all five multi-mutant losses
-across every pool, are the same protein, HIS3.
-
-HIS3 is not distinguished by being large. It is distinguished by containing mutation orders 1 to
-28, with a mean order near 7. Table~\ref{tab:matched} isolates this. At an identical candidate
-pool of 80,000 variants and an identical budget of 1,536 reads, the model reaches 0.673 on a
-library of single and double mutants over 55 positions and 0.017 on HIS3. Pool size and budget
-are held fixed by construction, so neither can explain the difference.
+The question is the one a world model exists to answer. If a transition function conditioned on
+a substitution has learned something general, composing it should extrapolate to variants
+carrying more substitutions than anything in training. Every arm trains on mutation orders 1
+and 2 only and is scored by rank correlation within held-out order bands. The project had
+already fixed the margin that would change its answer, $+0.019$ over additive ridge with a
+mutation count, before this experiment was designed.
 
 \begin{table}[t]
 \centering
-\caption{Matched pool and matched budget. Precision@100 at a candidate pool of 80,000 variants
-and a budget of 1,536 reads. The two libraries differ in the distribution of mutation orders
-they contain and in little else that the protocol does not hold fixed.}
-\label{tab:matched}
+\caption{Held-out rank correlation by mutation order on HIS3 \citep{pokusaeva2019experimental},
+171 positions, 496{,}137 measured variants, training restricted to orders 1 and 2. Mean over
+five seeds. The rightmost column is the mean over held-out orders. No world-model arm reaches
+the additive baselines, and the best of them is below the plain additive model as well.}
+\label{tab:order}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm & order 3 & order 4 & order 5--6 & order 7--8 & order 9--28 & mean \\
+\midrule
+\texttt{additive}                & 0.487 & 0.542 & 0.549 & 0.504 & 0.403 & 0.497 \\
+\texttt{additive+count}          & 0.491 & 0.547 & 0.558 & 0.516 & 0.433 & \textbf{0.509} \\
+\texttt{kernel-order2}           & 0.428 & 0.448 & 0.411 & 0.387 & 0.298 & 0.394 \\
+\midrule
+\texttt{direct} (reward only)    & 0.364 & 0.401 & 0.420 & 0.409 & 0.389 & 0.397 \\
+\texttt{dyn}                     & 0.373 & 0.413 & 0.410 & 0.394 & 0.376 & 0.393 \\
+\texttt{dyn-pp}                  & 0.355 & 0.385 & 0.374 & 0.332 & 0.299 & 0.349 \\
+\texttt{inv-pp}                  & 0.284 & 0.314 & 0.295 & 0.281 & 0.291 & 0.293 \\
+\texttt{sig0.1}                  & 0.415 & 0.456 & 0.464 & 0.444 & 0.404 & 0.437 \\
+\texttt{all-pp}                  & 0.393 & 0.422 & 0.403 & 0.365 & 0.322 & 0.381 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{E1.1 holds.} The best world-model arm beats \texttt{additive+count} by more than
+$+0.019$ in 0 of 5 seeds. The per-seed margins are $-0.053$, $-0.053$, $-0.059$, $-0.012$ and
+$-0.075$, so no seed is close. Table~\ref{tab:order} shows why. The best auxiliary arm is the
+isotropy penalty at 0.437, which is below the plain additive model at 0.497, and the arm
+carrying the full proposed stack is at 0.381.
+
+\paragraph{E1.4 holds, and was added because E1 had a confound that ran toward its own
+conclusion.} E1 fixed training epochs rather than optimiser steps. HIS3 has only 1{,}643
+variants at order at most 2, which gives 2{,}800 steps where the synthetic control gets
+6{,}400, against closed-form baselines that are not under-trained at all. We registered a
+step-matched arm set at 6{,}400 steps, including a declared narrowing to $d = 128$, before
+running it. The result is unchanged. The best arm beats \texttt{additive+count} by more than
+$+0.019$ in 0 of 5 seeds, with margins $-0.081$, $+0.016$, $-0.049$, $-0.034$ and $-0.036$.
+
+\paragraph{E1.2, E1.3 and E1.5 failed, and the failures are informative.} E1.2 predicted that
+composed transitions would degrade with order, and rollout error against a fixed reference does
+rise, from 0.729 at order 3 to 1.118 at orders 9 to 28. It is scored as a failure because the
+registered threshold asked for a sharper pattern than the one measured, and
+Appendix~\ref{app:preds} gives the threshold. E1.3 predicted that a per-position dynamics head
+would be no worse than a broadcast one, and it is worse, 0.349 against 0.393. E1.5 predicted
+that more optimiser steps would help the arms in absolute terms, and for the reward-only arm
+they do not, 0.252 at 6{,}400 steps against 0.352 at 2{,}800 steps at the same width.
+
+\paragraph{The control behaves as a control should.} On a synthetic Potts landscape, where an
+order-2 kernel is correctly specified, \texttt{kernel-order2} reaches 0.906 and
+\texttt{additive+count} 0.898, while the best world-model arm reaches 0.840. The arms are not
+broken. They are below a correctly specified closed-form model on the landscape where one
+exists, and below a misspecified additive model on the landscape where none does.
+
+\subsection{Reciprocal sign epistasis, and a registered reversal}
+\label{sec:rse}
+
+Rank correlation over a whole landscape can be high while the top of the ranking is useless, so
+this experiment asks a sharper question. Reciprocal sign epistasis is the case where both single
+substitutions are deleterious and the double is beneficial, which is exactly the structure an
+additive model cannot represent. Every arm trains on single mutants only, so every test double
+is unseen. The metric is recall of true reciprocal-sign doubles at $N$ equal to their true
+count, inside a set where every member has both singles deleterious by construction.
+
+\begin{table}[t]
+\centering
+\caption{Recall of reciprocal-sign-epistasis doubles at three data regimes, five seeds.
+``Singles'' trains on single mutants only, 608 reads. ``Uniform'' adds 3{,}392 uniformly drawn
+labelled sequences for 4{,}000 reads. ``Local'' holds the budget at 4{,}000 but draws from
+Hamming distance 3 to 5. No double is added at any budget and a unit test enforces it. Chance
+is 0.0094.}
+\label{tab:rse}
 \begin{tabular}{lrrrr}
 \toprule
-Library & Positions & Max order & Model & Screening \\
+Arm & singles (608) & uniform (4{,}000) & local (4{,}000) & lift (local) \\
 \midrule
-GB1, singles and doubles \citep{olson2014comprehensive} & 55 & 2 & 0.673 & 0.010 \\
-HIS3 \citep{pokusaeva2019experimental}                  & 171 & 28 & 0.017 & 0.020 \\
+\texttt{additive}       & \textbf{0.238} & 0.030 & \textbf{0.211} & 26.02 \\
+\texttt{additive+count} & 0.238 & 0.030 & 0.211 & 26.02 \\
+\midrule
+\texttt{direct}         & 0.078 & 0.071 & 0.197 & 22.79 \\
+\texttt{dyn}            & 0.102 & 0.058 & 0.201 & 23.92 \\
+\texttt{dyn-pp}         & 0.105 & 0.094 & 0.199 & 23.68 \\
+\texttt{inv-pp}         & 0.041 & 0.031 & 0.043 & 4.86 \\
+\texttt{sig0.1}         & 0.127 & 0.113 & 0.207 & 24.19 \\
+\texttt{all-pp}         & 0.050 & 0.046 & 0.057 & 6.37 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The mechanism is stated rather than inferred. The model class is a pairwise interaction model,
-which cannot represent epistasis of order 28. On a library whose variants carry at most two
-substitutions, a pairwise model is correctly specified. On HIS3 it is not, and the error is not
-a matter of degree.
+\paragraph{E2.2 holds in the registered regime.} No world-model arm exceeds additive recall by
+more than 0.05 in any of 5 seeds. The additive model reaches 0.238 and the best world-model arm
+0.127. E2.3 holds as well. The anchor does not help here either, at 0.041 against the
+reward-only arm's 0.078.
 
-Sorting all multi-mutant cells by the maximum mutation order of their library gives a monotone
-picture, reported in Appendix~\ref{app:order} and marked [REGEN] pending generation through the
-reporting script rather than an ad-hoc recount.
+\paragraph{E2.4 was crossed, and we registered two experiments to test the crossing rather than
+report it.} Training on singles only leaves the neural arms with 608 reads, a regime in which
+closed-form one-hot ridge wins on everything, so a loss there reads as data-starved as much as
+representational. We added a matched-budget arm set at 4{,}000 reads. There a world-model arm
+exceeds additive recall by more than 0.05 in 5 of 5 seeds, which is the single registered
+outcome in this project that favoured the world model.
 
-\paragraph{What does not explain the advantage.} The ratio of pool size to budget predicts how
-hard a cell is for both methods, correlating $-0.606$ with the model's precision@100 and
-$-0.877$ with random screening's. Because it degrades both, it does not predict the advantage,
-and the multi-mutant losses span pool-to-budget ratios from 3.3 to 833. The count of variable
-positions, the proxy this field commonly uses, predicts absolute difficulty weakly and
-tier-dependently, correlating $-0.345$ with the model's precision within the combinatorial tier
-and $+0.024$ within the singles tier, and predicts the advantage hardly at all.
+It does not survive. Table~\ref{tab:rse} shows that every arm's recall \emph{fell} when uniform
+random sequences were added, the additive model by 0.208 and the neural arms by 0.003 to 0.045.
+The crossing came from the baseline degrading, not from any arm improving. Uniform draws on this
+landscape sit at Hamming distance near 30 of 32, where the landscape is largely floored, while
+the test set is doubles. We registered E2.6 and E2.7 with their scoring code before running
+them, holding the budget at 4{,}000 and drawing from Hamming distance 3 to 5 instead, which
+separates volume from distribution. Both hold. The additive model recovers to 0.211, within
+0.026 of its singles-only figure and inside the 0.05 registered band, and no world-model arm
+exceeds it by the margin in any of 5 seeds.
 
-\subsection{The benchmark cannot address the question}
+\paragraph{E2.1 holds, and is the result in this section with the longest reach.} The registered
+readability check asked whether the metric separates arms at all. It does, but it also shows
+that \emph{the additive null earns 26-fold lift on a reciprocal-sign-epistasis metric}, 28.96
+in the singles regime and 26.02 at a matched local budget. An additive model cannot represent
+reciprocal sign epistasis. It scores because reciprocal-sign doubles are enriched among the
+mildest deleterious singles, so ranking by additive effect concentrates them.
+Section~\ref{sec:metrics-cannot} returns to this.
 
-Two structural features of the assay collections in use prevent this effect from being observed.
+\subsection{Where the cost comes from}
+\label{sec:detach}
 
-Of the 68 ProteinGym assays with at least 5,000 variants, 48 contain single mutants only. In
-those assays there is no epistasis for any model to exploit, a pairwise kernel reduces to an
-additive one, and precision@100 measures variant-effect ranking. Conclusions about design drawn
-from that tier are measuring a different task.
-
-The combinatorial libraries used in the careful accounting studies are site-saturation libraries
-at three or four positions \citep{li2025evaluation, sinharoy2026mldex}. In such a library the
-maximum mutation order is fixed by the design of the library. Composition cannot vary, so its
-effect cannot be measured.
-
-No assay in our set has a maximum mutation order between 5 and 9. The available data therefore
-supports a comparison between libraries of order at most 4 and one library of order 28, with
-nothing in between. We regard that gap as a finding about the benchmark rather than a limitation
-we can remove.
-
-\subsection{The reported metric inverts model-class ordering}
-\label{sec:metric}
-
-Fitness-prediction benchmarks report rank correlation against held-out variants. Design selects
-a small number of variants at the top of a ranking. These are different quantities, and on this
-data they order model classes oppositely.
+The inverse-dynamics anchor is the component that costs the most, and until this experiment the
+reason was unknown. A previous phase of the project ruled out both mechanisms it had proposed.
+The anchor was not failing because its own task was unlearnable, since a per-position head
+learns the task to 0.93 accuracy and still costs precision, and it was not failing because of
+the reward head's mean pooling, since changing where the auxiliary heads read did not remove the
+cost. One arm remained that would separate what was left. Train the head on latents detached at
+both ends, so the anchor's gradient never reaches the encoder. A unit test verifies that the
+intervention does what it claims, for both head types.
 
 \begin{table}[t]
 \centering
-\caption{The same training data, the same assay, two model classes, two metrics. Global rank
-correlation orders the model classes one way and precision@100 orders them the other.}
-\label{tab:inversion}
-\begin{tabular}{lrr}
+\caption{The intervention. Ten cells, five seeds at each of two widths. Whether the encoder
+sees the anchor's gradient is the only thing that varies between a row and its detached
+counterpart. Inverse accuracy is held-out accuracy of whichever inverse head the arm trained,
+on single-substitution transitions built from test sequences. Chance is 0.0312 for position and
+0.0500 for residue.}
+\label{tab:detach}
+\begin{tabular}{llrrrrr}
 \toprule
-Model class & Global Spearman $\rho$ & Precision@100 \\
+Arm & Gradient to encoder & p@100 & $\Delta$ vs \texttt{direct} & cells won & sign $p$ & inv.\ acc.\ (pos / res) \\
 \midrule
-Additive & \textbf{0.495} & 0.077 \\
-Pairwise & 0.299 & \textbf{0.227} \\
+\texttt{direct}        & ---  & 0.114 & ---      & ---           & ---   & 0.031 / 0.051 \\
+\texttt{inv}           & yes  & 0.065 & $-0.049$ & 0/9           & 0.004 & 0.031 / 0.054 \\
+\texttt{inv-pp}        & yes  & 0.077 & $-0.037$ & 1/9           & 0.039 & 0.924 / 0.899 \\
+\texttt{inv-detach}    & no   & 0.114 & $+0.000$ & 10 identical  & ---   & 0.037 / \textbf{0.624} \\
+\texttt{inv-pp-detach} & no   & 0.114 & $+0.000$ & 10 identical  & ---   & 0.933 / 0.925 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:inversion} shows the inversion on GB1. The effect reproduces on a second
-landscape, across six feature sets, on 6 of 9 real-landscape cells, and most sharply on HIS3,
-where a rank correlation of 0.83 accompanies a precision@100 at chance.
+\paragraph{E5.1 and E5.3 hold, and the result is stronger than the registered threshold.} The
+registered bar was a shortfall no worse than $-0.010$ against the anchor-free baseline. What the
+intervention produces is not a small shortfall but exact recovery. Over 10 cells both detached
+arms differ from \texttt{direct} by $+0.0000$, and 10 of 10 cells are numerically identical to
+\texttt{direct} rather than merely close to it. E5.2 holds as well, so the head is still
+learning with both ends detached, at held-out position accuracy 0.933 against a registered bar
+of 0.5.
 
-This has a direct bearing on the additive-baseline question. \citet{visani2026additive} show
-that an epistasis-aware framework's predictions are additive, which required constructing the
-additive baseline by hand. A benchmark reporting rank correlation will rate an additive model
-above a pairwise one, which gives no prompt to construct such a baseline and no signal that the
-model class is the variable that matters for design.
+The anchor's harm is therefore carried entirely by the encoder gradient. It is not the presence
+of the auxiliary head, not its parameter count, not its position in the architecture and not the
+data it consumes. It is that the anchor is allowed to reshape the representation the reward head
+reads.
 
-\subsection{Replications}
-\label{app:replication}
+\paragraph{An unregistered measurement, reported as a measurement.} This was not one of the
+three registered predictions and we make no mechanistic claim from it. Holding the head
+architecture, the data and the pooling fixed, and varying only whether the anchor's gradient
+reaches the encoder, the anchor's own held-out residue accuracy moves from 0.054, which is
+chance, to 0.624, in 10 of 10 cells with a range of 0.47 to 0.78. Cutting the gradient improves
+the task the gradient exists to serve.
 
-Three results in this paper replicate findings of \citet{li2025evaluation} at larger library
-scale and are reported as replications rather than as findings. Multi-round acquisition beats
-single-round acquisition at an identical total read count, reaching 0.710 against 0.146 on
-four-site GB1 at a budget of 1,536. One-hot features match or beat frozen protein language model
-embeddings in 21 of 24 matched cells, with a median ratio of 2.5, which is consistent with their
-report for landscapes above 1\% active variants. An exact pairwise kernel more than doubles the
-ceiling of an additive one-hot model, 0.710 against 0.320. We also reproduce Kermut
-independently at 0.631 against its published 0.614.
+This splits the earlier account in two rather than contradicting it. Position is unlearnable
+from the pooled latent either way, 0.031 attached against 0.037 cut, with chance at 0.031, and
+averaging over positions destroys it as a probe had already indicated. Residue is learnable from
+the pooled latent, but only when the anchor is not allowed to reshape the encoder. The same
+direction appears in the per-position pair, smaller, at 0.925 against 0.899 on residue. In both
+head types cutting the gradient improves the anchor's own task, which is a self-defeating
+dynamic and is the finding here we would most want followed up.
 
-\subsection{One disagreement with concurrent work}
+\subsection{Two proposed mechanisms ruled out}
+\label{sec:ruled-out}
 
-\citet{sinharoy2026mldex} report that at 200 total assays, screening variants ranked by a
-zero-shot predictor succeeds in 56.2\% of cases against 44.6\% for model-guided selection. We
-observe the same effect and find that it depends on the model class. On a four-site tryptophan
-synthase library, a zero-shot prior using no measurements beats every method given 96 reads when
-those methods use additive one-hot features, scoring 0.100 against at best 0.072. With an exact
-pairwise kernel the ordering reverses and focused-training MLDE reaches 0.174. We therefore read
-the prior-beats-measurement result as a property of the regressor rather than of the prior, and
-we withdrew our own earlier version of that claim for this reason.
+Both of these experiments were registered and both failed, and in each case the failure removes
+an explanation the project had been carrying.
+
+\paragraph{Representation collapse (E3).} The selection rule was fixed in advance. A mechanism
+is preferred only if it improves one-step latent error and rollout and does not cost
+precision@100. Effective rank and latent variance are diagnostics and explicitly not selection
+criteria, because selecting on rank was a mistake an earlier step had to be re-scoped around.
+E3.1 predicted that the do-nothing arm would collapse, and it does not. Its effective-rank ratio
+is 0.598 against a registered bar of 0.5. E3.2 holds, so stop-gradient alone is sufficient for
+rollout, at 0.971 against the best alternative's 0.944. E3.3 predicted that at least one
+anti-collapse mechanism would pay for itself on precision, and none does. The best is
+stop-gradient with the isotropy penalty at $+0.014$ over 10 cells with a sign-test $p$ of 0.344,
+and the do-nothing arm is at $-0.024$ with $p = 0.180$. There is no collapse to prevent and no
+mechanism that earns its place.
+
+\paragraph{Sequence length (E4).} An earlier observation was that a nine-step rollout held on a
+118-residue protein and collapsed on a 735-residue one, but those two proteins differ in
+everything at once. Here only length varies, with a second arm that scales the training budget
+with length to separate longer from fewer reads per position. E4.1 predicted that length alone
+would reproduce the collapse. It does the opposite. Nine-step rollout correlation \emph{rises}
+with length, from 0.631 at $L = 32$ to 0.910 at $L = 256$ under a fixed budget, and from 0.631
+to 0.933 under a fixed per-site budget. E4.3 holds, so one-step prediction stays accurate at
+every length, with a minimum correlation of 0.945. E4.2 is vacuous, as
+Section~\ref{sec:protocol} noted, because it compares the size of a fall that did not occur.
+
+What makes this failure useful is that rollout fidelity and precision@100 move in opposite
+directions across these arms. Precision falls from 0.160 at $L = 32$ to 0.043 at $L = 256$ under
+a fixed budget while nine-step correlation rises. A world model whose rollouts become more
+faithful as the problem grows, and whose design performance falls at the same time, is not
+limited by its rollouts.
+
+\subsection{Imagination is cheap, and not worth buying}
+\label{sec:imagination}
+
+The proposal's strongest argument was compute. If a policy can be trained on imagined latent
+trajectories, the expensive encoder is touched far less often. Isolating imagination means
+comparing that actor against the same actor trained on re-encoded real states, with deployment
+decoded in both arms so only training differs.
+
+\begin{table}[t]
+\centering
+\caption{Policy training inside the world model against the alternatives. Potts, $L = 32$,
+horizon 8 substitutions, three seeds, widths 64 and 128. Cost is in
+encoder-sequence-equivalents from module parameter shapes, not in oracle reads. The best of
+20{,}000 random draws is $+5.098$ and the best measured variant every arm starts from is
+$+4.757$.}
+\label{tab:rl}
+\begin{tabular}{lrr}
+\toprule
+Arm & mean true fitness & cost \\
+\midrule
+\texttt{actor-latent} (trained in imagination) & $+4.813$ & 3{,}539 \\
+\texttt{actor-decoded} (trained on re-encoded real states) & $+5.008$ & 307{,}712 \\
+\texttt{actor-direct} & $+4.933$ & 307{,}712 \\
+\texttt{search-greedy-dyn} & $+4.952$ & 4{,}873 \\
+\texttt{search-greedy-direct} (greedy on the reward model) & $\mathbf{+5.207}$ & 4{,}873 \\
+\texttt{random-screen} & $+5.098$ & 20{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Imagination delivers what it promises. Imagined training costs 3{,}539 encoder-equivalents
+against 307{,}712 for re-encoded training, which is 87 times less, and gives up 0.195 true
+fitness, which is 0.51 of the spread across these arms and seeds. Nearly the same policy, for a
+small fraction of the compute.
+
+It is not worth buying. Exact greedy hill-climbing on the reward model alone reaches $+5.207$ at
+4{,}873 encoder-equivalents against $+5.008$ for the best actor at 307{,}712. Greedy search is
+better and cheaper than the imagined actor, so the thing imagination makes cheap is not a thing
+worth doing at this scale.
+
+\paragraph{Two disclosures that both run against the world model.} First, random screening is
+under-credited here. It is entitled to as many real measurements as the actors spent on
+training, about 206{,}321 encoder-equivalents, but the reference sample holds only 20{,}000
+variants, so in 6 of 6 cells its draw count is capped by the sample rather than by the budget.
+Its number can only improve, and it already beats the imagined actor. Second, the actor's
+stopping rule was checked, because exact greedy halts at a local optimum while returning an
+actor's final state charges it for any downhill move late in a rollout. A re-run keeping the
+best state along the actor's trajectory by the model's own belief, which costs no oracle read,
+leaves the best actor at $+5.042$. The conclusion does not change.
+
+\subsection{The verdict on a real protein}
+\label{sec:real}
+
+A Potts landscape is exactly pairwise and real epistasis is not, so a synthetic result is too
+weak a place to retire an idea. The dynamics and inverse objectives are self-supervised on
+single-substitution pairs and need no fitness label, so they transfer to HIS3 unchanged.
+
+On HIS3 at 8{,}000 measured variants, precision@100 is quantised at 0.01, one variant in a
+hundred, so with three seeds a paired delta can only be a multiple of 0.01 and small effects are
+invisible. Global rank correlation has no such floor, and it is where the damage shows. The
+reward-only arm reaches $+0.789$. The inverse anchor costs $0.319$ of it, falling to $+0.469$ in
+3 of 3 cells. The full stack costs $0.086$. The isotropy penalty alone costs $0.010$ and gains
+precision. For reference, additive ridge reaches $+0.797$ and a rank-32 factorised model
+$+0.745$, so the anchor-free neural arm is already at the additive baseline rather than above
+it, and the anchor takes it far below.
+
+On the synthetic landscape the anchor left rank correlation roughly intact and cost only the top
+of the list. On a real protein it degrades the ranking everywhere, and the effect is four times
+larger. The negative is stronger on the landscape that matters.
+
+\section{What the benchmark and the metrics cannot show}
+\label{sec:benchmark-cannot}
+
+A negative result's first objection is that the test was unfair, in either direction. The
+baseline may have been accidentally strong, or the benchmark may have been unable to reward what
+the system was built for. This section measures both, using the same accounting and a separate
+set of experiments. Three points of provenance apply. The experiments in this section were
+\emph{not} pre-registered, apart from the three queries over their committed output reported in
+Sections~\ref{sec:metrics-cannot} and~\ref{sec:his3}, which were. Nothing here is presented as a
+contribution of this paper. And the first result below is a confirmation of
+\citet{li2025evaluation} at larger scale rather than a new finding.
+
+\subsection{The baseline is strong under honest accounting}
+
+Under the protocol of Section~\ref{sec:protocol}, applied to every ProteinGym substitution assay
+with at least 5{,}000 measured variants, the best model-guided method beats random screening
+charged against the honest denominator in \textbf{227 of 246} (assay, pool, budget) cells. Under
+a fair coin that is $p \approx 10^{-46}$. Pools range from 5{,}000 to the full measured library
+and budgets from 96 to 6{,}144 reads. Exact ties are counted as losses for the model, which is
+conservative, and one cell scored as a loss is 0.000 against 0.000.
+
+\citet{li2025evaluation} established this on 16 site-saturation libraries at three or four
+positions and asked for the test on a broader range of landscapes.
+\citet{sinharoy2026mldex} reached a compatible conclusion over the same kind of library. The
+extension holds across 4 to 237 variable positions and up to 496{,}137 measured variants, which
+answers the question they posed in the direction they conjectured for the baseline's strength
+rather than against it.
+
+One feature of the result bears directly on how any method should be evaluated here. The
+advantage is largest where the budget is smallest. Pooled over the combinatorial tier, the
+median advantage ratio is 4.9 at a budget of 96 reads over 20 cells, 4.5 at 384 over 38 cells,
+2.5 at 1{,}536 over 41 cells and 2.1 at 6{,}144 over 12 cells. Published evaluations commonly
+train on thousands of variants, where the advantage over honest screening is around twofold,
+while at the hundreds a real campaign can afford it is four to fivefold. The large-budget regime
+that makes a benchmark convenient is the regime in which modelling matters least.
+
+\subsection{Most of the benchmark contains no epistasis, and there is no interior point}
+\label{sec:composition}
+
+Of the 68 assays large enough to use, \textbf{48 contain single mutants only}, 10 contain
+doubles and 10 are genuinely combinatorial. In the singles tier there is no epistasis for any
+model to exploit, an order-2 kernel reduces to an additive one, and precision@100 measures
+variant-effect ranking rather than design. Conclusions about design drawn from that tier are
+measuring a different task.
+
+\begin{table}[t]
+\centering
+\caption{Win rate by the library's maximum mutation order, multi-mutant cells only, under the
+same win criterion as the 227 of 246 sign test. The single-mutant tier is excluded because
+precision@100 there measures variant-effect ranking. The empty band is the point.}
+\label{tab:orderbuckets}
+\begin{tabular}{lrrr}
+\toprule
+Maximum mutation order & cells won & assays & share \\
+\midrule
+2 (doubles only)              & 44 / 44 & 10 & 100\% \\
+3--4 (site-saturation scale)  & 9 / 9   & 2  & 100\% \\
+5--9                          & \multicolumn{3}{l}{no assay in the set} \\
+$\geq 10$ (dispersed)         & 46 / 49 & 8  & 94\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:orderbuckets} shows the second structural feature. \textbf{No assay in the set
+occupies the 5 to 9 band.} Any comparison across mutation order therefore has libraries of
+order at most 4 on one side and dispersed libraries on the other, with nothing in between. The
+combinatorial libraries used in the careful accounting studies hold maximum mutation order fixed
+at three or four by the design of the library \citep{li2025evaluation, sinharoy2026mldex}, so
+composition cannot vary there at all. This is a property of the available data rather than a
+choice made here, and it bounds what Section~\ref{sec:order} can be read to establish. The
+generalisation experiment trains on orders 1 and 2 and tests to order 28 because the benchmark
+offers no gentler gradient.
+
+For completeness, we tried to explain the one multi-mutant assay on which the model loses and
+failed. HIS3 loses 5 of its multi-mutant cells and no other assay loses any. Candidate
+explanations were tested and each was eliminated by the project's own data. Variable-region size
+gives a standardised coefficient of $-0.058$. Pool size over budget predicts how hard a cell is
+for both methods, correlating $-0.719$ with the model's precision and $-0.946$ with screening's,
+and therefore does not predict the advantage, with the model winning 24 of 26 multi-mutant cells
+below the ratio at which a crossover was claimed and 73 of 76 above it. Mutation-order
+composition fails because one assay has a higher mean order than HIS3 and the model wins on it,
+another shares HIS3's maximum order of 28 and the model wins, and a third reaches maximum order
+43 and the model wins. Library size fails because larger libraries than HIS3 are won. We report
+the eliminations rather than a mechanism the data does not support.
+
+\subsection{The reported metrics do not measure design}
+\label{sec:metrics-cannot}
+
+Three measurements, of which the first was registered as a query over already-committed data and
+the third was not.
+
+\paragraph{Rank correlation and precision@100 order model classes oppositely in 17 of 68 assays,
+and the registered prediction that this is the common case failed.} For each assay, averaging
+over every (pool, budget, seed) cell in which both an additive and an order-2 one-hot model were
+measured, we asked which metric prefers which class. Seventeen assays invert in the direction
+where rank correlation prefers additive while precision@100 prefers pairwise. Thirty-one have
+both metrics preferring pairwise, seven have both preferring additive, and thirteen invert in
+the opposite direction. We registered two predictions. A1 said the inversion would be the common
+case and \textbf{failed}, at 17 of 68 against a bar of a majority. A2 said it would not be an
+artefact of near-ties and \textbf{failed}, with a median absolute rank-correlation gap of 0.016
+among the inverted assays against a registered bar of 0.02, beside a median absolute precision
+gap of 0.063. The surviving statement is therefore narrow. A quarter of assays order the two
+model classes oppositely under the two metrics, the rank-correlation gaps involved are small,
+and the precision gaps are about four times larger. Five of the seventeen are multi-mutant
+assays, HIS3 among them.
+
+\paragraph{precision@100 against a whole-pool target rewards brute-force measurement.} This
+observation is post-hoc and unregistered, and we state that before stating it. It came out of
+the diagnostic in Section~\ref{sec:his3}, where a harness scoring against the held-out remainder
+disagreed with the main study by an order of magnitude on the same assay. The reason is a
+protocol property rather than a bug. The study scores nominations against the top 100 of the
+whole candidate pool and permits a method to nominate variants it has already measured, so
+random screening with a budget covering 31\% of a pool holds 31\% of that pool's top 100 by
+construction. A harness that scores against the top 100 of the held-out remainder and forbids
+nominating measured variants is measuring out-of-sample tail ranking, which is a harder and
+different task. On one assay the two give 0.036 and 0.342. Neither is wrong, but they are not
+comparable, and the first is a metric under which measurement itself is partly credited as
+prediction.
+
+\paragraph{An additive null earns 26-fold lift on an epistasis metric.} From
+Section~\ref{sec:rse}. An additive model cannot represent reciprocal sign epistasis and reaches
+26.02 times chance recall on a metric built to detect it, because the doubles in question are
+enriched among the mildest deleterious singles. Any report of a lift on such a metric without an
+additive null beside it is uninformative, and this is a concrete instance of the discipline
+\citet{visani2026additive} argue for.
+
+\subsection{A diagnostic, and what it found instead}
+\label{sec:his3}
+
+We registered three predictions about the one assay that resists, pool 20{,}000, budget 6{,}144,
+five seeds, with the ridge coefficient chosen on the training split only. Two hold and one
+failed on a threshold we mis-specified.
+
+H2 holds. HIS3's top 100 is less separated from the bulk than any control's, at 0.89 standard
+deviations above the pool median against 2.49, 2.27, 2.68 and 1.63 for four controls chosen to
+match it on maximum order, mean order and pool size. H3 holds and excludes the obvious
+alternative. Pairwise sparsity does not explain it, since HIS3's median order-2 co-observation
+count is 23 against 1{,}898, 3, 7 and 7 for the controls, so two of the controls are sparser and
+the model wins on them. Both statistics are computed from the data with no model, so the
+protocol difference described above cannot touch them.
+
+H1 failed, and the failure is a defect in the registration rather than a result. It asked for
+precision at most 1.2 times chance with chance defined as random selection from the held-out
+set, about 0.007. Against that baseline HIS3's model is 5.27 times better, so H1 fails. Against
+the baseline the study actually uses, screening that measures 31\% of the pool, HIS3's model does
+lose. Both statements are true and the registered threshold conflated them. H1's registered
+failure reading was that the model does not learn HIS3 at all and the question stays open, and
+the data refutes that reading as well. HIS3's global rank correlation is $+0.802$, comparable to
+$+0.745$ and $+0.845$ on assays the model wins. The model learns HIS3 about as well as it learns
+assays it succeeds on, and what it cannot do is rank the part a design campaign reads.
+
+\paragraph{One weak registered predictor, reported with its margin.} A model-free statistic, the
+mean of an assay's top 100 minus its pool median in units of the pool's standard deviation,
+correlates $+0.322$ (Spearman) with the mean model-minus-screening precision margin across all
+68 assays, against a registered bar of $+0.30$. Two companion predictions hold. HIS3 is
+genuinely extreme at 0.89 against a bottom-decile cut of 1.30, and assays with at least one loss
+have thinner tails on average, 2.13 against 2.81. We report this as registered and weak. A
+Spearman correlation of 0.322 is about a tenth of the variance, the bar was cleared by 0.022,
+and the per-assay table contains visible counterexamples in both directions. It is not a
+quantity on which anyone should decide whether to model a landscape.
 
 \section{Discussion}
 
-The question this paper answers is narrow. Honest read accounting is established, and the
-advantage it reveals is real. What governs the advantage, once libraries are allowed to differ
-in composition rather than only in size, is the distribution of mutation orders a library
-contains, because that determines whether the model class in use is correctly specified.
+\paragraph{What the negative establishes.} A latent world model with the three auxiliary
+objectives described in Section~\ref{sec:system} does not beat a one-hot additive baseline on
+these landscapes at these scales, under predictions fixed in advance, and the margin is not
+close. The cost of its most expensive component is located by intervention. Cutting the
+inverse-dynamics anchor's gradient to the encoder restores precision exactly, in every cell, and
+simultaneously makes the anchor's own task learnable. The two explanations the project had
+proposed for that cost are both ruled out by registered experiments that failed, so the account
+here rests on an intervention rather than on an unfalsified hypothesis.
 
-The practical reading is that the model class should be chosen against the library rather than
-against a benchmark leaderboard. A pairwise model on a library of single and double mutants is
-correctly specified and performs accordingly. The same model on a library spanning many
-mutation orders is misspecified, and no budget removes the misspecification. This is consistent
-with the conjecture of \citet{li2025evaluation} that simple additive models will be competitive
-where mutations are dispersed, and with the finding of \citet{visani2026additive} that an
-epistasis-aware framework's predictions reduce to additive ones.
+\paragraph{What it does not establish.} It does not establish that no latent world model can
+work for protein design. It is one architecture, three objectives, widths to 256, two landscape
+families, and a benchmark that Section~\ref{sec:benchmark-cannot} shows cannot vary the quantity
+these objectives were meant to exploit. A reader who wants to build such a system should treat
+Section~\ref{sec:detach} as the useful part. The failure is not that representation learning on
+mutational transitions is a bad idea, it is that an auxiliary objective permitted to reshape a
+shared encoder can degrade both the downstream task and itself, and the detached variant costs
+nothing to test.
 
-The reading for benchmark design is that neither of the two collections in current use can
-express the variable that matters. Assay collections for fitness prediction are dominated by
-single mutants, and the combinatorial libraries used for design studies hold mutation order
-fixed. A benchmark that varied composition at matched pool size and matched budget would
-separate the two, and the data to build one exists.
+\paragraph{The practical reading.} Where a closed-form model is correctly specified it is very
+hard to beat, and under honest read accounting it is strong enough that an architectural
+contribution has to clear a high bar rather than a conventional one. Greedy hill-climbing on a
+reward model, which is roughly the cheapest thing in this paper, beat every learned policy we
+trained. Before building a dynamics model, it is worth measuring whether the benchmark in use
+can reward one. For the collection studied here the answer is largely no, and that is a
+statement about the benchmark.
+
+\paragraph{The reading for benchmark design.} Two structural features of the assay collections
+in use prevent an experiment of this kind from being decisive. Collections for fitness
+prediction are dominated by single mutants, where there is no epistasis to represent, and the
+combinatorial libraries used for design studies hold mutation order fixed by construction.
+Nothing occupies the space between them. A benchmark that varied mutation-order composition at
+matched pool size and matched budget would separate representation from specification, and the
+measured data to build one already exists. Separately, a design metric should not credit
+measurement as prediction, and precision@100 against a whole-pool target does.
 
 \section{Limitations}
 
-\paragraph{The negative rests on one protein.} All five multi-mutant losses are HIS3. The
-defensible claim is that model-guided selection beats honestly charged screening on every
-library tested whose maximum mutation order is at most four, and fails on the one library
-spanning orders 1 to 28. We do not claim a threshold, and the data cannot support one. What
-distinguishes this from an anecdote is the matched comparison in Table~\ref{tab:matched}, in
-which pool size and budget are held fixed by construction, together with a mechanism that is
-stated rather than fitted.
+\paragraph{Eight of twenty-one predictions failed.} They are listed with their registered
+readings in Appendix~\ref{app:preds}, and four bear on the main claims. E1.2, E1.3 and E1.5
+concern the mechanism of degradation across order rather than its existence. E3.1 and E4.1
+remove explanations rather than establishing one, which is the use made of them here. E2.4's
+failure is the one that would have favoured the world model, and Section~\ref{sec:rse} reports
+it in full alongside the two experiments registered to test it.
 
-\paragraph{No intermediate orders.} No assay in the set has a maximum mutation order between 5
-and 9, so the comparison has no interior points.
+\paragraph{One vacuous prediction and one mis-specified threshold.} E4.2 compares the size of a
+fall in a quantity that rose, and is reported as vacuous rather than as a pass. H1's threshold
+was registered against the wrong chance baseline, and both its verdict and its registered
+failure reading are therefore unusable. We report both rather than quietly dropping them.
 
-\paragraph{Not pre-registered.} These experiments were not pre-registered. The steps were
-written alongside the runs, and some results were read before the analysis was recorded. Other
-work in the same project was pre-registered with predictions committed before any result file
-existed, but that work concerns a different question and is reported elsewhere. Prediction order
-carries less weight for a study that re-applies an accounting rule fixed in advance of the
-comparison than it would for a claim about one's own method, but the distinction is not visible
-from the results and we state it rather than leave it to be inferred.
+\paragraph{Scale.} Latent widths run to 256 and the encoder is two layers. A larger model might
+behave differently, and nothing here speaks to that. The result most likely to survive scale is
+Section~\ref{sec:detach}, because it is an intervention on gradient flow rather than a
+performance comparison.
+
+\paragraph{Two landscape families.} The synthetic arms use a Potts landscape, which is exactly
+pairwise, and the real arms use HIS3. Section~\ref{sec:real} reports the verdict holding on the
+real landscape with a larger effect, but two families is not many.
+
+\paragraph{Section~\ref{sec:benchmark-cannot} is not pre-registered.} Those experiments were
+written alongside their runs and some results were read before the analysis was recorded. The
+three queries over their committed output in Sections~\ref{sec:metrics-cannot}
+and~\ref{sec:his3} were registered, with two of their predictions failing. We make no claim in
+that section that depends on prediction order, and the material is used to bound the main result
+rather than to support it.
 
 \paragraph{Provenance.} Results were produced by standalone scripts writing structured output,
 with per-shard logs retained. An experiment tracker covers earlier phases of the project and
-does not cover these runs, so the record for these results is the result files, the logs, and the
-commit history. A defect in how working-tree cleanliness was detected, fixed partway through the
-project, caused a clean tree to be recorded as dirty for every run before the fix. Read at face
-value the flag overstates the problem. The accurate split is 334 runs whose provenance cannot be
-determined, 83 runs genuinely made from a modified tree, and 1,393 clean.
+does not cover these runs, so the record for these results is the result files, the logs and the
+commit history rather than the tracker. A defect in how working-tree cleanliness was detected,
+fixed partway through the project, caused a clean tree to be recorded as dirty for every run
+before the fix, so reading the flag at face value overstates the problem. The accurate split is
+334 runs whose provenance cannot be determined either way, 83 runs genuinely made from a
+modified tree, and 1{,}393 clean. A registered reproduction check on the headline cells of
+Section~\ref{sec:benchmark-cannot} failed and is reported in Appendix~\ref{app:defects}.
 
 \paragraph{Computational only.} Every result is computed on previously measured assays. Nothing
-here is a biological claim, and no variant proposed by any method in this paper was constructed
-or assayed.
-
-\paragraph{Single model class for the main comparison.} The composition result uses one-hot
-kernel ridge at orders 1 and 2. A model class able to represent higher-order interactions might
-narrow the gap in Table~\ref{tab:matched}, and testing that is the obvious next experiment. Our
-claim is about the interaction between library composition and model class, not that no model
-can succeed on HIS3.
+here is a biological claim.
 
 \section{Conclusion}
 
-Under the honest read accounting now standard in this literature, model-guided protein design
-beats screening in 227 of 246 (assay, pool, budget) cells and in 91 of 92 cells drawn from
-assays containing more than one substitution per variant. The exception is governed by library
-mutation-order composition rather than by library size or measurement budget. At matched pool
-size and matched budget, a library of single and double mutants and a library spanning orders 1
-to 28 differ by roughly fortyfold in opposite directions. The benchmarks in current use cannot
-show this, because most of their assays contain single mutants only and the remainder hold
-mutation order fixed by construction, and the rank-correlation metric they report orders model
-classes oppositely to the design task. The negative side of the central comparison rests on a
-single protein, and we report it as such.
+A latent world model for protein fitness landscapes, with a latent dynamics loss, an
+inverse-dynamics anchor and an isotropy penalty, does not beat a one-hot additive ridge baseline
+on any of the comparisons registered before it was run. Thirteen of twenty-one registered
+predictions held. The cost of the most expensive component is located rather than inferred,
+since cutting the inverse anchor's gradient to the encoder restores precision to numerically
+identical values in 10 of 10 cells while raising the anchor's own held-out accuracy from chance
+to 0.624. Imagined rollouts are 87 times cheaper than the training they replace and are beaten
+by greedy hill-climbing on the reward model at lower cost. The benchmark around the result
+cannot vary what the objectives were built to exploit, since 48 of 68 usable assays contain
+single mutants only and none occupies the 5 to 9 mutation-order band, and the metrics it reports
+order model classes oppositely to the design task in a quarter of assays while crediting
+measurement as prediction. We report the negative, the mechanism, and the bound on both.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
 
 \appendix
 
-\section{Order-sorted win rates}
-\label{app:order}
+\section{All twenty-one registered predictions}
+\label{app:preds}
 
-[REGEN] Win rates for every multi-mutant cell, sorted by the maximum mutation order of the
-library. This table must be produced by the reporting script so that it is byte-stable against
-regeneration and uses the same win criterion as the 227 of 246 figure in the main text. An
-ad-hoc recount gave 44 of 44 cells at maximum order at most 2, 9 of 9 at orders 3 and 4, and 44
-of 49 at order 10 and above, but that recount used a different screening-baseline selection
-rule from the reporting script and its totals do not reconcile with the main text. Do not
-publish those numbers until they are regenerated.
+The table below is generated, not transcribed. \texttt{scripts/paper\_pred\_table.py} takes
+each verdict and measured value from the scoring script's own output, parses each registered
+claim, threshold and outcome reading out of the pre-registration document, and fails loudly if a
+prediction was scored but not registered or registered but not scored. Regenerate it rather than
+correcting it in place.
+
+\input{appendix_predictions}
+
+\section{The defect log}
+\label{app:defects}
+
+[TO WRITE] Every defect found in this project's own reported numbers, how it was found, and what
+it changed. The list is not short and the pattern in it is the useful part. Two figures appeared
+in committed documents and in no result file. A read-count column printed the mean across
+budgets beside per-budget columns, in tables whose argument is read accounting. A table sort was
+unstable on ties, so the tables were not byte-stable against regeneration. A ratio quoted as a
+range over four favourable cells became a win rate of 21 of 24 cells with a median of 2.5 when
+every matched cell was included. A registered threshold was mis-specified against the wrong
+chance baseline. And a registered reproduction check on the headline cells failed on 28 of 312
+shared cells, because eight shards predated the addition of a method, and a single random number
+generator consumed sequentially across methods shifts the stream for every method after it, so
+those shards were a different experiment despite carrying identical keys. They were quarantined
+and replaced, which moved one headline figure from 40-fold to 14-fold.
+
+Not one of these was found by reading. Each was found by regenerating a reported number from its
+backing file, or by a check whose predicted outcome had been written down first.
+
+\section{Per-assay results}
+
+[TO WRITE] Full per-assay tables for all 246 cells of Section~\ref{sec:benchmark-cannot}, the
+68-assay metric-inversion table, and the 68-assay tail-separation table. TMLR has no page limit,
+so these belong here in full.
 
 \section{Leakage firewall}
-\label{app:leakage}
 
 [TO WRITE] The two-instance rule, and why GB1 appears both as training data and as a benchmark
 in this project without the two uses meeting.
 
-\section{Per-assay results}
+\section{Reproducibility}
 
-[TO WRITE] Full per-assay tables for all 246 cells. TMLR has no page limit, so these belong
-here in full rather than as a summary.
+[TO WRITE] Scripts, seeds, environment, and the regeneration commands for every table. The
+supplementary bundle is an anonymized archive of the scripts, the result files and the shard
+logs.
 
 \end{document}

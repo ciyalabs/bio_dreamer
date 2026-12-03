@@ -1,3 +1,15 @@
+> # ⚠️ SUPERSEDED 2026-12-03 — read `MLCB_2027_paper_preparation_plan.md` §0 first
+>
+> This file was written for the equal-read re-pricing paper, which no longer exists as a
+> separate submission. The two papers were combined into one with the pre-registered
+> world-model negative as its spine, and `paper/mlbio2027/paper.tex` is the current draft.
+>
+> **Sections 1.1, 1.2, 1.2a, 1.2b and 1.4 below state withdrawn claims as contributions.**
+> Specifically: pool-to-budget as the governing variable, the crossover at 3.3, library
+> mutation-order composition as the explanation, the 40× matched-pool gap (it is 14×), and
+> "the metric inversion is the common case" (prediction A1 failed, it is 17 of 68). Do not
+> lift text from them. §1.3 and §1.5 largely survive and are the parts still worth reading.
+
 # §1 Scope — MLBio 2027 benchmark paper
 
 Deliverable for §1 of `MLCB_2027_paper_preparation_plan.md`. Numbers here are only those

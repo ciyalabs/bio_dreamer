@@ -1,3 +1,13 @@
+> # ⚠️ PARTLY SUPERSEDED 2026-12-03 — read `MLCB_2027_paper_preparation_plan.md` §4 first
+>
+> §4a's draft paragraph says the experiments reported here were not pre-registered. After the
+> combination into one paper that is true only of the paper's §6, the benchmark-limitations
+> section. The paper's spine, §5, **is** pre-registered, with 21 predictions committed before
+> any result file existed, 13 holding and 8 failing. §4b and §4c still apply as written, with
+> one addition: the headline cells of the paper's §6 were re-run after a registered
+> reproduction check found eight version-mixed shards, which moved the matched-pool gap from
+> 40× to 14×.
+
 # §4 Disclosures — pre-registration status, provenance, and the protocol
 
 Deliverable for §4 of the plan. Written as paper-ready text for the Limitations section and
