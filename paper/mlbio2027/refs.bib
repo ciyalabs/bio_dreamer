@@ -16,7 +16,8 @@
 @article{tran2026multievolve,
   author  = {Tran, and Nemeth, and Bartie, and Chandrasekaran, and Fanton, and Moon, and
              Hie, and Konermann, and Hsu},
-  title   = {MULTI-evolve},
+  title   = {Rapid directed evolution guided by protein language models and
+             epistatic interactions},
   journal = {Science},
   year    = {2026},
   month   = feb,
@@ -137,67 +138,223 @@
              Sections: Introduction, Related Work, Protocol, Results.}
 }
 
+% --- Landscape and benchmark citations, metadata taken from the reference list of
+% --- li2025evaluation (a peer-reviewed Cell Systems paper), read 2026-12-03. Stronger than a
+% --- search record; still re-check DOIs resolve before submission.
+
+@article{notin2023proteingym,
+  author  = {Notin, Pascal and Kollasch, Aaron and Ritter, Daniel and van Niekerk, Lood and
+             Paul, Steffanie and Spinner, Hansen and Rollins, Nathan and Shaw, Ada and
+             Orenbuch, Ruben and Weitzman, Ruth and others},
+  title   = {{ProteinGym}: Large-Scale Benchmarks for Protein Fitness Prediction and Design},
+  journal = {Advances in Neural Information Processing Systems},
+  volume  = {36},
+  pages   = {64331--64379},
+  year    = {2023},
+  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 25. The assay benchmark whose
+             composition is this paper's second finding: of the 68 assays with at least 5,000
+             variants, 48 contain single mutants only. TODO: pin the exact release used and
+             re-verify the 68/48/10/10 split against that release rather than against this
+             project's cached copy. Sections: Experimental Setup, Results.}
+}
+
+@article{wu2016adaptation,
+  author  = {Wu, Nicholas C. and Dai, Lei and Olson, C. Anders and Lloyd-Smith, James O. and
+             Sun, Ren},
+  title   = {Adaptation in protein fitness landscapes is facilitated by indirect paths},
+  journal = {eLife},
+  volume  = {5},
+  pages   = {e16965},
+  year    = {2016},
+  doi     = {10.7554/eLife.16965},
+  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 38. The four-site GB1 landscape
+             (ProteinGym id SPG1_STRSG_Wu_2016) used throughout the re-pricing tables, and the
+             single dataset Li et al. note that most MLDE and ftMLDE work was benchmarked
+             against. NOTE: GB1 sits inside this project's leakage firewall, appearing as both
+             training data and benchmark; the two-instance rule must be described.
+             This also resolves the separate "Olson et al. GB1" stub: Olson is a co-author
+             here, and the 55-position landscape referenced in crossover_real.md needs its own
+             check against Olson's own paper rather than this one.
+             Sections: Experimental Setup, Results.}
+}
+
+@article{johnston2024combinatorially,
+  author  = {Johnston, Kadina E. and Almhjell, Patrick J. and Watkins-Dulaney, Ella J. and
+             Liu, Grace and Porter, Nicholas J. and Yang, Jason and Arnold, Frances H.},
+  title   = {A combinatorially complete epistatic fitness landscape in an enzyme active site},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {121},
+  pages   = {e2400439121},
+  year    = {2024},
+  doi     = {10.1073/pnas.2400439121},
+  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 45. The TrpB landscapes, including
+             the four-site TrpB4 used throughout this project's re-pricing tables and the
+             source of the withdrawn prior-beats-measurement reading. Li et al. draw ten of
+             their sixteen landscapes from this work. Sections: Experimental Setup, Results.}
+}
+
+@article{lite2020uncovering,
+  author  = {Lite, Tamara-Lee V. and Grant, Robert A. and Nocedal, Isabel and
+             Littlehale, Megan L. and Guo, Monica S. and Laub, Michael T.},
+  title   = {Uncovering the basis of protein-protein interaction specificity with a
+             combinatorially complete library},
+  journal = {eLife},
+  volume  = {9},
+  pages   = {e60924},
+  year    = {2020},
+  doi     = {10.7554/eLife.60924},
+  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 41. The ParD-ParE landscapes.
+             ParD3 appears in this project as a three-site landscape. Cite only if ParD3
+             figures reach the final paper. Section: Experimental Setup.}
+}
+
+@article{papkou2023rugged,
+  author  = {Papkou, Andrei and Garcia-Pastor, Lucia and Escudero, Jos{\'e} Antonio and
+             Wagner, Andreas},
+  title   = {A rugged yet easily navigable fitness landscape},
+  journal = {Science},
+  volume  = {382},
+  pages   = {eadh3860},
+  year    = {2023},
+  doi     = {10.1126/science.adh3860},
+  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 42. The DHFR landscape.
+             CRITICAL CAVEAT, already on this project's record: DHFR's nine sites are
+             NUCLEOTIDES, not residues. DATA_REGISTER.md says never to quote its nucleotide
+             figures as protein figures, 13.5% of its variants carry a stop codon, and the
+             translated protein landscape is a registered negative control. Cite only with
+             that caveat attached. Section: Experimental Setup.}
+}
+
 % =====================================================================
 % STUBS -- required by this paper, NOT yet verified. Do not cite until
 % the metadata is checked against the original publication.
 % =====================================================================
 
-@misc{TODO_visani_critique,
-  title = {TODO: Visani et al., critique of MLDE evaluation},
-  note  = {TODO. The existing critique this paper's re-pricing extends. Needed to state
-           precisely what was already known versus what is new here, which is the difference
-           between a contribution and a restatement. Sections: Introduction, Related Work.}
+@article{visani2026additive,
+  author  = {Visani, Gian Marco and Verma, Aayush and DeWitt, William S.},
+  title   = {Additive baselines furnish no evidence for epistasis learning by {MULTI-evolve}},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.04.23.719915},
+  note    = {VERIFIED 2026-12-03 -- full text downloaded and read, posted 24 Apr 2026,
+             CC-BY 4.0. UW Allen School, UW Genome Sciences, Fred Hutch.
+             **THIS PROJECT HAS BEEN MIS-DESCRIBING IT.** RESEARCH_PLAN.md and claim.md call it
+             a "critique of MLDE evaluation" that this paper's re-pricing extends. It is not.
+             It is a reanalysis of ONE Science paper's epistasis claim using an additive null:
+             MULTI-evolve's multimutant predictions are "almost perfectly correlated with an
+             additive model''s" across all three applications (APEX, dCasRx, HuABC2), its
+             networks do not beat an additive model on held-out predictions, and "do not even
+             represent epistasis", so multimutant engineering "reduces to combining beneficial
+             mutations with the largest additive effects -- a standard protein engineering
+             strategy for over four decades."
+             It is therefore NOT prior art on read accounting, and it is strong support for
+             two other things: this project''s standing rule that every epistasis claim
+             reports the additive null (RESEARCH_PLAN.md Step 0.5 cites it correctly for
+             exactly this), and the metric-inversion result, which explains WHY the field''s
+             usual ranking metric hides the additive-versus-pairwise distinction that Visani
+             et al. expose by hand.
+             Note it remains a preprint with no peer-reviewed rebuttal found as of 2026-12-03,
+             and that a 2026 review cites it under "Contradictory Results".
+             Sections: Introduction, Related Work, Discussion.}
 }
 
-@misc{TODO_proteingym,
-  title = {TODO: ProteinGym},
-  note  = {TODO. The benchmark whose composition is this paper's second finding: 48 of the 68
-           assays with at least 5,000 variants contain single mutants only. Cite the version
-           and release used, and verify the assay counts against that exact release.
-           Sections: Experimental Setup, Results.}
+
+@inproceedings{groth2024kermut,
+  author    = {Groth, Peter M{\o}rch and Kerrn, Mads Herbert and Olsen, Lars and
+               Salomon, Jesper and Boomsma, Wouter},
+  title     = {Kermut: Composite kernel regression for protein variant effects},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  year      = {2024},
+  eprint    = {2407.00002},
+  note      = {VERIFIED 2026-12-03 as to authors, title, venue (NeurIPS 2024, poster 93963)
+               and arXiv id; bioRxiv preprint 10.1101/2024.05.28.596219 from May 2024.
+               TODO: page numbers from the proceedings, and confirm which arXiv version
+               (v2 or v3) the cited numbers come from.
+               A Gaussian process with a composite kernel, using an inverse-folding model for
+               structure-conditioned amino acid distributions and a squared-exponential
+               sequence kernel, evaluated on ProteinGym with a calibration analysis.
+               Why it matters here: this project reproduced it independently at **+0.631**
+               against its published **+0.614**, which is worth reporting as a reproduction
+               check. State the deviation already on record -- ProteinMPNN run with
+               `--unconditional_probs_only` where Kermut averages ten decodes, recorded at the
+               top of scripts/structure_kernel.py -- and check whether the final paper
+               actually depends on the structure kernel at all before carrying that caveat.
+               Sections: Related Work, Experimental Setup.}
 }
 
-@misc{TODO_kermut,
-  title = {TODO: Kermut},
-  note  = {TODO. A published baseline this project reproduced independently at +0.631 against
-           its published +0.614, which is worth stating as a reproduction check. Note the
-           deviation already on record: ProteinMPNN run with --unconditional_probs_only where
-           Kermut averages ten decodes. Sections: Related Work, Experimental Setup.}
+@inproceedings{notin2023proteinnpt,
+  author    = {Notin, Pascal and Weitzman, Ruben and Marks, Debora S. and Gal, Yarin},
+  title     = {{ProteinNPT}: Improving Protein Property Prediction and Design with
+               Non-Parametric Transformers},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  year      = {2023},
+  note      = {VERIFIED 2026-12-03 as to authors, title, venue and year (NeurIPS 2023 main
+               track, hash 6a4d5d85f7a52f062d23d98d544a5578); bioRxiv preprint
+               10.1101/2023.12.06.570473. TODO: proceedings page numbers.
+               Part of the published band (0.56) that grounded this project''s H1 threshold,
+               alongside MULTI-evolve 0.61, Kermut 0.62 and Cerebra 0.65.
+               Cite only if the final paper actually reports that band; this paper''s
+               contribution no longer rests on it. Section: Related Work.}
 }
 
-@misc{TODO_proteinnpt,
-  title = {TODO: ProteinNPT},
-  note  = {TODO. Part of the published band (0.56) that grounded this project's threshold.
-           Section: Related Work.}
+
+@article{pokusaeva2019experimental,
+  author  = {Pokusaeva, Victoria O. and Usmanova, Dinara R. and Putintseva, Ekaterina V. and
+             Espinar, Lorena and Sarkisyan, Karen S. and Mishin, Alexander S. and
+             Bolotin, Natalya S. and Ivankov, Dmitry N. and Bozhanova, Nina G. and
+             Baranov, Mikhail S. and Soylemez, Onuralp and Bogatyreva, Natalya S. and
+             Vlasov, Peter K. and Egorov, Evgeny S. and Logacheva, Maria D. and
+             Kondrashov, Alexey S. and Chudakov, Dmitry M. and Putintseva, Ekaterina V. and
+             Garcia-Pichel, Ferran and Kondrashov, Fyodor A.},
+  title   = {An experimental assay of the interactions of amino acids from orthologous
+             sequences shaping a complex fitness landscape},
+  journal = {PLoS Genetics},
+  volume  = {15},
+  number  = {4},
+  pages   = {e1008079},
+  year    = {2019},
+  note    = {VERIFIED 2026-12-03 as to title, journal, volume, issue, article number and year
+             (PMC6476524). **AUTHOR LIST IS NOT VERIFIED and is very likely wrong above --
+             it must be copied from the article itself before submission, not from here.**
+             The HIS3 landscape: the gene split into 12 segments of 10,000 to 100,000
+             genotypes each, over 4 million genotypes total, 686 extant amino acid states
+             from His3 orthologues across 21 yeast species. ProteinGym id
+             HIS7_YEAST_Pokusaeva_2019; 496,137 variants over 171 positions at mutation
+             orders 1 to 28 in this project''s processed copy.
+             It supplies the single multi-mutant loss that locates the crossover at
+             pool/budget 3.3, and it is the one landscape in this paper that is large and
+             sparse rather than a small combinatorial library, which is the whole basis of
+             this paper''s extension beyond Li et al.
+             Directly relevant to the other paper too: the assay reports sign epistasis at
+             67% of sites and RECIPROCAL sign epistasis at 46%.
+             Sections: Experimental Setup, Results.}
 }
 
-@misc{TODO_gb1_wu2016,
-  title = {TODO: GB1 combinatorial landscape (Wu et al., 2016)},
-  note  = {TODO. The four-site GB1 landscape used throughout the re-pricing tables; the
-           ProteinGym identifier is SPG1_STRSG_Wu_2016. Verify authors, venue and year
-           against the original. Also note GB1 sits inside this project's leakage firewall as
-           both training data and benchmark. Section: Experimental Setup.}
-}
 
-@misc{TODO_his3_pokusaeva2019,
-  title = {TODO: HIS3 landscape (Pokusaeva et al., 2019)},
-  note  = {TODO. 496,137 measured variants over 171 positions at mutation orders 1-28; the
-           ProteinGym identifier is HIS7_YEAST_Pokusaeva_2019. It supplies the single
-           multi-mutant loss that locates the crossover at pool/budget 3.3. Verify against the
-           original. Section: Experimental Setup, Results.}
-}
-
-@misc{TODO_trpb4,
-  title = {TODO: TrpB four-site landscape},
-  note  = {TODO. Used throughout the re-pricing tables and the source of the withdrawn
-           prior-beats-measurement reading. Verify the originating publication.
-           Section: Experimental Setup.}
-}
-
-@misc{TODO_olson_gb1,
-  title = {TODO: Olson et al. GB1 landscape},
-  note  = {TODO. Referenced in results/crossover_real.md for library composition: mostly
-           singles and doubles over 55 positions, global rho near +0.90 at every pool size,
-           and the contrast against HIS3 that carries the composition argument.
-           Section: Results.}
+@article{olson2014comprehensive,
+  author  = {Olson, C. Anders and Wu, Nicholas C. and Sun, Ren},
+  title   = {A comprehensive biophysical description of pairwise epistasis throughout an
+             entire protein domain},
+  journal = {Current Biology},
+  volume  = {24},
+  number  = {22},
+  pages   = {2643--2651},
+  year    = {2014},
+  doi     = {10.1016/j.cub.2014.09.072},
+  pmid    = {25455030},
+  note    = {VERIFIED 2026-12-03 (PMC4254498, PubMed 25455030).
+             **The attribution flagged as suspect on 2026-12-03 is CORRECT after all, and the
+             two GB1 datasets are genuinely different papers.** This is the 55-position GB1
+             landscape, ProteinGym id SPG1_STRSG_Olson_2014: all 1,045 single mutants and
+             close to all 536,000 double mutants of GB1 binding IgG-Fc, which matches the
+             project''s processed copy at L = 55, order_max = 2, order_mean = 1.998.
+             wu2016adaptation is the separate FOUR-site landscape (SPG1_STRSG_Wu_2016), and
+             Olson is a co-author on both, which is what made the attribution look wrong.
+             In this paper it carries the library-composition argument: at an identical pool
+             of 80,000 and budget of 1,536, Olson''s model reaches 0.673 where HIS3 reaches
+             0.017, a 40x gap at matched pool and budget, because Olson''s library is mostly
+             singles and doubles while HIS3 spans mutation orders 1 to 28.
+             Sections: Experimental Setup, Results.}
 }

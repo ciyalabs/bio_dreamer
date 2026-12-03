@@ -354,3 +354,4 @@ data/processed/h1_seeds/.committed_*
 # regenerable with scripts/phase3_lambda_rollout.sh from the encode caches.
 results/phase3_lambda_eval/ck__sig*/
 !results/phase3_lambda_eval/*.log
+paper/mlbio2027/pdfs/
