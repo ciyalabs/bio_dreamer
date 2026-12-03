@@ -1,4 +1,8 @@
-# MLCB 2027 Paper Preparation Plan
+# Paper Preparation Plan — the equal-read benchmark paper
+
+*(Filed as the MLCB 2027 plan. MLCB 2027 does not exist: MLCB and MLSB merged into MLBio,
+and §3 now carries three dated venue options rather than one. The filename is kept so
+links to it keep working.)*
 
 ## 0. Which paper this is
 
@@ -84,7 +88,7 @@ paper:
 |---|---|---|---|---|
 | | | | | |
 
-## 3. Record MLCB 2027 submission requirements
+## 3. Venue and submission requirements
 
 ### Verified 2026-12-03 — two findings that change the venue plan
 
@@ -114,8 +118,103 @@ not spend the MLCB PMLR option". That reasoning does not hold. It is only safe b
 Paper 1 and Paper 2 are *different papers*; routing any single paper through a workshop
 first would cost it the archival track.
 
-- [ ] **Do not submit Paper 1 anywhere before MLBio** if the PMLR section is the goal.
-      Preprints are explicitly allowed and do not carry this penalty.
+- [ ] **Do not have Paper 1 under peer review elsewhere while MLBio reviews it**, if the PMLR
+      section is the goal. **Preprints are explicitly allowed** and carry no penalty at any
+      of the venues below, so going public does not require waiting for anything.
+
+### Venue alternatives, so the MLBio timeline is a choice and not a constraint
+
+Every venue below treats a preprint on arXiv or bioRxiv as **not** prior publication, and
+every one of them forbids *simultaneous* peer review elsewhere. So these are sequential
+options, not exclusive ones, and a preprint is compatible with all of them.
+
+| venue | deadline | length | where it lands | verified |
+|---|---|---|---|---|
+| **ISMB/ECCB 2027 Proceedings** | **14 Jan 2027, 11.59pm AoE. "No extension will be granted"** | 9 pp **inclusive of figures and references** | **_Bioinformatics_** (OUP), open access CC-BY, indexed by PMC, Medline and Web of Science. A journal article, not a workshop proceeding | `iscb.org/ismbeccb2027` 2026-12-03 |
+| **TMLR** | **None — rolling, year-round** | flexible; over 12 pp gets a longer review clock | Archival, continuous publication on acceptance, ~9 weeks to decision | `jmlr.org/tmlr` 2026-12-03 |
+| **MLBio 2027** (merged MLCB + MLSB) | **Unknown — not published.** MLCB's last cycle was July submissions, November meeting | 8 pp excluding references | PMLR section, opt-in | `mlsb.io`, `mlcb.org/submit` 2026-12-03 |
+
+**ISMB/ECCB is the strongest fit and the one that does not wait.** Its
+*Macromolecular Sequence, Structure, and Function* area explicitly "includes protein
+design", and its COSI list includes MLCSB. Publication in *Bioinformatics* is a better
+outcome for this paper's audience than a PMLR workshop section. Specific requirements that
+affect the writing, all from the 2027 call:
+
+- [ ] **Structured abstract, max 250 words**, in exactly five subsections: Motivation,
+      Results, Availability and Implementation, Contact, Supplementary Information.
+- [ ] **A public code repository link is mandatory**, in the "Availability and
+      Implementation" subsection, and the repo must be complete and documented enough for
+      reviewers **at the submission deadline**. "Lack of code or reproducibility will be
+      grounds for rejection." `RELEASE.md` is the head start; the repository still has to be
+      made public and clean.
+- [ ] **OUP _Bioinformatics_ template only**; font or spacing changes are grounds for
+      automatic rejection. Overleaf template linked from the call.
+- [ ] Alt text is required for every image.
+- [ ] References alphabetical by surname, supplied as a `.bib` file, Oxford SCIMED style.
+- [ ] Not double-blind, so no anonymization work.
+- [ ] CRediT contributor roles required at submission.
+- [ ] **Publication fee $1,052 USD**, due 6 May 2027, with a waiver route at
+      `waiver@iscb.org` (name, institute address, 50-word justification).
+- [ ] Highly ranked rejects may be offered transfer to *Bioinformatics Advances* with the
+      reviews carried over. Authors may opt out at submission.
+
+**The honest constraint on the 14 January route.** That is about six weeks from 2026-12-03.
+The results are all in hand, which is most of the work, but the paper is not started, §2's
+citation library is empty, the repository is not public, and three defects from §5 need
+fixing first, one of which means regenerating committed result documents. Feasible, and
+demanding. **TMLR is the no-deadline fallback if it slips**, and MLBio then becomes a
+presentation venue rather than the archival target.
+
+### The preprint, which is the thing that does not require waiting for anyone
+
+Every venue above treats a recognized preprint as **not** prior publication. ISMB/ECCB's
+call names arXiv, bioRxiv and PeerJ explicitly; TMLR's policy accepts overlap with
+preprint servers because they are declared non-archival; MLCB allows "parallel submission to
+the preprint servers". So the preprint is the move that establishes priority immediately,
+costs nothing anywhere, and makes the choice of archival venue a separate and later
+decision.
+
+**Where to post.** This paper has two audiences and should reach both.
+
+| server | why | category |
+|---|---|---|
+| **bioRxiv** — primary | The protein-engineering and MLDE audience reads it, and it is the server ISMB names first for this field | Bioinformatics |
+| **arXiv** — cross-post | The ML methods audience, and the natural home for a benchmarking argument | `q-bio.QM` primary, cross-list `cs.LG` |
+
+- [ ] Post to **bioRxiv first**, then arXiv. They are separate submissions; posting to both is
+      permitted and common.
+- [ ] **Check arXiv endorsement before relying on it.** A first-time submitter to `q-bio`
+      may need an endorsement from an established author in that archive, which takes time
+      to arrange. Find this out early rather than on the day.
+
+**Which licence.** Choose **CC-BY**. ISMB/ECCB proceedings publish open access under CC-BY,
+so matching it on the preprint avoids a licence conflict at acceptance. Avoid CC-BY-NC and
+the "no reuse except as permitted" option, which can complicate a later CC-BY journal
+version.
+
+**When to post, and why the order matters here more than usual.** A preprint is permanent
+and publicly versioned. A v2 that corrects a number is visible forever next to the v1 that
+got it wrong.
+
+- [ ] **Complete the §5 verification table before posting, not after.** This project has
+      already produced two figures that existed in a committed document and in no result
+      file, and an averaged read count printed beside per-budget columns in the tables that
+      carry the paper's central argument. All three were found by checking values against
+      backing files. Posting before that pass is finished converts a private error into a
+      permanent public one.
+- [ ] Post at or shortly before archival submission, not months earlier.
+- [ ] Record the preprint DOI in the paper-tracking log and cite it consistently.
+
+**Mechanics, once the draft is final.**
+
+- [ ] bioRxiv: the submitting author must be an author; upload PDF plus metadata, pick the
+      category and licence, expect roughly 48 hours of screening before it appears.
+- [ ] arXiv: prepare a LaTeX source submission rather than a bare PDF where possible, since
+      arXiv prefers source.
+- [ ] Both assign a DOI or identifier. Use it everywhere the work is referenced from then on,
+      including in the repository README.
+- [ ] State in the preprint that the code is at the public repository, matching whatever the
+      archival submission will claim.
 
 ### Format rules from the 2026 MLCB edition, to re-verify against the MLBio call
 
