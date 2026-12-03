@@ -538,11 +538,28 @@ same way at 129 of 144. Spearman of absolute precision@100, over all cells:
 | the model's p@100 | −0.095 | **−0.606** |
 | random screening's p@100 | −0.031 | **−0.877** |
 
-What governs it is the **ratio of candidate-pool size to measurement budget**, which
+~~What governs it is the **ratio of candidate-pool size to measurement budget**, which
 degrades both methods and degrades screening nearly twice as fast; the **mutation-order
 composition of the library**, which sets the ceiling the model can reach at all; and the
 **model class**, which matters everywhere except at HIS3's full library, where nothing
-matters. There, every method sits on the floor: across additive one-hot, rank-32
+matters.~~
+
+**Corrected 2026-12-03. The second of those three is withdrawn and the first is re-scoped.**
+Pool-to-budget degrades **both** methods, correlating −0.606 with the model's precision@100 and
+−0.877 with screening's, so it governs how hard a cell is and **not** the advantage — the
+multi-mutant losses span ratios from 3.26 to 833. Mutation-order composition is refuted by the
+data in `results/crossover_real.md`: the model wins **46 of 49** cells at maximum order ≥ 10
+across 8 assays, `CAPSD` shares HIS3's maximum order of 28 and wins, `Q8WTC7` reaches order 43
+and wins, and `PHOT` has a *higher mean order* than HIS3 and scores 0.530 against HIS3's 0.113
+at a matched pool and budget. Library size does not separate them either. **Every explanation
+this project has offered for the HIS3 exception is eliminated**, variable-region size included.
+
+What survives is the **model class** — an exact pairwise kernel more than doubles the additive
+one-hot ceiling — and the observation that **HIS3 is a single unexplained outlier**, on which
+the model's precision runs 0.003 to 0.295 across all twelve of its cells while screening
+performs normally. The one hypothesis still standing, that the failure is tail-specific rather
+than structural, is registered in `PREREGISTRATION.md` Amendment 2026-12-03 and tested in
+`results/his3_diagnostic.md`. There, every method sits on the floor: across additive one-hot, rank-32
 factorised and the exact pairwise kernel, at budgets from 96 to 6,144, precision@100 spans
 0.000 to 0.016 — nought to one-and-a-half variants out of a hundred. The two independent
 runs of the pairwise kernel there disagree by 0.005 (half a variant), which is the scale of
