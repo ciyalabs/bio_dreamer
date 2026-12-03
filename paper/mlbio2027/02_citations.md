@@ -1,4 +1,8 @@
-# §2 Citation library — all 16 entries verified
+# §2 Citation library — 36 entries, all verified
+
+**Updated 2026-12-03:** the original 16 entries are below under *The benchmark and
+landscape block*; the 20-entry world-model block added for the combined paper is at the
+end, with how each one was resolved.
 
 The `.bib` is `paper/mlbio2027/refs.bib`. PDFs are in `paper/mlbio2027/pdfs/` (gitignored).
 
@@ -41,11 +45,72 @@ records or the reference list of `li2025evaluation`, a peer-reviewed Cell System
 
 ## What remains
 
-- [ ] **Copy Pokusaeva et al.'s author list from the article.** The one in the `.bib` is a
-      guess and is flagged as such; it must not ship.
-- [ ] Fill proceedings page numbers for the three NeurIPS entries.
-- [ ] Re-check whether `structevo2026` and `cerebra2026epistasis` have reached peer review.
+- [x] ~~Copy Pokusaeva et al.'s author list from the article.~~ **DONE 2026-12-03, and the one
+      that was there was a fabrication**: 20 names against the real 14, Putintseva duplicated,
+      eight invented. Replaced from the Crossref record for 10.1371/journal.pgen.1008079.
+- [x] ~~Fill proceedings page numbers for the three NeurIPS entries.~~ **DONE** — there were
+      two, not three. ProteinNPT 33529–33563, Kermut 29514–29565, from OpenAlex, which
+      independently reproduces ProteinGym's already-verified 64331–64379.
+- [x] ~~Re-check whether `structevo2026` and `cerebra2026epistasis` have reached peer review.~~
+      **DONE: both are still preprints**, and both entries were broken. `cerebra2026epistasis`
+      had a DOI whose suffix was right and prefix was wrong (404 at doi.org and Crossref; the
+      real one is 10.64898/2026.09.24.753701) and no authors. `structevo2026` had the
+      placeholder title "StructEvo" and no authors. Both repaired and now cited.
+- [x] ~~Decide whether `notin2023proteinnpt`, `groth2024kermut`, `lite2020uncovering` and
+      `papkou2023rugged` are still needed.~~ **DONE.** The first two are cited. ParD3 and DHFR
+      are **not** cited — neither landscape appears in the draft — and stay in the file,
+      uncited, with the decision in their `annote`.
 - [ ] Read `li2025evaluation`'s **Supplement** before any claim about model class or
-      representation, since their ridge-regression and ESM-2 arms live there.
-- [ ] Decide whether `notin2023proteinnpt`, `groth2024kermut`, `lite2020uncovering` and
-      `papkou2023rugged` are still needed, now that the contribution has narrowed.
+      representation, since their ridge-regression and ESM-2 arms live there. Still open.
+- [ ] `lamb2023acstate` needs its TMLR volume or article identifier; OpenAlex does not carry it.
+- [ ] Verify every citation against the original publication before submission. The world-model
+      block is verified against authoritative *indexes*; the PDFs are downloaded and awaiting
+      the author's read.
+
+## The defect this pass found in the bibliography itself
+
+**Internal notes were being typeset into the reference list.** They lived in BibTeX `note`
+fields, which `plainnat` and most styles print. Thirteen entries would have shipped with
+"VERIFIED 2026-12-03", unresolved TODOs, and — on the Pokusaeva entry — the sentence stating
+that its own author list was probably wrong, all inside the published bibliography. Found by
+reading the generated `.bbl` rather than the `.bib`.
+
+Every internal note is now in `annote`, which no standard style prints. A short, honest
+`note = {Preprint, not peer reviewed.}` is kept on the five genuine preprints, where a reader
+should see it. **The lesson: check the generated `.bbl`, not the `.bib`.**
+
+## The world-model and model-based-RL block — 20 entries, added 2026-12-03
+
+PDFs are in `paper/mlbio2027/pdfs/worldmodel/` (22 files, including the two concurrent-work
+preprints). **Resolution method, so it can be audited:** each paper was found by *title* against
+the arXiv API, so its author list and title are the API's rather than anyone's recollection.
+Venue, volume, pages and year came from the official PMLR BibTeX where the paper is in PMLR, the
+OpenAlex record otherwise, and the arXiv `journal_ref` where populated. Where sources disagreed
+the `annote` records which was taken.
+
+**The point of this block is that each citation licenses a specific line of code, not a general
+idea:**
+
+| Code | Citation | Relationship |
+|---|---|---|
+| `wm_anticollapse.py:varcov` | `bardes2022vicreg` | **Exact.** VICReg's variance hinge at std 1 plus its off-diagonal covariance term, divided by the dimension. The invariance term is unused because `dyn`'s prediction loss plays that role |
+| `wm_anticollapse.py` arm `ema` | `grill2020byol` | **Exact.** EMA target encoder, 0.996 |
+| `Zb = Zb.detach()` in `wm_thesis.py:fit` | `chen2021simsiam`, `assran2023ijepa` | The stop-gradient target, and the no-decoder predictive architecture |
+| `wm_anticollapse.py:effective_rank` | `garrido2023rankme` | **Exact.** exp(entropy of the normalised singular-value spectrum). Origin is Roy & Vetterli 2007, which could not be resolved and is therefore not cited |
+| `wm_thesis.py:sigreg` | `knop2018cramerwold`, `balestriero2025lejepa` | The Cramer-Wold distance, via SIGReg. **Ours matches only two moments, not the characteristic-function test** — said so in §3 and Limitations |
+| `m.inv` cross-entropy on (pos, res) | `agrawal2016poke`, `pathak2017curiosity`, `brandfonbrener2023inverse` | One-step inverse dynamics. The third is **the positive claim §5.3 contradicts** |
+| the untested variant | `lamb2023acstate` | Multi-step inverse models recover control-endogenous state; ours is one-step → Limitations |
+| §5.5's cost accounting | `hafner2020dreamer`, `chua2018pets`, `schrittwieser2020muzero`, `janner2019mbpo` | Imagination, sample efficiency, value equivalence, and when short rollouts pay |
+
+### Two sources deliberately NOT cited
+
+Neither could be resolved against Crossref or OpenAlex on 2026-12-03, so under this file's rule
+they are absent rather than written from memory:
+
+1. **LeCun, *A Path Towards Autonomous Machine Intelligence* (OpenReview 2022)** — the origin of
+   "JEPA". Not indexed; the OpenReview PDF endpoint returned HTML. `assran2023ijepa` and
+   `balestriero2025lejepa` carry the JEPA citation instead.
+2. **Roy and Vetterli, *The effective rank* (EUSIPCO 2007)** — the origin of the effective-rank
+   definition. `garrido2023rankme` carries it instead.
+
+If either is wanted in the final paper, resolve it against the publisher first.

@@ -22,7 +22,7 @@
   year    = {2026},
   month   = feb,
   doi     = {10.1126/science.aea1820},
-  note    = {VERIFIED 2026-12-01 (issue of 19 Feb 2026, DOI confirmed).
+  annote  = {VERIFIED 2026-12-01 (issue of 19 Feb 2026, DOI confirmed).
              TODO before submission: complete author given names, exact title, volume,
              pages. Relevance: lab-in-the-loop method that MEASURES pairwise combinations
              physically and extrapolates 5-7-mutation combinations from measured epistasis,
@@ -33,13 +33,21 @@
 }
 
 @article{cerebra2026epistasis,
+  author  = {Wang, Weizhe and Yu, Zimu and Yang, Endi and Shi, Ziyu and Yu, Shize and
+             Hu, Jian and Xu, Yunxin and Gong, Haipeng},
   title   = {From single-sequence structure prediction to protein fitness landscape through a
              composable, epistasis-aware mutation atlas},
   journal = {bioRxiv},
   year    = {2026},
-  doi     = {10.1101/2026.09.24.753701},
-  note    = {VERIFIED 2026-12-01 against the preprint's own Results text, not from memory.
-             TODO: authors, and whether it has since reached a peer-reviewed venue.
+  doi     = {10.64898/2026.09.24.753701},
+  note    = {Preprint, not peer reviewed.},
+  annote  = {DOI CORRECTED AND AUTHORS ADDED 2026-12-03. The DOI previously here,
+             10.1101/2026.09.24.753701, does not resolve: doi.org returns 404 and Crossref
+             returns 404 for it. A Crossref title search finds the paper under
+             10.64898/2026.09.24.753701, publisher openRxiv, posted 2026-09-24, and the
+             eight-author list below is from that record. The suffix was right and the
+             prefix was wrong, which is exactly the failure a DOI check catches and a title
+             check does not. Still a preprint as of 2026-12-03.
              Relevance, two directions. (1) It confirms this project's pre-registered band
              (0.65 itself, 0.62 Kermut, 0.61 MULTI-evolve, 0.56 ProteinNPT on a Low-N
              1M/2M to 3M+ benchmark), so a threshold grounded in it is traceable to primary
@@ -49,15 +57,25 @@
 }
 
 @misc{structevo2026,
-  title        = {StructEvo},
-  year         = {2026},
-  eprint       = {2609.39048},
-  archivePrefix= {arXiv},
-  note    = {VERIFIED 2026-12-01 as a preprint with NO peer-reviewed venue found at that
-             date. TODO: re-check whether it has been published; authors; exact title.
-             Relevance: structure-aware RL for directed evolution, evaluated on GB1, PhoQ,
-             GFP and AAV. Benchmark overlap with this paper is substantial and it should be
-             cited as concurrent work. Section: Related Work.}
+  author        = {Nie, Zikun and Zhao, Suyuan and Luo, Yizhen and Fan, Siqi and Nie, Zaiqing},
+  title         = {Structure-aware Reinforcement Learning for Protein Directed Evolution},
+  year          = {2026},
+  eprint        = {2609.39048},
+  archiveprefix = {arXiv},
+  primaryclass  = {q-bio.BM},
+  note          = {Preprint, not peer reviewed.},
+  annote        = {AUTHORS AND TITLE FIXED 2026-12-03. This entry previously had the
+             placeholder title ``StructEvo'' and no author list, which would have printed a
+             bare title in the reference list. Both were taken from the arXiv abs page
+             metadata for 2609.39048 (citation_title and citation_author), dated 2026/09/30,
+             announced 2026/11/05. Note the arXiv API id_list query for this identifier
+             returns an empty feed while the abs page resolves; the abs page metadata was
+             used. Still a preprint with no peer-reviewed venue as of 2026-12-03.
+             Relevance: structure-aware RL for directed evolution, a delta-structure fusion
+             encoder approximating mutant structure by feature differences. This is the
+             closest concurrent work to this paper's subject -- reinforcement learning over
+             a learned protein representation -- and is cited in Related Work for that.
+             Benchmark overlap is substantial. PDF in pdfs/worldmodel.}
 }
 
 @article{li2025evaluation,
@@ -68,7 +86,7 @@
   journal = {Cell Systems},
   year    = {2025},
   doi     = {10.1016/j.cels.2025.101387},
-  note    = {VERIFIED 2026-12-03 -- full text read from the open NSF PAR copy
+  annote  = {VERIFIED 2026-12-03 -- full text read from the open NSF PAR copy
              (par.nsf.gov/servlets/purl/10635592), saved under paper/mlbio2027/pdfs/.
              Caltech, Arnold lab, Yue co-corresponding. TODO: volume, issue, pages.
              **THE FOUNDATION OF THIS PAPER, AND IT MUST BE CITED IN THE INTRODUCTION.**
@@ -95,7 +113,8 @@
   journal = {bioRxiv},
   year    = {2026},
   doi     = {10.64898/2026.11.24.769005},
-  note    = {VERIFIED 2026-12-03 -- full text read, posted 25 Nov 2026, CC-BY-NC-ND.
+  note    = {Preprint, not peer reviewed.},
+  annote  = {VERIFIED 2026-12-03 -- full text read, posted 25 Nov 2026, CC-BY-NC-ND.
              Leipzig University. Concurrent work, one week old at the time of reading.
              MLDEx: 557,143 simulated campaigns over 16 landscapes, 28 representations, 8
              regressors, 3 acquisition rules, 4 initial-set sizes, 4 batch sizes, all at
@@ -124,7 +143,7 @@
   year    = {2021},
   doi     = {10.1016/j.cels.2021.07.008},
   pmid    = {34416172},
-  note    = {VERIFIED 2026-12-03 -- metadata from the Cell Systems record; the bioRxiv
+  annote  = {VERIFIED 2026-12-03 -- metadata from the Cell Systems record; the bioRxiv
              preprint "Machine Learning-Assisted Directed Evolution Navigates a Combinatorial
              Epistatic Fitness Landscape with Minimal Screening Burden"
              (10.1101/2020.12.04.408955) is saved under paper/mlbio2027/pdfs/ and covers the
@@ -151,7 +170,7 @@
   volume  = {36},
   pages   = {64331--64379},
   year    = {2023},
-  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 25. The assay benchmark whose
+  annote  = {VERIFIED 2026-12-03 from li2025evaluation ref 25. The assay benchmark whose
              composition is this paper's second finding: of the 68 assays with at least 5,000
              variants, 48 contain single mutants only. TODO: pin the exact release used and
              re-verify the 68/48/10/10 split against that release rather than against this
@@ -167,7 +186,7 @@
   pages   = {e16965},
   year    = {2016},
   doi     = {10.7554/eLife.16965},
-  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 38. The four-site GB1 landscape
+  annote  = {VERIFIED 2026-12-03 from li2025evaluation ref 38. The four-site GB1 landscape
              (ProteinGym id SPG1_STRSG_Wu_2016) used throughout the re-pricing tables, and the
              single dataset Li et al. note that most MLDE and ftMLDE work was benchmarked
              against. NOTE: GB1 sits inside this project's leakage firewall, appearing as both
@@ -187,7 +206,7 @@
   pages   = {e2400439121},
   year    = {2024},
   doi     = {10.1073/pnas.2400439121},
-  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 45. The TrpB landscapes, including
+  annote  = {VERIFIED 2026-12-03 from li2025evaluation ref 45. The TrpB landscapes, including
              the four-site TrpB4 used throughout this project's re-pricing tables and the
              source of the withdrawn prior-beats-measurement reading. Li et al. draw ten of
              their sixteen landscapes from this work. Sections: Experimental Setup, Results.}
@@ -203,7 +222,8 @@
   pages   = {e60924},
   year    = {2020},
   doi     = {10.7554/eLife.60924},
-  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 41. The ParD-ParE landscapes.
+  annote  = {DECISION 2026-12-03: NOT CITED in the combined paper. ParD3 does not appear in any table of the current draft, and an entry cited for a landscape the paper does not use is padding. Kept in this file, uncited, so the verified record survives if a ParD3 result is ever added. BibTeX emits only cited entries, so it costs nothing. 
+             VERIFIED 2026-12-03 from li2025evaluation ref 41. The ParD-ParE landscapes.
              ParD3 appears in this project as a three-site landscape. Cite only if ParD3
              figures reach the final paper. Section: Experimental Setup.}
 }
@@ -217,7 +237,8 @@
   pages   = {eadh3860},
   year    = {2023},
   doi     = {10.1126/science.adh3860},
-  note    = {VERIFIED 2026-12-03 from li2025evaluation ref 42. The DHFR landscape.
+  annote  = {DECISION 2026-12-03: NOT CITED in the combined paper. DHFR does not appear in the current draft, and its nucleotide caveat makes it a liability to cite in passing. Kept in this file, uncited, with the caveat attached, in case the negative control is ever reported. 
+             VERIFIED 2026-12-03 from li2025evaluation ref 42. The DHFR landscape.
              CRITICAL CAVEAT, already on this project's record: DHFR's nine sites are
              NUCLEOTIDES, not residues. DATA_REGISTER.md says never to quote its nucleotide
              figures as protein figures, 13.5% of its variants carry a stop codon, and the
@@ -236,7 +257,8 @@
   journal = {bioRxiv},
   year    = {2026},
   doi     = {10.64898/2026.04.23.719915},
-  note    = {VERIFIED 2026-12-03 -- full text downloaded and read, posted 24 Apr 2026,
+  note    = {Preprint, not peer reviewed.},
+  annote  = {VERIFIED 2026-12-03 -- full text downloaded and read, posted 24 Apr 2026,
              CC-BY 4.0. UW Allen School, UW Genome Sciences, Fred Hutch.
              **THIS PROJECT HAS BEEN MIS-DESCRIBING IT.** RESEARCH_PLAN.md and claim.md call it
              a "critique of MLDE evaluation" that this paper's re-pricing extends. It is not.
@@ -265,11 +287,12 @@
   title     = {Kermut: Composite kernel regression for protein variant effects},
   booktitle = {Advances in Neural Information Processing Systems},
   volume    = {37},
+  pages     = {29514--29565},
   year      = {2024},
   eprint    = {2407.00002},
-  note      = {VERIFIED 2026-12-03 as to authors, title, venue (NeurIPS 2024, poster 93963)
+  annote    = {VERIFIED 2026-12-03 as to authors, title, venue (NeurIPS 2024, poster 93963)
                and arXiv id; bioRxiv preprint 10.1101/2024.05.28.596219 from May 2024.
-               TODO: page numbers from the proceedings, and confirm which arXiv version
+               Pages added 2026-12-03 from the OpenAlex proceedings record. TODO: confirm which arXiv version
                (v2 or v3) the cited numbers come from.
                A Gaussian process with a composite kernel, using an inverse-folding model for
                structure-conditioned amino acid distributions and a squared-exponential
@@ -289,10 +312,12 @@
                Non-Parametric Transformers},
   booktitle = {Advances in Neural Information Processing Systems},
   volume    = {36},
+  pages     = {33529--33563},
   year      = {2023},
-  note      = {VERIFIED 2026-12-03 as to authors, title, venue and year (NeurIPS 2023 main
+  annote    = {VERIFIED 2026-12-03 as to authors, title, venue and year (NeurIPS 2023 main
                track, hash 6a4d5d85f7a52f062d23d98d544a5578); bioRxiv preprint
-               10.1101/2023.12.06.570473. TODO: proceedings page numbers.
+               10.1101/2023.12.06.570473. Pages added 2026-12-03 from the OpenAlex
+               proceedings record.
                Part of the published band (0.56) that grounded this project''s H1 threshold,
                alongside MULTI-evolve 0.61, Kermut 0.62 and Cerebra 0.65.
                Cite only if the final paper actually reports that band; this paper''s
@@ -303,11 +328,9 @@
 @article{pokusaeva2019experimental,
   author  = {Pokusaeva, Victoria O. and Usmanova, Dinara R. and Putintseva, Ekaterina V. and
              Espinar, Lorena and Sarkisyan, Karen S. and Mishin, Alexander S. and
-             Bolotin, Natalya S. and Ivankov, Dmitry N. and Bozhanova, Nina G. and
-             Baranov, Mikhail S. and Soylemez, Onuralp and Bogatyreva, Natalya S. and
-             Vlasov, Peter K. and Egorov, Evgeny S. and Logacheva, Maria D. and
-             Kondrashov, Alexey S. and Chudakov, Dmitry M. and Putintseva, Ekaterina V. and
-             Garcia-Pichel, Ferran and Kondrashov, Fyodor A.},
+             Bogatyreva, Natalya S. and Ivankov, Dmitry N. and Akopyan, Arseniy V. and
+             Avvakumov, Sergey Ya. and Povolotskaya, Inna S. and Filion, Guillaume J. and
+             Carey, Lucas B. and Kondrashov, Fyodor A.},
   title   = {An experimental assay of the interactions of amino acids from orthologous
              sequences shaping a complex fitness landscape},
   journal = {PLoS Genetics},
@@ -315,20 +338,24 @@
   number  = {4},
   pages   = {e1008079},
   year    = {2019},
-  note    = {VERIFIED 2026-12-03 as to title, journal, volume, issue, article number and year
-             (PMC6476524). **AUTHOR LIST IS NOT VERIFIED and is very likely wrong above --
-             it must be copied from the article itself before submission, not from here.**
+  doi     = {10.1371/journal.pgen.1008079},
+  annote  = {FULLY VERIFIED 2026-12-03. Title, journal, volume, issue, article number, year
+             and DOI from the Crossref record for 10.1371/journal.pgen.1008079; the author
+             list was replaced from that same record on 2026-12-03. The list previously
+             here was a guess and was wrong: it carried 20 names against the real 14,
+             duplicated Putintseva, and invented eight others. Do not restore it from any
+             earlier draft.
              The HIS3 landscape: the gene split into 12 segments of 10,000 to 100,000
              genotypes each, over 4 million genotypes total, 686 extant amino acid states
              from His3 orthologues across 21 yeast species. ProteinGym id
              HIS7_YEAST_Pokusaeva_2019; 496,137 variants over 171 positions at mutation
              orders 1 to 28 in this project''s processed copy.
-             It supplies the single multi-mutant loss that locates the crossover at
-             pool/budget 3.3, and it is the one landscape in this paper that is large and
-             sparse rather than a small combinatorial library, which is the whole basis of
-             this paper''s extension beyond Li et al.
-             Directly relevant to the other paper too: the assay reports sign epistasis at
-             67% of sites and RECIPROCAL sign epistasis at 46%.
+             It is the one landscape in this paper that is large and sparse rather than a
+             small combinatorial library, and it carries the order-generalisation test in
+             Section ref{sec:order}. The pool/budget crossover this note used to cite was
+             withdrawn on 2026-12-03; do not reinstate it.
+             The assay reports sign epistasis at 67% of sites and RECIPROCAL sign epistasis
+             at 46%, which is what the RSE experiment is scored against.
              Sections: Experimental Setup, Results.}
 }
 
@@ -344,7 +371,7 @@
   year    = {2014},
   doi     = {10.1016/j.cub.2014.09.072},
   pmid    = {25455030},
-  note    = {VERIFIED 2026-12-03 (PMC4254498, PubMed 25455030).
+  annote  = {VERIFIED 2026-12-03 (PMC4254498, PubMed 25455030).
              **The attribution flagged as suspect on 2026-12-03 is CORRECT after all, and the
              two GB1 datasets are genuinely different papers.** This is the 55-position GB1
              landscape, ProteinGym id SPG1_STRSG_Olson_2014: all 1,045 single mutants and
@@ -357,4 +384,344 @@
              0.017, a 40x gap at matched pool and budget, because Olson''s library is mostly
              singles and doubles while HIS3 spans mutation orders 1 to 28.
              Sections: Experimental Setup, Results.}
+}
+
+
+% ==============================================================================================
+% WORLD-MODEL AND MODEL-BASED-RL BLOCK -- added 2026-12-03
+%
+% Every entry below was resolved by TITLE against the arXiv API, so its author list and
+% title are the API's, not anyone's recollection. Venue, volume, pages and year come from
+% the source each note names: the official PMLR BibTeX where the paper is in PMLR, the
+% OpenAlex record otherwise, and the arXiv journal_ref field where it is populated. Where
+% two sources disagreed the note says so and says which one was taken.
+%
+% All 20 PDFs are in paper/mlbio2027/pdfs/worldmodel/ (gitignored) for review.
+%
+% TWO SOURCES WERE DELIBERATELY NOT CITED because no authoritative record could be
+% retrieved for them on 2026-12-03, and this project does not write citations from memory:
+%   - LeCun, A Path Towards Autonomous Machine Intelligence (OpenReview 2022), the origin
+%     of the term JEPA. Not in Crossref or OpenAlex; the OpenReview PDF endpoint returned
+%     HTML. assran2023ijepa and balestriero2025lejepa carry the JEPA citation instead.
+%   - Roy and Vetterli, The effective rank (EUSIPCO 2007), the origin of the effective-rank
+%     definition. Not resolvable; garrido2023rankme carries it instead.
+% ==============================================================================================
+
+@inproceedings{ha2018worldmodels,
+  author    = {Ha, David and Schmidhuber, J{\"u}rgen},
+  title     = {Recurrent World Models Facilitate Policy Evolution},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {31},
+  year      = {2018},
+  eprint    = {1809.01999},
+  annote    = {Venue and volume from the OpenAlex record (NeurIPS 31, 2018); authors and title from the arXiv API
+               record for 1809.01999. This is the peer-reviewed NeurIPS version of the work
+               circulated as ``World Models''. Cited in the Introduction for the premise the paper
+               tests: that a learned model of the environment can stand in for the environment so
+               a policy is optimised against imagined rollouts. PDF read: pdfs/worldmodel.}
+}
+
+@inproceedings{hafner2019planet,
+  author    = {Hafner, Danijar and Lillicrap, Timothy and Fischer, Ian and Villegas, Ruben and Ha, David and Lee,
+               Honglak and Davidson, James},
+  title     = {Learning Latent Dynamics for Planning from Pixels},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {97},
+  pages     = {2555--2565},
+  publisher = {PMLR},
+  year      = {2019},
+  eprint    = {1811.04551},
+  annote    = {Venue, volume, pages and year from the official PMLR BibTeX at
+               proceedings.mlr.press/v97/hafner19a.html. Note OpenAlex reports 2018 for this
+               record, which is the preprint year; PMLR v97 is ICML 2019 and is authoritative.
+               Cited in Related Work as the source of the latent-dynamics-plus-planning design the
+               `dyn` arm follows: a transition model trained in latent space and used for control.}
+}
+
+@inproceedings{hafner2020dreamer,
+  author    = {Hafner, Danijar and Lillicrap, Timothy and Ba, Jimmy and Norouzi, Mohammad},
+  title     = {Dream to Control: Learning Behaviors by Latent Imagination},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2020},
+  eprint    = {1912.01603},
+  annote    = {Venue and year from the OpenAlex record (ICLR 2020); authors and title from the arXiv API record
+               for 1912.01603. Cited as the source of ``learning in imagination'' -- training a
+               policy on trajectories generated by the model rather than the environment -- which
+               is exactly the procedure priced in Section ref{sec:imagination}.}
+}
+
+@article{hafner2023dreamerv3,
+  author  = {Hafner, Danijar and Pa{\v{s}}ukonis, Jurgis and Ba, Jimmy and Lillicrap, Timothy},
+  title   = {Mastering diverse control tasks through world models},
+  journal = {Nature},
+  volume  = {640},
+  number  = {8059},
+  pages   = {647--653},
+  year    = {2025},
+  doi     = {10.1038/s41586-025-08744-2},
+  eprint  = {2301.04104},
+  annote  = {CAREFUL: the journal version carries a different title from the preprint. Journal title, volume,
+             issue, pages, year and DOI from the OpenAlex record for 10.1038/s41586-025-08744-2
+             (Nature 640(8059):647--653, 2025); the downloaded PDF is the arXiv preprint
+             2301.04104, titled ``Mastering Diverse Domains through World Models''. The title
+             field below is the published one. Cited as current practice for latent world models.}
+}
+
+@inproceedings{assran2023ijepa,
+  author    = {Assran, Mahmoud and Duval, Quentin and Misra, Ishan and Bojanowski, Piotr and Vincent, Pascal and
+               Rabbat, Michael and LeCun, Yann and Ballas, Nicolas},
+  title     = {Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {15619--15629},
+  year      = {2023},
+  doi       = {10.1109/CVPR52729.2023.01499},
+  eprint    = {2301.08243},
+  annote    = {Venue, pages, year and DOI from the OpenAlex record for 10.1109/cvpr52729.2023.01499. Cited as the
+               joint-embedding predictive architecture the `dyn` arm is an instance of: predict
+               the representation of one view from another in latent space, with the target branch
+               not receiving gradient. The `dyn` arm detaches its target for the same reason.}
+}
+
+@inproceedings{grill2020byol,
+  author    = {Grill, Jean-Bastien and Strub, Florian and Altch{\'e}, Florent and Tallec, Corentin and Richemond,
+               Pierre H. and Buchatskaya, Elena and Doersch, Carl and Pires, Bernardo Avila and
+               Guo, Zhaohan Daniel and Azar, Mohammad Gheshlaghi and Piot, Bilal and Kavukcuoglu,
+               Koray and Munos, R{\'e}mi and Valko, Michal},
+  title     = {Bootstrap your own latent: A new approach to self-supervised Learning},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  year      = {2020},
+  eprint    = {2006.07733},
+  annote    = {Venue and volume from the OpenAlex record (NeurIPS 33, 2020). Cited as the source of the EMA
+               target encoder, which is the `ema` arm of E3 verbatim: a target network whose
+               weights are an exponential moving average of the online encoder's. This project
+               used 0.996.}
+}
+
+@inproceedings{chen2021simsiam,
+  author    = {Chen, Xinlei and He, Kaiming},
+  title     = {Exploring Simple Siamese Representation Learning},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {15745--15753},
+  year      = {2021},
+  doi       = {10.1109/CVPR46437.2021.01549},
+  eprint    = {2011.10566},
+  annote    = {Venue, pages, year and DOI from the OpenAlex record for 10.1109/cvpr46437.2021.01549. Cited as the
+               source of the claim that a stop-gradient alone prevents collapse without a momentum
+               encoder. This licenses the `sg` arm of E3 and the detached target in the `dyn` arm,
+               and it is the specific claim E3 tests on this landscape.}
+}
+
+@inproceedings{bardes2022vicreg,
+  author    = {Bardes, Adrien and Ponce, Jean and LeCun, Yann},
+  title     = {{VICReg}: Variance-Invariance-Covariance Regularization for Self-Supervised Learning},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  eprint    = {2105.04906},
+  annote    = {Venue and year from the OpenAlex record (ICLR 2022). THE EXACT SOURCE OF THE `varcov` ARM.
+               `scripts/wm_anticollapse.py:varcov` implements this paper's variance term as a
+               hinge on the per-dimension standard deviation at a target of 1, plus its covariance
+               term as the sum of squared off-diagonal entries of the covariance matrix divided by
+               the dimension. The invariance term is not used, because the `dyn` arm's prediction
+               loss plays that role.}
+}
+
+@inproceedings{zbontar2021barlow,
+  author    = {Zbontar, Jure and Jing, Li and Misra, Ishan and LeCun, Yann and Deny, St{\'e}phane},
+  title     = {{Barlow} Twins: Self-Supervised Learning via Redundancy Reduction},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {139},
+  pages     = {12310--12320},
+  publisher = {PMLR},
+  year      = {2021},
+  eprint    = {2103.03230},
+  annote    = {Venue, volume, pages and year from the official PMLR record at
+               proceedings.mlr.press/v139/zbontar21a.html. Cited as the decorrelation route to
+               anti-collapse, the alternative to a distributional penalty. Context for E3's menu;
+               no arm implements it.}
+}
+
+@inproceedings{jing2022dimensional,
+  author    = {Jing, Li and Vincent, Pascal and LeCun, Yann and Tian, Yuandong},
+  title     = {Understanding Dimensional Collapse in Contrastive Self-supervised Learning},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022},
+  eprint    = {2110.09348},
+  annote    = {Venue and year from the arXiv journal_ref field (``ICLR 2022'') and confirmed by the OpenAlex
+               record. Cited for dimensional collapse -- the representation occupying a subspace
+               of its nominal dimension -- which is what E3's `effective_rank_ratio` diagnostic
+               measures, and for the reason E3 refused to select on that diagnostic.}
+}
+
+@misc{balestriero2025lejepa,
+  author        = {Balestriero, Randall and LeCun, Yann},
+  title         = {{LeJEPA}: Provable and Scalable Self-Supervised Learning Without the Heuristics},
+  eprint        = {2511.08544},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG},
+  year          = {2025},
+  note          = {Preprint, not peer reviewed.},
+  annote        = {PREPRINT, NOT PEER REVIEWED as of 2026-12-03: the OpenAlex record for 10.48550/arxiv.2511.08544
+                   lists arXiv as the only location, type `preprint`. Cite as a preprint. SOURCE
+                   OF THE NAME SIGReg, which this project's `sig` arm takes: regularise a
+                   representation towards an isotropic Gaussian by testing random one-dimensional
+                   projections. IMPORTANT DIFFERENCE, stated in the paper's Section
+                   ref{sec:system}: this project's implementation matches only the first two
+                   moments of each projection, whereas SIGReg as published uses a
+                   characteristic-function test. The arm is therefore a weaker moment-matching
+                   variant and is described as such, not as SIGReg.}
+}
+
+@article{knop2018cramerwold,
+  author  = {Knop, Szymon and Tabor, Jacek and Spurek, Przemys{\l}aw and Podolak, Igor and Mazur, Marcin and
+             Jastrz{\k{e}}bski, Stanis{\l}aw},
+  title   = {Cramer-Wold AutoEncoder},
+  journal = {Journal of Machine Learning Research},
+  volume  = {21},
+  number  = {164},
+  pages   = {1--28},
+  year    = {2020},
+  eprint  = {1805.09235},
+  annote  = {Journal, volume, number, pages and year from the arXiv journal_ref field (``Journal of Machine
+             Learning Research, 21, 164, 1-28 2020'') and independently confirmed by the OpenAlex
+             record, which lists JMLR 21(164):1--28. Cited for the Cramer-Wold distance, which is
+             the construction `scripts/wm_thesis.py:sigreg` names in its docstring: compare
+             distributions through their one-dimensional projections. The Cramer-Wold theorem is
+             what makes projection-based testing legitimate.}
+}
+
+@inproceedings{garrido2023rankme,
+  author    = {Garrido, Quentin and Balestriero, Randall and Najman, Laurent and Lecun, Yann},
+  title     = {{RankMe}: Assessing the downstream performance of pretrained self-supervised representations by
+               their rank},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {10929--10974},
+  publisher = {PMLR},
+  year      = {2023},
+  eprint    = {2210.02885},
+  annote    = {Venue, volume, pages and year from the official PMLR BibTeX at
+               proceedings.mlr.press/v202/garrido23a.html. Cited as the source of the
+               effective-rank diagnostic: `scripts/wm_anticollapse.py:effective_rank` computes the
+               exponential of the entropy of the normalised singular-value spectrum, which is the
+               quantity this paper proposes for assessing a self-supervised representation. Used
+               here as a diagnostic only. NOTE: the definition originates with Roy and Vetterli
+               (EUSIPCO 2007); that paper could not be resolved in Crossref or OpenAlex on
+               2026-12-03 and is therefore NOT cited rather than cited from memory.}
+}
+
+@inproceedings{agrawal2016poke,
+  author    = {Agrawal, Pulkit and Nair, Ashvin and Abbeel, Pieter and Malik, Jitendra and Levine, Sergey},
+  title     = {Learning to Poke by Poking: Experiential Learning of Intuitive Physics},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {29},
+  pages     = {5092--5100},
+  year      = {2016},
+  eprint    = {1606.07419},
+  annote    = {Venue from the arXiv journal_ref field (``NIPS 2016''); volume and pages from the OpenAlex record
+               (NeurIPS 29, 5092--5100). Cited as the earliest of the inverse-dynamics
+               representation objectives the `inv` arm belongs to: a model trained to recover the
+               action that connects two observations.}
+}
+
+@inproceedings{pathak2017curiosity,
+  author    = {Pathak, Deepak and Agrawal, Pulkit and Efros, Alexei A. and Darrell, Trevor},
+  title     = {Curiosity-driven Exploration by Self-supervised Prediction},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {2778--2787},
+  publisher = {PMLR},
+  year      = {2017},
+  eprint    = {1705.05363},
+  annote    = {Venue, volume, pages and year from the official PMLR BibTeX at
+               proceedings.mlr.press/v70/pathak17a.html. DO NOT take this entry's pages from
+               OpenAlex: its merged record reports 488--489, which belongs to a two-page CVPR
+               workshop version, not the ICML paper. Cited as the strongest precedent for the
+               `inv` arm: the paper's feature space is explicitly learned by a self-supervised
+               inverse-dynamics model, on the argument that such a space keeps what the agent can
+               affect and discards the rest. That is the argument this paper's E5 contradicts for
+               this domain.}
+}
+
+@inproceedings{brandfonbrener2023inverse,
+  author    = {Brandfonbrener, David and Nachum, Ofir and Bruna, Joan},
+  title     = {Inverse Dynamics Pretraining Learns Good Representations for Multitask Imitation},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {66953--66978},
+  year      = {2023},
+  eprint    = {2305.16985},
+  annote    = {Venue, pages and year from the OpenAlex record for 10.52202/075280-2925 (NeurIPS 36,
+               66953--66978). THE CLAIM E5 CONTRADICTS, and the most important citation in this
+               block: it argues that inverse-dynamics pretraining yields good representations.
+               Section ref{sec:detach} reports the opposite here, and reports it as
+               domain-specific rather than as a refutation. Cite it where the negative result is
+               stated, not only in Related Work.}
+}
+
+@article{lamb2023acstate,
+  author  = {Lamb, Alex and Islam, Riashat and Efroni, Yonathan and Didolkar, Aniket and Misra, Dipendra and
+             Foster, Dylan and Molu, Lekan and Chari, Rajan and Krishnamurthy, Akshay and
+             Langford, John},
+  title   = {Guaranteed Discovery of Control-Endogenous Latent States with Multi-Step Inverse Models},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2023},
+  eprint  = {2207.08229},
+  annote  = {Venue from the OpenAlex record, which lists Transactions on Machine Learning Research as the
+             journal location for 10.48550/arxiv.2207.08229. TODO before submission: the TMLR
+             volume or article identifier, which OpenAlex does not carry. Cited for the multi-step
+             inverse-dynamics result: a multi-step inverse model provably recovers the
+             control-endogenous latent state where a one-step model need not. This paper's `inv`
+             arm is one-step, so this citation also marks the untested variant and belongs in
+             Limitations.}
+}
+
+@inproceedings{chua2018pets,
+  author    = {Chua, Kurtland and Calandra, Roberto and McAllister, Rowan and Levine, Sergey},
+  title     = {Deep Reinforcement Learning in a Handful of Trials using Probabilistic Dynamics Models},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {31},
+  pages     = {4754--4765},
+  year      = {2018},
+  eprint    = {1805.12114},
+  annote    = {Venue, volume, pages and year from the OpenAlex record (NeurIPS 31, 4754--4765). Cited for
+               model-based planning with learned dynamics and its sample-efficiency claim, which
+               is the claim the read accounting in Section ref{sec:imagination} puts a price on.}
+}
+
+@article{schrittwieser2020muzero,
+  author  = {Schrittwieser, Julian and Antonoglou, Ioannis and Hubert, Thomas and Simonyan, Karen and Sifre,
+             Laurent and Schmitt, Simon and Guez, Arthur and Lockhart, Edward and Hassabis, Demis
+             and Graepel, Thore and Lillicrap, Timothy and Silver, David},
+  title   = {Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model},
+  journal = {Nature},
+  volume  = {588},
+  number  = {7839},
+  pages   = {604--609},
+  year    = {2020},
+  doi     = {10.1038/s41586-020-03051-4},
+  eprint  = {1911.08265},
+  annote  = {Journal, volume, issue, pages, year and DOI from the arXiv API DOI field and the OpenAlex record,
+             which agree (Nature 588(7839):604--609). Cited for planning with a learned latent
+             model trained for value equivalence rather than reconstruction, the clearest
+             statement that a latent model need not be accurate to be useful -- which is the
+             standard this paper's dynamics model is held to in Section ref{sec:imagination}.}
+}
+
+@inproceedings{janner2019mbpo,
+  author    = {Janner, Michael and Fu, Justin and Zhang, Marvin and Levine, Sergey},
+  title     = {When to Trust Your Model: Model-Based Policy Optimization},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  pages     = {12498--12509},
+  year      = {2019},
+  eprint    = {1906.08253},
+  annote    = {Venue, volume, pages and year from the OpenAlex record (NeurIPS 32, 12498--12509). Cited for the
+               question of when imagined rollouts help: the paper's answer is short rollouts from
+               real states, and this project's rollout fidelity decays with horizon (E4), so it is
+               the right comparison for Section ref{sec:imagination}.}
 }

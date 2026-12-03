@@ -118,22 +118,56 @@ carry the argument and must be airtight.
 for the re-pricing paper.** The combined paper needs a second block that does not exist yet,
 and this is the largest open item in the plan.
 
-- [ ] **The world-model and model-based-RL citations are all missing and none is verified.**
-      At minimum: latent world models and learning in imagination; joint-embedding predictive
-      architectures; the isotropy/Cramer-Wold penalty the `sigreg` arm implements; inverse
-      dynamics as a representation-learning objective; representation collapse and
-      stop-gradient; and model-based planning with learned dynamics. **Write none of these
-      from memory.** Each one is downloaded, read, and recorded with the specific claim it
-      supports, under the same rule §2 already enforces.
-- [ ] Re-derive which objective each citation licenses. `scripts/wm_thesis.py` implements the
-      anchor, the dynamics loss and the Cramer-Wold penalty in about 40 lines, and the paper
-      must cite the sources of those objectives rather than the sources of the general idea.
-- [ ] **Copy Pokusaeva et al.'s author list from the article.** The `.bib` entry is a guess,
-      is flagged as such, and must not ship. Carried over, still open.
-- [ ] Fill proceedings page numbers for the three NeurIPS entries. Carried over, still open.
-- [ ] Decide whether `notin2023proteinnpt`, `groth2024kermut`, `lite2020uncovering` and
-      `papkou2023rugged` survive the retargeting. Several were cited for a re-pricing
-      argument the paper no longer makes.
+- [x] **DONE 2026-12-03. The world-model and model-based-RL block exists: 20 entries, all
+      resolved against an authoritative index, all 22 PDFs in
+      `paper/mlbio2027/pdfs/worldmodel/` for review.** Each paper was resolved *by title*
+      against the arXiv API, so its author list and title are the API's. Venue, volume, pages
+      and year come from the official PMLR BibTeX where the paper is in PMLR, from the
+      OpenAlex record otherwise, and from the arXiv `journal_ref` where populated. Where two
+      sources disagreed the entry's `annote` says which was taken and why.
+- [x] **DONE. Each citation is tied to the objective it licenses, not to the general idea.**
+      `varcov` is VICReg's two terms verbatim → `bardes2022vicreg`. `ema` at 0.996 is BYOL →
+      `grill2020byol`. The detached target is SimSiam's stop-gradient → `chen2021simsiam`.
+      `effective_rank` is the exponential of the entropy of the normalised singular-value
+      spectrum → `garrido2023rankme`. `sig` is the Cramer-Wold distance
+      (`knop2018cramerwold`) via LeJEPA's sketched isotropic-Gaussian regulariser
+      (`balestriero2025lejepa`). `inv` is one-step inverse dynamics → `agrawal2016poke`,
+      `pathak2017curiosity`, and `brandfonbrener2023inverse`, which is **the positive claim
+      E5 contradicts** and is cited at the negative result rather than only in Related Work.
+- [x] **DONE. Pokusaeva et al.'s author list replaced from the Crossref record** for
+      10.1371/journal.pgen.1008079. **The one that was in the file was a fabrication**: 20
+      names against the real 14, with Putintseva duplicated and eight invented. This is why
+      the rule exists.
+- [x] **DONE. Proceedings pages filled** — only two entries lacked them, not three.
+      ProteinNPT 33529--33563 (NeurIPS 36) and Kermut 29514--29565 (NeurIPS 37), from
+      OpenAlex, which independently reproduces ProteinGym's already-verified 64331--64379 and
+      so agrees with the Curran numbering the peer-reviewed source used.
+- [x] **DONE. Decided.** `notin2023proteinnpt` and `groth2024kermut` survive and are cited in
+      Related Work. `lite2020uncovering` (ParD3) and `papkou2023rugged` (DHFR) are **not
+      cited**: neither landscape appears in the draft and DHFR's nucleotide caveat makes it a
+      liability to cite in passing. Both stay in the file, uncited, with the decision recorded
+      in their `annote`. BibTeX emits only cited entries.
+- [x] **DONE, and it found a defect that would have shipped.** Internal audit notes were in
+      BibTeX `note` fields, which `plainnat` and most styles **print**. Thirteen entries would
+      have shipped with "VERIFIED 2026-12-03", unresolved TODOs, and on one entry the sentence
+      saying its own author list was probably wrong, all inside the reference list. Every
+      internal note moved to `annote`; short honest `note = {Preprint, not peer reviewed.}`
+      kept on the five genuine preprints. **Check the generated `.bbl`, not the `.bib`.**
+- [x] **DONE. Two concurrent-work entries repaired and cited.** `cerebra2026epistasis` carried
+      a DOI with the right suffix and the wrong prefix, resolving to 404 at doi.org and
+      Crossref; the real one is 10.64898/2026.09.24.753701 and its eight authors are now in.
+      `structevo2026` had the placeholder title "StructEvo" and no authors, and would have
+      printed as a bare word; it is "Structure-aware Reinforcement Learning for Protein
+      Directed Evolution", arXiv 2609.39048.
+- [ ] **NOT CITED, deliberately, and this must stay a decision rather than drift.** Two
+      sources could not be resolved against any authoritative index on 2026-12-03 and are
+      therefore absent rather than written from memory: LeCun's *A Path Towards Autonomous
+      Machine Intelligence* (OpenReview 2022), the origin of "JEPA" — `assran2023ijepa` and
+      `balestriero2025lejepa` carry that citation instead; and Roy and Vetterli's *The
+      effective rank* (EUSIPCO 2007) — `garrido2023rankme` carries it instead. If either is
+      wanted, resolve it first.
+- [ ] One TODO remains in the new block: the TMLR volume or article id for `lamb2023acstate`,
+      which OpenAlex does not carry.
 - [ ] Keep Li et al. 2025 cited as the source of the accounting, prominently. The combined
       paper uses their protocol and confirms their result, and must say so in the
       introduction rather than in related work.
@@ -146,9 +180,30 @@ and this is the largest open item in the plan.
 
 **Citation-tracking fields** — the world-model block, to be filled as each paper is read.
 
-| Paper | Main contribution | Relevant claim or method | Which arm or claim it licenses | BibTeX verified |
-|---|---|---|---|---|
-| | | | | |
+| Paper | Main contribution | Which arm or claim it licenses | Verified |
+|---|---|---|---|
+| **ha2018worldmodels** — NeurIPS 2018 | A learned environment model stands in for the environment | The premise the paper tests, cited in the Introduction | ✅ arXiv API + OpenAlex |
+| **hafner2019planet** — ICML 2019, PMLR 97:2555–2565 | Latent dynamics learned for planning | The `dyn` arm's lineage | ✅ official PMLR BibTeX |
+| **hafner2020dreamer** — ICLR 2020 | Policy trained on imagined latent trajectories | §5.5's imagination accounting prices exactly this | ✅ arXiv API + OpenAlex |
+| **hafner2023dreamerv3** — *Nature* 640(8059):647–653, 2025 | Current latent world-model practice | Related Work. **Journal title differs from the preprint's** | ✅ OpenAlex, DOI 10.1038/s41586-025-08744-2 |
+| **assran2023ijepa** — CVPR 2023, 15619–15629 | Joint-embedding prediction, no decoder, target branch gets no gradient | The `dyn` arm *is* this, and its detached target | ✅ OpenAlex, DOI 10.1109/CVPR52729.2023.01499 |
+| **grill2020byol** — NeurIPS 33, 2020 | EMA target encoder | **The `ema` arm of E3, verbatim, at 0.996** | ✅ arXiv API + OpenAlex |
+| **chen2021simsiam** — CVPR 2021, 15745–15753 | A stop-gradient alone prevents collapse | **The `sg` arm, and the claim E3 tests** | ✅ OpenAlex, DOI 10.1109/CVPR46437.2021.01549 |
+| **bardes2022vicreg** — ICLR 2022 | Variance + covariance regularisation | **THE EXACT SOURCE of the `varcov` arm**, both terms | ✅ arXiv API + OpenAlex |
+| **zbontar2021barlow** — ICML 2021, PMLR 139:12310–12320 | Decorrelation against collapse | Context for E3's menu; no arm implements it | ✅ official PMLR record |
+| **jing2022dimensional** — ICLR 2022 | Dimensional collapse characterised | Why E3 measures rank and why it refused to *select* on it | ✅ arXiv `journal_ref` + OpenAlex |
+| **balestriero2025lejepa** — arXiv 2511.08544, **preprint** | SIGReg: isotropy by sketched random projections | **Source of the name the `sig` arm takes.** Our version matches only two moments, not the characteristic-function test — stated in §3 and Limitations | ✅ arXiv API; preprint, flagged |
+| **knop2018cramerwold** — JMLR 21(164):1–28, 2020 | The Cramer-Wold distance | The construction `wm_thesis.py:sigreg` names in its docstring | ✅ arXiv `journal_ref` + OpenAlex |
+| **garrido2023rankme** — ICML 2023, PMLR 202:10929–10974 | Rank of a representation as a diagnostic | **`effective_rank` is this quantity exactly** | ✅ official PMLR BibTeX |
+| **agrawal2016poke** — NeurIPS 29, 5092–5100 | Inverse dynamics as a representation objective | The earliest precedent for the `inv` arm | ✅ arXiv `journal_ref` + OpenAlex |
+| **pathak2017curiosity** — ICML 2017, PMLR 70:2778–2787 | Feature space learned by inverse dynamics keeps what the agent affects | **The strongest precedent for `inv`.** NB: OpenAlex merges a 2-page CVPRW abstract and reports 488–489; PMLR is right | ✅ official PMLR BibTeX |
+| **brandfonbrener2023inverse** — NeurIPS 36, 66953–66978 | Inverse-dynamics pretraining learns *good* representations | **THE CLAIM §5.3 CONTRADICTS.** Cited at the negative result, not only in Related Work | ✅ OpenAlex, DOI 10.52202/075280-2925 |
+| **lamb2023acstate** — TMLR 2023 | *Multi-step* inverse models recover control-endogenous state; one-step need not | Our `inv` is one-step, so this marks the untested variant → **Limitations** | ⚠️ venue verified; TMLR volume/article id still TODO |
+| **chua2018pets** — NeurIPS 31, 4754–4765 | Planning with learned dynamics is sample-efficient | The claim §5.5 puts a read price on | ✅ OpenAlex |
+| **schrittwieser2020muzero** — *Nature* 588(7839):604–609 | A latent model trained for value equivalence need not be accurate | The standard §5.5 holds the dynamics model to | ✅ arXiv DOI + OpenAlex agree |
+| **janner2019mbpo** — NeurIPS 32, 12498–12509 | Short rollouts from real states are when imagination pays | Directly relevant to §5.5, and to E4's rising-with-horizon fidelity | ✅ OpenAlex |
+| **structevo2026** — arXiv 2609.39048, **preprint** | Structure-aware RL for directed evolution | Closest concurrent work; Related Work | ✅ arXiv abs metadata (API `id_list` returns empty) |
+| **cerebra2026epistasis** — bioRxiv, **preprint** | Composable epistasis-aware mutation atlas | Concurrent work; Related Work | ✅ Crossref, **DOI corrected** to 10.64898/2026.09.24.753701 |
 
 ## 3. Venue and submission requirements
 
@@ -210,6 +265,14 @@ cover. One paper, one venue at a time.
       their registered failure readings, plus the 68-assay tables, belong in the appendix in
       full. For a paper whose argument rests on what was predicted in advance, showing every
       prediction is better than summarising them.
+- [ ] **The holiday submission pause is UNRESOLVED and today sits inside the historical
+      window.** Checked `jmlr.org/tmlr/` and the author guide on 2026-12-03. TMLR announced a
+      pause from **2 Dec to 5 Jan in 2024 and again in 2025**, both announced in late
+      November, but **no notice for 2026/27 appears** and the fetched homepage's newest item
+      is from January 2026, so the copy read may predate a late-November 2026 announcement.
+      Two years is a pattern, not a stated policy, and it is not being treated as one.
+      **Check `jmlr.org/tmlr/news/` or the OpenReview venue page before relying on a
+      submission date**, or ask tmlr-editors@jmlr.org. This does not block drafting.
 - [ ] **Anonymize before posting any preprint under your own name.** Post whenever you like,
       but the TMLR PDF must not link to a version carrying your names. No arXiv link, no
       named repo URL, no acknowledgements in the submitted PDF.
@@ -401,22 +464,37 @@ them, and a reviewer who reads the repository will find the history.
 
 ### 5d. Figures
 
-- [ ] **The one essential figure: the intervention.** E5's four arms side by side, showing
-      precision collapsing when the anchor's gradient reaches the encoder and returning to
-      exactly the baseline when it is cut, with the anchor's own accuracy on the second axis
-      moving the opposite way. This single figure carries the paper's mechanism.
-- [ ] A figure for the equal-read protocol, since §6's argument needs a reader to understand
-      the accounting in one look.
-- [ ] A figure for the registration timeline: predictions committed, then results, with the
-      8 failures marked. This makes the discipline visible rather than asserted.
-- [ ] A figure for benchmark composition, showing the mutation-order census and the empty 5–9
-      band.
-- [ ] **Do not draw an architecture schematic that flatters the system.** A plain component
-      diagram matching `wm_thesis.py` is appropriate. A diagram implying the system works is
-      not.
-- [ ] Give every figure and table a message, readable labels, consistent terminology and a
-      caption that stands alone.
-- [ ] Keep editable sources, not only exported images.
+**All four are built. `scripts/paper_figures.py` generates every one from committed result
+files and from the git history; regenerate rather than edit. Sources are the script, not the
+PDFs.**
+
+- [x] **The one essential figure: the intervention** (`fig_intervention.pdf`, paper Figure 2).
+      **Deviation from this plan, deliberately.** The plan said to put the anchor's own
+      accuracy "on the second axis". That would be a dual-axis chart, which invites the reader
+      to compare slopes of two quantities that are not commensurable. It is **two panels**
+      instead: left, the paired change in precision@100 per cell against `direct`, where the
+      detached arms sit exactly on zero in all 10 cells; right, the anchor's own held-out
+      residue accuracy with the chance line drawn. Same message, no invalid comparison.
+- [x] **A figure for the equal-read protocol** (`fig_accounting.pdf`, Figure 4). Panel A: a
+      method at B = 384 owes 484 reads to deliver, so screening is scored at 484. Panel B,
+      which is the better half: the median advantage ratio against budget, 4.9× at 96 falling
+      to 2.1× at 6,144. The accounting and its consequence in one view.
+- [x] **A figure for the registration timeline** (`fig_registration.pdf`, Figure 1). Panel A
+      plots, per registering commit, how many files under `results/` it contains — and that
+      is **how the overclaim below was found**. Panel B is all 21 predictions with their
+      scored outcome.
+- [x] **A figure for benchmark composition** (`fig_composition.pdf`, Figure 3), with the 5–9
+      band shaded and labelled. Order 3 is also unoccupied, which the caption states.
+- [x] Every figure is referenced in the text, and an automated check confirms no float is
+      unreferenced and no `\ref` lacks a label. `tab:rl` was unreferenced and now is not.
+- [x] **No architecture schematic was drawn.** §3 already matches `wm_thesis.py` component for
+      component in prose, and a diagram would have added flattery rather than information.
+- [x] Palette checked rather than eyeballed: two series colours only, vermillion for "the
+      gradient reaches the encoder / the prediction failed" and blue for "cut / held", at
+      OKLab ΔE 21.9 (protan) and 31.2 (normal vision). Every use also carries a text label or
+      a ✓/✗ glyph, so nothing is colour-alone. Grey is reserved for reference lines.
+- [x] Every caption states the message and stands alone, and each names its backing file.
+- [x] Editable source is `scripts/paper_figures.py`, committed. The PDFs are build output.
 
 ### 5e. Mechanical verification before anything ships
 
@@ -425,8 +503,16 @@ them, and a reviewer who reads the repository will find the history.
       committed report and in no backing file, an averaged read count in the tables carrying
       its central argument, an unstable table sort, and eight version-mixed shards inflating a
       headline threefold. Reading did not catch any of them. Regeneration did.
-- [ ] Re-run `scripts/wm_phase13_report.py` and diff its output against the paper's
-      registration table, as a build step rather than a review step.
+- [x] **DONE and it is now a build step, not a review step.** `scripts/paper_pred_table.py`
+      takes every verdict from `wm_phase13_report.py`'s own output and every threshold and
+      outcome reading from `PREREGISTRATION.md`, and exits non-zero if a prediction was scored
+      but not registered or registered but not scored. 21 predictions, 13 hold, 8 fail.
+- [x] **DONE. The per-assay appendix is generated too.** `scripts/paper_appendix_tables.py`
+      reads all 20 tables out of the committed result markdown: 453 rows after reshaping the
+      wide budget columns to one row per budget, with the 131 unrun (assay, budget)
+      combinations omitted and that omission stated in each caption. Nothing transcribed.
+- [x] **DONE. Regeneration is byte-stable.** Running the reporters with `BD_REPORT_ONLY=1`
+      left `git status results/` empty.
 - [ ] Re-run `scripts/crossover_real_report.py`, `scripts/metric_inversion.py`,
       `scripts/tail_separation.py` and `scripts/his3_diagnostic.py` with `BD_REPORT_ONLY=1`
       and confirm byte-stability.
@@ -544,7 +630,7 @@ the appendix. Write the introduction against TMLR's word "interest".
 | Date | Decision or completed work | Evidence or reason | Follow-up |
 |---|---|---|---|
 | 2026-12-03 | Plan retargeted from the world model to the equal-read re-pricing | The world-model results are a negative and belonged to a separate paper | Superseded the same day |
-| 2026-12-03 | **Venue decided: TMLR** | Free, no deadline, archival, and it declines to reject for lack of novelty. Its own example of acceptable work is a systematic robustness study with actionable lessons | Confirm the holiday pause; start OpenReview profiles |
+| 2026-12-03 | **Venue decided: TMLR** | Free, no deadline, archival, and it declines to reject for lack of novelty. Its own example of acceptable work is a systematic robustness study with actionable lessons | Holiday pause UNRESOLVED, see below; start OpenReview profiles |
 | 2026-12-03 | `reads` column fixed to report per budget | It printed the mean across budgets (672 and 772) beside per-budget columns, where the true figure at B = 1,536 is 1,636. The worst cell to get wrong in a paper about read accounting | Done. No measured value changed |
 | 2026-12-03 | Assay sort stabilised to (L, assay) | Rows reordered between runs on ties, so the table was not byte-stable | Done, verified across two runs |
 | 2026-12-03 | "One-hot beats embeddings 3–6×" replaced by "21 of 24 cells, median 2.5×" | The range was read off four favourable cells | `claim.md` corrected |
@@ -554,6 +640,15 @@ the appendix. Write the introduction against TMLR's word "interest".
 | 2026-12-03 | E-A fails, E-B passes. The metric claim is demoted, the tail claim holds | 17 of 68 assays invert, against a registered bar of a majority. Tail separation ρ +0.322 against a bar of +0.30 | Report both with the bars visible |
 | 2026-12-03 | E-C fails. Eight shards quarantined and replaced | 28 of 312 shared cells mismatched. The shards predate `random-screen-fair`, and one RNG consumed sequentially across methods shifts the stream for every later method | Matched-pool gap corrected from 40× to 14× and made computed |
 | 2026-12-03 | **Decision: one paper, not two. World-model spine, benchmark limitations folded in** | The re-pricing lost 4 of its contributions to prior art and 2 more to its own data. What survived is a confirmation, a census, a weak correlation and a demoted observation, which is a section rather than a thesis. The world-model negative is pre-registered with the mechanism located by intervention | Rewrite `paper.tex`; add the world-model citation block, which does not exist yet |
+| 2026-12-03 | **World-model citation block built: 20 entries, 22 PDFs downloaded for review** | Every paper resolved *by title* against the arXiv API, so author lists are the API's; venue/pages from official PMLR BibTeX or OpenAlex, with the source named in each `annote` | Only open item: the TMLR article id for `lamb2023acstate` |
+| 2026-12-03 | **A fabricated author list was caught and replaced** | The Pokusaeva entry carried 20 names against the real 14, duplicated Putintseva and invented eight others. Replaced from the Crossref record for 10.1371/journal.pgen.1008079 | The "nothing from memory" rule earned its keep |
+| 2026-12-03 | **The bibliography was typesetting its own audit notes; fixed** | Internal notes sat in BibTeX `note`, which `plainnat` prints. 13 entries would have shipped "VERIFIED 2026-12-03" and TODOs into the reference list, one of them the sentence saying its own authors were probably wrong. All moved to `annote` | **Check the generated `.bbl`, not the `.bib`** |
+| 2026-12-03 | One DOI corrected, one placeholder entry completed | `cerebra2026epistasis` had the right DOI suffix and wrong prefix, so it 404'd at doi.org while the paper exists (10.64898/…). `structevo2026` had the title "StructEvo" and no authors | Both now cited as concurrent work |
+| 2026-12-03 | **The paper's own pre-registration claim was too strong and was narrowed** | It said the predictions "were committed in changes containing no result files". Auditing all eight registering commits: seven contain none, but `c769826` also added two shards of the 608-read experiment its predictions extend. E2.4's own 4,000-read shards came the next day, so the order holds for the prediction; the stronger property does not | Narrowed in §1 and §4, and **Figure 1 marks the exception rather than averaging it away** |
+| 2026-12-03 | Four figures built, all generated from committed files | `scripts/paper_figures.py`. The intervention figure is **two panels, not the dual axis this plan specified**, because a shared axis would invite comparing two incommensurable quantities | Plan §5d records the deviation |
+| 2026-12-03 | Appendices B–E written; the per-assay appendix is generated | Defect log now has 11 entries, 5 of them found while preparing this paper. Wide tables reshaped to long form: overfull boxes fell from 83 (72 of them past 100pt, worst 383pt) to 11, worst 35pt | `scripts/paper_appendix_tables.py` |
+| 2026-12-03 | Compiles clean at 34 pages | 0 errors, 0 undefined references or citations, bibtex clean, and 0 internal notes reaching the bibliography. Needed `\usepackage[T1]{fontenc}` for the Polish names | Against a stub stylefile; the real `tmlr.sty` is still needed |
+| 2026-12-03 | TMLR holiday pause: **checked, unresolved** | Pauses ran 2 Dec–5 Jan in 2024 and 2025, both announced in late November; no 2026/27 notice is visible and the page read may predate one. Two years is a pattern, not a policy | Check `jmlr.org/tmlr/news/` or OpenReview before relying on a submission date |
 
 At each milestone, update the claim list, the experiment status, the citation library, the
 figure list and the unresolved issues. Treat this document as the living checklist.
