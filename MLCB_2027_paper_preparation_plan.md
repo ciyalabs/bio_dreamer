@@ -1,8 +1,8 @@
 # Paper Preparation Plan — the equal-read benchmark paper
 
-*(Filed as the MLCB 2027 plan. MLCB 2027 does not exist: MLCB and MLSB merged into MLBio,
-and §3 now carries three dated venue options rather than one. The filename is kept so
-links to it keep working.)*
+**Venue: TMLR, decided 2026-12-03.** *(Filed under the MLCB 2027 filename, kept so links
+keep working. MLCB 2027 does not exist — MLCB and MLSB merged into MLBio — and §3 records
+ISMB/ECCB and MLBio as the options not taken.)*
 
 ## 0. Which paper this is
 
@@ -15,7 +15,7 @@ not work, and mixing them would weaken both.
 | Subject | Equal-read re-pricing of published MLDE methods, and what benchmark composition hides | The latent world model, tested on its own terms and found not to pay |
 | Depends on our own model? | **No.** Re-prices the published literature with standard model classes | Yes, entirely |
 | Evidence | Phases 9 and 11 | Phases 10, 12, 13 |
-| Venue | **MLCB 2027**, 8-page track, PMLR-eligible | ICLR 2027 workshop, or a section here |
+| Venue | **TMLR** — rolling, free, archival, double blind, no page limit | ICLR 2027 workshop, or TMLR separately |
 | Why it carries | A methods contribution with 92 cells of evidence that stands whatever happens to our architecture | Publishable because it was pre-registered, not because it succeeded |
 
 **The central claim of Paper 1** is in `results/claim.md` §A3.3 and should be lifted from
@@ -492,6 +492,13 @@ has it right and carries both quantities per cell:
 
 Write from the evidence and the central argument, not in the order the experiments ran.
 
+**TMLR specifics.** Use the **TMLR LaTeX stylefile**, not an OUP or conference template.
+There is **no page limit**, so nothing has to be cut to fit — but length must be "justified by
+its content" and unusual length invites review delays, so keep the main body tight and push
+the full per-assay tables to the appendix, which sits after the references. Write the
+introduction against TMLR's word **"interest"** rather than "significance" or "novelty", since
+TMLR explicitly declines to reject on the latter two.
+
 Structure, adjusted for a paper with no proposed method:
 
 1. **Abstract.** The mispricing, the corrected ranking, the composition finding, the scope.
@@ -564,16 +571,35 @@ All of the original principles stand. Two notes specific to this project:
 - [ ] Check all citations, equations, figure references, table references, supplementary
       references.
 - [ ] Run the template's compilation and formatting checks.
-- [ ] Check the MLBio call's blinding policy. MLCB 2026 was **single blind** and asked
-      authors *not* to anonymize, so do not assume double-blind effort is needed.
+- [ ] **Anonymize fully: TMLR is double blind.** The PDF *and* the supplementary bundle. No
+      author names, no acknowledgements, no institution, no named repository URL, and **no
+      link to a preprint version carrying your names** — the author guide names that last one
+      explicitly.
 - [ ] Confirm submitted files open correctly and satisfy format requirements.
-- [ ] Submit before the deadline and retain the confirmation.
+- [ ] **No deadline exists.** Submit when ready, via OpenReview. First confirm TMLR is not in
+      a holiday submission pause; it suspended new submissions 2 Dec to 5 Jan in the 2025/26
+      cycle.
+- [ ] **Every author needs a complete and active OpenReview profile** before submission:
+      affiliations, conflicts of interest, publication history. Start this early, because it
+      blocks submission.
+- [ ] Prepare the extra submission fields: suggested action editors, plus reporting on human
+      subjects/IRB, funding, competing interests, and any conflict not covered by
+      institutional history.
+- [ ] Decide whether a **Broader Impact statement** applies. TMLR requires one only if the work
+      "carries a significant risk of harm". Record the judgement either way.
+- [ ] Retain the OpenReview submission confirmation.
 
 ## 9. Maintain a paper-tracking log
 
 | Date | Decision or completed work | Evidence or reason | Follow-up |
 |---|---|---|---|
-| 2026-12-03 | Plan retargeted from the world model to the equal-read re-pricing | The world-model results are a negative and belong to Paper 2; Paper 1's evidence (Phases 9, 11) does not depend on our architecture at all | Confirm the split with a co-author |
+| 2026-12-03 | Plan retargeted from the world model to the equal-read re-pricing | The world-model results are a negative and belong to the other paper; this paper's evidence (Phases 9, 11) does not depend on our architecture at all | Confirm the split with a co-author |
+| 2026-12-03 | **Venue decided: TMLR** | Free, no deadline, archival, and it explicitly declines to reject for lack of novelty, which was this paper's largest venue risk since it proposes no method. Its own example of acceptable work is a systematic robustness study laying out actionable lessons. ISMB/ECCB was the alternative: faster and journal-indexed, but 14 Jan and $1,052 | Confirm TMLR is not in a holiday pause; start OpenReview profiles |
+| 2026-12-03 | `reads` column fixed to report per budget | It printed the mean across budgets (672 and 772) beside per-budget columns, where the true figure at B = 1,536 is 1,636. The worst cell to get wrong in a paper about read accounting | Done. No measured value changed |
+| 2026-12-03 | Assay sort stabilised to (L, assay) | Rows reordered between runs on ties, so the paper's table was not byte-stable against regeneration | Done. Verified stable across two runs |
+| 2026-12-03 | "One-hot beats embeddings 3-6x" replaced by "21 of 24 cells, median 2.5x" | The range was read off four favourable cells. Across all 24 the median is 2.54x and the spread is 0.05x to 26x, with the 26x cell a small-denominator artefact | `claim.md` corrected. Apply the same rule to every other ratio |
+| 2026-12-03 | `claim.md`'s 0.931 directed-evolution figure corrected to 0.9717 | It appears in no result file: it is `best_true` on TrpB4, not `pct` on GB1. Second unbacked figure found in a committed document | Corrected with the diagnosis recorded |
+| 2026-12-03 | Sections 1, 2 and 4 drafted | `paper/mlbio2027/01_scope.md`, `02_citations.md` + `refs.bib`, `04_disclosures.md` | Read Wittmann and Visani next; they gate the contribution statement |
 
 At each milestone, update the research questions, experiment status, citation library,
 figure list and unresolved issues. Treat this document as the living checklist.
