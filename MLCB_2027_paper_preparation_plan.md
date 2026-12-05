@@ -527,34 +527,38 @@ the appendix. Write the introduction against TMLR's word "interest".
 
 ### Structure
 
-1. **Abstract.** The system, the registration, the negative, the located mechanism, the
-   imagination result, what the benchmark cannot show, the scope.
-2. **Introduction.** Why a latent world model is a reasonable thing to try for protein
-   design, what was predicted in advance, what was measured, and the computational-only
-   boundary.
-3. **Related work.** Latent world models and learning in imagination. MLDE accounting, with
-   Li et al. as the source. Additive baselines. Benchmarks.
-4. **The system under test.** The encoder, the three auxiliary objectives, why the encoder
-   must be a transformer, and the reference implementation.
-5. **Protocol.** Equal-read accounting, cited to its source. Pre-registration and how it was
-   enforced by commit order. Metrics, seeds, pairing, and the separate cost currency for the
-   actor comparison.
-6. **Results, organised by what was registered.**
-   1. Generalisation across mutation order (E1)
-   2. Reciprocal sign epistasis, and the reversal E2.6 found (E2)
-   3. **Where the cost comes from: the encoder gradient (E5)** — the paper's centre
-   4. Two proposed mechanisms ruled out (E3, E4)
-   5. Imagination is cheap and not worth buying
-   6. The verdict on a real protein
-7. **What the benchmark and the metrics cannot show.** The strong baseline, the composition
-   census, the empty order band, the metric inversion, the whole-pool target, the additive
-   null's lift on an epistasis metric.
-8. **Discussion.** What a negative with a located mechanism establishes, and what it does not.
-9. **Limitations.** Computational only. Scale. One landscape family for the synthetic arms.
-   The 8 failed predictions. The provenance caveats. Phases 9 and 11 unregistered.
-10. **Conclusion.** The supported claims and nothing beyond them.
-11. **Appendices.** All 21 predictions with registered failure readings. The defect log. Full
-    per-assay tables. The leakage firewall. Reproducibility.
+**SUPERSEDED 2026-12-05.** The structure below was the drafting outline. The author reviewed the
+draft through §3, judged that it read as an experiment report rather than a journal paper, and
+rewrote §§1–3 personally. The rest of the paper was then brought into line with that revision.
+The structure that now ships is a conventional journal structure, with numbered subsections
+throughout and no `\paragraph{}` result-log headings in the body:
+
+1. **Abstract** — three paragraphs, qualitative. Specific figures live in the body, not here.
+2. **Introduction**, ending in six enumerated contributions.
+3. **Related work** — five subsections, each a narrative review closing on a bridge to this work.
+4. **Methods** (was "The system under test" + "Protocol", now one section):
+   4.1 Model architecture · 4.2 Auxiliary objectives · 4.3 Baselines ·
+   4.4 Policy learning in the latent model · 4.5 Budget-matched read accounting ·
+   4.6 Pre-registration protocol · 4.7 Statistical analysis.
+   Baselines were previously scattered across the text and are now collected in one subsection.
+5. **Results** — 5.1 generalisation across mutation order · 5.2 recall of reciprocal sign
+   epistasis · 5.3 locating the cost of the inverse-dynamics objective · 5.4 two candidate
+   explanations tested and rejected · 5.5 the cost and the benefit of latent imagination ·
+   5.6 evaluation on a measured protein landscape.
+6. **The limits of current benchmarks and metrics** — 6.1 the screening baseline under
+   budget-matched accounting · 6.2 mutation-order composition · 6.3 reported metrics and the
+   design objective · 6.4 a diagnostic analysis of the resistant assay.
+7. **Discussion** — what the results establish · what they do not establish · implications for
+   method development · implications for benchmark design · **Limitations** (now a subsection of
+   Discussion rather than a top-level section).
+8. **Conclusion.**
+9. **Appendices** A–E, unchanged in content: all 21 predictions with registered failure readings,
+   the defect log, full per-assay tables, the leakage firewall, reproducibility.
+
+Numbered section titles now describe what was measured rather than what was concluded. "Imagination
+is cheap, and not worth buying" became "The cost and the benefit of latent imagination"; "The verdict
+on a real protein" became "Evaluation on a measured protein landscape". The conclusions are unchanged
+and still stated in the body.
 
 ### Writing principles
 
@@ -649,6 +653,12 @@ the appendix. Write the introduction against TMLR's word "interest".
 | 2026-12-03 | Appendices B–E written; the per-assay appendix is generated | Defect log now has 11 entries, 5 of them found while preparing this paper. Wide tables reshaped to long form: overfull boxes fell from 83 (72 of them past 100pt, worst 383pt) to 11, worst 35pt | `scripts/paper_appendix_tables.py` |
 | 2026-12-03 | Compiles clean at 34 pages | 0 errors, 0 undefined references or citations, bibtex clean, and 0 internal notes reaching the bibliography. Needed `\usepackage[T1]{fontenc}` for the Polish names | Against a stub stylefile; the real `tmlr.sty` is still needed |
 | 2026-12-03 | TMLR holiday pause: **checked, unresolved** | Pauses ran 2 Dec–5 Jan in 2024 and 2025, both announced in late November; no 2026/27 notice is visible and the page read may predate one. Two years is a pattern, not a policy | Check `jmlr.org/tmlr/news/` or OpenReview before relying on a submission date |
+| 2026-12-05 | **Author review through §3: "its much like an experiment report". §§1–3 rewritten by the author** | The draft used `\paragraph{E1.1 holds.}`-style headings, telegraphic declaratives and editorialising section titles. The author rewrote the abstract, introduction and related work into a formal journal register with five Related Work subsections | The rest of the paper was brought into line with that revision, not re-conceived |
+| 2026-12-05 | Body restructured into Methods / Results / Benchmark limits / Discussion / Conclusion | "The system under test" and "Protocol" merged into **Methods** with 7 subsections; Baselines collected into one subsection instead of being scattered; **Limitations** demoted to a Discussion subsection; every result-log `\paragraph` heading in the body converted to prose | 0 `\paragraph` headings remain in the body apart from the author's own "Contributions." |
+| 2026-12-05 | **Citation format changed to numeric and hyperlinked** | `\PassOptionsToPackage{numbers,sort&compress}{natbib}` before `tmlr.sty`, `plainnat` as the bibliography style, `hyperref` loaded last. Renders `[20]` for `\citep` and "Li et al. [20]" for `\citet`, every label a link into the reference list | Verified in the PDF: 124 `/Link` annotations, 119 `cite.*` targets. **Caveat: the official `tmlr.bst` is author-year**; reverting is a two-line change, noted in the preamble |
+| 2026-12-05 | Rewrite verified against number loss, not read for it | Multiset of every numeric token in the old body vs the new: 4 deltas, all duplicated numbers from deleted paragraph headings (`17`, `26`, one `precision@100`) plus one thousands-separator normalisation (`4,000` → `4{,}000`). No measurement changed | Regenerate this check before any further wholesale rewrite |
+| 2026-12-05 | Two inherited defects fixed in passing | A literal `## Abstract` markdown heading was sitting inside `\begin{abstract}` and would have typeset. Limitations said "four bear on the main claims" and then named six; it now names all eight failures, including E2.5 and E3.3, which had gone unmentioned | E2.5's failure is what diagnosed the E2.4 crossing as baseline degradation |
+| 2026-12-05 | Compiles clean at 37 pages | 0 errors, 0 undefined references or citations, bibtex clean, 34 `\bibitem`s, 11 overfull boxes (worst 39.3pt, all in the generated appendix tables). The compiled source is now **byte-identical** to the working tree, since `plainnat` is set in the file | `paper/mlbio2027/build/paper-draft-stubstyle-20261205.pdf`. Still a stub stylefile; the real `tmlr.sty` is still needed |
 
 At each milestone, update the claim list, the experiment status, the citation library, the
 figure list and the unresolved issues. Treat this document as the living checklist.
